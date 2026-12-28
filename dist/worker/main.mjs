@@ -399,6 +399,23 @@ var ZH_CN = {
   "env.remedy.unknownReason": "\u672A\u77E5\u539F\u56E0",
   // ── 工单详情 ────────────────────────────────────────────────────────────
   "detail.loading": "\u6B63\u5728\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5\u2026",
+  "relationships.title": "\u5173\u8054\u5DE5\u5355",
+  "relationships.start": "\u8D77\u70B9",
+  "relationships.loading": "\u6B63\u5728\u52A0\u8F7D\u5173\u8054\u5DE5\u5355\u2026",
+  "relationships.failed": "\u65E0\u6CD5\u52A0\u8F7D\u5173\u8054\u5DE5\u5355\u3002",
+  "relationships.gone": "\u8D77\u59CB\u5DE5\u5355\u5DF2\u4E0D\u53EF\u7528\u3002",
+  "relationships.partial": "\u6570\u636E\u4E0D\u5B8C\u6574\uFF0C\u53EF\u80FD\u7F3A\u5C11\u6574\u4E2A\u5206\u652F\u3002",
+  "relationships.empty": "\u6CA1\u6709\u5173\u8054\u5DE5\u5355\u3002",
+  "relationships.pending": "\u6B63\u5728\u89E3\u6790\u963B\u585E\u5173\u7CFB\u2026",
+  "relationships.unknown": "\u90E8\u5206\u963B\u585E\u5DE5\u5355\u7684\u8EAB\u4EFD\u672A\u77E5\u3002",
+  "relationships.count": "\u672A\u5173\u95ED\u7684\u963B\u585E\u5DE5\u5355",
+  "relationships.unavailable": "\u4E0D\u53EF\u7528",
+  "relationships.parent": "\u7236\u5DE5\u5355",
+  "relationships.children": "\u5B50\u5DE5\u5355",
+  "relationships.blocks": "\u963B\u585E",
+  "relationships.blockedBy": "\u88AB\u963B\u585E\u4E8E",
+  "relationships.loaded": "\u4EC5\u663E\u793A\u5DF2\u52A0\u8F7D\u7684\u5DE5\u5355\u3002",
+  "relationships.complete": "\u5173\u8054\u5DE5\u5355\u5DF2\u52A0\u8F7D\u3002",
   "detail.back": "\u8FD4\u56DE\u5217\u8868",
   "detail.backHint": "\u8FD4\u56DE\u5217\u8868\uFF08Esc\uFF09",
   "detail.backTo": "\u8FD4\u56DE {ref}",
@@ -1118,6 +1135,23 @@ var EN = {
   "env.remedy.installSummaryPartial": "Installed {installed} skills; {failed} failed: {reason}",
   "env.remedy.unknownReason": "Unknown reason",
   "detail.loading": "Loading ticket details\u2026",
+  "relationships.title": "Relationships",
+  "relationships.start": "Start",
+  "relationships.loading": "Loading relationships\u2026",
+  "relationships.failed": "Could not load relationships.",
+  "relationships.gone": "The starting ticket is no longer available.",
+  "relationships.partial": "Partial results. Entire branches may be missing.",
+  "relationships.empty": "No related tickets.",
+  "relationships.pending": "Resolving blockers\u2026",
+  "relationships.unknown": "Some blocker identities are unavailable.",
+  "relationships.count": "Open blockers",
+  "relationships.unavailable": "Unavailable",
+  "relationships.parent": "Parent",
+  "relationships.children": "Children",
+  "relationships.blocks": "Blocks",
+  "relationships.blockedBy": "Blocked by",
+  "relationships.loaded": "Loaded tickets only.",
+  "relationships.complete": "Relationships loaded.",
   "detail.back": "Back to list",
   "detail.backHint": "Back to list (Esc)",
   "detail.backTo": "Back to {ref}",
@@ -2607,21 +2641,21 @@ function readLogin(value, field) {
   if (!isRecord(value)) return null;
   return readText(value[field]);
 }
-function readAuthor2(value, fields, avatarBaseUrl2) {
+function readAuthor2(value, fields2, avatarBaseUrl2) {
   if (!isRecord(value)) return null;
-  const login = readLogin(value, fields.login);
+  const login = readLogin(value, fields2.login);
   if (login === null) return null;
   return {
     login,
-    displayName: readText(value[fields.displayName]),
-    avatarUrl: normalizeAvatarUrl(value[fields.avatarUrl], avatarBaseUrl2)
+    displayName: readText(value[fields2.displayName]),
+    avatarUrl: normalizeAvatarUrl(value[fields2.avatarUrl], avatarBaseUrl2)
   };
 }
-function readAuthors(value, fields, avatarBaseUrl2) {
+function readAuthors(value, fields2, avatarBaseUrl2) {
   if (!Array.isArray(value)) return [];
   const authors = [];
   for (const entry of value) {
-    const author = readAuthor2(entry, fields, avatarBaseUrl2);
+    const author = readAuthor2(entry, fields2, avatarBaseUrl2);
     if (author !== null) authors.push(author);
   }
   return authors;
@@ -3338,8 +3372,8 @@ ${result.stderr}`;
         };
       }
       try {
-        const endpoint = `projects/${encodeProjectPath(remote.path)}`;
-        await deps.run("glab", ["api", endpoint], { cwd: workspaceRoot });
+        const endpoint2 = `projects/${encodeProjectPath(remote.path)}`;
+        await deps.run("glab", ["api", endpoint2], { cwd: workspaceRoot });
         return { status: "pass", detail: { id: "env.detail.repositoryAccessible", params: { repository: remote.path } } };
       } catch (error) {
         return repositoryFailure3(error);
@@ -3791,6 +3825,7 @@ var RPC_METHODS = {
   envCheck: "env.check",
   /** 读取单张工单详情；只在打开详情时请求，不进入列表快照。 */
   ticketGet: "ticket.get",
+  ticketRelationships: "ticket.relationships",
   /** 应用一次工单变更；成功后界面重新读取详情并刷新列表快照。 */
   ticketUpdate: "ticket.update",
   /** 读取仓库的标签与可分配用户，供详情里添加标签、分配人时补全。 */
@@ -4249,9 +4284,9 @@ function avatarBaseUrl(remoteUrl, host) {
   }
   return `https://${host}`;
 }
-async function callGiteaApi(run, workspaceRoot, endpoint, method) {
+async function callGiteaApi(run, workspaceRoot, endpoint2, method) {
   try {
-    const args = method === void 0 ? ["api", "--include", endpoint] : ["api", "--include", "--method", method, endpoint];
+    const args = method === void 0 ? ["api", "--include", endpoint2] : ["api", "--include", "--method", method, endpoint2];
     const output = await run("tea", args, { cwd: workspaceRoot });
     return parseApiResponse(output.stdout, output.stderr);
   } catch (error) {
@@ -4429,8 +4464,8 @@ async function readComments(deps, workspaceRoot, repository, number) {
   let total;
   let complete = false;
   for (let page = 1; page <= MAX_PAGES; page += 1) {
-    const endpoint = `/repos/${repository.owner}/${repository.name}/issues/${String(number)}/comments?page=${String(page)}&limit=${String(deps.pageSize)}`;
-    const response = await callGiteaApi(deps.run, workspaceRoot, endpoint);
+    const endpoint2 = `/repos/${repository.owner}/${repository.name}/issues/${String(number)}/comments?page=${String(page)}&limit=${String(deps.pageSize)}`;
+    const response = await callGiteaApi(deps.run, workspaceRoot, endpoint2);
     ensureDetailSuccess(response, { id: "error.gitea.readComments" });
     total ??= response.total;
     const parsed = parseCommentsPage(response.body, repository.avatarBaseUrl);
@@ -4540,8 +4575,8 @@ async function readLabels3(deps, workspaceRoot, repository) {
   const labels = [];
   let total;
   for (let page = 1; page <= MAX_PAGES2; page += 1) {
-    const endpoint = `/repos/${repository.owner}/${repository.name}/labels?limit=${String(LABEL_PAGE_SIZE)}&page=${String(page)}`;
-    const response = await callGiteaApi(deps.run, workspaceRoot, endpoint);
+    const endpoint2 = `/repos/${repository.owner}/${repository.name}/labels?limit=${String(LABEL_PAGE_SIZE)}&page=${String(page)}`;
+    const response = await callGiteaApi(deps.run, workspaceRoot, endpoint2);
     ensureSuccess(response, { id: "error.gitea.readLabels" });
     const parsed = parseLabels(response.body);
     labels.push(...parsed);
@@ -5422,6 +5457,154 @@ async function callGhDetail(run, workspaceRoot, args) {
   }
 }
 
+// src/adapters/github/relationships.ts
+var fields = "number title state repository { nameWithOwner }";
+var connections = ["subIssues", "blockedBy", "blocking"];
+function endpoint(value, repo) {
+  if (!isRecord(value) || !isRecord(value.repository)) return;
+  const name = value.repository.nameWithOwner;
+  const n = value.number;
+  if (typeof name !== "string" || !/^[\w.-]+\/[\w.-]+$/.test(name) || typeof n !== "number" || !Number.isInteger(n) || n <= 0 || n > 2147483647) return;
+  const local = name.toLowerCase() === repo.toLowerCase();
+  const ref = (local ? "" : name.toLowerCase()) + "#" + n;
+  const node = typeof value.title === "string" && (value.state === "OPEN" || value.state === "CLOSED") ? { ref, title: value.title, state: value.state === "OPEN" ? "open" : "closed" } : void 0;
+  return { ref, local, n, node };
+}
+async function readRelationships(run, root, start) {
+  const repository = await readRepository2(run, root);
+  const repo = repositoryLabel(repository);
+  const startRef = "#" + start;
+  const nodes = /* @__PURE__ */ new Map();
+  const edges = /* @__PURE__ */ new Map();
+  const reasons = /* @__PURE__ */ new Set();
+  const unresolved = /* @__PURE__ */ new Set();
+  const queue = [start];
+  const seen = new Set(queue);
+  function link(current, field, value) {
+    const target = endpoint(value, repo);
+    if (!target) {
+      reasons.add("unavailable");
+      return;
+    }
+    const incoming = field === "parent" || field === "blockedBy";
+    const kind = field === "parent" || field === "subIssues" ? "parent" : "blocks";
+    const from = incoming ? target.ref : current;
+    const to = incoming ? current : target.ref;
+    edges.set([kind, from, to].join(" "), { kind, from, to });
+    if (!target.local || !target.node) {
+      reasons.add(target.local ? "unavailable" : "external");
+      unresolved.add(target.ref);
+    } else if (!seen.has(target.n)) {
+      seen.add(target.n);
+      nodes.set(target.ref, target.node);
+      queue.push(target.n);
+    }
+  }
+  async function expand(number) {
+    const ref = "#" + number;
+    const cursors = /* @__PURE__ */ new Map();
+    for (const key of connections) cursors.set(key, /* @__PURE__ */ new Set());
+    let first = true;
+    while (cursors.size) {
+      const query = buildQuery(first, cursors);
+      const args = [
+        "api",
+        "graphql",
+        "-f",
+        "query=" + query,
+        "-f",
+        "owner=" + repository.owner,
+        "-f",
+        "name=" + repository.name,
+        "-F",
+        "number=" + number
+      ];
+      const { issue, failure: failure7 } = await readPage(run, root, args, reasons);
+      const node = endpoint(issue, repo)?.node;
+      if (!issue || !node || node.ref !== ref) {
+        if (first && number === start) throw failure7 ?? mapGhError(void 0);
+        reasons.add(first ? "unavailable" : "truncated");
+        return;
+      }
+      nodes.set(ref, node);
+      if (first && issue.parent !== null) link(ref, "parent", issue.parent);
+      first = false;
+      for (const [key, history] of cursors) {
+        const page = isRecord(issue[key]) ? issue[key] : void 0;
+        if (Array.isArray(page?.nodes)) {
+          for (const value of page.nodes) link(ref, key, value);
+        } else reasons.add("truncated");
+        const info = isRecord(page?.pageInfo) ? page.pageInfo : void 0;
+        const cursor = info?.endCursor;
+        if (info?.hasNextPage === true && typeof cursor === "string" && cursor && !history.has(cursor)) {
+          history.add(cursor);
+        } else {
+          if (info?.hasNextPage !== false) reasons.add("truncated");
+          cursors.delete(key);
+        }
+      }
+    }
+  }
+  for (let i = 0; i < queue.length; ) {
+    const batch = queue.slice(i, i + 4);
+    i += batch.length;
+    await Promise.all(batch.map(expand));
+  }
+  return {
+    startRef,
+    nodes: [...nodes.values()],
+    edges: [...edges.values()],
+    unresolvedRefs: [...unresolved].filter((ref) => !nodes.has(ref)),
+    coverage: { status: reasons.size ? "partial" : "complete", reasons: [...reasons] }
+  };
+}
+function buildQuery(first, cursors) {
+  const selection = Array.from(cursors, ([key, history]) => {
+    const cursor = history.size ? Array.from(history).at(-1) : void 0;
+    const after = cursor ? ", after:" + JSON.stringify(cursor) : "";
+    return `${key}(first:100${after}) { nodes { ${fields} } pageInfo { hasNextPage endCursor } }`;
+  });
+  return `query($owner:String!, $name:String!, $number:Int!) {
+    repository(owner:$owner, name:$name) { issue(number:$number) {
+      ${fields} ${first ? "parent { " + fields + " }" : ""} ${selection.join(" ")}
+    } }
+  }`;
+}
+function reasonFor(message) {
+  if (/rate[_ -]?limit|HTTP 429/i.test(message)) return "rate-limited";
+  if (/forbidden|denied|unauth|not accessible|HTTP 40[13]|bad credentials/i.test(message)) return "denied";
+  if (/not[_ -]?found/i.test(message)) return "unavailable";
+  return "truncated";
+}
+async function readPage(run, root, args, reasons) {
+  let raw;
+  let failure7;
+  try {
+    raw = (await run("gh", args, { cwd: root })).stdout;
+  } catch (error) {
+    failure7 = mapGhError(error);
+    raw = error instanceof CommandError ? error.stdout : "";
+    if (error instanceof CommandError && error.stderr) reasons.add(reasonFor(error.stderr));
+    else reasons.add("truncated");
+  }
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return { issue: void 0, failure: failure7 ?? mapGhError(void 0) };
+  }
+  const errors = isRecord(body) && Array.isArray(body.errors) ? body.errors : [];
+  const codes = errors.map((error) => reasonFor(JSON.stringify(error)));
+  for (const code of codes) reasons.add(code);
+  const data = isRecord(body) ? body.data : void 0;
+  const repo = isRecord(data) ? data.repository : void 0;
+  const issue = isRecord(repo) ? repo.issue : void 0;
+  if (issue === null && (!failure7 && !codes.length || codes.length && codes.every((code) => code === "unavailable"))) {
+    failure7 = new TrackerError("ticket-not-found", { id: "error.ticket-not-found" });
+  }
+  return { issue: isRecord(issue) ? issue : void 0, failure: failure7 };
+}
+
 // src/adapters/github/options.ts
 async function readGithubOptions(deps, workspaceRoot) {
   const repository = await readRepository2(deps.run, workspaceRoot);
@@ -5570,6 +5753,7 @@ function createGithubTracker(deps) {
       };
     },
     fetchDetail: (workspaceRoot, reference) => readGithubDetail(deps, workspaceRoot, reference),
+    fetchRelationships: (root, number) => readRelationships(deps.run, root, number),
     updateTicket: (workspaceRoot, reference, patch) => applyGithubChanges(deps, workspaceRoot, reference, patch),
     fetchOptions: (workspaceRoot) => readGithubOptions(deps, workspaceRoot),
     canDeleteTickets: (workspaceRoot) => readGithubDeletePermission(deps, workspaceRoot),
@@ -5636,8 +5820,8 @@ async function readProjectAddress(run, workspaceRoot) {
 async function readProjectPath(run, workspaceRoot) {
   return (await readProjectAddress(run, workspaceRoot)).path;
 }
-async function callGlabApi(run, workspaceRoot, endpoint) {
-  return callGlab(run, workspaceRoot, ["api", endpoint]);
+async function callGlabApi(run, workspaceRoot, endpoint2) {
+  return callGlab(run, workspaceRoot, ["api", endpoint2]);
 }
 async function callGlab(run, workspaceRoot, args) {
   try {
@@ -5700,9 +5884,9 @@ async function readGitlabDeletePermission(deps, workspaceRoot) {
 async function deleteGitlabTicket(deps, workspaceRoot, reference) {
   const iid = requireTicketNumber(reference);
   const project = await readProjectPath(deps.run, workspaceRoot);
-  const endpoint = `${projectEndpoint(project)}/issues/${String(iid)}`;
+  const endpoint2 = `${projectEndpoint(project)}/issues/${String(iid)}`;
   try {
-    await callGlab(deps.run, workspaceRoot, ["api", "--method", "DELETE", endpoint]);
+    await callGlab(deps.run, workspaceRoot, ["api", "--method", "DELETE", endpoint2]);
   } catch (error) {
     throw mapDeleteError2(error);
   }
@@ -5987,14 +6171,14 @@ async function updateAssignees(deps, workspaceRoot, iid, currentUsers, patch, se
   await callGlab(deps.run, workspaceRoot, ["issue", "update", String(iid), ...assigneeArgs]);
 }
 async function readIssue2(deps, workspaceRoot, project, iid) {
-  const endpoint = `${projectEndpoint(project)}/issues/${String(iid)}`;
-  return parseIssue4(await callGlabForDetail(deps.run, workspaceRoot, endpoint));
+  const endpoint2 = `${projectEndpoint(project)}/issues/${String(iid)}`;
+  return parseIssue4(await callGlabForDetail(deps.run, workspaceRoot, endpoint2));
 }
 async function readNotes(deps, workspaceRoot, project, iid) {
   const comments = [];
   for (let page = 1; ; page += 1) {
-    const endpoint = `${projectEndpoint(project)}/issues/${String(iid)}/notes?per_page=${String(deps.pageSize)}&page=${String(page)}`;
-    const parsed = parseNotesPage(await callGlabForDetail(deps.run, workspaceRoot, endpoint));
+    const endpoint2 = `${projectEndpoint(project)}/issues/${String(iid)}/notes?per_page=${String(deps.pageSize)}&page=${String(page)}`;
+    const parsed = parseNotesPage(await callGlabForDetail(deps.run, workspaceRoot, endpoint2));
     comments.push(...parsed.comments);
     if (parsed.received < deps.pageSize) break;
   }
@@ -6005,9 +6189,9 @@ async function readCurrentUsername(run, workspaceRoot) {
   if (username === null) throw invalidDetail(missing(named("currentUser"), "username"));
   return username;
 }
-async function callGlabForDetail(run, workspaceRoot, endpoint) {
+async function callGlabForDetail(run, workspaceRoot, endpoint2) {
   try {
-    return await callGlabApi(run, workspaceRoot, endpoint);
+    return await callGlabApi(run, workspaceRoot, endpoint2);
   } catch (error) {
     if (error instanceof TrackerError && error.cause instanceof CommandError && NOT_FOUND7.test(error.cause.stderr)) {
       throw new TrackerError("ticket-not-found", { id: "error.ticket-not-found" }, {
@@ -6071,10 +6255,10 @@ async function readGitlabOptions(deps, workspaceRoot) {
     assignees: await readPages(deps, workspaceRoot, `${base}/members/all`, parseMembers)
   };
 }
-async function readPages(deps, workspaceRoot, endpoint, parse) {
+async function readPages(deps, workspaceRoot, endpoint2, parse) {
   const items = [];
   for (let page = 1; ; page += 1) {
-    const url = `${endpoint}?per_page=${String(deps.pageSize)}&page=${String(page)}`;
+    const url = `${endpoint2}?per_page=${String(deps.pageSize)}&page=${String(page)}`;
     const parsed = parse(await callGlabApi(deps.run, workspaceRoot, url));
     items.push(...parsed.items);
     if (parsed.received < deps.pageSize) return items;
@@ -6350,10 +6534,10 @@ async function readChangedIssues(deps, workspaceRoot, project, listing, updatedA
   return { issues, truncated: probe.length > 0 };
 }
 async function readIssuesPage(deps, workspaceRoot, project, pageSize, page, updatedAfter) {
-  const endpoint = issuesEndpoint2(project, pageSize, page, updatedAfter);
+  const endpoint2 = issuesEndpoint2(project, pageSize, page, updatedAfter);
   let output;
   try {
-    output = (await deps.run("glab", ["api", endpoint], { cwd: workspaceRoot })).stdout;
+    output = (await deps.run("glab", ["api", endpoint2], { cwd: workspaceRoot })).stdout;
   } catch (error) {
     throw mapGlabError(error);
   }
@@ -6376,8 +6560,8 @@ async function ensureNativeBlockingSupport(deps, blockerCapability, workspaceRoo
 async function probeNativeBlockingSupport(deps, workspaceRoot, project, target) {
   if (target === null) return false;
   try {
-    const endpoint = `${projectEndpoint(project)}/issues/${String(target)}/links`;
-    const output = (await deps.run("glab", ["api", endpoint], { cwd: workspaceRoot })).stdout;
+    const endpoint2 = `${projectEndpoint(project)}/issues/${String(target)}/links`;
+    const output = (await deps.run("glab", ["api", endpoint2], { cwd: workspaceRoot })).stdout;
     return hasNativeBlockingLinks(output);
   } catch {
     return false;
@@ -6402,9 +6586,9 @@ async function readBlockedByRefs(deps, workspaceRoot, project, open, counts, con
   const blocked2 = open.filter((target) => (counts.get(target.ref) ?? 0) > 0);
   if (blocked2.length === 0) return /* @__PURE__ */ new Map();
   const refs = await mapWithConcurrency(blocked2, concurrency, async (target) => {
-    const endpoint = `${projectEndpoint(project)}/issues/${String(target.number)}/links`;
+    const endpoint2 = `${projectEndpoint(project)}/issues/${String(target.number)}/links`;
     try {
-      const output = (await deps.run("glab", ["api", endpoint], { cwd: workspaceRoot })).stdout;
+      const output = (await deps.run("glab", ["api", endpoint2], { cwd: workspaceRoot })).stdout;
       return [target.ref, remoteBlockerRefs(parseNativeBlockers(output).refs)];
     } catch {
       return [target.ref, []];
@@ -7957,9 +8141,9 @@ function failure3(code, message) {
 
 // src/worker/log.ts
 function createLog(orca) {
-  return (level, event, fields) => {
+  return (level, event, fields2) => {
     try {
-      orca.log(`[mattwf] ${level} ${event} ${JSON.stringify(fields)}`);
+      orca.log(`[mattwf] ${level} ${event} ${JSON.stringify(fields2)}`);
     } catch {
       console.error("[mattwf] failed to write a log entry", event);
     }
@@ -8231,7 +8415,7 @@ function dispatch(deps, method, params) {
   if (method === RPC_METHODS.envCheck) return deps.envCheck.handle(method, params);
   if (method === RPC_METHODS.snapshotCache) return deps.snapshot.cache(params);
   if (method === RPC_METHODS.ticketWorktree) return deps.worktree.handle(method, params);
-  if (method === RPC_METHODS.ticketGet || method === RPC_METHODS.ticketUpdate || method === RPC_METHODS.ticketOptions || method === RPC_METHODS.ticketDelete) {
+  if (method === RPC_METHODS.ticketGet || method === RPC_METHODS.ticketRelationships || method === RPC_METHODS.ticketUpdate || method === RPC_METHODS.ticketOptions || method === RPC_METHODS.ticketDelete) {
     return deps.ticket.handle(method, params);
   }
   return deps.snapshot.handle(method, params);
@@ -9763,12 +9947,28 @@ function createTicketService(deps) {
   return {
     handle(method, params) {
       if (method === RPC_METHODS.ticketGet) return getDetail(deps, params);
+      if (method === RPC_METHODS.ticketRelationships) return relationships(deps, params);
       if (method === RPC_METHODS.ticketUpdate) return update(deps, params);
       if (method === RPC_METHODS.ticketOptions) return readOptions(deps, params);
       if (method === RPC_METHODS.ticketDelete) return remove(deps, params);
       return Promise.resolve(failure5(ERROR_CODES.unknownMethod, { id: "error.unknownMethod", params: { method } }));
     }
   };
+}
+async function relationships(deps, params) {
+  const root = readWorkspaceRoot2(params);
+  const ref = isRecord(params) ? params.ref : void 0;
+  const number = typeof ref === "string" && /^#[1-9]\d*$/.test(ref) ? Number(ref.slice(1)) : 0;
+  if (!root?.trim() || !number || number > 2147483647) {
+    return failure5(ERROR_CODES.invalidParams, { id: "error.missingParams", params: { params: ["workspaceRoot", "ref"] } });
+  }
+  try {
+    const { kind, tracker } = await deps.resolve(root);
+    if (!tracker.fetchRelationships) return unsupported(kind, { id: "error.action.readDetail" });
+    return { ok: true, result: await tracker.fetchRelationships(root, number) };
+  } catch (error) {
+    return { ok: false, error: mapError2(error) };
+  }
 }
 async function getDetail(deps, params) {
   const target = readTicketParams(params);
@@ -10725,3 +10925,4 @@ export {
   activate as default,
   refreshWorkspace
 };
+//# sourceMappingURL=main.mjs.map
