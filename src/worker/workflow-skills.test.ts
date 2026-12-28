@@ -15,6 +15,18 @@ describe('入池技能文件', () => {
     }
   })
 
+  it('runs only when the user types the command', () => {
+    for (const skill of createWorkflowSkills()) {
+      expect(renderSkillFile(skill).split('---')[1]).toContain('\ndisable-model-invocation: true\n')
+    }
+  })
+
+  it('tells the agent to strip secrets from the ticket text', () => {
+    for (const skill of createWorkflowSkills()) {
+      expect(skill.content).toContain('Remove secrets, tokens and personal data from the title and body')
+    }
+  })
+
   it('两个入池技能各有一份 SKILL.md', async () => {
     const names = createWorkflowSkills().map((skill) => skill.name)
     expect(names).toEqual(['mattwf-bug', 'mattwf-feature'])

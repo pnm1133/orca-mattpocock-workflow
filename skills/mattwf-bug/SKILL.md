@@ -1,6 +1,7 @@
 ---
 name: mattwf-bug
 description: Write bug reports as raw tickets; intake only.
+disable-model-invocation: true
 ---
 
 ## Goal
@@ -12,6 +13,7 @@ Apply only these intake labels: bug, needs-triage.
 ## Boundaries
 
 - Search open tickets before filing. Show likely duplicates and wait for confirmation. Follow explicit grouping instructions; ask only if grouping is unclear or the report cannot be described accurately.
+- Remove secrets, tokens and personal data from the title and body before filing, including pasted logs. Tell the user what you removed.
 - Upload images only when text cannot convey the evidence. If they may expose private data, get consent and redact it first. If uploads are unavailable, describe the evidence safely in text.
 - Intake only: do not inspect code, invent parent or blocking relationships, change assignments or create Things tasks.
 

@@ -50,6 +50,8 @@ export function renderSkillFile(skill: WorkflowSkillDefinition): string {
     '---',
     `name: ${skill.name}`,
     `description: ${skill.description}`,
+    // Filing a ticket writes to a shared tracker, so only a typed command may start it.
+    'disable-model-invocation: true',
     '---',
     '',
     skill.content,
@@ -85,6 +87,7 @@ function intakeContent(intake: IntakeCommandDefinition, labels: TrackerLabelName
     '## Boundaries',
     '',
     '- Search open tickets before filing. Show likely duplicates and wait for confirmation. Follow explicit grouping instructions; ask only if grouping is unclear or the report cannot be described accurately.',
+    '- Remove secrets, tokens and personal data from the title and body before filing, including pasted logs. Tell the user what you removed.',
     '- Upload images only when text cannot convey the evidence. If they may expose private data, get consent and redact it first. If uploads are unavailable, describe the evidence safely in text.',
     '- Intake only: do not inspect code, invent parent or blocking relationships, change assignments or create Things tasks.',
     '',
