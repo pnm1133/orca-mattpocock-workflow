@@ -102,8 +102,11 @@ it('keeps a focused ticket through refresh and falls back to the heading if remo
   await settleWith(() => {
     window.dispatchEvent(event)
   })
+  const reveal = vi.spyOn(HTMLElement.prototype, 'scrollIntoView')
   await render(panel(client, '/ws', 1))
   expect(document.activeElement).toBe(mustFind('node-#9'))
+  expect(reveal.mock.instances).toContain(mustFind('node-#9'))
+  reveal.mockRestore()
   read.mockResolvedValue(ok({ ...graph, nodes: [start], edges: [] }))
   await render(panel(client, '/ws', 2))
   expect(document.activeElement).toBe(mustFind('relationship-heading'))
@@ -169,10 +172,41 @@ it('preserves the session search and invoking list row', async () => {
   await render(panel(client))
   await click(mustFind('ticket-search-trigger'))
   await typeInto(mustFind('ticket-search') as HTMLInputElement, 'Ticket')
+  mustFind('ticket-list').scrollTop = 73
   await click(mustFind('ticket-row'))
   await click(mustFind('relationships'))
   await click(mustFind('diagram').querySelector('button')!)
   await click(mustFind('detail-back'))
   expect((mustFind('ticket-search') as HTMLInputElement).value).toBe('Ticket')
   expect(document.activeElement).toBe(mustFind('ticket-row'))
+  expect(mustFind('ticket-list').scrollTop).toBe(73)
+})
+
+it('separates twenty parallel branches in a narrow diagram', async () => {
+  const children = Array.from({ length: 20 }, (_, i) => makeTicket({ ref: '#' + (i + 2) }))
+  const bounds = vi
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockImplementation(function (this: HTMLElement) {
+      return new DOMRect(this.dataset.ref ? 80 : 0, 0, 200, 20)
+    })
+  try {
+    await enter({
+      getRelationships: async () =>
+        ok({
+          ...graph,
+          nodes: [start, ...children],
+          edges: children.map(({ ref }) => ({ kind: 'parent' as const, from: '#1', to: ref })),
+        }),
+    })
+    const paths = mustFind('diagram').querySelectorAll('path[marker-end]')
+    const lanes = Array.from(paths, (p) => Number(p.getAttribute('d')?.split(' ')[4])).sort(
+      (a, b) => a - b,
+    )
+    expect(lanes).toHaveLength(20)
+    expect(lanes[0]).toBeGreaterThan(0)
+    for (let i = 1; i < lanes.length; i++)
+      expect(lanes[i]! - lanes[i - 1]!).toBeGreaterThanOrEqual(3)
+  } finally {
+    bounds.mockRestore()
+  }
 })

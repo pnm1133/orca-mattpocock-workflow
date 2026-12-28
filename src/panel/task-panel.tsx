@@ -261,26 +261,6 @@ function TicketsPane(props: {
   readonly onFocusHandled: () => void
   readonly onBackDetail: () => void
 }): React.ReactElement {
-  const list = React.useRef<HTMLDivElement>(null)
-  const invoking = React.useRef<{
-    ref: string
-    scroll: number
-    workspace: string | undefined
-  } | null>(null)
-  React.useEffect(() => {
-    if (!props.open && invoking.current) {
-      const saved = invoking.current
-      if (saved.workspace === props.workspaceRoot) {
-        const rows = list.current?.querySelectorAll<HTMLElement>('[data-testid="ticket-row"]')
-        Array.from(rows ?? [])
-          .find((row) => row.dataset.ref === saved.ref)
-          ?.focus({ preventScroll: true })
-        const scroller = list.current?.querySelector('[role="list"]')
-        if (scroller) scroller.scrollTop = saved.scroll
-      }
-      invoking.current = null
-    }
-  }, [props.open, props.workspaceRoot])
   let detail: React.ReactElement | null = null
   if (props.workspaceRoot !== undefined && props.open !== null) {
     const open = props.open
@@ -324,27 +304,18 @@ function TicketsPane(props: {
   }
   return (
     <>
-      <div ref={list} style={{ display: 'contents' }}>
-        <TicketsView
-          suspended={detail !== null}
-          client={props.client}
-          request={props.request}
-          workspaceRoot={props.workspaceRoot}
-          copy={props.copy}
-          now={props.now}
-          focusRef={props.focusTicket}
-          onFocusHandled={props.onFocusHandled}
-          onOpenEnvCheck={props.onOpenEnvCheck}
-          onOpenTicket={(ticket) => {
-            invoking.current = {
-              workspace: props.workspaceRoot,
-              ref: ticket.ref,
-              scroll: list.current?.querySelector('[role="list"]')?.scrollTop ?? 0,
-            }
-            props.onOpenTicket(ticket)
-          }}
-        />
-      </div>
+      <TicketsView
+        suspended={detail !== null}
+        client={props.client}
+        request={props.request}
+        workspaceRoot={props.workspaceRoot}
+        copy={props.copy}
+        now={props.now}
+        focusRef={props.focusTicket}
+        onFocusHandled={props.onFocusHandled}
+        onOpenEnvCheck={props.onOpenEnvCheck}
+        onOpenTicket={props.onOpenTicket}
+      />
       {detail}
     </>
   )

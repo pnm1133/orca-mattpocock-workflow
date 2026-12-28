@@ -78,7 +78,9 @@ export function TicketRelationshipsView(props: Props) {
       const button = Array.from(
         container.querySelectorAll<HTMLButtonElement>('button[data-ref]'),
       ).find((b) => b.dataset.ref === focus.current)
-      ;(button ?? heading.current)?.focus({ preventScroll: true })
+      const target = button ?? heading.current
+      target?.focus({ preventScroll: true })
+      if (restore.current === undefined) target?.scrollIntoView({ block: 'nearest' })
     }
     if (restore.current !== undefined) container.scrollTop = restore.current
     restore.current = undefined
@@ -174,22 +176,14 @@ function Diagram({
       }
       const x = box.lastElementChild!.getBoundingClientRect().left - origin.left
       setPaths(
-        graph.edges.map((edge, i) => {
-          const lane =
-            Math.max(0, x - 12) *
-            ((edge.kind === 'parent' ? 0.07 : 0.54) + (0.45 * i) / graph.edges.length)
-          return (
-            'M ' +
-            x +
-            ' ' +
-            anchors.get('from' + i) +
-            ' H ' +
-            lane +
-            ' V ' +
-            anchors.get('to' + i) +
-            ' H ' +
-            (x - 1)
-          )
+        graph.edges.map((_, i) => {
+          // Leave room for the arrowheads. Beyond the available lanes, use
+          // paired endpoint arrows with the opposite ref printed at each port.
+          const lane = x - 16 - 3 * i
+          const from = anchors.get('from' + i)
+          const to = anchors.get('to' + i)
+          if (lane < 2) return `M ${x} ${from} h -12 M ${x - 13} ${to} h 12`
+          return `M ${x} ${from} H ${lane} V ${to} H ${x - 1}`
         }),
       )
     }
@@ -211,7 +205,9 @@ function Diagram({
         position: 'relative',
         display: 'grid',
         gap: 16,
-        paddingLeft: graph.edges.length ? 'min(22%, 72px)' : 0,
+        paddingLeft: graph.edges.length
+          ? `min(46%, ${Math.max(32, 16 + graph.edges.length * 3)}px)`
+          : 0,
         gridTemplateColumns: 'minmax(0,1fr)',
       }}
     >
@@ -255,6 +251,7 @@ function Diagram({
             data-testid={'node-' + ref}
             style={{
               ...cardStyle,
+              scrollMarginBlock: 6,
               ...(ticket && { cursor: 'pointer' }),
               ...(start === ref && { border: '2px solid var(--mwf-accent)' }),
             }}

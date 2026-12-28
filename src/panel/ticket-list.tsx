@@ -63,8 +63,15 @@ import {
   worktreeAvailability,
 } from './worktree-action.tsx'
 
+export interface ListPosition {
+  readonly workspace: string | undefined
+  readonly ref: string
+  readonly scroll: number
+}
+
 /** 工单列表依赖。 */
 export interface TicketListProps {
+  readonly position?: React.MutableRefObject<ListPosition | null>
   /** 渲染行：平铺是每票一行，父子模式带深度、折叠与父级提示。 */
   readonly rows: readonly TicketTreeRow[]
   /** 当前布局；平铺模式不显示任何父子装饰。 */
@@ -128,6 +135,28 @@ function clearTimer(timer: { current: number | null }): void {
 export function TicketList(props: TicketListProps): React.ReactElement {
   const [hovered, setHovered] = React.useState<HoverState | null>(null)
   const listRef = React.useRef<HTMLDivElement>(null)
+  const returnRow = React.useRef<HTMLSpanElement>(null)
+  const saved = props.position?.current
+  React.useEffect(() => {
+    if (!saved || !props.position) return
+    props.position.current = null
+    if (saved.workspace !== props.workspaceRoot || !listRef.current) return
+    returnRow.current?.focus({ preventScroll: true })
+    listRef.current.scrollTop = saved.scroll
+  }, [saved, props.position, props.workspaceRoot])
+  const pick = React.useCallback(
+    (ticket: TicketSnapshot) => {
+      if (props.position) {
+        props.position.current = {
+          workspace: props.workspaceRoot,
+          ref: ticket.ref,
+          scroll: listRef.current?.scrollTop ?? 0,
+        }
+      }
+      props.onPick(ticket)
+    },
+    [props.position, props.workspaceRoot, props.onPick],
+  )
   const openTimer = React.useRef<number | null>(null)
   const closeTimer = React.useRef<number | null>(null)
   const hoveredRef = React.useRef<string | null>(null)
@@ -264,7 +293,8 @@ export function TicketList(props: TicketListProps): React.ReactElement {
             workspaceRoot={props.workspaceRoot}
             client={props.client}
             onOpenEnvCheck={props.onOpenEnvCheck}
-            onPick={props.onPick}
+            onPick={pick}
+            titleRef={row.ticket.ref === saved?.ref ? returnRow : null}
             onSkillAction={props.onSkillAction}
             onManualSkill={props.onManualSkill}
             onToggleCollapse={props.onToggleCollapse}
@@ -292,6 +322,7 @@ export function TicketList(props: TicketListProps): React.ReactElement {
 const INDENT_STEP = 12
 
 const TicketRow = React.memo(function TicketRow(props: {
+  readonly titleRef: React.Ref<HTMLSpanElement>
   readonly row: TicketTreeRow
   readonly layout: TicketLayout
   /** 是否在左侧留折叠槽位；列表里没有父票时为 false。 */
@@ -348,6 +379,7 @@ const TicketRow = React.memo(function TicketRow(props: {
               }}
             />
             <RowContent
+              titleRef={props.titleRef}
               ticket={ticket}
               display={display}
               focused={props.focused}
@@ -366,6 +398,7 @@ const TicketRow = React.memo(function TicketRow(props: {
           </div>
         ) : (
           <RowContent
+            titleRef={props.titleRef}
             ticket={ticket}
             display={display}
             focused={props.focused}
@@ -421,6 +454,7 @@ const TicketRow = React.memo(function TicketRow(props: {
 
 /** 行内容：编号与标题共处一行内流，下面是元信息；点击冒泡到卡片打开详情。 */
 function RowContent(props: {
+  readonly titleRef: React.Ref<HTMLSpanElement>
   readonly ticket: TicketSnapshot
   readonly display: { readonly text: string; readonly full?: string }
   readonly focused: boolean
@@ -467,6 +501,7 @@ function RowContent(props: {
         <span
           role="button"
           tabIndex={0}
+          ref={props.titleRef}
           data-testid="ticket-row"
           data-ref={props.ticket.ref}
           data-focused={props.focused ? 'true' : undefined}

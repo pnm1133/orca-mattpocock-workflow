@@ -79,7 +79,14 @@ export interface RelationshipEdge {
   readonly to: string
 }
 
-export type RelationshipReason = 'external' | 'unavailable' | 'denied' | 'truncated' | 'rate-limited'
+export const RELATIONSHIP_REASONS = [
+  'external',
+  'unavailable',
+  'denied',
+  'truncated',
+  'rate-limited',
+] as const
+export type RelationshipReason = (typeof RELATIONSHIP_REASONS)[number]
 
 export interface TicketRelationships {
   readonly startRef: string

@@ -25726,6 +25726,13 @@
     ticketWorktree: "ticket.worktree"
   };
   var AVATAR_READ_METHOD = "avatar.read";
+  var RELATIONSHIP_REASONS = [
+    "external",
+    "unavailable",
+    "denied",
+    "truncated",
+    "rate-limited"
+  ];
   var SNAPSHOT_CLEAR_CONFIRMATION = "clear-cache";
   var TICKET_DELETE_CONFIRMATION = "delete";
   var ERROR_CODES = {
@@ -25799,9 +25806,7 @@
             (node) => isObject(node) && typeof node.ref === "string" && typeof node.title === "string" && (node.state === "open" || node.state === "closed")
           ) && Array.isArray(graph.edges) && graph.edges.every(
             (edge) => isObject(edge) && (edge.kind === "parent" || edge.kind === "blocks") && typeof edge.from === "string" && typeof edge.to === "string"
-          ) && Array.isArray(graph.unresolvedRefs) && graph.unresolvedRefs.every((r) => typeof r === "string") && isObject(graph.coverage) && (graph.coverage.status === "complete" || graph.coverage.status === "partial") && Array.isArray(graph.coverage.reasons) && graph.coverage.reasons.every(
-            (r) => ["external", "unavailable", "denied", "truncated", "rate-limited"].includes(r)
-          )
+          ) && Array.isArray(graph.unresolvedRefs) && graph.unresolvedRefs.every((r) => typeof r === "string") && isObject(graph.coverage) && (graph.coverage.status === "complete" || graph.coverage.status === "partial") && Array.isArray(graph.coverage.reasons) && graph.coverage.reasons.every((r) => RELATIONSHIP_REASONS.includes(r))
         )
       ),
       getDetail: (workspaceRoot, ref, number) => call(request, RPC_METHODS.ticketGet, { workspaceRoot, ref, number }, isTicketDetailResult),
@@ -31768,7 +31773,10 @@ ${String(target.number)}`;
     });
     const nodes = [...distance].sort(([a, x], [b, y]) => x - y || a.localeCompare(b, "en", { numeric: true })).map(([ref]) => ({ ref, ticket: rows.get(ref), ports: ports.get(ref) ?? [] }));
     const pending = !remote && !snapshot.blockersFinalized;
-    const unknown = !remote && snapshot.tickets.some((t) => t.blockedBy === void 0);
+    const skipsClosed = snapshot.backend === "gitlab" || snapshot.backend === "gitea";
+    const unknown = !remote && snapshot.tickets.some(
+      (t) => t.blockedBy === void 0 || t.openBlockers > new Set(t.blockedBy).size || skipsClosed && t.state === "closed" && t.blockedBy.length === 0
+    );
     const partial = (remote ? remote.coverage.status === "partial" : snapshot.hasMore || snapshot.loaded < snapshot.total || unknown || pending) || nodes.some((n) => !n.ticket);
     return { nodes, edges, partial, pending, unknown };
   }
@@ -31859,7 +31867,9 @@ ${String(target.number)}`;
         const button = Array.from(
           container2.querySelectorAll("button[data-ref]")
         ).find((b) => b.dataset.ref === focus.current);
-        (button ?? heading.current)?.focus({ preventScroll: true });
+        const target = button ?? heading.current;
+        target?.focus({ preventScroll: true });
+        if (restore.current === void 0) target?.scrollIntoView({ block: "nearest" });
       }
       if (restore.current !== void 0) container2.scrollTop = restore.current;
       restore.current = void 0;
@@ -31941,9 +31951,12 @@ ${String(target.number)}`;
         }
         const x = box.lastElementChild.getBoundingClientRect().left - origin.left;
         setPaths(
-          graph.edges.map((edge, i) => {
-            const lane = Math.max(0, x - 12) * ((edge.kind === "parent" ? 0.07 : 0.54) + 0.45 * i / graph.edges.length);
-            return "M " + x + " " + anchors.get("from" + i) + " H " + lane + " V " + anchors.get("to" + i) + " H " + (x - 1);
+          graph.edges.map((_, i) => {
+            const lane = x - 16 - 3 * i;
+            const from = anchors.get("from" + i);
+            const to = anchors.get("to" + i);
+            if (lane < 2) return `M ${x} ${from} h -12 M ${x - 13} ${to} h 12`;
+            return `M ${x} ${from} H ${lane} V ${to} H ${x - 1}`;
           })
         );
       }
@@ -31966,7 +31979,7 @@ ${String(target.number)}`;
           position: "relative",
           display: "grid",
           gap: 16,
-          paddingLeft: graph.edges.length ? "min(22%, 72px)" : 0,
+          paddingLeft: graph.edges.length ? `min(46%, ${Math.max(32, 16 + graph.edges.length * 3)}px)` : 0,
           gridTemplateColumns: "minmax(0,1fr)"
         },
         children: [
@@ -32015,6 +32028,7 @@ ${String(target.number)}`;
                 "data-testid": "node-" + ref,
                 style: {
                   ...cardStyle,
+                  scrollMarginBlock: 6,
                   ...ticket && { cursor: "pointer" },
                   ...start === ref && { border: "2px solid var(--mwf-accent)" }
                 },
@@ -35142,6 +35156,28 @@ ${String(target.number)}`;
   function TicketList(props) {
     const [hovered, setHovered] = React36.useState(null);
     const listRef = React36.useRef(null);
+    const returnRow = React36.useRef(null);
+    const saved = props.position?.current;
+    React36.useEffect(() => {
+      if (!saved || !props.position) return;
+      props.position.current = null;
+      if (saved.workspace !== props.workspaceRoot || !listRef.current) return;
+      returnRow.current?.focus({ preventScroll: true });
+      listRef.current.scrollTop = saved.scroll;
+    }, [saved, props.position, props.workspaceRoot]);
+    const pick = React36.useCallback(
+      (ticket) => {
+        if (props.position) {
+          props.position.current = {
+            workspace: props.workspaceRoot,
+            ref: ticket.ref,
+            scroll: listRef.current?.scrollTop ?? 0
+          };
+        }
+        props.onPick(ticket);
+      },
+      [props.position, props.workspaceRoot, props.onPick]
+    );
     const openTimer = React36.useRef(null);
     const closeTimer = React36.useRef(null);
     const hoveredRef = React36.useRef(null);
@@ -35249,7 +35285,8 @@ ${String(target.number)}`;
           workspaceRoot: props.workspaceRoot,
           client: props.client,
           onOpenEnvCheck: props.onOpenEnvCheck,
-          onPick: props.onPick,
+          onPick: pick,
+          titleRef: row.ticket.ref === saved?.ref ? returnRow : null,
           onSkillAction: props.onSkillAction,
           onManualSkill: props.onManualSkill,
           onToggleCollapse: props.onToggleCollapse,
@@ -35313,6 +35350,7 @@ ${String(target.number)}`;
                   /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
                     RowContent,
                     {
+                      titleRef: props.titleRef,
                       ticket,
                       display,
                       focused: props.focused,
@@ -35332,6 +35370,7 @@ ${String(target.number)}`;
                 ] }) : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
                   RowContent,
                   {
+                    titleRef: props.titleRef,
                     ticket,
                     display,
                     focused: props.focused,
@@ -35437,6 +35476,7 @@ ${String(target.number)}`;
               {
                 role: "button",
                 tabIndex: 0,
+                ref: props.titleRef,
                 "data-testid": "ticket-row",
                 "data-ref": props.ticket.ref,
                 "data-focused": props.focused ? "true" : void 0,
@@ -36496,6 +36536,7 @@ ${String(target.number)}`;
       expandedFocusToken.current = focusedTicket.token;
       setCollapsed((current) => expandAncestors(tickets, current, focusedTicket.ref));
     }, [focusedTicket, tickets]);
+    const position = React40.useRef(null);
     if (props.suspended) return null;
     const rows = buildTicketRows(visible, layout, collapsed);
     const toggleCollapse = (ref) => {
@@ -36562,6 +36603,7 @@ ${String(target.number)}`;
             /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
               TicketRows,
               {
+                position,
                 searchOpen,
                 setSearchOpen,
                 snapshot,
@@ -36671,6 +36713,7 @@ ${String(target.number)}`;
       /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
         TicketList,
         {
+          position: props.position,
           rows: props.rows,
           layout: props.layout,
           emptyText,
@@ -37181,20 +37224,6 @@ ${String(target.number)}`;
     );
   }
   function TicketsPane(props) {
-    const list = React41.useRef(null);
-    const invoking = React41.useRef(null);
-    React41.useEffect(() => {
-      if (!props.open && invoking.current) {
-        const saved = invoking.current;
-        if (saved.workspace === props.workspaceRoot) {
-          const rows = list.current?.querySelectorAll('[data-testid="ticket-row"]');
-          Array.from(rows ?? []).find((row) => row.dataset.ref === saved.ref)?.focus({ preventScroll: true });
-          const scroller = list.current?.querySelector('[role="list"]');
-          if (scroller) scroller.scrollTop = saved.scroll;
-        }
-        invoking.current = null;
-      }
-    }, [props.open, props.workspaceRoot]);
     let detail = null;
     if (props.workspaceRoot !== void 0 && props.open !== null) {
       const open = props.open;
@@ -37237,7 +37266,7 @@ ${String(target.number)}`;
       }
     }
     return /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(import_jsx_runtime32.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("div", { ref: list, style: { display: "contents" }, children: /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
         TicketsView,
         {
           suspended: detail !== null,
@@ -37249,16 +37278,9 @@ ${String(target.number)}`;
           focusRef: props.focusTicket,
           onFocusHandled: props.onFocusHandled,
           onOpenEnvCheck: props.onOpenEnvCheck,
-          onOpenTicket: (ticket) => {
-            invoking.current = {
-              workspace: props.workspaceRoot,
-              ref: ticket.ref,
-              scroll: list.current?.querySelector('[role="list"]')?.scrollTop ?? 0
-            };
-            props.onOpenTicket(ticket);
-          }
+          onOpenTicket: props.onOpenTicket
         }
-      ) }),
+      ),
       detail
     ] });
   }
@@ -37655,4 +37677,3 @@ react/cjs/react-jsx-runtime.development.js:
    * LICENSE file in the root directory of this source tree.
    *)
 */
-//# sourceMappingURL=panel.js.map

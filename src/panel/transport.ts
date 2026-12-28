@@ -32,6 +32,7 @@ import {
 import {
   AVATAR_READ_METHOD,
   ERROR_CODES,
+  RELATIONSHIP_REASONS,
   RPC_METHODS,
   type AvatarReadParams,
   type AvatarReadResult,
@@ -254,9 +255,7 @@ export function createPanelClient(request: RequestLike = defaultRequest): PanelC
               isObject(graph.coverage) &&
               (graph.coverage.status === 'complete' || graph.coverage.status === 'partial') &&
               Array.isArray(graph.coverage.reasons) &&
-              graph.coverage.reasons.every((r) =>
-                ['external', 'unavailable', 'denied', 'truncated', 'rate-limited'].includes(r),
-              ),
+              graph.coverage.reasons.every((r) => RELATIONSHIP_REASONS.includes(r)),
           ),
       ),
     getDetail: (workspaceRoot, ref, number) =>

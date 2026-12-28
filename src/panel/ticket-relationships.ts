@@ -60,7 +60,16 @@ export function projectRelationships(
     .sort(([a, x], [b, y]) => x - y || a.localeCompare(b, 'en', { numeric: true }))
     .map(([ref]) => ({ ref, ticket: rows.get(ref), ports: ports.get(ref) ?? [] }))
   const pending = !remote && !snapshot.blockersFinalized
-  const unknown = !remote && snapshot.tickets.some((t) => t.blockedBy === undefined)
+  // Remote snapshot adapters skip closed issues and may only resolve counts.
+  const skipsClosed = snapshot.backend === 'gitlab' || snapshot.backend === 'gitea'
+  const unknown =
+    !remote &&
+    snapshot.tickets.some(
+      (t) =>
+        t.blockedBy === undefined ||
+        t.openBlockers > new Set(t.blockedBy).size ||
+        (skipsClosed && t.state === 'closed' && t.blockedBy.length === 0),
+    )
   const partial =
     (remote
       ? remote.coverage.status === 'partial'

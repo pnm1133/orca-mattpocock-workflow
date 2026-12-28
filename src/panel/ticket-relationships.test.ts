@@ -52,3 +52,14 @@ it('distinguishes pending and unavailable identities from known empty', () => {
     ),
   ).toMatchObject({ partial: false, edges: [] })
 })
+
+it.each(['gitlab', 'gitea'] as const)('flags missing finalized identities on %s', (backend) => {
+  for (const fields of [{ openBlockers: 2 }, { state: 'closed' as const }]) {
+    const row = makeTicket({ ref: '#1', blockedBy: [], ...fields })
+    expect(projectRelationships(makeSnapshot({ backend, tickets: [row] }), '#1')).toMatchObject({
+      unknown: true,
+      partial: true,
+      edges: [],
+    })
+  }
+})

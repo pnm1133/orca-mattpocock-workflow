@@ -30,7 +30,7 @@ import type { PanelClient } from './transport.ts'
 import { useNow } from './snapshot-age.ts'
 import { snapshotRefreshNotice, type SnapshotRequestState } from './snapshot-request.ts'
 import { useTicketActions, type TicketActionsState } from './ticket-actions.ts'
-import { TicketList } from './ticket-list.tsx'
+import { TicketList, type ListPosition } from './ticket-list.tsx'
 import { TicketSearch } from './ticket-search.tsx'
 import {
   buildTicketRows,
@@ -201,6 +201,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement | null 
     setCollapsed((current) => expandAncestors(tickets, current, focusedTicket.ref))
   }, [focusedTicket, tickets])
 
+  const position = React.useRef<ListPosition | null>(null)
   if (props.suspended) return null
   const rows = buildTicketRows(visible, layout, collapsed)
   const toggleCollapse = (ref: string): void => {
@@ -258,6 +259,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement | null 
           />
           <HierarchyNotice snapshot={snapshot} preference={preference} layout={layout} />
           <TicketRows
+            position={position}
             searchOpen={searchOpen}
             setSearchOpen={setSearchOpen}
             snapshot={snapshot}
@@ -337,6 +339,7 @@ function useFocusedTicket(
 }
 
 function TicketRows(props: {
+  readonly position: React.MutableRefObject<ListPosition | null>
   readonly searchOpen: boolean
   readonly setSearchOpen: (value: boolean) => void
   readonly snapshot: WorkspaceSnapshot
@@ -419,6 +422,7 @@ function TicketRows(props: {
         </div>
       </div>
       <TicketList
+        position={props.position}
         rows={props.rows}
         layout={props.layout}
         emptyText={emptyText}
