@@ -758,7 +758,7 @@ export const ERROR_STYLE: CSSProperties = {
   fontSize: 12,
 }
 
-export const FILTERS: readonly TicketFilter[] = ['all', 'open', 'closed', 'blocked', 'ready']
+export const FILTERS: readonly TicketFilter[] = ['open', 'blocked', 'ready', 'closed', 'all']
 
 export const SORT_OPTIONS: readonly TicketSortKey[] = [
   'status',

@@ -26424,7 +26424,7 @@ ${MARKDOWN_SHEET}
     color: COLORS.error,
     fontSize: 12
   };
-  var FILTERS = ["all", "open", "closed", "blocked", "ready"];
+  var FILTERS = ["open", "blocked", "ready", "closed", "all"];
   var SORT_OPTIONS = [
     "status",
     "updated",
