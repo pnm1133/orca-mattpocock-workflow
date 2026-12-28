@@ -31950,13 +31950,13 @@ ${String(target.number)}`;
           anchors.set(port.dataset.port, rect.top + rect.height / 2 - origin.top);
         }
         const x = box.lastElementChild.getBoundingClientRect().left - origin.left;
+        const pitch = Math.min(3, Math.max(0, x - 18) / Math.max(1, graph.edges.length - 1));
         setPaths(
           graph.edges.map((_, i) => {
-            const lane = x - 16 - 3 * i;
+            const lane = x - 16 - pitch * i;
             const from = anchors.get("from" + i);
             const to = anchors.get("to" + i);
-            if (lane < 2) return `M ${x} ${from} h -12 M ${x - 13} ${to} h 12`;
-            return `M ${x} ${from} H ${lane} V ${to} H ${x - 1}`;
+            return { d: `M ${x} ${from} H ${lane} V ${to} H ${x - 1}`, width: pitch / 2 };
           })
         );
       }
@@ -31998,8 +31998,9 @@ ${String(target.number)}`;
                     viewBox: "0 0 8 8",
                     refX: "8",
                     refY: "4",
-                    markerWidth: "6",
-                    markerHeight: "6",
+                    markerUnits: "userSpaceOnUse",
+                    markerWidth: "9",
+                    markerHeight: "9",
                     orient: "auto",
                     children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("path", { d: "M0 0 L8 4 L0 8 Z", fill: "currentColor" })
                   }
@@ -32007,10 +32008,10 @@ ${String(target.number)}`;
                 graph.edges.map((e, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
                   "path",
                   {
-                    d: paths[i],
+                    d: paths[i]?.d,
                     stroke: "currentColor",
                     fill: "none",
-                    strokeWidth: "1.5",
+                    strokeWidth: paths[i]?.width,
                     strokeDasharray: e.kind === "blocks" ? "4 3" : void 0,
                     markerEnd: "url(#" + id + ")"
                   },
