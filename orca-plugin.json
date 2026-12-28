@@ -19,7 +19,7 @@
       {
         "id": "tickets",
         "title": "MattWorkflow Dev",
-        "icon": "flag",
+        "icon": "layers",
         "entry": "dist/panel/panel.html"
       }
     ],
