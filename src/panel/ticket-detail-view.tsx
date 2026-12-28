@@ -107,6 +107,8 @@ export interface DetailTarget {
 
 /** 工单详情视图依赖。 */
 export interface TicketDetailViewProps {
+  readonly onRelationships?: (scroll: number) => void
+  readonly restoreScroll?: number | undefined
   readonly client: PanelClient
   readonly workspaceRoot: string
   /** 要打开的工单：详情按引用与编号加载，技能动作来自可选的快照行。 */
@@ -187,6 +189,21 @@ export function TicketDetailView(props: TicketDetailViewProps): React.ReactEleme
   // 刷新期间一并禁用写控件：半截编辑不能撞上刚换掉的数据。
   const busy = mutation.busy || deletion.deleting || refresh.refreshing
   useEscapeKey(props.onBack)
+  const entry = React.useRef<HTMLButtonElement>(null)
+  const detailContent = () =>
+    entry.current
+      ?.closest('[data-testid="ticket-detail"]')
+      ?.querySelector('[data-testid="detail-content"]')
+  const restored = React.useRef(false)
+  React.useLayoutEffect(() => {
+    if (props.restoreScroll === undefined || restored.current) return
+    entry.current?.focus({ preventScroll: true })
+    const content = detailContent()
+    if (content) {
+      content.scrollTop = props.restoreScroll
+      restored.current = true
+    }
+  }, [props.restoreScroll, detail])
 
   return (
     <div data-testid="ticket-detail" style={DETAIL_ROOT_STYLE}>
@@ -240,6 +257,22 @@ export function TicketDetailView(props: TicketDetailViewProps): React.ReactEleme
           />
         )}
         {detail?.capabilities.delete === true ? <MoreMenu onDelete={deletion.open} /> : null}
+        {props.onRelationships && (
+          <button
+            type="button"
+            ref={entry}
+            data-testid="relationships"
+            style={{
+              ...BUTTON_STYLE,
+              whiteSpace: 'normal',
+              maxWidth: '100%',
+              overflowWrap: 'anywhere',
+            }}
+            onClick={() => props.onRelationships?.(detailContent()?.scrollTop ?? 0)}
+          >
+            {t('relationships.title')}
+          </button>
+        )}
       </DetailHeader>
       {refresh.error === null ? null : (
         <div role="alert" data-testid="detail-refresh-error" style={ERROR_STYLE}>

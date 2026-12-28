@@ -114,6 +114,7 @@ const LOAD_MORE_ROW_STYLE: React.CSSProperties = {
 
 /** 工单列表视图依赖。 */
 export interface TicketsViewProps {
+  readonly suspended?: boolean
   readonly client: PanelClient
   readonly workspaceRoot: string | undefined
   /** 面板的提示词复制端口。 */
@@ -132,7 +133,7 @@ export interface TicketsViewProps {
 }
 
 /** 工单列表视图。 */
-export function TicketsView(props: TicketsViewProps): React.ReactElement {
+export function TicketsView(props: TicketsViewProps): React.ReactElement | null {
   const t = useMessages()
   const clock = props.now ?? Date.now
   const { snapshot, error, refreshError, phase, refresh, refreshFull, appending, loadMore } =
@@ -151,6 +152,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement {
       ? { skills: missingSkills, onOpen: () => props.onOpenEnvCheck() }
       : undefined
   // 关键词是会话内状态：只过滤已加载窗口，不进视图偏好。
+  const [searchOpen, setSearchOpen] = React.useState(false)
   const [keyword, setKeyword] = React.useState('')
 
   const tickets = snapshot?.tickets ?? []
@@ -187,6 +189,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement {
   React.useEffect(() => {
     setCollapsed(new Set())
     setKeyword('')
+    setSearchOpen(false)
   }, [props.workspaceRoot])
 
   // 从概览定位一张被折叠的票时，自动展开它的祖先链；展开状态保留。
@@ -198,6 +201,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement {
     setCollapsed((current) => expandAncestors(tickets, current, focusedTicket.ref))
   }, [focusedTicket, tickets])
 
+  if (props.suspended) return null
   const rows = buildTicketRows(visible, layout, collapsed)
   const toggleCollapse = (ref: string): void => {
     setCollapsed((current) => {
@@ -254,6 +258,8 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement {
           />
           <HierarchyNotice snapshot={snapshot} preference={preference} layout={layout} />
           <TicketRows
+            searchOpen={searchOpen}
+            setSearchOpen={setSearchOpen}
             snapshot={snapshot}
             rows={rows}
             layout={layout}
@@ -331,6 +337,8 @@ function useFocusedTicket(
 }
 
 function TicketRows(props: {
+  readonly searchOpen: boolean
+  readonly setSearchOpen: (value: boolean) => void
   readonly snapshot: WorkspaceSnapshot
   readonly rows: readonly TicketTreeRow[]
   readonly layout: TicketLayout
@@ -360,7 +368,7 @@ function TicketRows(props: {
 }): React.ReactElement {
   const t = useMessages()
   // 搜索模式：列表头控件组整体换成输入壳，行高与列表位置不变。
-  const [searchOpen, setSearchOpen] = React.useState(false)
+  const { searchOpen, setSearchOpen } = props
   const remaining = Math.max(0, props.snapshot.total - props.snapshot.loaded)
   const trimmedKeyword = props.keyword.trim()
   const emptyText =
@@ -390,7 +398,6 @@ function TicketRows(props: {
           <TicketSearch
             keyword={props.keyword}
             onKeyword={props.onKeyword}
-            workspaceRoot={props.workspaceRoot}
             open={searchOpen}
             onOpenChange={setSearchOpen}
           />

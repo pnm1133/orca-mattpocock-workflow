@@ -355,7 +355,7 @@ export function useEscapeKey(onBack: () => void): void {
 
   React.useEffect(() => {
     const listener = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') handler.current()
+      if (event.key === 'Escape' && !event.defaultPrevented) handler.current()
     }
     window.addEventListener('keydown', listener)
     return () => {

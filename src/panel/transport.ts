@@ -48,6 +48,7 @@ import {
   type TicketComment,
   type TicketDeleteResult,
   type TicketDetail,
+  type TicketRelationships,
   type TicketOptions,
   type TicketPatch,
   type TicketUpdateResult,
@@ -60,6 +61,7 @@ export type RequestLike = (name: string, input: unknown) => Promise<unknown>
 
 /** 面板客户端：界面只依赖这些方法。 */
 export interface PanelClient {
+  getRelationships(workspaceRoot: string, ref: string): Promise<RpcResult<TicketRelationships>>
   get(workspaceRoot: string): Promise<RpcResult<WorkspaceSnapshot>>
   /**
    * 刷新快照。默认走增量；`full` 为 true 时忽略本地快照库，全量重拉一次。
@@ -219,6 +221,43 @@ export function createPanelClient(request: RequestLike = defaultRequest): PanelC
         RPC_METHODS.envCheck,
         options?.force === true ? { workspaceRoot, force: true } : { workspaceRoot },
         isEnvCheckResult,
+      ),
+    getRelationships: (workspaceRoot, ref) =>
+      call<TicketRelationships>(
+        request,
+        RPC_METHODS.ticketRelationships,
+        { workspaceRoot, ref },
+        (value): value is RpcResult<TicketRelationships> =>
+          isRpcResult(
+            value,
+            (graph): graph is TicketRelationships =>
+              isObject(graph) &&
+              graph.startRef === ref &&
+              Array.isArray(graph.nodes) &&
+              graph.nodes.every(
+                (node) =>
+                  isObject(node) &&
+                  typeof node.ref === 'string' &&
+                  typeof node.title === 'string' &&
+                  (node.state === 'open' || node.state === 'closed'),
+              ) &&
+              Array.isArray(graph.edges) &&
+              graph.edges.every(
+                (edge) =>
+                  isObject(edge) &&
+                  (edge.kind === 'parent' || edge.kind === 'blocks') &&
+                  typeof edge.from === 'string' &&
+                  typeof edge.to === 'string',
+              ) &&
+              Array.isArray(graph.unresolvedRefs) &&
+              graph.unresolvedRefs.every((r) => typeof r === 'string') &&
+              isObject(graph.coverage) &&
+              (graph.coverage.status === 'complete' || graph.coverage.status === 'partial') &&
+              Array.isArray(graph.coverage.reasons) &&
+              graph.coverage.reasons.every((r) =>
+                ['external', 'unavailable', 'denied', 'truncated', 'rate-limited'].includes(r),
+              ),
+          ),
       ),
     getDetail: (workspaceRoot, ref, number) =>
       call(request, RPC_METHODS.ticketGet, { workspaceRoot, ref, number }, isTicketDetailResult),
@@ -723,7 +762,6 @@ function isLinkOpenResult(value: unknown): value is RpcResult<LinkOpenResult> {
 function isSkillsInstallResult(value: unknown): value is RpcResult<SkillsInstallResult> {
   return isRpcResult(value, isSkillsInstallResultPayload)
 }
-
 function isSkillsInstallResultPayload(value: unknown): value is SkillsInstallResult {
   if (typeof value !== 'object' || value === null) return false
   if (!('targets' in value) || !Array.isArray(value.targets)) return false
