@@ -26,12 +26,12 @@ export interface FlowCommand {
  */
 export const FLOW_COMMANDS = {
   intakeBug: {
-    name: 'mattwf-bug',
+    name: 'mattwf-dev-bug',
     owner: 'plugin',
     summaryKey: 'flow.command.intakeBug.summary',
   },
   intakeFeature: {
-    name: 'mattwf-feature',
+    name: 'mattwf-dev-feature',
     owner: 'plugin',
     summaryKey: 'flow.command.intakeFeature.summary',
   },

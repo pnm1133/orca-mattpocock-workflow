@@ -17,7 +17,7 @@
  * 孤儿票文件或未提交的日志尾巴，读路径按 meta 的票引用解析，看不到半批数据；
  * 下一次写入按 meta 版本清掉未提交尾巴与孤儿文件。
  *
- * 缓存目录在用户主目录下（`~/.orca-mattpocock-workflow/cache`）；
+ * 缓存目录在用户主目录下（`~/.orca-mattpocock-workflow-dev/cache`）；
  * 主目录不可写时退回系统临时目录。插件不写用户的工作区，只写自己这个目录。
  */
 import { createHash } from 'node:crypto'
@@ -61,7 +61,7 @@ export const SNAPSHOT_STORE_MAX_ENTRIES = 20
 export const SNAPSHOT_STORE_CHANGE_LOG_LIMIT = 512
 
 /** 缓存目录名；用户主目录下的一个子目录，只属于这个插件。 */
-const DIRECTORY_NAME = 'orca-mattpocock-workflow'
+const DIRECTORY_NAME = 'orca-mattpocock-workflow-dev'
 
 /** 目录里的文件名。布局是内部私事，调用方只认 {@link SnapshotStore}。 */
 const META_FILE = 'meta.json'

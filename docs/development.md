@@ -34,7 +34,7 @@ The plugin runs code and asks for workspace read/write access, so the first load
 command prints the grant list and a fingerprint:
 
 ```
-local.mattpocock-workflow 0.1.0 needs approval before it can run.
+local.mattpocock-workflow-dev 0.1.0 needs approval before it can run.
 Approving MattWorkflow (…) grants:
 - Runs its own code in a separate Node.js process …
 Fingerprint: ap1-014bde73684c890b2bbec2b2ac55dd75
@@ -51,7 +51,7 @@ Exit codes: `0` success, `1` error, `2` invalid plugin, `3` approval required (o
 fingerprint). The fingerprint is bound to this plugin, version, file set and access combination.
 Later code edits do not ask again; new permissions or changed commands do.
 
-After approval the plugin key is `local.mattpocock-workflow`; the commands below use it.
+After approval the plugin key is `local.mattpocock-workflow-dev`; the commands below use it.
 
 ## Daily loop
 
@@ -77,10 +77,10 @@ Changing a command or shortcut requires a new approval; `reload` prints the new 
 ## Looking at the panel
 
 ```bash
-orca plugin open local.mattpocock-workflow --panel tickets   # open in the right sidebar
-orca plugin shot local.mattpocock-workflow --panel tickets --out shots/tickets.png
-orca plugin dev inspect local.mattpocock-workflow            # panel DevTools (desktop app only)
-orca plugin logs local.mattpocock-workflow                  # recent worker log lines
+orca plugin open local.mattpocock-workflow-dev --panel tickets   # open in the right sidebar
+orca plugin shot local.mattpocock-workflow-dev --panel tickets --out shots/tickets.png
+orca plugin dev inspect local.mattpocock-workflow-dev            # panel DevTools (desktop app only)
+orca plugin logs local.mattpocock-workflow-dev                  # recent worker log lines
 orca plugin list --json                                      # status of every plugin; dev folders have isDev
 ```
 
@@ -164,7 +164,7 @@ orca plugin install .orca/plugin-package
 ```
 
 The first install prints the grant list and a fingerprint; rerun the `--approve` command it gives.
-Once installed, the key is `local.mattpocock-workflow`, its source is the `.orca/plugin-package`
+Once installed, the key is `local.mattpocock-workflow-dev`, its source is the `.orca/plugin-package`
 folder, and `orca plugin list` no longer marks it `isDev`.
 
 Do not run `orca plugin install .` directly: a folder install copies the whole directory,
@@ -176,7 +176,7 @@ Daily updates:
 
 ```bash
 pnpm build && pnpm run pack:plugin
-orca plugin update local.mattpocock-workflow
+orca plugin update local.mattpocock-workflow-dev
 ```
 
 A folder-install update copies the directory again; new permissions, commands, panels or a version

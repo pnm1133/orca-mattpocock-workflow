@@ -3,7 +3,7 @@
  *
  * `orca plugin install <dir>` 会复制目录里的全部内容，只跳过根目录的 `.git`；
  * 仓库根不能直接装：`node_modules` 里 pnpm 的符号链接会被拒绝。
- * 这里只放运行时需要的东西，装完就是正式插件（key `local.mattpocock-workflow`）。
+ * 这里只放运行时需要的东西，装完就是正式插件（key `local.mattpocock-workflow-dev`）。
  */
 import { cp, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { join, relative, resolve } from 'node:path'

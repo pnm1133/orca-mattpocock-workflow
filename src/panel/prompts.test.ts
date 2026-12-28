@@ -35,19 +35,19 @@ describe('面板提示词', () => {
 
   it('入池提示词在 Claude Code 下是命令加槽位', () => {
     const prompt = newFeaturePrompt(t, 'claude')
-    expect(prompt.split('\n')[0]).toBe('/mattwf-feature')
+    expect(prompt.split('\n')[0]).toBe('/mattwf-dev-feature')
     expect(prompt.split('\n')[1]).toBe('')
   })
 
   it('omp 只展开命令名后紧跟空格的那一条命令', () => {
     const prompt = newBugPrompt(t, 'omp')
     // 名字到第一个空格为止：命令名后必须紧跟一个空格，槽位在它之后。
-    expect(prompt.startsWith('/skill:mattwf-bug ')).toBe(true)
-    expect(prompt.split(' ')[0]).toBe('/skill:mattwf-bug')
+    expect(prompt.startsWith('/skill:mattwf-dev-bug ')).toBe(true)
+    expect(prompt.split(' ')[0]).toBe('/skill:mattwf-dev-bug')
   })
 
   it('Codex 的入池提示词用 $ 提及', () => {
-    expect(newBugPrompt(t, 'codex').split('\n')[0]).toBe('$mattwf-bug')
+    expect(newBugPrompt(t, 'codex').split('\n')[0]).toBe('$mattwf-dev-bug')
   })
 
   it.each([

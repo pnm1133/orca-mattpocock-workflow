@@ -22,7 +22,7 @@ Adapters for external systems, one subdirectory per backend:
   lets the environment check confirm that the ticket directory and files can be parsed.
 - `fs/`: filesystem capabilities for the environment check (resolving the user's home directory,
   testing whether a file exists) and the local snapshot store
-  (`~/.orca-mattpocock-workflow/cache`, falling back to the system temporary directory when the home
+  (`~/.orca-mattpocock-workflow-dev/cache`, falling back to the system temporary directory when the home
   directory is not writable). The store keeps one directory per cache key with meta, one file per
   ticket and a change log; commit order and fallback semantics are in
   `docs/adr/0001-directory-snapshot-library.md`.

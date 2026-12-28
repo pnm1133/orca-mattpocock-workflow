@@ -1,14 +1,14 @@
 ---
-name: mattwf-feature
-description: Write feature requests as raw tickets; intake only.
+name: mattwf-dev-bug
+description: Write bug reports as raw tickets; intake only.
 disable-model-invocation: true
 ---
 
 ## Goal
 
-File the problem, desired outcome and any known context. Leave classification, interviews and specifications for later.
+File the reported symptom and any known expectations, reproduction steps and context. Leave reproduction and diagnosis to triage.
 Use the repository's tracker, terminology and ticket language. Summarize the report in the title. Omit empty fields, placeholders, source paths and line numbers.
-Apply only these intake labels: needs-triage.
+Apply only these intake labels: bug, needs-triage.
 
 ## Boundaries
 

@@ -30,7 +30,7 @@ orca plugin dev load .          # 加载成开发插件
 插件会跑代码、也要工作区读写权限，所以第一次加载会被拦下，命令打印授权清单与指纹：
 
 ```
-local.mattpocock-workflow 0.1.0 needs approval before it can run.
+local.mattpocock-workflow-dev 0.1.0 needs approval before it can run.
 Approving MattWorkflow (…) grants:
 - Runs its own code in a separate Node.js process …
 Fingerprint: ap1-014bde73684c890b2bbec2b2ac55dd75
@@ -46,7 +46,7 @@ orca plugin dev load . --approve ap1-014bde73684c890b2bbec2b2ac55dd75
 退出码含义：`0` 成功，`1` 出错，`2` 插件无效，`3` 需要审批（或指纹过期）。
 指纹绑在这个插件、版本、文件与权限组合上：之后改代码不再问，新增权限或改命令才要重新批。
 
-审批后的插件 key 是 `local.mattpocock-workflow`，后面几条命令按它指代。
+审批后的插件 key 是 `local.mattpocock-workflow-dev`，后面几条命令按它指代。
 
 ## 日常循环
 
@@ -71,10 +71,10 @@ orca plugin dev reload .      # 再重载（漏掉的文件改动也用它补）
 ## 看面板
 
 ```bash
-orca plugin open local.mattpocock-workflow --panel tickets   # 在右侧栏打开
-orca plugin shot local.mattpocock-workflow --panel tickets --out shots/tickets.png
-orca plugin dev inspect local.mattpocock-workflow            # 面板 DevTools（仅桌面端）
-orca plugin logs local.mattpocock-workflow                  # worker 最近打印的日志
+orca plugin open local.mattpocock-workflow-dev --panel tickets   # 在右侧栏打开
+orca plugin shot local.mattpocock-workflow-dev --panel tickets --out shots/tickets.png
+orca plugin dev inspect local.mattpocock-workflow-dev            # 面板 DevTools（仅桌面端）
+orca plugin logs local.mattpocock-workflow-dev                  # worker 最近打印的日志
 orca plugin list --json                                      # 所有插件的状态，dev 目录标 isDev
 ```
 
@@ -148,7 +148,7 @@ orca plugin install .orca/plugin-package
 ```
 
 第一次装会打印授权清单与指纹，照抄它给的 `--approve` 命令重跑一次。装好后的 key 是
-`local.mattpocock-workflow`，来源是 `.orca/plugin-package` 这个文件夹，`orca plugin list`
+`local.mattpocock-workflow-dev`，来源是 `.orca/plugin-package` 这个文件夹，`orca plugin list`
 里不再标 `isDev`。
 
 不要直接 `orca plugin install .`：文件夹安装会复制整个目录，只跳过根目录的 `.git`，
@@ -160,7 +160,7 @@ orca plugin install .orca/plugin-package
 
 ```bash
 pnpm build && pnpm run pack:plugin
-orca plugin update local.mattpocock-workflow
+orca plugin update local.mattpocock-workflow-dev
 ```
 
 文件夹安装的 update 会重新复制这个目录；新增权限、命令、面板或换了版本时可能要求重新审批，

@@ -86,7 +86,7 @@ function memoryStore(initial: readonly SnapshotStoreEntry[] = []): SnapshotStore
     removeTicket: (key, ref) => removeFrom(entries, key, ref),
     revision: (key) => Promise.resolve(entries.get(key)?.storeRevision),
     changesSince: () => Promise.resolve(undefined),
-    location: () => '~/.orca-mattpocock-workflow/cache',
+    location: () => '~/.orca-mattpocock-workflow-dev/cache',
   }
 }
 

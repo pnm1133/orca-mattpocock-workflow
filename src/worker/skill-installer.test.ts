@@ -23,8 +23,8 @@ describe('入池技能安装', () => {
 
     expect(result.failed).toEqual([])
     expect(result.installed.map((entry) => entry.skill).sort()).toEqual([
-      'mattwf-bug',
-      'mattwf-feature',
+      'mattwf-dev-bug',
+      'mattwf-dev-feature',
     ])
     for (const skill of createWorkflowSkills()) {
       const copied = await readFile(join(target, skill.name, 'SKILL.md'), 'utf8')

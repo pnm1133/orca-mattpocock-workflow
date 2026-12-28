@@ -1,7 +1,7 @@
 {
   "manifestVersion": 2,
-  "id": "mattpocock-workflow",
-  "name": "MattWorkflow",
+  "id": "mattpocock-workflow-dev",
+  "name": "MattWorkflow Dev",
   "version": "0.9.4",
   "description": "Matt Pocock workflow panel: ticket triage, backlog overview, environment checks, one-click prompt copy, and Orca worktree creation.",
   "license": "MIT",
@@ -18,20 +18,20 @@
     "panels": [
       {
         "id": "tickets",
-        "title": "MattWorkflow",
+        "title": "MattWorkflow Dev",
         "icon": "flag",
         "entry": "dist/panel/panel.html"
       }
     ],
     "commands": [
       {
-        "id": "mattwf.refresh",
-        "title": "MattWorkflow: Refresh tickets",
+        "id": "mattwf-dev.refresh",
+        "title": "MattWorkflow Dev: Refresh tickets",
         "when": "workspace"
       },
       {
-        "id": "mattwf.open-workspace",
-        "title": "MattWorkflow: Open current workspace in Orca",
+        "id": "mattwf-dev.open-workspace",
+        "title": "MattWorkflow Dev: Open current workspace in Orca",
         "when": "workspace"
       }
     ],

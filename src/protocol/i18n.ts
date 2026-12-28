@@ -558,7 +558,7 @@ const ZH_CN = {
   'help.intro':
     '入池只建票、不处理；处理从票出发，每一步都在命令之间停下，等你发下一条命令。',
   'help.tabsAria': '场景',
-  'help.legend.plugin': 'mattwf- 插件命令',
+  'help.legend.plugin': 'mattwf-dev- 插件命令',
   'help.legend.matt': 'matt 技能',
   'help.legend.stop': 'agent 停下，等你发下一条命令',
 
@@ -1158,7 +1158,7 @@ const EN = {
   'help.intro':
     'Intake only files tickets. Work starts from a ticket and stops between commands, waiting for your next command.',
   'help.tabsAria': 'Scenarios',
-  'help.legend.plugin': 'mattwf- plugin commands',
+  'help.legend.plugin': 'mattwf-dev- plugin commands',
   'help.legend.matt': 'matt skills',
   'help.legend.stop': 'The agent stops and waits for your next command',
 

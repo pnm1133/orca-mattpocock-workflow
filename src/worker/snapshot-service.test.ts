@@ -207,7 +207,7 @@ function memoryStore(): SnapshotStore & { readonly entries: Map<string, Snapshot
         removed: [...final].flatMap(([ref, state]) => (state === 'removed' ? [ref] : [])),
       })
     },
-    location: () => '~/.orca-mattpocock-workflow/cache',
+    location: () => '~/.orca-mattpocock-workflow-dev/cache',
   }
 
   /** patch / remove 复用同一套提交口径：版本 +1，变化行写进日志。 */

@@ -431,7 +431,7 @@ function readStringArray(value) {
 var SNAPSHOT_STORE_TTL_MS = 30 * 24 * 60 * 60 * 1e3;
 var SNAPSHOT_STORE_MAX_ENTRIES = 20;
 var SNAPSHOT_STORE_CHANGE_LOG_LIMIT = 512;
-var DIRECTORY_NAME = "orca-mattpocock-workflow";
+var DIRECTORY_NAME = "orca-mattpocock-workflow-dev";
 var META_FILE = "meta.json";
 var TICKETS_DIRECTORY = "tickets";
 var CHANGE_LOG_FILE = "changes.jsonl";
@@ -5372,12 +5372,12 @@ var OutputCollector = class {
 // src/protocol/flow.ts
 var FLOW_COMMANDS = {
   intakeBug: {
-    name: "mattwf-bug",
+    name: "mattwf-dev-bug",
     owner: "plugin",
     summaryKey: "flow.command.intakeBug.summary"
   },
   intakeFeature: {
-    name: "mattwf-feature",
+    name: "mattwf-dev-feature",
     owner: "plugin",
     summaryKey: "flow.command.intakeFeature.summary"
   },
@@ -8951,8 +8951,8 @@ function readCandidate(value) {
 }
 
 // src/worker/main.ts
-var REFRESH_COMMAND_ID = "mattwf.refresh";
-var OPEN_WORKSPACE_COMMAND_ID = "mattwf.open-workspace";
+var REFRESH_COMMAND_ID = "mattwf-dev.refresh";
+var OPEN_WORKSPACE_COMMAND_ID = "mattwf-dev.open-workspace";
 function activate(orca) {
   const log = createLog(orca);
   const run = createCommandRunner();

@@ -42,9 +42,9 @@ import { createTimer } from './timer.ts'
 import { createWorkspaceResolver, type WorkspaceResolver } from './workspace-resolver.ts'
 
 /** 插件自己注册的命令：刷新当前工作区的工单。 */
-const REFRESH_COMMAND_ID = 'mattwf.refresh'
+const REFRESH_COMMAND_ID = 'mattwf-dev.refresh'
 /** 把当前工作区切到 Orca 前台。 */
-const OPEN_WORKSPACE_COMMAND_ID = 'mattwf.open-workspace'
+const OPEN_WORKSPACE_COMMAND_ID = 'mattwf-dev.open-workspace'
 
 /**
  * 激活插件。

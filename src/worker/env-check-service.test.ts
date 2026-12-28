@@ -75,7 +75,7 @@ function harness(options: { failingAuth?: boolean; throwingHome?: boolean } = {}
     },
     localIssues: async () => ({ status: 'no-scratch' }),
     skills: {
-      names: async () => ['mattwf-bug'],
+      names: async () => ['mattwf-dev-bug'],
       locate: async (_root, name) => `/skills/${name}`,
     },
     run,
@@ -206,7 +206,7 @@ describe('环境检查缓存', () => {
       files: { homeDirectory: () => '/home/me', isFile: async () => true },
       localIssues: async () => ({ status: 'no-scratch' }),
       skills: {
-        names: async () => ['mattwf-bug'],
+        names: async () => ['mattwf-dev-bug'],
         locate: async (_root, name) => `/skills/${name}`,
       },
       run,

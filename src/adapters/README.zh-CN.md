@@ -13,7 +13,7 @@
   `Part of #编号`，在已有列表响应里解析、不新增请求，父子能力为约定；
 - `markdown/`：读取工作区里 `.scratch/<feature>/issues/*.md` 的本地工单；`env.ts` 供环境检查确认工单目录与文件可解析；
 - `fs/`：环境检查用的文件系统能力（解析用户主目录、判断文件是否存在）与本地快照库
-  （`~/.orca-mattpocock-workflow/cache`，主目录不可写时退回系统临时目录）；快照库按缓存键一个目录，
+  （`~/.orca-mattpocock-workflow-dev/cache`，主目录不可写时退回系统临时目录）；快照库按缓存键一个目录，
   内含 meta、每票文件与变化日志，提交顺序与回退语义见 `docs/adr/0001-directory-snapshot-library.md`；
 - `github/`、`gitlab/`、`gitea/` 里的 `env.ts`：环境检查的命令行探测（CLI 是否安装、是否登录、仓库是否可达）；
   Gitea 的登录列表与仓库访问复用工单后端的调用方式与解析函数。

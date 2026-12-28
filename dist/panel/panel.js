@@ -24457,7 +24457,7 @@
     "help.title": "\u6D41\u7A0B\u5E2E\u52A9",
     "help.intro": "\u5165\u6C60\u53EA\u5EFA\u7968\u3001\u4E0D\u5904\u7406\uFF1B\u5904\u7406\u4ECE\u7968\u51FA\u53D1\uFF0C\u6BCF\u4E00\u6B65\u90FD\u5728\u547D\u4EE4\u4E4B\u95F4\u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4\u3002",
     "help.tabsAria": "\u573A\u666F",
-    "help.legend.plugin": "mattwf- \u63D2\u4EF6\u547D\u4EE4",
+    "help.legend.plugin": "mattwf-dev- \u63D2\u4EF6\u547D\u4EE4",
     "help.legend.matt": "matt \u6280\u80FD",
     "help.legend.stop": "agent \u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4",
     // ── 手动技能 ──────────────────────────────────────────────────────────
@@ -24995,7 +24995,7 @@
     "help.title": "Workflow help",
     "help.intro": "Intake only files tickets. Work starts from a ticket and stops between commands, waiting for your next command.",
     "help.tabsAria": "Scenarios",
-    "help.legend.plugin": "mattwf- plugin commands",
+    "help.legend.plugin": "mattwf-dev- plugin commands",
     "help.legend.matt": "matt skills",
     "help.legend.stop": "The agent stops and waits for your next command",
     // ── Manual skills ──────────────────────────────────────────────────────
@@ -27739,12 +27739,12 @@ ${MARKDOWN_SHEET}
   // src/protocol/flow.ts
   var FLOW_COMMANDS = {
     intakeBug: {
-      name: "mattwf-bug",
+      name: "mattwf-dev-bug",
       owner: "plugin",
       summaryKey: "flow.command.intakeBug.summary"
     },
     intakeFeature: {
-      name: "mattwf-feature",
+      name: "mattwf-dev-feature",
       owner: "plugin",
       summaryKey: "flow.command.intakeFeature.summary"
     },

@@ -15,7 +15,7 @@ const COPY: PromptCopy = {
 }
 
 const CACHE_INFO: SnapshotCacheInfo = {
-  location: '~/.orca-mattpocock-workflow/cache',
+  location: '~/.orca-mattpocock-workflow-dev/cache',
   entries: 1,
   lastWrittenAt: null,
   cleared: 0,

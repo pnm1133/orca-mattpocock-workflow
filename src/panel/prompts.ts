@@ -2,7 +2,7 @@
  * 面板预设提示词。面板只把它们复制到剪贴板，由用户粘到会话里。
  *
  * 「+ 新建需求」「+ bug」复制插件自带的入池命令加槽位：第一行是
- * `/mattwf-feature` 或 `/mattwf-bug`，会话按用户消息里空白边界的
+ * `/mattwf-dev-feature` 或 `/mattwf-dev-bug`，会话按用户消息里空白边界的
  * `/技能名` 词元把命令正文接进这一轮。提示词不写阶段说明、边界和跟踪器行，
  * 这些都在命令正文里维护；槽位只是引导，用户删掉直接写一段话也可以。
  *
@@ -77,7 +77,7 @@ export function manualSkillPrompt(
  * @param t - 当前语言的翻译函数。
  * @param style - 当前客户端认的技能命令写法。
  * @param harness - the workspace uses agent-harness: start its grill instead of filing a ticket.
- * @returns 以 mattwf-feature 手势开头、后面是槽位的提示词。
+ * @returns 以 mattwf-dev-feature 手势开头、后面是槽位的提示词。
  */
 export function newFeaturePrompt(
   t: Translate,
@@ -93,7 +93,7 @@ export function newFeaturePrompt(
  * 「+ bug」填入的开场提示词：进入缺陷入池。
  * @param t - 当前语言的翻译函数。
  * @param style - 当前客户端认的技能命令写法。
- * @returns 以 mattwf-bug 手势开头、后面是槽位的提示词。
+ * @returns 以 mattwf-dev-bug 手势开头、后面是槽位的提示词。
  */
 export function newBugPrompt(t: Translate, style: SkillCommandStyle): string {
   const { command, slots } = INTAKE_COMMANDS.bug
