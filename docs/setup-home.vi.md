@@ -1,6 +1,6 @@
-# Cài plugin MattWorkflow bản fork ở máy ở nhà
+# Cài plugin MattWorkflow Dev ở máy ở nhà
 
-Làm xong, Orca ở nhà sẽ chạy plugin từ code trong bản fork `pnm1133/orca-mattpocock-workflow`. Các lệnh dưới đây dành cho macOS.
+Làm xong, Orca ở nhà sẽ chạy plugin từ code trong repo `pnm1133/orca-mattpocock-workflow`. Các lệnh dưới đây dành cho macOS.
 
 ## 1. Kiểm tra công cụ
 
@@ -32,14 +32,14 @@ gh auth login
 gh auth status   # account đang active phải là pnm1133
 ```
 
-## 3. Clone bản fork
+## 3. Clone repo
 
 ```bash
 mkdir -p ~/Documents/GitHub
 cd ~/Documents/GitHub
 gh repo clone pnm1133/orca-mattpocock-workflow
 cd orca-mattpocock-workflow
-git remote -v    # phải thấy origin (bản fork) và upstream (repo gốc)
+git remote -v    # chỉ có origin, trỏ về pnm1133/orca-mattpocock-workflow
 ```
 
 ## 4. Build
@@ -52,19 +52,7 @@ git status -sb   # không được có file nào bị sửa
 
 `pnpm install` làm đổi vài file trong `dist/`. `pnpm build:release` trả chúng về như cũ.
 
-## 5. Tắt bản gốc (nếu máy đó đã cài)
-
-```bash
-orca plugin list
-```
-
-Nếu danh sách có `cnzgray.mattpocock-workflow`, tắt nó để không bị 2 panel trùng tên:
-
-```bash
-orca plugin disable cnzgray.mattpocock-workflow
-```
-
-## 6. Load bản fork vào Orca
+## 5. Load plugin vào Orca
 
 ```bash
 orca plugin dev load .
@@ -78,17 +66,17 @@ Lần đầu, Orca chặn lại và in ra danh sách quyền. Plugin này đư�
 orca plugin dev load . --approve <mã Orca in ra>
 ```
 
-## 7. Kiểm tra
+## 6. Kiểm tra
 
 ```bash
 orca plugin list
-orca plugin open local.mattpocock-workflow --panel tickets
+orca plugin open local.mattpocock-workflow-dev --panel tickets
 ```
 
 Cài đúng thì:
 
-- `local.mattpocock-workflow` có chữ `dev` và không bị `disabled`.
-- Panel MattWorkflow hiện ở sidebar bên phải.
+- `local.mattpocock-workflow-dev` có chữ `dev` và không bị `disabled`.
+- Panel MattWorkflow Dev hiện ở sidebar bên phải.
 
 Sau đó mở tab **Environment** trong panel. Mục nào báo lỗi thì làm theo cách sửa ghi ngay ở mục đó.
 
@@ -111,14 +99,6 @@ git pull
 
 Orca tự reload sau khi pull. Nếu `package.json` có đổi, chạy thêm `pnpm install` và `pnpm build:release`.
 
-Lấy cập nhật từ repo gốc:
-
-```bash
-git fetch upstream
-git merge upstream/main
-git push
-```
-
 Cài đặt trên panel như ngôn ngữ hay bộ lọc nằm riêng ở từng máy, không sync theo.
 
 ## Lỗi hay gặp
@@ -127,14 +107,11 @@ Cài đặt trên panel như ngôn ngữ hay bộ lọc nằm riêng ở từng 
 | --- | --- |
 | Sửa code mà panel không đổi | Chạy `pnpm build`, sau đó `orca plugin dev reload .` |
 | Orca đòi approve lại | Bản mới xin thêm quyền hoặc thêm command. Đọc rồi chạy lệnh `--approve` mà Orca in ra |
-| Không thấy panel dù đã load | Chạy `orca plugin system on`, rồi xem `orca plugin logs local.mattpocock-workflow` |
+| Không thấy panel dù đã load | Chạy `orca plugin system on`, rồi xem `orca plugin logs local.mattpocock-workflow-dev` |
 | Panel không đọc được ticket | Chạy `gh auth status`, rồi xem tab **Environment** |
 
-## Quay về bản gốc
+## Gỡ plugin
 
 ```bash
 orca plugin dev unload .
-orca plugin enable cnzgray.mattpocock-workflow
 ```
-
-Nếu lệnh `enable` đòi approve, chạy lại lệnh có `--approve` mà Orca in ra.

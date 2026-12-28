@@ -218,7 +218,7 @@ orca plugin install pnm1133/orca-mattpocock-workflow@v0.10.0
 
 首次安装会要求批准一次，批准页列出能力与贡献点；新增能力、命令、面板、事件订阅或抬高执行档位
 会触发重新批准。收录状态见
-`https://www.onorca.dev/plugins/cnzgray/orca-mattpocock-workflow`。
+`https://www.onorca.dev/plugins/pnm1133/orca-mattpocock-workflow`。
 
 ## 语言
 

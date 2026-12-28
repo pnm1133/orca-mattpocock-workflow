@@ -261,7 +261,7 @@ orca plugin install pnm1133/orca-mattpocock-workflow@v0.10.0
 The first install requires one approval; the approval page lists capabilities and contributions.
 Adding capabilities, commands, panels or event subscriptions, or raising the execution tier, triggers
 a new approval. Listing status:
-`https://www.onorca.dev/plugins/cnzgray/orca-mattpocock-workflow`.
+`https://www.onorca.dev/plugins/pnm1133/orca-mattpocock-workflow`.
 
 ## Languages
 

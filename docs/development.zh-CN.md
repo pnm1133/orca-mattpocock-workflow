@@ -241,17 +241,17 @@ git branch -d bugfix/12-gitlab
 6. 仓库公开后加 topic：
 
    ```bash
-   gh repo edit cnzgray/orca-mattpocock-workflow --add-topic orca-plugin
+   gh repo edit pnm1133/orca-mattpocock-workflow --add-topic orca-plugin
    ```
 
-7. 查收录状态：`https://www.onorca.dev/plugins/cnzgray/orca-mattpocock-workflow`。
+7. 查收录状态：`https://www.onorca.dev/plugins/pnm1133/orca-mattpocock-workflow`。
    通常一小时内收录；状态页会写没收录的具体原因。社区目录由机器检查自动生成；
    官方目录需要 Orca 团队人工审核，本仓库不投。
 
 使用者按固定版本安装：
 
 ```bash
-orca plugin install cnzgray/orca-mattpocock-workflow@vX.Y.Z
+orca plugin install pnm1133/orca-mattpocock-workflow@vX.Y.Z
 ```
 
 ### 发布树规则
@@ -293,7 +293,7 @@ orca plugin install cnzgray/orca-mattpocock-workflow@vX.Y.Z
 修复 / 变更：
 - …
 
-安装：orca plugin install cnzgray/orca-mattpocock-workflow@vX.Y.Z
+安装：orca plugin install pnm1133/orca-mattpocock-workflow@vX.Y.Z
 ```
 
 ### 更新与批准

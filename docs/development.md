@@ -266,11 +266,11 @@ installs a source tree with no artifacts.
 6. Add the topic after the repository is public:
 
    ```bash
-   gh repo edit cnzgray/orca-mattpocock-workflow --add-topic orca-plugin
+   gh repo edit pnm1133/orca-mattpocock-workflow --add-topic orca-plugin
    ```
 
 7. Check the listing status at
-   `https://www.onorca.dev/plugins/cnzgray/orca-mattpocock-workflow`. Listings usually appear within
+   `https://www.onorca.dev/plugins/pnm1133/orca-mattpocock-workflow`. Listings usually appear within
    an hour; the status page states the exact reason when a plugin is not listed. The community
    catalog is generated automatically by machine checks; the official catalog needs manual review by
    the Orca team and this repository does not submit to it.
@@ -278,7 +278,7 @@ installs a source tree with no artifacts.
 Users install a pinned version:
 
 ```bash
-orca plugin install cnzgray/orca-mattpocock-workflow@vX.Y.Z
+orca plugin install pnm1133/orca-mattpocock-workflow@vX.Y.Z
 ```
 
 ### Publish-tree rules
@@ -324,7 +324,7 @@ New event subscriptions: …
 Fixes / changes:
 - …
 
-Install: orca plugin install cnzgray/orca-mattpocock-workflow@vX.Y.Z
+Install: orca plugin install pnm1133/orca-mattpocock-workflow@vX.Y.Z
 ```
 
 ### Updates and approval

@@ -4,7 +4,7 @@
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues on `pnm1133/orca-mattpocock-workflow` (a fork; never file in the `upstream` repository); every operation goes through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues on `pnm1133/orca-mattpocock-workflow`; every operation goes through the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
