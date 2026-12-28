@@ -182,12 +182,14 @@ it('preserves the session search and invoking list row', async () => {
   expect(mustFind('ticket-list').scrollTop).toBe(73)
 })
 
-it('separates twenty parallel branches in a narrow diagram', async () => {
-  const children = Array.from({ length: 20 }, (_, i) => makeTicket({ ref: '#' + (i + 2) }))
+it.each([20, 25, 44])('connects %i parallel branches in an 80px gutter', async (count) => {
+  const children = Array.from({ length: count }, (_, i) => makeTicket({ ref: '#' + (i + 2) }))
   const bounds = vi
     .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
     .mockImplementation(function (this: HTMLElement) {
-      return new DOMRect(this.dataset.ref ? 80 : 0, 0, 200, 20)
+      const port = this.dataset.port
+      const y = port ? Number(port.replace(/\D/g, '')) * 24 + (port.startsWith('to') ? 1200 : 0) : 0
+      return new DOMRect(this.dataset.ref ? 80 : 0, y, 200, 20)
     })
   try {
     await enter({
@@ -199,13 +201,22 @@ it('separates twenty parallel branches in a narrow diagram', async () => {
         }),
     })
     const paths = mustFind('diagram').querySelectorAll('path[marker-end]')
-    const lanes = Array.from(paths, (p) => Number(p.getAttribute('d')?.split(' ')[4])).sort(
-      (a, b) => a - b,
-    )
-    expect(lanes).toHaveLength(20)
-    expect(lanes[0]).toBeGreaterThan(0)
-    for (let i = 1; i < lanes.length; i++)
-      expect(lanes[i]! - lanes[i - 1]!).toBeGreaterThanOrEqual(3)
+    expect(paths).toHaveLength(count)
+    const lanes = Array.from(paths, (path, i) => {
+      const d = path.getAttribute('d')!
+      const lane = Number(d.split(' ')[4])
+      expect(d).toBe(`M 80 ${10 + i * 24} H ${lane} V ${1210 + i * 24} H 79`)
+      const width = Number(path.getAttribute('stroke-width'))
+      expect(width).toBeGreaterThanOrEqual(0.7)
+      expect(lane - width / 2).toBeGreaterThan(0)
+      expect(lane).toBeLessThanOrEqual(64)
+      return { lane, width }
+    }).sort((a, b) => a.lane - b.lane)
+    for (let i = 1; i < lanes.length; i++) {
+      const gap = lanes[i]!.lane - lanes[i - 1]!.lane
+      if (count === 20) expect(gap).toBeGreaterThanOrEqual(3)
+      expect(gap - (lanes[i]!.width + lanes[i - 1]!.width) / 2).toBeGreaterThan(0.7)
+    }
   } finally {
     bounds.mockRestore()
   }
