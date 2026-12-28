@@ -208,7 +208,9 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement {
     })
   }
   const newFeature = (): void => {
-    void actions.copyPrompt((style, harness) => newFeaturePrompt(t, style, harness))
+    void actions.copyPrompt((style, harness, plugins) =>
+      newFeaturePrompt(t, style, harness, plugins),
+    )
   }
   const newBug = (): void => {
     void actions.copyPrompt((style) => newBugPrompt(t, style))

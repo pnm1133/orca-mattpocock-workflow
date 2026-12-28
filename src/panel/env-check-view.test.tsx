@@ -68,3 +68,32 @@ describe('环境检查视图的检查时刻', () => {
     expect(checkedAt?.textContent?.length).toBeGreaterThan(0)
   })
 })
+
+describe('入池技能的安装入口', () => {
+  const show = async (status: 'present' | 'missing'): Promise<void> => {
+    const report: EnvCheckReport = {
+      checkedAt: Date.now(),
+      backend: 'github',
+      repository: 'acme/repo',
+      items: [],
+      capabilities: [{ id: 'skill.mattwf-dev-bug', category: 'host-service', status }],
+    }
+    const client = {
+      envCheck: async () => ok(report),
+      cache: async () => ok(CACHE_INFO),
+    } as unknown as PanelClient
+    await render(
+      <EnvCheckView client={client} workspaceRoot="/ws" copy={COPY} clientCapabilities={() => []} />,
+    )
+  }
+
+  it('缺入池技能时在能力诊断里给出安装按钮', async () => {
+    await show('missing')
+    expect(find('env-install-pool-skills')).not.toBeNull()
+  })
+
+  it('都装好时不显示', async () => {
+    await show('present')
+    expect(find('env-install-pool-skills')).toBeNull()
+  })
+})

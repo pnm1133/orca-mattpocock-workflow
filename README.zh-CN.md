@@ -28,7 +28,7 @@ Orca 插件：在右侧栏运行 [mattpocock/skills](https://github.com/mattpoco
   不用退回列表再点进来。被阻塞时头部的「阻塞 N」可展开成阻塞项：每条显示引用、标题与状态，
   点一条直接打开那张票，返回时先回到被阻塞的票，再返回才回列表；后端给不出依赖边时保持只读计数。
 - **环境检查**：逐项检查主目录、后端选择、Orca 命令行、CLI 安装与登录、仓库可达、工作区初始化、
-  本地工单目录、面板用到的技能是否安装；失败项给对应原因的可执行修复方式。
+  本地工单目录、Claude Code 或 Codex 是否装了 `mattpocock-skills` 插件（逐个装好的技能也算）；失败项给对应原因的可执行修复方式。
 - **流程帮助**：入池与 triage 状态机、需求链、缺陷链、访谈还是画图，以及实现之后的评审与 PR 流程图。
 
 ## 能力边界与取舍
@@ -249,6 +249,9 @@ orca plugin install cnzgray/orca-mattpocock-workflow@v0.9.4
    同时跑着两种写法算歧义。探测要 `agent:read` 能力，插件更新后要重新批准一次。
 3. 上次探测到的写法（存在插件私有存储里）：一个 agent 都没开时用它。
 4. 默认 Claude Code 写法：与上游 matt 技能一致，存量用户看到的输出不变。
+
+Codex 不认插件技能的裸名：`mattpocock-skills` 或 `agent-harness` 装成 Codex 插件时，手势自动带上
+插件名，例如 `$mattpocock-skills:implement #40`。Claude Code 两种都认，保持裸名。
 
 探测发生在复制那一刻：刚开起另一个客户端，手势就跟着换，不用重开面板。
 

@@ -3,7 +3,8 @@ English | [简体中文](README.zh-CN.md)
 # skills
 
 The two intake skills that ship with the plugin. Orca plugins cannot register runtime skills, so the
-bodies live here as files. After the user explicitly triggers "Install intake skills" in the panel,
+bodies live here as files. After the user explicitly triggers "Install intake skills" in the
+environment check's capability list,
 they are copied into the skill directories agents scan:
 
 - `~/.claude/skills`

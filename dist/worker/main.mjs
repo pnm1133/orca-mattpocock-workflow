@@ -2175,6 +2175,39 @@ function createLocalIssuesProbe(deps) {
   };
 }
 
+// src/protocol/env-check.ts
+var MATT_PLUGIN = "mattpocock-skills";
+var PANEL_SKILLS = {
+  setup: "setup-matt-pocock-skills",
+  grillWithDocs: "grill-with-docs",
+  toSpec: "to-spec",
+  toTickets: "to-tickets",
+  triage: "triage",
+  diagnosingBugs: "diagnosing-bugs",
+  wayfinder: "wayfinder",
+  implement: "implement",
+  codeReview: "code-review",
+  pr: "pr",
+  research: "research",
+  codebaseDesign: "codebase-design",
+  prototype: "prototype"
+};
+var REQUIRED_SKILLS = [
+  PANEL_SKILLS.setup,
+  PANEL_SKILLS.grillWithDocs,
+  PANEL_SKILLS.toSpec,
+  PANEL_SKILLS.toTickets,
+  PANEL_SKILLS.triage,
+  PANEL_SKILLS.diagnosingBugs,
+  PANEL_SKILLS.implement,
+  PANEL_SKILLS.codeReview
+];
+var SKILL_ACTION_SKILLS = {
+  implement: PANEL_SKILLS.implement,
+  diagnose: PANEL_SKILLS.diagnosingBugs,
+  triage: PANEL_SKILLS.triage
+};
+
 // src/protocol/labels.ts
 var TRACKER_LABELS = {
   /** 规格完整、可以直接交给 agent 的票。 */
@@ -2224,6 +2257,15 @@ var TICKET_ACTIONS = {
   delete: "delete",
   worktree: "worktree"
 };
+
+// src/protocol/skill-command.ts
+var SKILL_COMMAND_STYLES = ["claude", "omp", "codex"];
+var DEFAULT_SKILL_COMMAND_STYLE = "claude";
+var SKILL_COMMAND_SETTING_KEY = "skillCommand";
+var SKILL_COMMAND_SETTING_VALUES = ["auto", ...SKILL_COMMAND_STYLES];
+var HARNESS_PLUGIN = "agent-harness";
+var HARNESS_MARKER_FILE = "docs/agents/harness.toml";
+var SKILL_COMMAND_METHOD = "skill.command";
 
 // src/protocol/tracker.ts
 var RPC_METHODS = {
@@ -2287,6 +2329,200 @@ var ENV_ISSUE_ERROR_CODES = [
   ...Object.keys(ERROR_BACKENDS),
   ERROR_CODES.orcaMissing
 ];
+
+// src/worker/agent-plugins.ts
+import { readdir as readdir4, readFile as readFile3, stat as stat5 } from "node:fs/promises";
+import { homedir as homedir4 } from "node:os";
+import { basename, join as join3 } from "node:path";
+
+// src/worker/skill-catalog.ts
+import { readdir as readdir3, stat as stat4 } from "node:fs/promises";
+import { homedir as homedir3 } from "node:os";
+import { join as join2 } from "node:path";
+var PROVIDER_SKILL_DIRECTORIES = [
+  ".claude/skills",
+  ".codex/skills",
+  ".agents/skills"
+];
+var REPO_SKILL_DIRECTORY = ".agents/skills";
+function createSkillCatalog() {
+  return {
+    async locate(workspaceRoot, name) {
+      return await findSkillFile(skillDirectories(workspaceRoot), name);
+    }
+  };
+}
+function providerSkillDirectories(home) {
+  return PROVIDER_SKILL_DIRECTORIES.map((directory) => join2(home, directory));
+}
+function skillDirectories(workspaceRoot) {
+  const home = resolveHome2();
+  const directories = home === void 0 ? [] : [...providerSkillDirectories(home)];
+  return [...directories, join2(workspaceRoot, REPO_SKILL_DIRECTORY)];
+}
+async function listSkillNames(directories) {
+  const names = /* @__PURE__ */ new Set();
+  for (const directory of directories) {
+    for (const name of await skillNamesIn(directory)) names.add(name);
+  }
+  return [...names];
+}
+async function findSkillFile(directories, name) {
+  for (const directory of directories) {
+    const path = join2(directory, name, "SKILL.md");
+    if (await isFile(path)) return path;
+  }
+  return void 0;
+}
+async function skillNamesIn(directory) {
+  let entries;
+  try {
+    entries = await readdir3(directory, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const names = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    if (await isFile(join2(directory, entry.name, "SKILL.md"))) names.push(entry.name);
+  }
+  return names;
+}
+async function isFile(path) {
+  try {
+    return (await stat4(path)).isFile();
+  } catch {
+    return false;
+  }
+}
+function resolveHome2() {
+  try {
+    const home = homedir3();
+    return home.length > 0 ? home : void 0;
+  } catch {
+    return void 0;
+  }
+}
+
+// src/worker/agent-plugins.ts
+function createAgentPluginCatalog(home = homedir4()) {
+  return {
+    async find(workspaceRoot, name) {
+      const found = await Promise.all([
+        findClaudePlugin(home, workspaceRoot, name),
+        findCodexPlugin(home, name)
+      ]);
+      return found.filter((plugin) => plugin !== void 0);
+    }
+  };
+}
+async function findClaudePlugin(home, workspaceRoot, name) {
+  const [installed, ...settings] = await Promise.all([
+    readJson(join3(home, ".claude/plugins/installed_plugins.json")),
+    readJson(join3(home, ".claude/settings.json")),
+    readJson(join3(workspaceRoot, ".claude/settings.json")),
+    readJson(join3(workspaceRoot, ".claude/settings.local.json"))
+  ]);
+  for (const [id, entries] of Object.entries(asRecord(asRecord(installed)["plugins"]))) {
+    if (pluginName(id) !== name || !Array.isArray(entries)) continue;
+    const enabled = settings.map((file) => asRecord(asRecord(file)["enabledPlugins"])[id]).findLast((value) => value !== void 0);
+    if (enabled === false) continue;
+    for (const entry of entries.map(asRecord)) {
+      const root = entry["installPath"];
+      const version = entry["version"];
+      const visible = entry["scope"] === "user" || entry["projectPath"] === workspaceRoot;
+      if (!visible || typeof root !== "string" || !await isDirectory(root)) continue;
+      return {
+        agent: "claude",
+        version: typeof version === "string" ? version : basename(root),
+        skills: await pluginSkills(root)
+      };
+    }
+  }
+  return void 0;
+}
+async function findCodexPlugin(home, name) {
+  const config = await readText2(join3(home, ".codex/config.toml"));
+  for (const id of enabledCodexPlugins(config ?? "")) {
+    if (pluginName(id) !== name) continue;
+    const cache = join3(home, ".codex/plugins/cache", id.slice(name.length + 1), name);
+    const version = (await directoriesIn(cache)).sort((a, b) => a.localeCompare(b, "en", { numeric: true })).at(-1);
+    if (version === void 0) continue;
+    return { agent: "codex", version, skills: await pluginSkills(join3(cache, version)) };
+  }
+  return void 0;
+}
+function enabledCodexPlugins(toml) {
+  const states = /* @__PURE__ */ new Map();
+  let current;
+  for (const line of toml.split("\n")) {
+    const header = /^\s*\[(.+)\]\s*(?:#.*)?$/.exec(line)?.[1];
+    if (header !== void 0) {
+      current = /^\s*plugins\s*\.\s*["']([^"']+)["']\s*$/.exec(header)?.[1];
+      if (current !== void 0) states.set(current, true);
+      continue;
+    }
+    const enabled = /^\s*enabled\s*=\s*(true|false)\b/.exec(line)?.[1];
+    if (current !== void 0 && enabled !== void 0) states.set(current, enabled === "true");
+  }
+  return [...states].filter(([, enabled]) => enabled).map(([id]) => id);
+}
+async function pluginSkills(root) {
+  const declared = asRecord(await readJson(join3(root, ".claude-plugin/plugin.json")))["skills"];
+  const paths = (Array.isArray(declared) ? declared : [declared ?? "skills"]).filter(
+    (path) => typeof path === "string"
+  );
+  const names = await Promise.all(
+    paths.map(async (path) => {
+      const directory = join3(root, path);
+      return await isFile2(join3(directory, "SKILL.md")) ? [basename(directory)] : await listSkillNames([directory]);
+    })
+  );
+  return [...new Set(names.flat())];
+}
+function pluginName(id) {
+  return id.split("@")[0] ?? id;
+}
+function asRecord(value) {
+  return typeof value === "object" && value !== null ? value : {};
+}
+async function readText2(path) {
+  try {
+    return await readFile3(path, "utf8");
+  } catch {
+    return void 0;
+  }
+}
+async function readJson(path) {
+  try {
+    return JSON.parse(await readText2(path) ?? "null");
+  } catch {
+    return void 0;
+  }
+}
+async function directoriesIn(path) {
+  let entries;
+  try {
+    entries = await readdir4(path, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+}
+async function isDirectory(path) {
+  try {
+    return (await stat5(path)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+async function isFile2(path) {
+  try {
+    return (await stat5(path)).isFile();
+  } catch {
+    return false;
+  }
+}
 
 // src/worker/avatar-service.ts
 var DEFAULT_TIMEOUT_MS = 8e3;
@@ -4934,7 +5170,7 @@ async function readTeaLogins(run, workspaceRoot) {
 }
 
 // src/worker/env-check-service.ts
-import { join as join3 } from "node:path";
+import { join as join5 } from "node:path";
 
 // src/core/env-check.ts
 function hostedBackend(backend) {
@@ -4945,10 +5181,7 @@ function shouldCheckLocalIssues(backend) {
 }
 function buildEnvCheckItems(facts) {
   const items = [];
-  const remedyFacts = {
-    setupSkill: facts.setupSkill,
-    setupMissing: facts.skills.find((skill) => skill.name === facts.setupSkill)?.outcome?.status === "fail"
-  };
+  const remedyFacts = { pluginMissing: facts.plugin?.status === "fail" };
   const place = (id, subject, outcome, prereq) => {
     const placed = placeItem(id, subject, outcome, prereq, remedyFacts);
     items.push(placed.item);
@@ -4973,9 +5206,7 @@ function buildEnvCheckItems(facts) {
     const localIssues = facts.localIssues === void 0 ? void 0 : localIssuesOutcome(facts.localIssues);
     place("local-issues", null, localIssues, null);
   }
-  for (const skill of facts.skills) {
-    place("skill", skill.name, skill.outcome, home);
-  }
+  place("plugin", MATT_PLUGIN, facts.plugin, home);
   return items;
 }
 var LISTED_PATHS = 5;
@@ -5071,10 +5302,10 @@ function remedyFor(item, outcome, remedyFacts) {
       return { code: "install-orca", subject: null };
     case "cli-unauthenticated":
       return { code: "login-cli", subject };
-    case "skill-missing":
-      return { code: "install-skill", subject: item.subject };
+    case "plugin-missing":
+      return { code: "install-plugin", subject: item.subject };
     case "workspace-uninitialized":
-      return remedyFacts.setupMissing ? { code: "install-skill", subject: remedyFacts.setupSkill } : { code: "init-workspace", subject: null };
+      return remedyFacts.pluginMissing ? { code: "install-plugin", subject: MATT_PLUGIN } : { code: "init-workspace", subject: null };
     case "repository-forbidden":
       return { code: "check-repository-access", subject: null };
     case "repository-not-found":
@@ -5105,38 +5336,6 @@ function toProbeOutcome(outcome) {
 function refOf(item) {
   return { id: item.id, subject: item.subject };
 }
-
-// src/protocol/env-check.ts
-var PANEL_SKILLS = {
-  setup: "setup-matt-pocock-skills",
-  grillWithDocs: "grill-with-docs",
-  toSpec: "to-spec",
-  toTickets: "to-tickets",
-  triage: "triage",
-  diagnosingBugs: "diagnosing-bugs",
-  wayfinder: "wayfinder",
-  implement: "implement",
-  codeReview: "code-review",
-  pr: "pr",
-  research: "research",
-  codebaseDesign: "codebase-design",
-  prototype: "prototype"
-};
-var REQUIRED_SKILLS = [
-  PANEL_SKILLS.setup,
-  PANEL_SKILLS.grillWithDocs,
-  PANEL_SKILLS.toSpec,
-  PANEL_SKILLS.toTickets,
-  PANEL_SKILLS.triage,
-  PANEL_SKILLS.diagnosingBugs,
-  PANEL_SKILLS.implement,
-  PANEL_SKILLS.codeReview
-];
-var SKILL_ACTION_SKILLS = {
-  implement: PANEL_SKILLS.implement,
-  diagnose: PANEL_SKILLS.diagnosingBugs,
-  triage: PANEL_SKILLS.triage
-};
 
 // src/core/orca-cli.ts
 var ORCA_VERSION_TIMEOUT_MS = 5e3;
@@ -5184,9 +5383,9 @@ async function resolveOrcaCli(run, options = {}) {
 
 // src/worker/subprocess-runner.ts
 import { spawn } from "node:child_process";
-import { access as access2, stat as stat4 } from "node:fs/promises";
+import { access as access2, stat as stat6 } from "node:fs/promises";
 import { constants as constants2 } from "node:fs";
-import { delimiter, extname, join as join2 } from "node:path";
+import { delimiter, extname, join as join4 } from "node:path";
 var STDOUT_LIMIT_BYTES = 8 * 1024 * 1024;
 var STDERR_LIMIT_BYTES = 256 * 1024;
 var COMMAND_TIMEOUT_MS = 3e4;
@@ -5247,7 +5446,7 @@ async function lookup(candidate) {
     return await isExecutable(executable) ? executable : void 0;
   }
   for (const directory of pathDirectories()) {
-    const full = join2(directory, executable);
+    const full = join4(directory, executable);
     if (await isExecutable(full)) return full;
   }
   return void 0;
@@ -5261,7 +5460,7 @@ function pathDirectories() {
 }
 async function isExecutable(path) {
   try {
-    if (!(await stat4(path)).isFile()) return false;
+    if (!(await stat6(path)).isFile()) return false;
     await access2(path, constants2.X_OK);
     return true;
   } catch {
@@ -5712,7 +5911,13 @@ var ORCA_CAPABILITY_IDS = {
   /** 工作区有没有初始化。 */
   workspace: "workspace",
   /** 本地工单目录能不能读。 */
-  localIssues: "local-issues"
+  localIssues: "local-issues",
+  /** matt 技能插件装没装。 */
+  plugin: "plugin"
+};
+var AGENT_LABELS = {
+  claude: "Claude Code",
+  codex: "Codex"
 };
 function createEnvCheckService(deps) {
   const pending = /* @__PURE__ */ new Map();
@@ -5820,10 +6025,10 @@ async function runCheck(deps, workspaceRoot) {
 async function collectFacts(deps, workspaceRoot) {
   const home = deps.files.homeDirectory();
   const homeOutcome = home === void 0 ? { status: "fail", detail: "\u65E0\u6CD5\u89E3\u6790\u7528\u6237\u4E3B\u76EE\u5F55", reason: "home-unresolved" } : { status: "pass", detail: home };
-  const [backend, workspace, skills, tools, orca] = await Promise.all([
+  const [backend, workspace, plugin, tools, orca] = await Promise.all([
     probeBackend(deps, workspaceRoot),
     probeWorkspace(deps.files, workspaceRoot),
-    home === void 0 ? Promise.resolve(unprobedSkills()) : probeSkills(deps, workspaceRoot),
+    home === void 0 ? Promise.resolve(void 0) : probePlugin(deps, workspaceRoot),
     probeTools(deps),
     probeOrcaCli(deps)
   ]);
@@ -5841,8 +6046,7 @@ async function collectFacts(deps, workspaceRoot) {
     cli: commands.cli,
     auth: commands.auth,
     repository: commands.repository,
-    skills,
-    setupSkill: PANEL_SKILLS.setup
+    plugin
   };
   return {
     facts,
@@ -5852,7 +6056,7 @@ async function collectFacts(deps, workspaceRoot) {
       workspaceRoot,
       backend,
       tools,
-      skills,
+      plugin,
       localIssues,
       workspace
     )
@@ -5935,7 +6139,7 @@ function backendDetail(choice, address) {
   return address === void 0 ? basis : `${basis}\uFF08${address.host}\uFF09`;
 }
 async function probeWorkspace(files, workspaceRoot) {
-  const exists = await files.isFile(join3(workspaceRoot, TRACKER_DOC));
+  const exists = await files.isFile(join5(workspaceRoot, TRACKER_DOC));
   return exists ? { status: "pass", detail: `${TRACKER_DOC} \u5B58\u5728` } : { status: "fail", detail: `\u672A\u627E\u5230 ${TRACKER_DOC}`, reason: "workspace-uninitialized" };
 }
 async function probeCommands(deps, workspaceRoot, backend) {
@@ -5970,24 +6174,31 @@ async function guarded(deps, task, failureDetail) {
     return { status: "fail", detail: failureDetail, reason: "probe-failed" };
   }
 }
-function unprobedSkills() {
-  return REQUIRED_SKILLS.map((name) => ({ name, outcome: void 0 }));
-}
-async function probeSkills(deps, workspaceRoot) {
-  const installed = await deps.skills.names(workspaceRoot);
-  return await Promise.all(
-    REQUIRED_SKILLS.map(async (name) => {
-      const found = await deps.skills.locate(workspaceRoot, name);
-      if (found !== void 0) {
-        return { name, outcome: { status: "pass", detail: found } };
-      }
-      const detail = installed.length === 0 ? "\u6280\u80FD\u76EE\u5F55\u4E3A\u7A7A\u6216\u4E0D\u53EF\u8BFB" : "\u6280\u80FD\u76EE\u5F55\u91CC\u6CA1\u6709\u627E\u5230";
+async function probePlugin(deps, workspaceRoot) {
+  try {
+    const plugins = await deps.plugins.find(workspaceRoot, MATT_PLUGIN);
+    const provided = new Set(plugins.flatMap((plugin) => plugin.skills));
+    const located = await Promise.all(
+      REQUIRED_SKILLS.map(
+        async (name) => provided.has(name) || await deps.skills.locate(workspaceRoot, name) !== void 0
+      )
+    );
+    const missing = REQUIRED_SKILLS.filter((_name, index) => located[index] !== true);
+    const installs = plugins.map((plugin) => `${AGENT_LABELS[plugin.agent]} ${plugin.version}`).join("\u3001");
+    if (missing.length === 0) {
       return {
-        name,
-        outcome: { status: "fail", detail, reason: "skill-missing" }
+        status: "pass",
+        detail: plugins.length === 0 ? "\u672A\u88C5\u63D2\u4EF6\uFF1B\u6280\u80FD\u76EE\u5F55\u91CC\u5DF2\u6709\u5168\u90E8\u5FC5\u9700\u6280\u80FD" : installs
       };
-    })
-  );
+    }
+    return {
+      status: "fail",
+      detail: plugins.length === 0 ? "Claude Code \u4E0E Codex \u91CC\u90FD\u6CA1\u6709\u542F\u7528\u8FD9\u4E2A\u63D2\u4EF6" : `${installs} \u7684\u63D2\u4EF6\u7F3A\u5C11\u6280\u80FD\uFF1A${missing.join("\u3001")}`,
+      reason: "plugin-missing"
+    };
+  } catch {
+    return { status: "fail", detail: "\u63D2\u4EF6\u63A2\u6D4B\u5931\u8D25", reason: "probe-failed" };
+  }
 }
 async function probeTools(deps) {
   const [gh, glab, tea] = await Promise.all([
@@ -6019,7 +6230,7 @@ async function readLoggedInHosts(run, name) {
   return parseLoggedInHosts(`${output.stdout}
 ${output.stderr}`);
 }
-async function buildCapabilities(deps, workspaceRoot, backend, tools, skills, localIssues, workspace) {
+async function buildCapabilities(deps, workspaceRoot, backend, tools, plugin, localIssues, workspace) {
   const poolSkills = await Promise.all(
     [FLOW_COMMANDS.intakeBug.name, FLOW_COMMANDS.intakeFeature.name].map(
       async (name) => ({
@@ -6028,13 +6239,6 @@ async function buildCapabilities(deps, workspaceRoot, backend, tools, skills, lo
         status: await deps.skills.locate(workspaceRoot, name) === void 0 ? "missing" : "present"
       })
     )
-  );
-  const mattSkills = skills.map(
-    (skill) => ({
-      id: `skill.${skill.name}`,
-      category: "host-service",
-      status: skill.outcome?.status === "pass" ? "present" : "missing"
-    })
   );
   const cli = tools.map(
     (tool, index) => ({
@@ -6069,7 +6273,11 @@ async function buildCapabilities(deps, workspaceRoot, backend, tools, skills, lo
       status: localIssues?.status === "found" ? "present" : "missing"
     },
     ...poolSkills,
-    ...mattSkills
+    {
+      id: ORCA_CAPABILITY_IDS.plugin,
+      category: "host-service",
+      status: plugin?.status === "pass" ? "present" : "missing"
+    }
   ];
 }
 function logSummary(deps, report, startedAt) {
@@ -6267,7 +6475,7 @@ function createProbeDeadline(timer, timeoutMs) {
 }
 
 // src/worker/repository-scope.ts
-import { stat as stat5 } from "node:fs/promises";
+import { stat as stat7 } from "node:fs/promises";
 import { normalize } from "node:path";
 function createRepositoryScopeResolver(deps) {
   const exists = deps.exists ?? directoryExists;
@@ -6298,7 +6506,7 @@ async function resolveScope(deps, exists, workspaceRoot) {
 }
 async function directoryExists(path) {
   try {
-    await stat5(path);
+    await stat7(path);
     return true;
   } catch (error) {
     return error.code !== "ENOENT";
@@ -6307,14 +6515,6 @@ async function directoryExists(path) {
 
 // src/protocol/link-open.ts
 var LINK_OPEN_METHOD = "link.open";
-
-// src/protocol/skill-command.ts
-var SKILL_COMMAND_STYLES = ["claude", "omp", "codex"];
-var DEFAULT_SKILL_COMMAND_STYLE = "claude";
-var SKILL_COMMAND_SETTING_KEY = "skillCommand";
-var SKILL_COMMAND_SETTING_VALUES = ["auto", ...SKILL_COMMAND_STYLES];
-var HARNESS_MARKER_FILE = "docs/agents/harness.toml";
-var SKILL_COMMAND_METHOD = "skill.command";
 
 // src/worker/rpc-params.ts
 function readWorkspaceRoot2(params) {
@@ -6338,83 +6538,9 @@ function readTicketParams(params) {
 }
 
 // src/worker/skill-installer.ts
-import { copyFile, mkdir as mkdir2, stat as stat7 } from "node:fs/promises";
-import { homedir as homedir4 } from "node:os";
-import { dirname, join as join5, resolve } from "node:path";
-
-// src/worker/skill-catalog.ts
-import { readdir as readdir3, stat as stat6 } from "node:fs/promises";
-import { homedir as homedir3 } from "node:os";
-import { join as join4 } from "node:path";
-var PROVIDER_SKILL_DIRECTORIES = [
-  ".claude/skills",
-  ".codex/skills",
-  ".agents/skills"
-];
-var REPO_SKILL_DIRECTORY = ".agents/skills";
-function createSkillCatalog() {
-  return {
-    async names(workspaceRoot) {
-      return await listSkillNames(skillDirectories(workspaceRoot));
-    },
-    async locate(workspaceRoot, name) {
-      return await findSkillFile(skillDirectories(workspaceRoot), name);
-    }
-  };
-}
-function providerSkillDirectories(home) {
-  return PROVIDER_SKILL_DIRECTORIES.map((directory) => join4(home, directory));
-}
-function skillDirectories(workspaceRoot) {
-  const home = resolveHome2();
-  const directories = home === void 0 ? [] : [...providerSkillDirectories(home)];
-  return [...directories, join4(workspaceRoot, REPO_SKILL_DIRECTORY)];
-}
-async function listSkillNames(directories) {
-  const names = /* @__PURE__ */ new Set();
-  for (const directory of directories) {
-    for (const name of await skillNamesIn(directory)) names.add(name);
-  }
-  return [...names];
-}
-async function findSkillFile(directories, name) {
-  for (const directory of directories) {
-    const path = join4(directory, name, "SKILL.md");
-    if (await isFile(path)) return path;
-  }
-  return void 0;
-}
-async function skillNamesIn(directory) {
-  let entries;
-  try {
-    entries = await readdir3(directory, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-  const names = [];
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
-    if (await isFile(join4(directory, entry.name, "SKILL.md"))) names.push(entry.name);
-  }
-  return names;
-}
-async function isFile(path) {
-  try {
-    return (await stat6(path)).isFile();
-  } catch {
-    return false;
-  }
-}
-function resolveHome2() {
-  try {
-    const home = homedir3();
-    return home.length > 0 ? home : void 0;
-  } catch {
-    return void 0;
-  }
-}
-
-// src/worker/skill-installer.ts
+import { copyFile, mkdir as mkdir2, stat as stat8 } from "node:fs/promises";
+import { homedir as homedir5 } from "node:os";
+import { dirname, join as join6, resolve } from "node:path";
 var POOL_SKILL_NAMES = [
   FLOW_COMMANDS.intakeBug.name,
   FLOW_COMMANDS.intakeFeature.name
@@ -6449,35 +6575,35 @@ async function installPoolSkills(options = {}) {
   return { targets, installed, failed };
 }
 async function installSkill(source, skill, target) {
-  const from = join5(source, skill, "SKILL.md");
-  const to = join5(target, skill, "SKILL.md");
+  const from = join6(source, skill, "SKILL.md");
+  const to = join6(target, skill, "SKILL.md");
   await mkdir2(dirname(to), { recursive: true });
   await copyFile(from, to);
 }
 async function existingProviderDirectories() {
   let home;
   try {
-    home = homedir4();
+    home = homedir5();
   } catch {
     return [];
   }
   if (home.length === 0) return [];
   const existing = [];
   for (const directory of providerSkillDirectories(home)) {
-    if (await isDirectory(directory)) existing.push(directory);
+    if (await isDirectory2(directory)) existing.push(directory);
   }
   return existing;
 }
-async function isDirectory(path) {
+async function isDirectory2(path) {
   try {
-    return (await stat7(path)).isDirectory();
+    return (await stat8(path)).isDirectory();
   } catch {
     return false;
   }
 }
-async function isFile2(path) {
+async function isFile3(path) {
   try {
-    return (await stat7(path)).isFile();
+    return (await stat8(path)).isFile();
   } catch {
     return false;
   }
@@ -6485,8 +6611,8 @@ async function isFile2(path) {
 async function locatePluginSkillsDirectory() {
   let current = resolve(import.meta.dirname);
   for (let depth = 0; depth < 6; depth += 1) {
-    const candidate = join5(current, "skills");
-    if (await isFile2(join5(candidate, POOL_SKILL_NAMES[0], "SKILL.md"))) {
+    const candidate = join6(current, "skills");
+    if (await isFile3(join6(candidate, POOL_SKILL_NAMES[0], "SKILL.md"))) {
       return candidate;
     }
     const parent = dirname(current);
@@ -6669,7 +6795,7 @@ async function resolveWorkspaceTarget(orca, deps, path) {
 
 // src/worker/skill-command-service.ts
 import { access as access3 } from "node:fs/promises";
-import { join as join6 } from "node:path";
+import { join as join7 } from "node:path";
 
 // src/core/skill-command.ts
 var AGENT_KIND_STYLE = {
@@ -6709,7 +6835,7 @@ function toSkillCommandStyle(value) {
 var SKILL_COMMAND_STORAGE_KEY = "skillCommand.style";
 async function hasHarnessMarker(workspaceRoot) {
   try {
-    await access3(join6(workspaceRoot, HARNESS_MARKER_FILE));
+    await access3(join7(workspaceRoot, HARNESS_MARKER_FILE));
     return true;
   } catch {
     return false;
@@ -6726,7 +6852,12 @@ function createSkillCommandService(host) {
         await write(() => host.writeRemembered(resolution.style));
       }
       const harness = workspaceRoot !== void 0 && await readOrNull(() => host.hasHarness(workspaceRoot)) === true;
-      const base = harness ? { ...resolution, harness } : resolution;
+      const plugins = resolution.style === "codex" ? await readOrNull(() => host.codexPlugins()) ?? [] : [];
+      const base = {
+        ...resolution,
+        ...harness ? { harness } : {},
+        ...plugins.length > 0 ? { plugins } : {}
+      };
       if (workspaceRoot === void 0) return base;
       const commands = harness ? ["intakeBug"] : ["intakeFeature", "intakeBug"];
       const missingIntakeSkills = [];
@@ -8725,7 +8856,7 @@ function createTimer() {
 }
 
 // src/worker/workspace-resolver.ts
-import { homedir as homedir5 } from "node:os";
+import { homedir as homedir6 } from "node:os";
 var PREFERENCE_KEY = "workspace-selection";
 var PREFERENCE_VERSION = 1;
 function createWorkspaceResolver(host, storage) {
@@ -8865,7 +8996,7 @@ function containsPath(title, path) {
   }
 }
 function pathForms(path) {
-  const home = comparablePath(homedir5());
+  const home = comparablePath(homedir6());
   const comparable = comparablePath(path);
   const forms = [comparable];
   if (home.length > 0 && comparable.startsWith(`${home}/`)) {
@@ -8975,6 +9106,7 @@ function activate(orca) {
   const worktree = createTicketWorktreeService({ resolve: resolve2, run, now, log });
   const avatar = createAvatarService();
   const skills = createSkillCatalog();
+  const agentPlugins = createAgentPluginCatalog();
   const envCheck = createEnvCheckService({
     resolve: resolveFresh,
     github: createGithubEnvProbe({ run }),
@@ -8983,6 +9115,7 @@ function activate(orca) {
     files: createNodeEnvFiles(),
     localIssues: createLocalIssuesProbe({ files }),
     skills,
+    plugins: agentPlugins,
     run,
     now,
     deadline: createProbeDeadline(timer, ENV_PROBE_TIMEOUT_MS),
@@ -8999,6 +9132,11 @@ function activate(orca) {
   const skillCommand = createSkillCommandService({
     hasHarness: hasHarnessMarker,
     hasSkill: async (workspaceRoot, name) => await skills.locate(workspaceRoot, name) !== void 0,
+    codexPlugins: async () => {
+      const names = [MATT_PLUGIN, HARNESS_PLUGIN];
+      const found = await Promise.all(names.map((name) => agentPlugins.find("", name)));
+      return names.filter((_name, index) => found[index]?.some(({ agent }) => agent === "codex"));
+    },
     getSetting: async (key) => {
       const result = await orca.host.call("settings.get");
       const settings = isRecord(result) ? result["settings"] : void 0;

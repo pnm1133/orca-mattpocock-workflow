@@ -45,7 +45,15 @@ export interface SkillCommandResolution {
   readonly harness?: boolean
   /** Intake skills that New feature or + bug would copy but are not installed; absent when none. */
   readonly missingIntakeSkills?: readonly string[]
+  /**
+   * 必须带命名空间才能加载技能的插件。Codex 不认插件技能的裸名（`$triage`），
+   * 要写成 `$mattpocock-skills:triage`；Claude Code 两种都认，所以只在 Codex 写法下出现。
+   */
+  readonly plugins?: readonly string[]
 }
+
+/** agent-harness 技能所在的 agent 插件。 */
+export const HARNESS_PLUGIN = 'agent-harness'
 
 /** A workspace with this file uses agent-harness (docs/adr/0002). */
 export const HARNESS_MARKER_FILE = 'docs/agents/harness.toml'

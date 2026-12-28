@@ -15,11 +15,29 @@
  * `/skill:技能名`，Codex 认 `$技能名`。写法由 worker 解析后传进来，
  * 这里只负责按写法拼出命令。
  */
-import { SKILL_ACTION_SKILLS } from '../protocol/env-check.ts'
+import { MATT_PLUGIN, PANEL_SKILLS, SKILL_ACTION_SKILLS } from '../protocol/env-check.ts'
 import { FLOW_COMMANDS, INTAKE_COMMANDS, type IntakeCommandDefinition } from '../protocol/flow.ts'
 import type { TicketSkillAction } from '../protocol/labels.ts'
-import { HARNESS_SKILLS, SKILL_COMMAND_PREFIX, type SkillCommandStyle } from '../protocol/skill-command.ts'
+import {
+  HARNESS_PLUGIN,
+  HARNESS_SKILLS,
+  SKILL_COMMAND_PREFIX,
+  type SkillCommandStyle,
+} from '../protocol/skill-command.ts'
 import type { Translate } from './i18n.ts'
+
+/** 技能名到所在插件；入池技能不在插件里，查不到。 */
+const SKILL_PLUGINS: ReadonlyMap<string, string> = new Map([
+  ...Object.values(PANEL_SKILLS).map((skill) => [skill, MATT_PLUGIN] as const),
+  ...Object.values(HARNESS_SKILLS).map((skill) => [skill, HARNESS_PLUGIN] as const),
+])
+
+/** 技能手势：前缀按客户端写法，所在插件要求命名空间时写成 `插件:技能`。 */
+function skillGesture(skill: string, style: SkillCommandStyle, plugins: readonly string[]): string {
+  const plugin = SKILL_PLUGINS.get(skill)
+  const name = plugin !== undefined && plugins.includes(plugin) ? `${plugin}:${skill}` : skill
+  return `${SKILL_COMMAND_PREFIX[style]}${name}`
+}
 
 /** 生成某张票的提示词所需的最小信息。 */
 export interface TicketPromptTarget {
@@ -39,19 +57,21 @@ export interface TicketPromptTarget {
  * @param ticket - 工单引用与技能动作。
  * @param style - 当前客户端认的技能命令写法。
  * @param harness - the workspace uses agent-harness: implement and diagnose go to its supervisor.
+ * @param plugins - 技能名前必须带命名空间的插件。
  * @returns 可复制的提示词；不可开工的票返回 null。
  */
 export function ticketPrompt(
   ticket: TicketPromptTarget,
   style: SkillCommandStyle,
   harness = false,
+  plugins: readonly string[] = [],
 ): string | null {
   if (ticket.skillAction === 'none') return null
   const skill =
     harness && ticket.skillAction !== 'triage'
       ? HARNESS_SKILLS.implement
       : SKILL_ACTION_SKILLS[ticket.skillAction]
-  return manualSkillPrompt(ticket.ref, skill, style)
+  return manualSkillPrompt(ticket.ref, skill, style, plugins)
 }
 
 /**
@@ -62,14 +82,16 @@ export function ticketPrompt(
  * @param ref - 工单引用（远端是 `#15`，本地是相对路径）。
  * @param command - 技能命令名。
  * @param style - 当前客户端认的技能命令写法。
+ * @param plugins - 技能名前必须带命名空间的插件。
  * @returns 可复制的提示词。
  */
 export function manualSkillPrompt(
   ref: string,
   command: string,
   style: SkillCommandStyle,
+  plugins: readonly string[] = [],
 ): string {
-  return `${SKILL_COMMAND_PREFIX[style]}${command} ${ref}`
+  return `${skillGesture(command, style, plugins)} ${ref}`
 }
 
 /**
@@ -77,16 +99,18 @@ export function manualSkillPrompt(
  * @param t - 当前语言的翻译函数。
  * @param style - 当前客户端认的技能命令写法。
  * @param harness - the workspace uses agent-harness: start its grill instead of filing a ticket.
+ * @param plugins - 技能名前必须带命名空间的插件。
  * @returns 以 mattwf-dev-feature 手势开头、后面是槽位的提示词。
  */
 export function newFeaturePrompt(
   t: Translate,
   style: SkillCommandStyle,
   harness = false,
+  plugins: readonly string[] = [],
 ): string {
   const { command, slots } = INTAKE_COMMANDS.feature
   const skill = harness ? HARNESS_SKILLS.grill : FLOW_COMMANDS[command].name
-  return intakePrompt(skill, slots, t, style)
+  return intakePrompt(skillGesture(skill, style, plugins), slots, t, style)
 }
 
 /**
@@ -97,16 +121,15 @@ export function newFeaturePrompt(
  */
 export function newBugPrompt(t: Translate, style: SkillCommandStyle): string {
   const { command, slots } = INTAKE_COMMANDS.bug
-  return intakePrompt(FLOW_COMMANDS[command].name, slots, t, style)
+  return intakePrompt(skillGesture(FLOW_COMMANDS[command].name, style, []), slots, t, style)
 }
 
 function intakePrompt(
-  skill: string,
+  command: string,
   slotIds: IntakeCommandDefinition['slots'],
   t: Translate,
   style: SkillCommandStyle,
 ): string {
-  const command = `${SKILL_COMMAND_PREFIX[style]}${skill}`
   const slots = slotIds.map((slot) => t(slot))
   // omp 只展开消息开头、命令名后紧跟一个空格的那一条：`/skill:名字 <参数>`。
   // 空格必须紧贴命令名，槽位在它之后换行展开。

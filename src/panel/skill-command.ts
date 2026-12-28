@@ -15,6 +15,8 @@ export interface SkillCommandContext {
   readonly style: SkillCommandStyle
   readonly harness: boolean
   readonly missingIntakeSkills: readonly string[]
+  /** 技能名前必须带命名空间的插件。 */
+  readonly plugins: readonly string[]
 }
 
 /**
@@ -27,7 +29,12 @@ export async function resolveSkillCommandContext(
   client: PanelClient,
   workspaceRoot: string | undefined,
 ): Promise<SkillCommandContext> {
-  const fallback = { style: DEFAULT_SKILL_COMMAND_STYLE, harness: false, missingIntakeSkills: [] }
+  const fallback = {
+    style: DEFAULT_SKILL_COMMAND_STYLE,
+    harness: false,
+    missingIntakeSkills: [],
+    plugins: [],
+  }
   try {
     const result = await client.skillCommand(workspaceRoot)
     if (!result.ok) return fallback
@@ -35,6 +42,7 @@ export async function resolveSkillCommandContext(
       style: result.result.style,
       harness: result.result.harness === true,
       missingIntakeSkills: result.result.missingIntakeSkills ?? [],
+      plugins: result.result.plugins ?? [],
     }
   } catch {
     return fallback

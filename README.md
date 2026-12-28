@@ -39,8 +39,9 @@ The interaction is designed around the capabilities Orca plugins actually expose
   shows that ticket, and Back first returns to the blocked ticket before returning to the list.
   Backends without dependency edges keep the badge read-only.
 - **Environment check**: checks the main directory, backend selection, Orca CLI, CLI install and
-  login, repository reachability, workspace initialization, the local ticket directory and the skills
-  the panel uses. Every failure comes with an executable remedy.
+  login, repository reachability, workspace initialization, the local ticket directory and whether
+  Claude Code or Codex has the `mattpocock-skills` plugin (skills installed one by one also count).
+  Every failure comes with an executable remedy.
 - **Workflow help**: intake and triage state machines, feature chain, bug chain, interview vs. diagram,
   and the review / PR flow after implementation.
 
@@ -296,6 +297,10 @@ The style is decided in this order:
 3. The style detected last time (kept in the plugin's private storage): used when no agent is open.
 4. The default Claude Code style, matching the upstream matt skills, so existing users see no
    change.
+
+Codex does not load a plugin's skill by its bare name. When `mattpocock-skills` or `agent-harness` is
+installed as a Codex plugin, the gesture carries the plugin name, for example
+`$mattpocock-skills:implement #40`. Claude Code accepts both, so its gestures stay bare.
 
 Detection happens at copy time: start another client and the gesture follows, without reopening the
 panel.

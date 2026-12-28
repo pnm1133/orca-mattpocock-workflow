@@ -153,7 +153,7 @@ export const WORKSPACE_CURRENT_METHOD = 'workspace.current'
 
 /**
  * 安装入池技能的方法名。不在协议的方法表里，是插件自己的额外处理器：
- * 用户在环境检查里点「安装技能」时才调用。
+ * 用户在环境检查里点「安装入池技能」时才调用。
  */
 export const SKILLS_INSTALL_METHOD = 'skills.install'
 
@@ -745,7 +745,10 @@ function isSkillCommandResolution(value: unknown): value is SkillCommandResoluti
     (value['harness'] === undefined || typeof value['harness'] === 'boolean') &&
     (value['missingIntakeSkills'] === undefined ||
       (Array.isArray(value['missingIntakeSkills']) &&
-        value['missingIntakeSkills'].every((name) => typeof name === 'string')))
+        value['missingIntakeSkills'].every((name) => typeof name === 'string'))) &&
+    (value['plugins'] === undefined ||
+      (Array.isArray(value['plugins']) &&
+        value['plugins'].every((plugin) => typeof plugin === 'string')))
   )
 }
 

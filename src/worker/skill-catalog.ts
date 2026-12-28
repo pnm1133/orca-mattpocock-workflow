@@ -22,8 +22,6 @@ const REPO_SKILL_DIRECTORY = '.agents/skills'
 
 /** 技能目录的读取能力；环境检查与入池技能安装共用。 */
 export interface SkillCatalog {
-  /** 当前工作区可见的技能名；读取失败时是空列表。 */
-  names(workspaceRoot: string): Promise<readonly string[]>
   /** 某个技能在哪个目录里；没有找到时是 undefined。 */
   locate(workspaceRoot: string, name: string): Promise<string | undefined>
 }
@@ -34,9 +32,6 @@ export interface SkillCatalog {
  */
 export function createSkillCatalog(): SkillCatalog {
   return {
-    async names(workspaceRoot) {
-      return await listSkillNames(skillDirectories(workspaceRoot))
-    },
     async locate(workspaceRoot, name) {
       return await findSkillFile(skillDirectories(workspaceRoot), name)
     },

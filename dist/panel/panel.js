@@ -24204,7 +24204,7 @@
     "env.title.orca": "Orca \u547D\u4EE4\u884C\u53EF\u7528",
     "env.title.workspace": "\u5DE5\u4F5C\u533A\u5DF2\u521D\u59CB\u5316",
     "env.title.localIssues": "\u672C\u5730\u5DE5\u5355\u76EE\u5F55\u53EF\u7528",
-    "env.title.skill": "\u6280\u80FD {skill} \u5DF2\u5B89\u88C5",
+    "env.title.plugin": "\u63D2\u4EF6 {plugin} \u5DF2\u5B89\u88C5",
     "env.status.pass": "\u901A\u8FC7",
     "env.status.fail": "\u5931\u8D25",
     "env.status.skipped": "\u8DF3\u8FC7",
@@ -24255,7 +24255,10 @@
     "env.cap.worker.fix": "\u786E\u8BA4\u63D2\u4EF6\u7684 worker \u5DF2\u542F\u52A8\uFF1A\u67E5\u770B\u5BBF\u4E3B\u65E5\u5FD7\u91CC\u7684\u63D2\u4EF6\u542F\u52A8\u62A5\u9519",
     "env.cap.skill": "\u6280\u80FD {skill} \u5DF2\u5B89\u88C5",
     "env.cap.skill.impact": "\u76F8\u5173\u7684\u624B\u52BF\u4E0E\u63D0\u793A\u8BCD\u5728\u4F1A\u8BDD\u91CC\u4E0D\u53EF\u7528\u3002",
-    "env.cap.skill.fix": "\u628A {skill} \u88C5\u5230 Orca \u626B\u63CF\u7684\u6280\u80FD\u76EE\u5F55\uFF08~/.claude/skills\u3001~/.codex/skills\u3001~/.agents/skills \u6216\u4ED3\u5E93\u7684 .agents/skills\uFF09",
+    "env.cap.skill.fix": "\u70B9\u4E0B\u9762\u7684\u300C\u5B89\u88C5\u5165\u6C60\u6280\u80FD\u300D",
+    "env.cap.plugin": "mattpocock-skills \u63D2\u4EF6\u5DF2\u5B89\u88C5",
+    "env.cap.plugin.impact": "\u5DE5\u5355\u4E0A\u7684\u6280\u80FD\u624B\u52BF\u5728\u4F1A\u8BDD\u91CC\u4E0D\u4F1A\u52A0\u8F7D\u3002",
+    "env.cap.plugin.fix": "\u6309\u4E0A\u9762\u5BF9\u5E94\u68C0\u67E5\u9879\u7ED9\u51FA\u7684\u547D\u4EE4\u5B89\u88C5\u63D2\u4EF6",
     // ── 环境检查：快照库 ────────────────────────────────────────────────────
     "env.cache.title": "\u672C\u5730\u5FEB\u7167\u5E93",
     "env.cache.loading": "\u6B63\u5728\u8BFB\u53D6\u672C\u5730\u5FEB\u7167\u5E93\u2026",
@@ -24277,9 +24280,8 @@
     "env.remedy.installOrca.link": "Orca \u4E0B\u8F7D\u4E0E\u6587\u6863",
     "env.remedy.loginCli.named": "\u767B\u5F55 {cli}\uFF1B\u81EA\u5EFA\u5B9E\u4F8B\u8981\u5728\u767B\u5F55\u65F6\u586B\u5B9E\u4F8B\u5730\u5740\uFF0C\u767B\u5F55\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
     "env.remedy.loginCli.unnamed": "\u767B\u5F55\u540E\u7AEF\u5BF9\u5E94\u7684\u547D\u4EE4\u884C\u5DE5\u5177\uFF08gh / glab / tea\uFF09\uFF0C\u767B\u5F55\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
-    "env.remedy.installSkill.summary": "\u628A {skill} \u6280\u80FD\u88C5\u5230 Orca \u626B\u63CF\u7684\u6280\u80FD\u76EE\u5F55\uFF1B\u88C5\u597D\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
-    "env.remedy.installSkill.unknown": "\u7F3A\u5931\u6280\u80FD",
-    "env.remedy.installSkill.link": "mattpocock/skills \u4ED3\u5E93",
+    "env.remedy.installPlugin.summary": "\u5728\u4F60\u7528\u7684 agent \u91CC\u88C5\u4E00\u6B21 {plugin} \u63D2\u4EF6\uFF0C\u5168\u90E8\u6280\u80FD\u968F\u5B83\u4E00\u8D77\u88C5\u597D\uFF1B\u5DF2\u88C5\u4F46\u7F3A\u6280\u80FD\u65F6\u6539\u4E3A\u66F4\u65B0\u63D2\u4EF6\u3002\u5B8C\u6210\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
+    "env.remedy.installPlugin.link": "mattpocock/skills \u4ED3\u5E93",
     "env.remedy.initWorkspace.summary": "\u8BA9 agent \u8FD0\u884C {skill}\uFF0C\u628A\u5DE5\u4F5C\u533A\u6309\u9762\u677F\u8981\u6C42\u521D\u59CB\u5316\u3002",
     "env.remedy.initWorkspace.prompt": "\u521D\u59CB\u5316\u5F53\u524D\u5DE5\u4F5C\u533A\u3002\u73AF\u5883\u68C0\u67E5\u9879\u300C{title}\u300D\u672A\u901A\u8FC7\uFF1A{detail}\u3002",
     "env.remedy.initWorkspace.promptTail": "\u6309\u6280\u80FD\u5B8C\u6210\u521D\u59CB\u5316\u540E\u544A\u8BC9\u6211\uFF0C\u6211\u518D\u91CD\u65B0\u68C0\u67E5\u3002",
@@ -24304,7 +24306,7 @@
     "env.remedy.manualPrompt": "\u624B\u52A8\u590D\u5236",
     "env.remedy.manualPromptAria": "\u624B\u52A8\u590D\u5236\u63D0\u793A\u8BCD",
     "env.remedy.installing": "\u5B89\u88C5\u4E2D\u2026",
-    "env.remedy.install": "\u5B89\u88C5 {skill}",
+    "env.remedy.install": "\u5B89\u88C5\u5165\u6C60\u6280\u80FD",
     "env.remedy.installFailed": "\u5B89\u88C5\u5931\u8D25\uFF1A{detail}",
     "env.remedy.installSummary": "\u5DF2\u5B89\u88C5 {count} \u4E2A\u6280\u80FD\u3002",
     "env.remedy.installSummaryPartial": "\u5DF2\u5B89\u88C5 {installed} \u4E2A\u6280\u80FD\uFF0C{failed} \u4E2A\u5931\u8D25\uFF1A{reason}",
@@ -24751,7 +24753,7 @@
     "env.title.orca": "Orca command line available",
     "env.title.workspace": "Workspace initialized",
     "env.title.localIssues": "Local issues directory available",
-    "env.title.skill": "Skill {skill} installed",
+    "env.title.plugin": "Plugin {plugin} installed",
     "env.status.pass": "Pass",
     "env.status.fail": "Fail",
     "env.status.skipped": "Skipped",
@@ -24802,7 +24804,10 @@
     "env.cap.worker.fix": "Confirm the plugin worker started: check the plugin startup error in the host log",
     "env.cap.skill": "Skill {skill} installed",
     "env.cap.skill.impact": "The related gestures and prompts are unavailable in sessions.",
-    "env.cap.skill.fix": "Install {skill} into a skill directory Orca scans (~/.claude/skills, ~/.codex/skills, ~/.agents/skills, or the repository\u2019s .agents/skills)",
+    "env.cap.skill.fix": 'Click "Install intake skills" below',
+    "env.cap.plugin": "mattpocock-skills plugin installed",
+    "env.cap.plugin.impact": "Skill commands copied from tickets do not load in sessions.",
+    "env.cap.plugin.fix": "Install the plugin with the command in its check above",
     "env.cache.title": "Local snapshot cache",
     "env.cache.loading": "Reading the local snapshot cache\u2026",
     "env.cache.entriesUnknown": "Entry count unknown",
@@ -24822,9 +24827,8 @@
     "env.remedy.installOrca.link": "Orca downloads and docs",
     "env.remedy.loginCli.named": "Sign in to {cli}; enter the instance address for a self-hosted instance, then check again.",
     "env.remedy.loginCli.unnamed": "Sign in to the command-line tool for the backend (gh / glab / tea), then check again.",
-    "env.remedy.installSkill.summary": "Install the {skill} skill into a skill directory Orca scans, then check again.",
-    "env.remedy.installSkill.unknown": "missing skill",
-    "env.remedy.installSkill.link": "mattpocock/skills repository",
+    "env.remedy.installPlugin.summary": "Install the {plugin} plugin once in the agent you use; it brings every skill. If it is installed but skills are missing, update it instead. Then check again.",
+    "env.remedy.installPlugin.link": "mattpocock/skills repository",
     "env.remedy.initWorkspace.summary": "Have the agent run {skill} to initialize the workspace as the panel expects.",
     "env.remedy.initWorkspace.prompt": "Initialize the current workspace. Environment check \u201C{title}\u201D failed: {detail}.",
     "env.remedy.initWorkspace.promptTail": "Tell me when the skill has finished, and I will check again.",
@@ -24849,7 +24853,7 @@
     "env.remedy.manualPrompt": "Copy manually",
     "env.remedy.manualPromptAria": "Copy prompt manually",
     "env.remedy.installing": "Installing\u2026",
-    "env.remedy.install": "Install {skill}",
+    "env.remedy.install": "Install intake skills",
     "env.remedy.installFailed": "Installation failed: {detail}",
     "env.remedy.installSummary": "Installed {count} skills.",
     "env.remedy.installSummaryPartial": "Installed {installed} skills; {failed} failed: {reason}",
@@ -25251,6 +25255,7 @@
   var DEFAULT_SKILL_COMMAND_STYLE = "claude";
   var SKILL_COMMAND_SETTING_VALUES = ["auto", ...SKILL_COMMAND_STYLES];
   var SKILL_COMMAND_SOURCES = ["setting", "detected", "remembered", "default"];
+  var HARNESS_PLUGIN = "agent-harness";
   var HARNESS_SKILLS = {
     implement: "supervise-implement",
     grill: "supervise-grill"
@@ -25746,7 +25751,7 @@
     return isRpcResult(value, isSkillCommandResolution);
   }
   function isSkillCommandResolution(value) {
-    return isObject(value) && isSkillCommandStyle(value["style"]) && isSkillCommandSource(value["source"]) && (value["harness"] === void 0 || typeof value["harness"] === "boolean") && (value["missingIntakeSkills"] === void 0 || Array.isArray(value["missingIntakeSkills"]) && value["missingIntakeSkills"].every((name) => typeof name === "string"));
+    return isObject(value) && isSkillCommandStyle(value["style"]) && isSkillCommandSource(value["source"]) && (value["harness"] === void 0 || typeof value["harness"] === "boolean") && (value["missingIntakeSkills"] === void 0 || Array.isArray(value["missingIntakeSkills"]) && value["missingIntakeSkills"].every((name) => typeof name === "string")) && (value["plugins"] === void 0 || Array.isArray(value["plugins"]) && value["plugins"].every((plugin) => typeof plugin === "string"));
   }
   function isSkillCommandStyle(value) {
     return SKILL_COMMAND_STYLES.some((style) => style === value);
@@ -26633,8 +26638,8 @@ ${MARKDOWN_SHEET}
         return t("env.title.workspace");
       case "local-issues":
         return t("env.title.localIssues");
-      case "skill":
-        return t("env.title.skill", { skill: item.subject ?? "" });
+      case "plugin":
+        return t("env.title.plugin", { plugin: item.subject ?? "" });
     }
   }
   var CAPABILITIES = {
@@ -26683,6 +26688,11 @@ ${MARKDOWN_SHEET}
       impact: "env.cap.localIssues.impact",
       fix: "env.cap.localIssues.fix"
     },
+    plugin: {
+      label: "env.cap.plugin",
+      impact: "env.cap.plugin.impact",
+      fix: "env.cap.plugin.fix"
+    },
     "panel-bridge": {
       label: "env.cap.panelBridge",
       impact: "env.cap.panelBridge.impact",
@@ -26705,7 +26715,7 @@ ${MARKDOWN_SHEET}
     return {
       label: t("env.cap.skill", { skill }),
       impact: t("env.cap.skill.impact"),
-      fix: t("env.cap.skill.fix", { skill })
+      fix: t("env.cap.skill.fix")
     };
   }
   function capabilityText(diagnostic, t) {
@@ -26965,6 +26975,7 @@ ${MARKDOWN_SHEET}
   };
 
   // src/protocol/env-check.ts
+  var MATT_PLUGIN = "mattpocock-skills";
   var PANEL_SKILLS = {
     setup: "setup-matt-pocock-skills",
     grillWithDocs: "grill-with-docs",
@@ -27018,6 +27029,10 @@ ${MARKDOWN_SHEET}
     }
   };
   var SKILLS_REPO = "https://github.com/mattpocock/skills";
+  var INSTALL_PLUGIN_COMMAND = [
+    `claude plugin marketplace add mattpocock/skills && claude plugin install ${MATT_PLUGIN}@mattpocock  # Claude Code`,
+    `codex plugin marketplace add mattpocock/skills && codex plugin add ${MATT_PLUGIN}@mattpocock  # Codex`
+  ].join("\n");
   var ORCA_SITE = "https://www.onorca.dev";
   function cliOf(subject) {
     return subject === "github" || subject === "gitlab" || subject === "gitea" ? CLI[subject] : void 0;
@@ -27071,14 +27086,11 @@ ${MARKDOWN_SHEET}
         action: { kind: "command", command: loginCommand(context.subject) }
       };
     },
-    "install-skill": (context, t) => {
-      const skill = context.subject ?? t("env.remedy.installSkill.unknown");
-      return {
-        summary: t("env.remedy.installSkill.summary", { skill }),
-        action: { kind: "install-skill", skill },
-        link: { href: SKILLS_REPO, label: t("env.remedy.installSkill.link") }
-      };
-    },
+    "install-plugin": (_context, t) => ({
+      summary: t("env.remedy.installPlugin.summary", { plugin: MATT_PLUGIN }),
+      action: { kind: "command", command: INSTALL_PLUGIN_COMMAND },
+      link: { href: SKILLS_REPO, label: t("env.remedy.installPlugin.link") }
+    }),
     "init-workspace": (context, t) => ({
       summary: t("env.remedy.initWorkspace.summary", { skill: PANEL_SKILLS.setup }),
       action: {
@@ -27194,8 +27206,6 @@ ${MARKDOWN_SHEET}
         ] });
       case "prompt":
         return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(PromptAction, { prompt: props.action.prompt, copy: props.handlers.copy });
-      case "install-skill":
-        return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(InstallSkillAction, { skill: props.action.skill });
       case "retry":
         return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "button",
@@ -27210,7 +27220,7 @@ ${MARKDOWN_SHEET}
         );
     }
   }
-  function InstallSkillAction(props) {
+  function InstallPoolSkillsAction() {
     const t = useMessages();
     const [busy, setBusy] = React6.useState(false);
     const [result, setResult] = React6.useState(null);
@@ -27219,7 +27229,7 @@ ${MARKDOWN_SHEET}
         "button",
         {
           type: "button",
-          "data-testid": "env-remedy-install-skill",
+          "data-testid": "env-install-pool-skills",
           disabled: busy,
           onClick: () => {
             setBusy(true);
@@ -27229,7 +27239,7 @@ ${MARKDOWN_SHEET}
             });
           },
           style: BUTTON_STYLE,
-          children: busy ? t("env.remedy.installing") : t("env.remedy.install", { skill: props.skill })
+          children: busy ? t("env.remedy.installing") : t("env.remedy.install")
         }
       ),
       result === null ? null : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { role: "status", "data-testid": "env-remedy-install-result", style: ENV_REMEDY_NOTICE_STYLE, children: result })
@@ -27697,9 +27707,15 @@ ${MARKDOWN_SHEET}
     const t = useMessages();
     const present = props.capabilities.filter((entry) => entry.status === "present").length;
     const missing = props.capabilities.length - present;
+    const poolSkillMissing = props.capabilities.some(
+      (entry) => entry.status === "missing" && entry.id.startsWith("skill.")
+    );
     return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("details", { "data-testid": "capabilities", style: CAPABILITIES_STYLE, children: [
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("summary", { "data-testid": "capabilities-summary", style: { cursor: "pointer" }, children: t("env.capabilities", { present, missing }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { paddingTop: 4 }, children: props.capabilities.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(CapabilityRow, { diagnostic: entry }, `${entry.category}:${entry.id}`)) })
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: { paddingTop: 4 }, children: [
+        props.capabilities.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(CapabilityRow, { diagnostic: entry }, `${entry.category}:${entry.id}`)),
+        poolSkillMissing ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(InstallPoolSkillsAction, {}) : null
+      ] })
     ] });
   }
   function CapabilityRow(props) {
@@ -33375,25 +33391,33 @@ ${String(target.number)}`;
   var React28 = __toESM(require_react(), 1);
 
   // src/panel/prompts.ts
-  function ticketPrompt(ticket, style, harness = false) {
+  var SKILL_PLUGINS = new Map([
+    ...Object.values(PANEL_SKILLS).map((skill) => [skill, MATT_PLUGIN]),
+    ...Object.values(HARNESS_SKILLS).map((skill) => [skill, HARNESS_PLUGIN])
+  ]);
+  function skillGesture(skill, style, plugins) {
+    const plugin = SKILL_PLUGINS.get(skill);
+    const name = plugin !== void 0 && plugins.includes(plugin) ? `${plugin}:${skill}` : skill;
+    return `${SKILL_COMMAND_PREFIX[style]}${name}`;
+  }
+  function ticketPrompt(ticket, style, harness = false, plugins = []) {
     if (ticket.skillAction === "none") return null;
     const skill = harness && ticket.skillAction !== "triage" ? HARNESS_SKILLS.implement : SKILL_ACTION_SKILLS[ticket.skillAction];
-    return manualSkillPrompt(ticket.ref, skill, style);
+    return manualSkillPrompt(ticket.ref, skill, style, plugins);
   }
-  function manualSkillPrompt(ref, command, style) {
-    return `${SKILL_COMMAND_PREFIX[style]}${command} ${ref}`;
+  function manualSkillPrompt(ref, command, style, plugins = []) {
+    return `${skillGesture(command, style, plugins)} ${ref}`;
   }
-  function newFeaturePrompt(t, style, harness = false) {
+  function newFeaturePrompt(t, style, harness = false, plugins = []) {
     const { command, slots } = INTAKE_COMMANDS.feature;
     const skill = harness ? HARNESS_SKILLS.grill : FLOW_COMMANDS[command].name;
-    return intakePrompt(skill, slots, t, style);
+    return intakePrompt(skillGesture(skill, style, plugins), slots, t, style);
   }
   function newBugPrompt(t, style) {
     const { command, slots } = INTAKE_COMMANDS.bug;
-    return intakePrompt(FLOW_COMMANDS[command].name, slots, t, style);
+    return intakePrompt(skillGesture(FLOW_COMMANDS[command].name, style, []), slots, t, style);
   }
-  function intakePrompt(skill, slotIds, t, style) {
-    const command = `${SKILL_COMMAND_PREFIX[style]}${skill}`;
+  function intakePrompt(command, slotIds, t, style) {
     const slots = slotIds.map((slot) => t(slot));
     if (style === "omp") return [command + " ", ...slots].join("\n");
     return [command, "", ...slots].join("\n");
@@ -33402,14 +33426,20 @@ ${String(target.number)}`;
   // src/panel/skill-command.ts
   var React27 = __toESM(require_react(), 1);
   async function resolveSkillCommandContext(client2, workspaceRoot) {
-    const fallback = { style: DEFAULT_SKILL_COMMAND_STYLE, harness: false, missingIntakeSkills: [] };
+    const fallback = {
+      style: DEFAULT_SKILL_COMMAND_STYLE,
+      harness: false,
+      missingIntakeSkills: [],
+      plugins: []
+    };
     try {
       const result = await client2.skillCommand(workspaceRoot);
       if (!result.ok) return fallback;
       return {
         style: result.result.style,
         harness: result.result.harness === true,
-        missingIntakeSkills: result.result.missingIntakeSkills ?? []
+        missingIntakeSkills: result.result.missingIntakeSkills ?? [],
+        plugins: result.result.plugins ?? []
       };
     } catch {
       return fallback;
@@ -33438,21 +33468,21 @@ ${String(target.number)}`;
       setCopied(null);
     }, [workspaceRoot]);
     const copyPrompt = async (build) => {
-      const { style, harness } = await resolveSkillCommandContext(client2, workspaceRoot);
-      await copy(build(style, harness));
+      const { style, harness, plugins } = await resolveSkillCommandContext(client2, workspaceRoot);
+      await copy(build(style, harness, plugins));
     };
     const onSkillAction = (ticket) => {
       void (async () => {
-        const { style, harness } = await resolveSkillCommandContext(client2, workspaceRoot);
-        const prompt = ticketPrompt(ticket, style, harness);
+        const { style, harness, plugins } = await resolveSkillCommandContext(client2, workspaceRoot);
+        const prompt = ticketPrompt(ticket, style, harness, plugins);
         if (prompt === null) return;
         const result = await copy(prompt);
         setCopied(result.outcome === "copied" ? ticket.ref : null);
       })();
     };
     const onManualSkill = async (ticket, skill) => {
-      const { style } = await resolveSkillCommandContext(client2, workspaceRoot);
-      return copy(manualSkillPrompt(ticket.ref, MANUAL_SKILLS[skill].name, style));
+      const { style, plugins } = await resolveSkillCommandContext(client2, workspaceRoot);
+      return copy(manualSkillPrompt(ticket.ref, MANUAL_SKILLS[skill].name, style, plugins));
     };
     return {
       copied,
@@ -35685,7 +35715,9 @@ ${String(target.number)}`;
       });
     };
     const newFeature = () => {
-      void actions.copyPrompt((style, harness) => newFeaturePrompt(t, style, harness));
+      void actions.copyPrompt(
+        (style, harness, plugins) => newFeaturePrompt(t, style, harness, plugins)
+      );
     };
     const newBug = () => {
       void actions.copyPrompt((style) => newBugPrompt(t, style));

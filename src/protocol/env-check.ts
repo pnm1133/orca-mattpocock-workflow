@@ -24,8 +24,8 @@ export const ENV_CHECK_IDS = {
   workspace: 'workspace',
   /** 工作区里的本地工单目录可读；只在本地 Markdown 后端或后端未判定时检查。 */
   localIssues: 'local-issues',
-  /** 一项必需技能已安装；subject 是技能名。 */
-  skill: 'skill',
+  /** 带齐必需技能的 agent 插件已安装；subject 是插件名。 */
+  plugin: 'plugin',
 } as const
 
 /** 检查项 id 的联合类型。 */
@@ -50,8 +50,8 @@ export const ENV_REMEDY_CODES = {
   installOrca: 'install-orca',
   /** 本地工单目录缺失或不可读；按 `docs/local-issues.md` 放好工单文件。 */
   placeLocalIssues: 'place-local-issues',
-  /** 安装一项必需技能；subject 是技能名。 */
-  installSkill: 'install-skill',
+  /** 安装 agent 插件；subject 是插件名。 */
+  installPlugin: 'install-plugin',
   /** 用初始化技能初始化当前工作区。 */
   initWorkspace: 'init-workspace',
   /** 核对当前账号对仓库的访问权限。 */
@@ -79,11 +79,11 @@ export type EnvRemedyCode = (typeof ENV_REMEDY_CODES)[keyof typeof ENV_REMEDY_CO
  */
 export interface EnvRemedy {
   readonly code: EnvRemedyCode
-  /** 解决针对的对象：技能名或后端名；null 时沿用检查项自己的 subject。 */
+  /** 解决针对的对象：插件名或后端名；null 时沿用检查项自己的 subject。 */
   readonly subject: string | null
 }
 
-/** 指向一个具体检查项：id 加区分同一类的 subject（后端名或技能名）。 */
+/** 指向一个具体检查项：id 加区分同一类的 subject（后端名或插件名）。 */
 export interface EnvCheckRef {
   readonly id: EnvCheckId
   readonly subject: string | null
@@ -141,6 +141,9 @@ export interface EnvCheckParams {
   readonly force?: boolean
 }
 
+/** matt 技能所在的 agent 插件；Claude Code 与 Codex 里同名。 */
+export const MATT_PLUGIN = 'mattpocock-skills'
+
 /**
  * 面板用到的 mattpocock/skills 技能名。提示词模板、流程定义和必需技能清单都从这里取，
  * 不会写错名字。`REQUIRED_SKILLS` 只列处理阶段的前提；`wayfinder` 与 `pr` 是按需
@@ -166,7 +169,7 @@ export const PANEL_SKILLS = {
 export type PanelSkill = (typeof PANEL_SKILLS)[keyof typeof PANEL_SKILLS]
 
 /**
- * 环境检查逐项核对的技能，顺序按工作流：先初始化工作区，再是需求链
+ * 插件必须带齐的技能，顺序按工作流：先初始化工作区，再是需求链
  * （访谈 → 规格 → 拆票）、缺陷链（定性 → 诊断）、实现与实现之后的评审。
  */
 export const REQUIRED_SKILLS = [

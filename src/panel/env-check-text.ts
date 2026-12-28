@@ -67,8 +67,8 @@ export function envCheckTitle(item: EnvCheckItem, t: Translate): string {
       return t('env.title.workspace')
     case 'local-issues':
       return t('env.title.localIssues')
-    case 'skill':
-      return t('env.title.skill', { skill: item.subject ?? '' })
+    case 'plugin':
+      return t('env.title.plugin', { plugin: item.subject ?? '' })
   }
 }
 
@@ -82,7 +82,7 @@ interface CapabilityContent {
 
 /**
  * 能力诊断的显示名、影响与补法。
- * worker 侧探测的是命令行工具、远端与技能；面板侧探测的是面板桥、剪贴板与 worker。
+ * worker 侧探测的是命令行工具、远端、技能插件与入池技能；面板侧探测的是面板桥、剪贴板与 worker。
  * `skill.<名字>` 这类动态 id 不进表，由 {@link skillCapabilityContent} 兜底。
  */
 const CAPABILITIES: Readonly<Record<string, CapabilityContent>> = {
@@ -131,6 +131,11 @@ const CAPABILITIES: Readonly<Record<string, CapabilityContent>> = {
     impact: 'env.cap.localIssues.impact',
     fix: 'env.cap.localIssues.fix',
   },
+  plugin: {
+    label: 'env.cap.plugin',
+    impact: 'env.cap.plugin.impact',
+    fix: 'env.cap.plugin.fix',
+  },
   'panel-bridge': {
     label: 'env.cap.panelBridge',
     impact: 'env.cap.panelBridge.impact',
@@ -154,14 +159,14 @@ interface CapabilityText {
   readonly fix: string
 }
 
-/** 动态的技能能力 id：worker 侧按 `skill.<技能名>` 逐项上报。 */
+/** 动态的入池技能能力 id：worker 侧按 `skill.<技能名>` 逐项上报。 */
 function skillCapabilityContent(id: string, t: Translate): CapabilityText | null {
   if (!id.startsWith('skill.')) return null
   const skill = id.slice('skill.'.length)
   return {
     label: t('env.cap.skill', { skill }),
     impact: t('env.cap.skill.impact'),
-    fix: t('env.cap.skill.fix', { skill }),
+    fix: t('env.cap.skill.fix'),
   }
 }
 

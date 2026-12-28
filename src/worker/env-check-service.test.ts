@@ -3,7 +3,8 @@ import { describe, expect, it, vi, type Mock } from 'vitest'
 import type { EnvCommandProbe, ProbeOutcome } from '../core/env-check.ts'
 import type { CommandRunner, Tracker } from '../core/ticket.ts'
 import { RPC_METHODS, type RpcResult } from '../protocol/tracker.ts'
-import type { EnvCheckReport } from '../protocol/env-check.ts'
+import { REQUIRED_SKILLS, type EnvCheckReport } from '../protocol/env-check.ts'
+import type { AgentPlugin } from './agent-plugins.ts'
 import type { ResolvedBackend } from './backend-resolver.ts'
 import {
   createEnvCheckService,
@@ -43,7 +44,15 @@ function passingProbe(kind: EnvCommandProbe['kind']): EnvCommandProbe {
 }
 
 /** 一套全部通过的假环境；`failingAuth` 让登录检查失败，`throwingHome` 让探测自身失败。 */
-function harness(options: { failingAuth?: boolean; throwingHome?: boolean } = {}): {
+function harness(
+  options: {
+    failingAuth?: boolean
+    throwingHome?: boolean
+    plugins?: readonly AgentPlugin[]
+    /** 技能目录里有没有技能；默认什么都有。 */
+    skillsOnDisk?: boolean
+  } = {},
+): {
   readonly service: EnvCheckService
   readonly auth: Mock<EnvCommandProbe['auth']>
   attempts(): number
@@ -75,9 +84,10 @@ function harness(options: { failingAuth?: boolean; throwingHome?: boolean } = {}
     },
     localIssues: async () => ({ status: 'no-scratch' }),
     skills: {
-      names: async () => ['mattwf-dev-bug'],
-      locate: async (_root, name) => `/skills/${name}`,
+      locate: async (_root, name) =>
+        options.skillsOnDisk === false ? undefined : `/skills/${name}`,
     },
+    plugins: { find: async () => options.plugins ?? [] },
     run,
     resolveExecutable: async (command) => `/usr/bin/${command}`,
     now: () => now,
@@ -206,9 +216,9 @@ describe('环境检查缓存', () => {
       files: { homeDirectory: () => '/home/me', isFile: async () => true },
       localIssues: async () => ({ status: 'no-scratch' }),
       skills: {
-        names: async () => ['mattwf-dev-bug'],
         locate: async (_root, name) => `/skills/${name}`,
       },
+      plugins: { find: async () => [] },
       run,
       resolveExecutable: async (command) => `/usr/bin/${command}`,
       now: () => 1_700_000_000_000,
@@ -223,5 +233,60 @@ describe('环境检查缓存', () => {
 
     expect(calls).toBe(1)
     expect(one).toEqual(two)
+  })
+})
+
+describe('技能插件检查', () => {
+  const check = async (options: Parameters<typeof harness>[0]) => {
+    const { service } = harness(options)
+    const report = reportOf(
+      await service.handle(RPC_METHODS.envCheck, { workspaceRoot: WORKSPACE }),
+    )
+    return {
+      items: report.items.filter((entry) => entry.id === 'plugin'),
+      capability: report.capabilities.find((entry) => entry.id === 'plugin')?.status,
+    }
+  }
+
+  it('插件带齐技能时只有一项检查，依据列出每个 agent 的版本', async () => {
+    const { items, capability } = await check({
+      skillsOnDisk: false,
+      plugins: [
+        { agent: 'claude', version: '1.3.2', skills: REQUIRED_SKILLS },
+        { agent: 'codex', version: '1.3.1', skills: REQUIRED_SKILLS },
+      ],
+    })
+    expect(items).toHaveLength(1)
+    expect(items[0]).toMatchObject({ status: 'pass', detail: 'Claude Code 1.3.2、Codex 1.3.1' })
+    expect(capability).toBe('present')
+  })
+
+  it('没装插件但技能目录里齐全时仍然通过', async () => {
+    const { items } = await check({ plugins: [] })
+    expect(items[0]?.status).toBe('pass')
+  })
+
+  it('都没有时给出安装插件的解决', async () => {
+    const { items, capability } = await check({ skillsOnDisk: false, plugins: [] })
+    expect(items[0]).toMatchObject({
+      status: 'fail',
+      remedy: { code: 'install-plugin', subject: 'mattpocock-skills' },
+    })
+    expect(capability).toBe('missing')
+  })
+
+  it('旧版插件缺技能时点名缺了哪些', async () => {
+    const { items } = await check({
+      skillsOnDisk: false,
+      plugins: [
+        {
+          agent: 'claude',
+          version: '1.0.0',
+          skills: REQUIRED_SKILLS.filter((name) => name !== 'code-review'),
+        },
+      ],
+    })
+    expect(items[0]?.status).toBe('fail')
+    expect(items[0]?.detail).toContain('缺少技能：code-review')
   })
 })

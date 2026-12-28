@@ -69,3 +69,28 @@ describe('面板提示词', () => {
     )
   })
 })
+
+describe('插件命名空间', () => {
+  const plugins = ['mattpocock-skills', 'agent-harness']
+
+  it('matt 与 harness 技能各带自己的插件名', () => {
+    const ticket = { ref: '#40', skillAction: 'implement' } as const
+    expect(ticketPrompt(ticket, 'codex', false, plugins)).toBe('$mattpocock-skills:implement #40')
+    expect(ticketPrompt(ticket, 'codex', true, plugins)).toBe(
+      '$agent-harness:supervise-implement #40',
+    )
+    expect(manualSkillPrompt('#40', 'research', 'codex', plugins)).toBe(
+      '$mattpocock-skills:research #40',
+    )
+    expect(newFeaturePrompt(t, 'codex', true, plugins).split('\n')[0]).toBe(
+      '$agent-harness:supervise-grill',
+    )
+  })
+
+  it('没装成插件的技能保持裸名', () => {
+    expect(
+      ticketPrompt({ ref: '#40', skillAction: 'triage' }, 'codex', false, ['agent-harness']),
+    ).toBe('$triage #40')
+    expect(newFeaturePrompt(t, 'codex', false, plugins).split('\n')[0]).toBe('$mattwf-dev-feature')
+  })
+})

@@ -517,13 +517,13 @@ describe('intake skill warning', () => {
 
   it('names the missing skills and opens the environment check', async () => {
     const onOpenEnvCheck = vi.fn()
-    await mount(view({ request: resolution({ missingIntakeSkills: ['mattwf-feature', 'mattwf-bug'] }), onOpenEnvCheck }))
+    await mount(view({ request: resolution({ missingIntakeSkills: ['mattwf-dev-feature', 'mattwf-dev-bug'] }), onOpenEnvCheck }))
     await flush()
 
     const warning = button('intake-skill-missing')
     expect(warning.textContent).toContain(ZH['tickets.skillMissing'])
     expect(warning.title).toBe(
-      ZH['tickets.skillMissingHint'].replace('{skills}', 'mattwf-feature, mattwf-bug'),
+      ZH['tickets.skillMissingHint'].replace('{skills}', 'mattwf-dev-feature, mattwf-dev-bug'),
     )
     await click(warning)
     expect(onOpenEnvCheck).toHaveBeenCalledOnce()

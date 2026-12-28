@@ -283,7 +283,7 @@ const ZH_CN = {
   'env.title.orca': 'Orca 命令行可用',
   'env.title.workspace': '工作区已初始化',
   'env.title.localIssues': '本地工单目录可用',
-  'env.title.skill': '技能 {skill} 已安装',
+  'env.title.plugin': '插件 {plugin} 已安装',
   'env.status.pass': '通过',
   'env.status.fail': '失败',
   'env.status.skipped': '跳过',
@@ -335,8 +335,10 @@ const ZH_CN = {
   'env.cap.worker.fix': '确认插件的 worker 已启动：查看宿主日志里的插件启动报错',
   'env.cap.skill': '技能 {skill} 已安装',
   'env.cap.skill.impact': '相关的手势与提示词在会话里不可用。',
-  'env.cap.skill.fix':
-    '把 {skill} 装到 Orca 扫描的技能目录（~/.claude/skills、~/.codex/skills、~/.agents/skills 或仓库的 .agents/skills）',
+  'env.cap.skill.fix': '点下面的「安装入池技能」',
+  'env.cap.plugin': 'mattpocock-skills 插件已安装',
+  'env.cap.plugin.impact': '工单上的技能手势在会话里不会加载。',
+  'env.cap.plugin.fix': '按上面对应检查项给出的命令安装插件',
 
   // ── 环境检查：快照库 ────────────────────────────────────────────────────
   'env.cache.title': '本地快照库',
@@ -363,9 +365,9 @@ const ZH_CN = {
   'env.remedy.loginCli.named':
     '登录 {cli}；自建实例要在登录时填实例地址，登录后重新检查。',
   'env.remedy.loginCli.unnamed': '登录后端对应的命令行工具（gh / glab / tea），登录后重新检查。',
-  'env.remedy.installSkill.summary': '把 {skill} 技能装到 Orca 扫描的技能目录；装好后重新检查。',
-  'env.remedy.installSkill.unknown': '缺失技能',
-  'env.remedy.installSkill.link': 'mattpocock/skills 仓库',
+  'env.remedy.installPlugin.summary':
+    '在你用的 agent 里装一次 {plugin} 插件，全部技能随它一起装好；已装但缺技能时改为更新插件。完成后重新检查。',
+  'env.remedy.installPlugin.link': 'mattpocock/skills 仓库',
   'env.remedy.initWorkspace.summary': '让 agent 运行 {skill}，把工作区按面板要求初始化。',
   'env.remedy.initWorkspace.prompt':
     '初始化当前工作区。环境检查项「{title}」未通过：{detail}。',
@@ -397,7 +399,7 @@ const ZH_CN = {
   'env.remedy.manualPrompt': '手动复制',
   'env.remedy.manualPromptAria': '手动复制提示词',
   'env.remedy.installing': '安装中…',
-  'env.remedy.install': '安装 {skill}',
+  'env.remedy.install': '安装入池技能',
   'env.remedy.installFailed': '安装失败：{detail}',
   'env.remedy.installSummary': '已安装 {count} 个技能。',
   'env.remedy.installSummaryPartial': '已安装 {installed} 个技能，{failed} 个失败：{reason}',
@@ -884,7 +886,7 @@ const EN = {
   'env.title.orca': 'Orca command line available',
   'env.title.workspace': 'Workspace initialized',
   'env.title.localIssues': 'Local issues directory available',
-  'env.title.skill': 'Skill {skill} installed',
+  'env.title.plugin': 'Plugin {plugin} installed',
   'env.status.pass': 'Pass',
   'env.status.fail': 'Fail',
   'env.status.skipped': 'Skipped',
@@ -942,8 +944,10 @@ const EN = {
   'env.cap.worker.fix': 'Confirm the plugin worker started: check the plugin startup error in the host log',
   'env.cap.skill': 'Skill {skill} installed',
   'env.cap.skill.impact': 'The related gestures and prompts are unavailable in sessions.',
-  'env.cap.skill.fix':
-    'Install {skill} into a skill directory Orca scans (~/.claude/skills, ~/.codex/skills, ~/.agents/skills, or the repository’s .agents/skills)',
+  'env.cap.skill.fix': 'Click "Install intake skills" below',
+  'env.cap.plugin': 'mattpocock-skills plugin installed',
+  'env.cap.plugin.impact': 'Skill commands copied from tickets do not load in sessions.',
+  'env.cap.plugin.fix': 'Install the plugin with the command in its check above',
   'env.cache.title': 'Local snapshot cache',
   'env.cache.loading': 'Reading the local snapshot cache…',
   'env.cache.entriesUnknown': 'Entry count unknown',
@@ -968,10 +972,9 @@ const EN = {
     'Sign in to {cli}; enter the instance address for a self-hosted instance, then check again.',
   'env.remedy.loginCli.unnamed':
     'Sign in to the command-line tool for the backend (gh / glab / tea), then check again.',
-  'env.remedy.installSkill.summary':
-    'Install the {skill} skill into a skill directory Orca scans, then check again.',
-  'env.remedy.installSkill.unknown': 'missing skill',
-  'env.remedy.installSkill.link': 'mattpocock/skills repository',
+  'env.remedy.installPlugin.summary':
+    'Install the {plugin} plugin once in the agent you use; it brings every skill. If it is installed but skills are missing, update it instead. Then check again.',
+  'env.remedy.installPlugin.link': 'mattpocock/skills repository',
   'env.remedy.initWorkspace.summary':
     'Have the agent run {skill} to initialize the workspace as the panel expects.',
   'env.remedy.initWorkspace.prompt':
@@ -1009,7 +1012,7 @@ const EN = {
   'env.remedy.manualPrompt': 'Copy manually',
   'env.remedy.manualPromptAria': 'Copy prompt manually',
   'env.remedy.installing': 'Installing…',
-  'env.remedy.install': 'Install {skill}',
+  'env.remedy.install': 'Install intake skills',
   'env.remedy.installFailed': 'Installation failed: {detail}',
   'env.remedy.installSummary': 'Installed {count} skills.',
   'env.remedy.installSummaryPartial': 'Installed {installed} skills; {failed} failed: {reason}',
@@ -1306,14 +1309,13 @@ export interface MessageParams {
   'env.summary': { readonly passed: number; readonly total: number }
   'env.checkedAt': { readonly time: string }
   'env.title.backendWith': { readonly backend: string }
-  'env.title.skill': { readonly skill: string }
+  'env.title.plugin': { readonly plugin: string }
   'env.blockedBecause': { readonly title: string }
   'env.jumpTo': { readonly title: string }
   'env.capabilities': { readonly present: number; readonly missing: number }
   'env.capability.impact': { readonly impact: string }
   'env.capability.fix': { readonly fix: string }
   'env.cap.skill': { readonly skill: string }
-  'env.cap.skill.fix': { readonly skill: string }
   'env.cache.entries': { readonly n: number }
   'env.cache.lastWritten': { readonly time: string }
   'env.cache.cleared': { readonly n: number }
@@ -1321,7 +1323,7 @@ export interface MessageParams {
   'env.remedy.installCli.named': { readonly cli: string }
   'env.remedy.installCli.link': { readonly cli: string }
   'env.remedy.loginCli.named': { readonly cli: string }
-  'env.remedy.installSkill.summary': { readonly skill: string }
+  'env.remedy.installPlugin.summary': { readonly plugin: string }
   'env.remedy.initWorkspace.summary': { readonly skill: string }
   'env.remedy.initWorkspace.prompt': { readonly title: string; readonly detail: string }
   'env.remedy.placeLocalIssues.prompt': { readonly title: string; readonly detail: string }
@@ -1330,7 +1332,6 @@ export interface MessageParams {
   'env.remedy.fixBackend.prompt': { readonly title: string; readonly detail: string }
   'env.remedy.retry.summary': { readonly logs: string }
   'env.remedy.copyFailed': { readonly noun: string }
-  'env.remedy.install': { readonly skill: string }
   'env.remedy.installFailed': { readonly detail: string }
   'env.remedy.installSummary': { readonly count: number }
   'env.remedy.installSummaryPartial': {

@@ -39,6 +39,8 @@ export interface SkillCommandHost {
   readonly hasHarness: (workspaceRoot: string) => Promise<boolean>
   /** Whether a skill is installed where the workspace's agents can see it. */
   readonly hasSkill: (workspaceRoot: string, name: string) => Promise<boolean>
+  /** Codex 里已启用、且面板会用到其技能的插件名。 */
+  readonly codexPlugins: () => Promise<readonly string[]>
 }
 
 /** Checks a workspace for the agent-harness marker file. */
@@ -75,7 +77,13 @@ export function createSkillCommandService(host: SkillCommandHost): SkillCommandS
       const harness =
         workspaceRoot !== undefined &&
         (await readOrNull(() => host.hasHarness(workspaceRoot))) === true
-      const base = harness ? { ...resolution, harness } : resolution
+      const plugins =
+        resolution.style === 'codex' ? ((await readOrNull(() => host.codexPlugins())) ?? []) : []
+      const base = {
+        ...resolution,
+        ...(harness ? { harness } : {}),
+        ...(plugins.length > 0 ? { plugins } : {}),
+      }
       if (workspaceRoot === undefined) return base
       // In a harness workspace New feature copies a harness command, so only + bug needs its skill.
       const commands = harness ? (['intakeBug'] as const) : (['intakeFeature', 'intakeBug'] as const)

@@ -202,10 +202,10 @@ describe('纯函数模块的双语输出', () => {
     ).toBe('GitHub CLI (gh) installed')
     expect(
       envCheckTitle(
-        { id: 'skill', subject: 'triage', status: 'fail', detail: '', remedy: null, blockedBy: null },
+        { id: 'plugin', subject: 'mattpocock-skills', status: 'fail', detail: '', remedy: null, blockedBy: null },
         ZH,
       ),
-    ).toBe('技能 triage 已安装')
+    ).toBe('插件 mattpocock-skills 已安装')
     expect(
       capabilityText({ id: 'clipboard', category: 'ui-extension', status: 'missing' }, EN).impact,
     ).toContain('host policy')
@@ -222,19 +222,25 @@ describe('纯函数模块的双语输出', () => {
         EN,
       ).action,
     ).toEqual({ kind: 'command', command: 'gh repo view owner/repo --json nameWithOwner,viewerPermission' })
-    expect(
-      remedyContent(
-        'install-skill',
-        {
-          backend: null,
-          repository: null,
-          subject: 'triage',
-          title: '技能 triage 已安装',
-          detail: '',
-        },
-        ZH,
-      ).summary,
-    ).toBe('把 triage 技能装到 Orca 扫描的技能目录；装好后重新检查。')
+    const install = remedyContent(
+      'install-plugin',
+      {
+        backend: null,
+        repository: null,
+        subject: 'mattpocock-skills',
+        title: '插件 mattpocock-skills 已安装',
+        detail: '',
+      },
+      ZH,
+    )
+    expect(install.summary).toContain('mattpocock-skills 插件')
+    expect(install.action).toEqual({
+      kind: 'command',
+      command: [
+        'claude plugin marketplace add mattpocock/skills && claude plugin install mattpocock-skills@mattpocock  # Claude Code',
+        'codex plugin marketplace add mattpocock/skills && codex plugin add mattpocock-skills@mattpocock  # Codex',
+      ].join('\n'),
+    })
   })
 
   it('技能徽标、头像与 worktree 入口', () => {

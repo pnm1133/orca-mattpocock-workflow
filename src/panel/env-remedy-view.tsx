@@ -100,8 +100,6 @@ function RemedyActionView(props: {
       )
     case 'prompt':
       return <PromptAction prompt={props.action.prompt} copy={props.handlers.copy} />
-    case 'install-skill':
-      return <InstallSkillAction skill={props.action.skill} />
     case 'retry':
       return (
         <button
@@ -117,8 +115,8 @@ function RemedyActionView(props: {
   }
 }
 
-/** 安装技能：交给 worker 装到宿主扫描的技能目录，并把结果说清楚。 */
-function InstallSkillAction(props: { readonly skill: string }): React.ReactElement {
+/** 安装入池技能：交给 worker 装到 agent 扫描的技能目录，并把结果说清楚。 */
+export function InstallPoolSkillsAction(): React.ReactElement {
   const t = useMessages()
   const [busy, setBusy] = React.useState(false)
   const [result, setResult] = React.useState<string | null>(null)
@@ -127,7 +125,7 @@ function InstallSkillAction(props: { readonly skill: string }): React.ReactEleme
     <div style={ENV_REMEDY_ACTIONS_STYLE}>
       <button
         type="button"
-        data-testid="env-remedy-install-skill"
+        data-testid="env-install-pool-skills"
         disabled={busy}
         onClick={() => {
           setBusy(true)
@@ -138,7 +136,7 @@ function InstallSkillAction(props: { readonly skill: string }): React.ReactEleme
         }}
         style={BUTTON_STYLE}
       >
-        {busy ? t('env.remedy.installing') : t('env.remedy.install', { skill: props.skill })}
+        {busy ? t('env.remedy.installing') : t('env.remedy.install')}
       </button>
       {result === null ? null : (
         <span role="status" data-testid="env-remedy-install-result" style={ENV_REMEDY_NOTICE_STYLE}>

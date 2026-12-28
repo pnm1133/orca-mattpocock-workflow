@@ -21,14 +21,16 @@ function fakeHost(overrides: {
   readonly harnessRoots?: readonly string[]
   readonly skills?: readonly string[]
   readonly failSkills?: boolean
+  readonly codexPlugins?: readonly string[]
 }): SkillCommandHost & { readonly stored: string[] } {
   const stored: string[] = []
   return {
     stored,
+    codexPlugins: async () => overrides.codexPlugins ?? [],
     hasHarness: async (root) => overrides.harnessRoots?.includes(root) ?? false,
     hasSkill: async (_root, name) => {
       if (overrides.failSkills === true) throw new Error('unreadable')
-      return (overrides.skills ?? ['mattwf-feature', 'mattwf-bug']).includes(name)
+      return (overrides.skills ?? ['mattwf-dev-feature', 'mattwf-dev-bug']).includes(name)
     },
     getSetting: async () => {
       if (overrides.failSetting === true) throw new Error('没有 settings:own')
@@ -78,6 +80,22 @@ describe('技能命令写法解析', () => {
   })
 })
 
+describe('Codex 插件命名空间', () => {
+  it('Codex 写法带上已启用的插件', async () => {
+    const service = createSkillCommandService(
+      fakeHost({ setting: 'codex', codexPlugins: ['mattpocock-skills'] }),
+    )
+    await expect(service.resolve()).resolves.toMatchObject({ plugins: ['mattpocock-skills'] })
+  })
+
+  it('别的写法认裸名，不带插件', async () => {
+    const service = createSkillCommandService(
+      fakeHost({ setting: 'claude', codexPlugins: ['mattpocock-skills'] }),
+    )
+    await expect(service.resolve()).resolves.not.toHaveProperty('plugins')
+  })
+})
+
 describe('harness repo detection', () => {
   it('marks the resolution when the workspace uses the harness', async () => {
     const service = createSkillCommandService(fakeHost({ harnessRoots: ['/repo'] }))
@@ -109,10 +127,10 @@ describe('intake skill detection', () => {
 
   it('names every intake skill that is not installed', async () => {
     await expect(resolve({ skills: [] })).resolves.toMatchObject({
-      missingIntakeSkills: ['mattwf-feature', 'mattwf-bug'],
+      missingIntakeSkills: ['mattwf-dev-feature', 'mattwf-dev-bug'],
     })
-    await expect(resolve({ skills: ['mattwf-feature'] })).resolves.toMatchObject({
-      missingIntakeSkills: ['mattwf-bug'],
+    await expect(resolve({ skills: ['mattwf-dev-feature'] })).resolves.toMatchObject({
+      missingIntakeSkills: ['mattwf-dev-bug'],
     })
   })
 
@@ -123,7 +141,7 @@ describe('intake skill detection', () => {
   it('checks only the bug skill in a harness workspace, where New feature copies another command', async () => {
     await expect(resolve({ skills: [], harnessRoots: ['/repo'] })).resolves.toMatchObject({
       harness: true,
-      missingIntakeSkills: ['mattwf-bug'],
+      missingIntakeSkills: ['mattwf-dev-bug'],
     })
   })
 

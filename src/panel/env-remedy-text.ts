@@ -6,7 +6,12 @@
  * 类型检查会失败，不会出现「有码无文案」。
  */
 import type { BackendKind } from '../protocol/backend.ts'
-import { PANEL_SKILLS, type EnvCliBackend, type EnvRemedyCode } from '../protocol/env-check.ts'
+import {
+  MATT_PLUGIN,
+  PANEL_SKILLS,
+  type EnvCliBackend,
+  type EnvRemedyCode,
+} from '../protocol/env-check.ts'
 import type { Translate } from './i18n.ts'
 
 /** 解决区渲染所需的上下文。 */
@@ -14,7 +19,7 @@ export interface RemedyContext {
   readonly backend: BackendKind | null
   /** 后端判定出的仓库标识；本地 Markdown 或判定失败时为 null。 */
   readonly repository: string | null
-  /** 解决对象：技能名或后端名，已按 `remedy.subject ?? item.subject` 解析。 */
+  /** 解决对象：插件名或后端名，已按 `remedy.subject ?? item.subject` 解析。 */
   readonly subject: string | null
   /** 失败项的标题。 */
   readonly title: string
@@ -25,7 +30,6 @@ export interface RemedyContext {
 /** 解决的动作类型：复制提示词、命令或重试。 */
 export type RemedyAction =
   | { readonly kind: 'prompt'; readonly prompt: string }
-  | { readonly kind: 'install-skill'; readonly skill: string }
   | { readonly kind: 'command'; readonly command: string }
   | { readonly kind: 'retry' }
 
@@ -65,6 +69,12 @@ const CLI: Readonly<Record<EnvCliBackend, CliText>> = {
 }
 
 const SKILLS_REPO = 'https://github.com/mattpocock/skills'
+
+/** 每个 agent 一行：先登记 marketplace，再装插件。用哪个 agent 就运行哪一行。 */
+const INSTALL_PLUGIN_COMMAND = [
+  `claude plugin marketplace add mattpocock/skills && claude plugin install ${MATT_PLUGIN}@mattpocock  # Claude Code`,
+  `codex plugin marketplace add mattpocock/skills && codex plugin add ${MATT_PLUGIN}@mattpocock  # Codex`,
+].join('\n')
 
 /** Orca 官方下载页；本机命令行缺失时先给出安装入口。 */
 const ORCA_SITE = 'https://www.onorca.dev'
@@ -145,14 +155,11 @@ const REMEDIES: Readonly<
       action: { kind: 'command', command: loginCommand(context.subject) },
     }
   },
-  'install-skill': (context, t) => {
-    const skill = context.subject ?? t('env.remedy.installSkill.unknown')
-    return {
-      summary: t('env.remedy.installSkill.summary', { skill }),
-      action: { kind: 'install-skill', skill },
-      link: { href: SKILLS_REPO, label: t('env.remedy.installSkill.link') },
-    }
-  },
+  'install-plugin': (_context, t) => ({
+    summary: t('env.remedy.installPlugin.summary', { plugin: MATT_PLUGIN }),
+    action: { kind: 'command', command: INSTALL_PLUGIN_COMMAND },
+    link: { href: SKILLS_REPO, label: t('env.remedy.installPlugin.link') },
+  }),
   'init-workspace': (context, t) => ({
     summary: t('env.remedy.initWorkspace.summary', { skill: PANEL_SKILLS.setup }),
     action: {

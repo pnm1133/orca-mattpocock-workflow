@@ -35,7 +35,7 @@ import {
 } from './env-check-styles.ts'
 import { capabilityText, envBackendLabel, envCheckTitle } from './env-check-text.ts'
 import { useMessages, type Translate } from './i18n.ts'
-import { RemedySection, type RemedyHandlers } from './env-remedy-view.tsx'
+import { InstallPoolSkillsAction, RemedySection, type RemedyHandlers } from './env-remedy-view.tsx'
 import type { PromptCopy } from './injection.ts'
 import { formatRelativeTime } from './relative-time.ts'
 import type { PanelClient } from './transport.ts'
@@ -580,6 +580,9 @@ function CapabilityPanel(props: {
   const t = useMessages()
   const present = props.capabilities.filter((entry) => entry.status === 'present').length
   const missing = props.capabilities.length - present
+  const poolSkillMissing = props.capabilities.some(
+    (entry) => entry.status === 'missing' && entry.id.startsWith('skill.'),
+  )
 
   return (
     <details data-testid="capabilities" style={CAPABILITIES_STYLE}>
@@ -590,6 +593,7 @@ function CapabilityPanel(props: {
         {props.capabilities.map((entry) => (
           <CapabilityRow key={`${entry.category}:${entry.id}`} diagnostic={entry} />
         ))}
+        {poolSkillMissing ? <InstallPoolSkillsAction /> : null}
       </div>
     </details>
   )

@@ -11,6 +11,7 @@ import type {
   EnvCliBackend,
   EnvRemedy,
 } from '../protocol/env-check.ts'
+import { MATT_PLUGIN } from '../protocol/env-check.ts'
 import type { BackendChoice } from './backend.ts'
 import type { RepositoryAddress } from './remote.ts'
 
@@ -29,7 +30,7 @@ export type ProbeFailureReason =
   | 'timeout'
   | 'home-unresolved'
   | 'workspace-uninitialized'
-  | 'skill-missing'
+  | 'plugin-missing'
   | 'backend-unavailable'
   | 'local-issues-missing'
   | 'local-issues-empty'
@@ -71,12 +72,6 @@ export type LocalIssuesFact =
   | { readonly status: 'unparsable'; readonly files: readonly string[] }
   | { readonly status: 'probe-failed' }
 
-/** 一项技能的探测事实；主目录不可解析时 outcome 缺省。 */
-export interface SkillProbeFact {
-  readonly name: string
-  readonly outcome: ProbeOutcome | undefined
-}
-
 /** 判定一次环境检查所需的全部探测结果。 */
 export interface EnvCheckFacts {
   readonly home: ProbeOutcome
@@ -93,12 +88,8 @@ export interface EnvCheckFacts {
   readonly cli: ProbeOutcome | undefined
   readonly auth: ProbeOutcome | undefined
   readonly repository: ProbeOutcome | undefined
-  readonly skills: readonly SkillProbeFact[]
-  /**
-   * 初始化工作区的技能名。工作区未初始化时，靠它判断该给「初始化工作区」
-   * 还是先「安装技能」。
-   */
-  readonly setupSkill: string
+  /** matt 技能插件；主目录不可解析时不会探测，为 undefined。 */
+  readonly plugin: ProbeOutcome | undefined
 }
 
 /**
@@ -123,9 +114,8 @@ interface Placed {
 
 /** 选择解决方式时除失败原因外还需要的事实。 */
 interface RemedyFacts {
-  readonly setupSkill: string
-  /** 初始化技能本身是否已判定为缺失。 */
-  readonly setupMissing: boolean
+  /** 带初始化技能的插件是否已判定为缺失。 */
+  readonly pluginMissing: boolean
 }
 
 /**
@@ -152,15 +142,11 @@ export function shouldCheckLocalIssues(backend: BackendProbeOutcome): boolean {
  * 产出固定顺序的检查项。
  * @param facts - 各项探测结果。
  * @returns 顺序为：主目录、后端、Orca 命令行、后端命令行、登录、仓库可达、工作区、
- * 本地工单目录（仅本地 Markdown 或后端未判定）、技能。
+ * 本地工单目录（仅本地 Markdown 或后端未判定）、技能插件。
  */
 export function buildEnvCheckItems(facts: EnvCheckFacts): readonly EnvCheckItem[] {
   const items: EnvCheckItem[] = []
-  const remedyFacts: RemedyFacts = {
-    setupSkill: facts.setupSkill,
-    setupMissing:
-      facts.skills.find((skill) => skill.name === facts.setupSkill)?.outcome?.status === 'fail',
-  }
+  const remedyFacts: RemedyFacts = { pluginMissing: facts.plugin?.status === 'fail' }
 
   const place = (
     id: EnvCheckId,
@@ -196,9 +182,7 @@ export function buildEnvCheckItems(facts: EnvCheckFacts): readonly EnvCheckItem[
       facts.localIssues === undefined ? undefined : localIssuesOutcome(facts.localIssues)
     place('local-issues', null, localIssues, null)
   }
-  for (const skill of facts.skills) {
-    place('skill', skill.name, skill.outcome, home)
-  }
+  place('plugin', MATT_PLUGIN, facts.plugin, home)
 
   return items
 }
@@ -308,7 +292,7 @@ function placeItem(
  * 按失败原因与已知上下文选一条解决。
  * @param item - 失败项自身，给出默认可用的 subject。
  * @param outcome - 失败的探测结果。
- * @param remedyFacts - 初始化技能的状态。
+ * @param remedyFacts - 技能插件的状态。
  * @returns 解决码与对象；不含文案。
  */
 function remedyFor(
@@ -326,12 +310,12 @@ function remedyFor(
       return { code: 'install-orca', subject: null }
     case 'cli-unauthenticated':
       return { code: 'login-cli', subject }
-    case 'skill-missing':
-      return { code: 'install-skill', subject: item.subject }
+    case 'plugin-missing':
+      return { code: 'install-plugin', subject: item.subject }
     case 'workspace-uninitialized':
-      // 初始化技能本身缺失时先装技能，不引导用户运行一个不存在的技能。
-      return remedyFacts.setupMissing
-        ? { code: 'install-skill', subject: remedyFacts.setupSkill }
+      // 初始化技能由插件提供：插件缺失时先装插件，不引导用户运行一个不存在的技能。
+      return remedyFacts.pluginMissing
+        ? { code: 'install-plugin', subject: MATT_PLUGIN }
         : { code: 'init-workspace', subject: null }
     case 'repository-forbidden':
       return { code: 'check-repository-access', subject: null }

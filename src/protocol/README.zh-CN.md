@@ -34,7 +34,7 @@ RPC 方法（面板用 `orca.plugin.request(方法名, 参数)` 调用，worker 
 
 - `workspace.current`：worker 认领到的工作区；认领不到时一并给出候选；
 - `skills.install`：把入池技能写进 agent 的技能目录；
-- `skill.command`：当前生效的技能命令写法（写法与来源）。面板在复制手势前问一次，
+- `skill.command`：当前生效的技能命令写法（写法、来源，以及 Codex 下要带命名空间的插件）。面板在复制手势前问一次，
   复制出去的文本才和用户要粘贴进去的客户端对得上。
 
 `workspaceRoot` 由 worker 自己解析：面板不填路径，worker 认领不到工作区时通过

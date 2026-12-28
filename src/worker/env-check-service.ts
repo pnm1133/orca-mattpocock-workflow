@@ -8,7 +8,7 @@
  *
  * 「能力诊断」列的是 Orca 侧真实存在的条件——三个后端 CLI 是否安装与登录、
  * 仓库有没有远端、工作区有没有初始化、本地工单目录能不能读、
- * 入池技能与 matt 技能装没装。
+ * 入池技能与 matt 技能插件装没装。
  */
 import { join } from 'node:path'
 
@@ -20,7 +20,6 @@ import type {
   EnvCommandProbe,
   LocalIssuesFact,
   ProbeOutcome,
-  SkillProbeFact,
 } from '../core/env-check.ts'
 import { buildEnvCheckItems, shouldCheckLocalIssues } from '../core/env-check.ts'
 import { parseLoggedInHosts, parseTeaLoginHosts, type BackendChoice } from '../core/backend.ts'
@@ -31,7 +30,7 @@ import { TrackerError } from '../core/tracker-error.ts'
 import type { BackendKind } from '../protocol/backend.ts'
 import { LOG_EVENTS } from '../protocol/log-events.ts'
 import {
-  PANEL_SKILLS,
+  MATT_PLUGIN,
   REQUIRED_SKILLS,
   type CapabilityDiagnostic,
   type EnvCheckReport,
@@ -44,6 +43,7 @@ import {
   type RpcErrorBody,
   type RpcResult,
 } from '../protocol/tracker.ts'
+import type { AgentPluginCatalog, PluginAgent } from './agent-plugins.ts'
 import type { BackendResolver } from './backend-resolver.ts'
 import type { LogSink } from './log.ts'
 import { resolveOrcaCli } from './orca-cli.ts'
@@ -83,12 +83,18 @@ export const ORCA_CAPABILITY_IDS = {
   workspace: 'workspace',
   /** 本地工单目录能不能读。 */
   localIssues: 'local-issues',
+  /** matt 技能插件装没装。 */
+  plugin: 'plugin',
 } as const
+
+/** agent 的显示名。 */
+const AGENT_LABELS: Readonly<Record<PluginAgent, string>> = {
+  claude: 'Claude Code',
+  codex: 'Codex',
+}
 
 /** 技能清单的读取能力。 */
 export interface SkillCatalog {
-  /** 当前工作区可见的技能名；读取失败时是空列表。 */
-  names(workspaceRoot: string): Promise<readonly string[]>
   /** 某个技能在哪个目录里；没有找到时是 undefined。 */
   locate(workspaceRoot: string, name: string): Promise<string | undefined>
 }
@@ -105,6 +111,8 @@ export interface EnvCheckServiceDeps {
   readonly localIssues: LocalIssuesProbe
   /** 技能目录扫描；Orca 没有技能服务，只能看磁盘。 */
   readonly skills: SkillCatalog
+  /** Claude Code 与 Codex 的插件安装记录。 */
+  readonly plugins: AgentPluginCatalog
   /** 命令执行器；能力诊断要自己确认三个 CLI 装没装、登录没登录。 */
   readonly run: CommandRunner
   /** 查找可执行文件；省略时用真实 PATH，测试可以注入固定结果。 */
@@ -309,11 +317,11 @@ async function collectFacts(
       ? { status: 'fail', detail: '无法解析用户主目录', reason: 'home-unresolved' }
       : { status: 'pass', detail: home }
 
-  // 主目录、后端、工作区与技能互不依赖，并发探测；本地工单目录与命令行链等后端结果。
-  const [backend, workspace, skills, tools, orca] = await Promise.all([
+  // 主目录、后端、工作区与技能插件互不依赖，并发探测；本地工单目录与命令行链等后端结果。
+  const [backend, workspace, plugin, tools, orca] = await Promise.all([
     probeBackend(deps, workspaceRoot),
     probeWorkspace(deps.files, workspaceRoot),
-    home === undefined ? Promise.resolve(unprobedSkills()) : probeSkills(deps, workspaceRoot),
+    home === undefined ? Promise.resolve(undefined) : probePlugin(deps, workspaceRoot),
     probeTools(deps),
     probeOrcaCli(deps),
   ])
@@ -335,8 +343,7 @@ async function collectFacts(
     cli: commands.cli,
     auth: commands.auth,
     repository: commands.repository,
-    skills,
-    setupSkill: PANEL_SKILLS.setup,
+    plugin,
   }
 
   return {
@@ -347,7 +354,7 @@ async function collectFacts(
       workspaceRoot,
       backend,
       tools,
-      skills,
+      plugin,
       localIssues,
       workspace,
     ),
@@ -521,36 +528,50 @@ async function guarded(
   }
 }
 
-function unprobedSkills(): readonly SkillProbeFact[] {
-  return REQUIRED_SKILLS.map((name) => ({ name, outcome: undefined }))
-}
-
 /**
- * 探测 matt 技能是否装在 agent 会扫描的目录里。
+ * 探测 matt 技能插件。
+ *
+ * 插件带齐必需技能就算通过；没装插件但技能目录里已有全部必需技能时也通过，
+ * 逐个装过技能的用户不必重装。
  * @param deps - 服务依赖。
  * @param workspaceRoot - 工作区根目录。
- * @returns 每项技能的探测结果。
+ * @returns 插件的探测结果。
  */
-async function probeSkills(
+async function probePlugin(
   deps: EnvCheckServiceDeps,
   workspaceRoot: string,
-): Promise<readonly SkillProbeFact[]> {
-  const installed = await deps.skills.names(workspaceRoot)
-  return await Promise.all(
-    REQUIRED_SKILLS.map(async (name) => {
-      const found = await deps.skills.locate(workspaceRoot, name)
-      if (found !== undefined) {
-        return { name, outcome: { status: 'pass', detail: found } as const }
-      }
-      // 一个技能都没扫到：更可能是技能目录本身不可读，而不是少装了一个。
-      const detail =
-        installed.length === 0 ? '技能目录为空或不可读' : '技能目录里没有找到'
+): Promise<ProbeOutcome> {
+  try {
+    const plugins = await deps.plugins.find(workspaceRoot, MATT_PLUGIN)
+    const provided = new Set(plugins.flatMap((plugin) => plugin.skills))
+    const located = await Promise.all(
+      REQUIRED_SKILLS.map(
+        async (name) =>
+          provided.has(name) || (await deps.skills.locate(workspaceRoot, name)) !== undefined,
+      ),
+    )
+    const missing = REQUIRED_SKILLS.filter((_name, index) => located[index] !== true)
+    const installs = plugins
+      .map((plugin) => `${AGENT_LABELS[plugin.agent]} ${plugin.version}`)
+      .join('、')
+
+    if (missing.length === 0) {
       return {
-        name,
-        outcome: { status: 'fail', detail, reason: 'skill-missing' } as const,
+        status: 'pass',
+        detail: plugins.length === 0 ? '未装插件；技能目录里已有全部必需技能' : installs,
       }
-    }),
-  )
+    }
+    return {
+      status: 'fail',
+      detail:
+        plugins.length === 0
+          ? 'Claude Code 与 Codex 里都没有启用这个插件'
+          : `${installs} 的插件缺少技能：${missing.join('、')}`,
+      reason: 'plugin-missing',
+    }
+  } catch {
+    return { status: 'fail', detail: '插件探测失败', reason: 'probe-failed' }
+  }
 }
 
 /** 一个后端 CLI 的安装与登录状态。 */
@@ -617,7 +638,7 @@ async function readLoggedInHosts(
  * @param workspaceRoot - 工作区根目录。
  * @param backend - 后端判定结果。
  * @param tools - 三个 CLI 的状态。
- * @param skills - matt 技能的探测结果。
+ * @param plugin - matt 技能插件的探测结果。
  * @param localIssues - 本地工单目录的探测事实。
  * @param workspace - 工作区初始化的探测结果。
  * @returns 能力诊断列表。
@@ -627,7 +648,7 @@ async function buildCapabilities(
   workspaceRoot: string,
   backend: BackendProbeResult,
   tools: ToolStates,
-  skills: readonly SkillProbeFact[],
+  plugin: ProbeOutcome | undefined,
   localIssues: LocalIssuesFact | undefined,
   workspace: ProbeOutcome,
 ): Promise<readonly CapabilityDiagnostic[]> {
@@ -639,14 +660,6 @@ async function buildCapabilities(
         status: (await deps.skills.locate(workspaceRoot, name)) === undefined ? 'missing' : 'present',
       }),
     ),
-  )
-
-  const mattSkills = skills.map(
-    (skill): CapabilityDiagnostic => ({
-      id: `skill.${skill.name}`,
-      category: 'host-service',
-      status: skill.outcome?.status === 'pass' ? 'present' : 'missing',
-    }),
   )
 
   const cli = tools.map(
@@ -689,7 +702,11 @@ async function buildCapabilities(
       status: localIssues?.status === 'found' ? 'present' : 'missing',
     },
     ...poolSkills,
-    ...mattSkills,
+    {
+      id: ORCA_CAPABILITY_IDS.plugin,
+      category: 'host-service',
+      status: plugin?.status === 'pass' ? 'present' : 'missing',
+    },
   ]
 }
 

@@ -46,7 +46,8 @@ Besides the ticket RPC methods, the plugin has three extra handlers:
 
 - `workspace.current`: the workspace the worker claimed, plus candidates when it cannot claim one.
 - `skills.install`: writes the intake skills into the agent skill directories.
-- `skill.command`: the skill command style in effect (style and where it came from). The panel asks
+- `skill.command`: the skill command style in effect (style, where it came from, and the plugins
+  whose skills need a namespace in Codex). The panel asks
   for it right before copying a gesture, so the copied text matches the client the user pastes
   into.
 

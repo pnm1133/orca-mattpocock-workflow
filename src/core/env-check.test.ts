@@ -9,7 +9,7 @@ import {
   type ProbeOutcome,
 } from './env-check.ts'
 
-const SETUP = 'setup-matt-pocock-skills'
+const PLUGIN = 'mattpocock-skills'
 
 const MARKDOWN_BACKEND: BackendProbeOutcome = {
   status: 'pass',
@@ -45,8 +45,7 @@ function facts(overrides: Partial<EnvCheckFacts> = {}): EnvCheckFacts {
     cli: pass('/opt/homebrew/bin/gh'),
     auth: pass('已登录'),
     repository: pass('可访问 owner/repo'),
-    skills: [{ name: 'to-spec', outcome: pass('/Users/dev/.claude/skills/to-spec/SKILL.md') }],
-    setupSkill: SETUP,
+    plugin: pass('Claude Code 1.3.2'),
     ...overrides,
   }
 }
@@ -65,14 +64,7 @@ function remedyOf(items: readonly EnvCheckItem[], id: string, subject: string | 
 
 describe('环境检查判定', () => {
   it('按从机器到后端的固定顺序产出检查项', () => {
-    const items = buildEnvCheckItems(
-      facts({
-        skills: [
-          { name: 'to-spec', outcome: pass('清单') },
-          { name: 'triage', outcome: pass('清单') },
-        ],
-      }),
-    )
+    const items = buildEnvCheckItems(facts())
 
     expect(items.map((entry) => `${entry.id}:${String(entry.subject)}`)).toEqual([
       'home:null',
@@ -82,8 +74,7 @@ describe('环境检查判定', () => {
       'auth:github',
       'repository:github',
       'workspace:null',
-      'skill:to-spec',
-      'skill:triage',
+      'plugin:mattpocock-skills',
     ])
   })
 
@@ -258,7 +249,7 @@ describe('环境检查判定', () => {
       'orca',
       'workspace',
       'local-issues',
-      'skill',
+      'plugin',
     ])
   })
 
@@ -352,23 +343,22 @@ describe('环境检查判定', () => {
     const items = buildEnvCheckItems(
       facts({
         home: failure('无法解析用户主目录', 'home-unresolved'),
-        skills: [{ name: 'to-spec', outcome: undefined }],
+        plugin: undefined,
       }),
     )
 
     expect(remedyOf(items, 'home', null)).toEqual({ code: 'check-home', subject: null })
-    expect(item(items, 'skill', 'to-spec')).toMatchObject({
+    expect(item(items, 'plugin', PLUGIN)).toMatchObject({
       status: 'skipped',
       remedy: null,
       blockedBy: { id: 'home', subject: null },
     })
   })
 
-  it('工作区未初始化且初始化技能通过时，解决是初始化工作区', () => {
+  it('工作区未初始化且技能插件通过时，解决是初始化工作区', () => {
     const items = buildEnvCheckItems(
       facts({
         workspace: failure('未找到 docs/agents/issue-tracker.md', 'workspace-uninitialized'),
-        skills: [{ name: SETUP, outcome: pass('/Users/dev/.claude/skills/to-spec/SKILL.md') }],
       }),
     )
 
@@ -378,29 +368,29 @@ describe('环境检查判定', () => {
     })
   })
 
-  it('初始化技能本身缺失时，工作区的解决先指向安装该技能', () => {
+  it('技能插件缺失时，工作区的解决先指向安装插件', () => {
     const items = buildEnvCheckItems(
       facts({
         workspace: failure('未找到 docs/agents/issue-tracker.md', 'workspace-uninitialized'),
-        skills: [{ name: SETUP, outcome: failure('两处都没有', 'skill-missing') }],
+        plugin: failure('两处都没有', 'plugin-missing'),
       }),
     )
 
     expect(remedyOf(items, 'workspace', null)).toEqual({
-      code: 'install-skill',
-      subject: SETUP,
+      code: 'install-plugin',
+      subject: PLUGIN,
     })
-    expect(remedyOf(items, 'skill', SETUP)).toEqual({
-      code: 'install-skill',
-      subject: SETUP,
+    expect(remedyOf(items, 'plugin', PLUGIN)).toEqual({
+      code: 'install-plugin',
+      subject: PLUGIN,
     })
   })
 
-  it('初始化技能的探测被跳过时仍给出初始化工作区，而不是谎称技能缺失', () => {
+  it('技能插件的探测被跳过时仍给出初始化工作区，而不是谎称插件缺失', () => {
     const items = buildEnvCheckItems(
       facts({
         workspace: failure('未找到 docs/agents/issue-tracker.md', 'workspace-uninitialized'),
-        skills: [{ name: SETUP, outcome: undefined }],
+        plugin: undefined,
       }),
     )
 
@@ -430,17 +420,6 @@ describe('环境检查判定', () => {
     )
 
     expect(item(items, 'orca', null)).toMatchObject({ status: 'pass' })
-  })
-
-  it('技能缺失时解决点名该项技能', () => {
-    const items = buildEnvCheckItems(
-      facts({ skills: [{ name: 'triage', outcome: failure('两处都没有', 'skill-missing') }] }),
-    )
-
-    expect(remedyOf(items, 'skill', 'triage')).toEqual({
-      code: 'install-skill',
-      subject: 'triage',
-    })
   })
 
   it('超时与探测失败给出重试，探测没有结果给出查日志', () => {

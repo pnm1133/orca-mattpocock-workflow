@@ -40,7 +40,7 @@ export interface TicketActionsState {
    * 写法在点击时解析：用户刚开起别的客户端时，复制到手势也跟着变。
    */
   readonly copyPrompt: (
-    build: (style: SkillCommandStyle, harness: boolean) => string,
+    build: (style: SkillCommandStyle, harness: boolean, plugins: readonly string[]) => string,
   ) => Promise<void>
 }
 
@@ -64,16 +64,16 @@ export function useTicketActions(
   }, [workspaceRoot])
 
   const copyPrompt = async (
-    build: (style: SkillCommandStyle, harness: boolean) => string,
+    build: (style: SkillCommandStyle, harness: boolean, plugins: readonly string[]) => string,
   ): Promise<void> => {
-    const { style, harness } = await resolveSkillCommandContext(client, workspaceRoot)
-    await copy(build(style, harness))
+    const { style, harness, plugins } = await resolveSkillCommandContext(client, workspaceRoot)
+    await copy(build(style, harness, plugins))
   }
 
   const onSkillAction = (ticket: TicketSnapshot): void => {
     void (async () => {
-      const { style, harness } = await resolveSkillCommandContext(client, workspaceRoot)
-      const prompt = ticketPrompt(ticket, style, harness)
+      const { style, harness, plugins } = await resolveSkillCommandContext(client, workspaceRoot)
+      const prompt = ticketPrompt(ticket, style, harness, plugins)
       if (prompt === null) return
       const result = await copy(prompt)
       setCopied(result.outcome === 'copied' ? ticket.ref : null)
@@ -84,8 +84,8 @@ export function useTicketActions(
     ticket: TicketSnapshot,
     skill: ManualSkillId,
   ): Promise<CopyResult> => {
-    const { style } = await resolveSkillCommandContext(client, workspaceRoot)
-    return copy(manualSkillPrompt(ticket.ref, MANUAL_SKILLS[skill].name, style))
+    const { style, plugins } = await resolveSkillCommandContext(client, workspaceRoot)
+    return copy(manualSkillPrompt(ticket.ref, MANUAL_SKILLS[skill].name, style, plugins))
   }
 
   return {

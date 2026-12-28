@@ -12,9 +12,12 @@ import { createGitlabEnvProbe } from '../adapters/gitlab/env.ts'
 import { createLocalIssuesProbe } from '../adapters/markdown/env.ts'
 import { createNodeWorkspaceFiles } from '../adapters/markdown/files.ts'
 import { isRecord } from '../core/json.ts'
+import { MATT_PLUGIN } from '../protocol/env-check.ts'
 import { TRACKER_LABELS } from '../protocol/labels.ts'
 import { LOG_EVENTS } from '../protocol/log-events.ts'
+import { HARNESS_PLUGIN } from '../protocol/skill-command.ts'
 import { ERROR_CODES, RPC_METHODS, type RpcResult } from '../protocol/tracker.ts'
+import { createAgentPluginCatalog } from './agent-plugins.ts'
 import { createAvatarService } from './avatar-service.ts'
 import { createBackendResolver } from './backend-resolver.ts'
 import { createEnvCheckService } from './env-check-service.ts'
@@ -83,6 +86,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   // 面板 frame 没有网络：头像由 worker 下载后转成 data URL。
   const avatar = createAvatarService()
   const skills = createSkillCatalog()
+  const agentPlugins = createAgentPluginCatalog()
   const envCheck = createEnvCheckService({
     resolve: resolveFresh,
     github: createGithubEnvProbe({ run }),
@@ -91,6 +95,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     files: createNodeEnvFiles(),
     localIssues: createLocalIssuesProbe({ files }),
     skills,
+      plugins: agentPlugins,
     run,
     now,
     deadline: createProbeDeadline(timer, ENV_PROBE_TIMEOUT_MS),
@@ -111,6 +116,12 @@ export default function activate(orca: OrcaWorkerApi): void {
   const skillCommand = createSkillCommandService({
     hasHarness: hasHarnessMarker,
     hasSkill: async (workspaceRoot, name) => (await skills.locate(workspaceRoot, name)) !== undefined,
+    codexPlugins: async () => {
+      const names = [MATT_PLUGIN, HARNESS_PLUGIN]
+      // Codex 插件是用户级的，和工作区无关。
+      const found = await Promise.all(names.map((name) => agentPlugins.find('', name)))
+      return names.filter((_name, index) => found[index]?.some(({ agent }) => agent === 'codex'))
+    },
     getSetting: async (key) => {
       const result = await orca.host.call('settings.get')
       const settings = isRecord(result) ? result['settings'] : undefined
