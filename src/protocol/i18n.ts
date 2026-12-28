@@ -97,6 +97,8 @@ const ZH_CN = {
   'tickets.newFeature': '新建需求',
   'tickets.newFeatureHint': '把需求入池提示词复制到剪贴板',
   'tickets.newFeatureLabel': '新建需求：复制提示词',
+  'tickets.featureSkillMissing': '未安装技能',
+  'tickets.featureSkillMissingHint': '未安装 mattwf-feature 技能，复制的命令不会运行。点击打开环境检查查看安装方法。',
   'tickets.newBug': 'bug',
   'tickets.newBugHint': '把缺陷入池提示词复制到剪贴板',
   'tickets.newBugLabel': 'bug：复制提示词',
@@ -694,6 +696,9 @@ const EN = {
   'tickets.newFeature': 'New feature',
   'tickets.newFeatureHint': 'Copy the feature intake prompt to the clipboard',
   'tickets.newFeatureLabel': 'New feature: copy prompt',
+  'tickets.featureSkillMissing': 'Skill missing',
+  'tickets.featureSkillMissingHint':
+    'The mattwf-feature skill is not installed, so the copied command will not run. Open the environment check to see how to install it.',
   'tickets.newBug': 'bug',
   'tickets.newBugHint': 'Copy the bug intake prompt to the clipboard',
   'tickets.newBugLabel': 'bug: copy prompt',

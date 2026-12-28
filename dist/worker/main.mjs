@@ -6726,7 +6726,9 @@ function createSkillCommandService(host) {
         await write(() => host.writeRemembered(resolution.style));
       }
       const harness = workspaceRoot !== void 0 && await readOrNull(() => host.hasHarness(workspaceRoot)) === true;
-      return harness ? { ...resolution, harness } : resolution;
+      if (harness) return { ...resolution, harness };
+      const featureSkillMissing = workspaceRoot !== void 0 && await readOrNull(() => host.hasSkill(workspaceRoot, FLOW_COMMANDS.intakeFeature.name)) === false;
+      return featureSkillMissing ? { ...resolution, featureSkillMissing } : resolution;
     }
   };
 }
@@ -8964,6 +8966,7 @@ function activate(orca) {
   const ticket = createTicketService({ resolve: resolve2, scope, now, log, store });
   const worktree = createTicketWorktreeService({ resolve: resolve2, run, now, log });
   const avatar = createAvatarService();
+  const skills = createSkillCatalog();
   const envCheck = createEnvCheckService({
     resolve: resolveFresh,
     github: createGithubEnvProbe({ run }),
@@ -8971,7 +8974,7 @@ function activate(orca) {
     gitea: createGiteaEnvProbe({ run }),
     files: createNodeEnvFiles(),
     localIssues: createLocalIssuesProbe({ files }),
-    skills: createSkillCatalog(),
+    skills,
     run,
     now,
     deadline: createProbeDeadline(timer, ENV_PROBE_TIMEOUT_MS),
@@ -8987,6 +8990,7 @@ function activate(orca) {
   });
   const skillCommand = createSkillCommandService({
     hasHarness: hasHarnessMarker,
+    hasSkill: async (workspaceRoot, name) => await skills.locate(workspaceRoot, name) !== void 0,
     getSetting: async (key) => {
       const result = await orca.host.call("settings.get");
       const settings = isRecord(result) ? result["settings"] : void 0;

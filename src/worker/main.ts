@@ -82,6 +82,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   const worktree = createTicketWorktreeService({ resolve, run, now, log })
   // 面板 frame 没有网络：头像由 worker 下载后转成 data URL。
   const avatar = createAvatarService()
+  const skills = createSkillCatalog()
   const envCheck = createEnvCheckService({
     resolve: resolveFresh,
     github: createGithubEnvProbe({ run }),
@@ -89,7 +90,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     gitea: createGiteaEnvProbe({ run }),
     files: createNodeEnvFiles(),
     localIssues: createLocalIssuesProbe({ files }),
-    skills: createSkillCatalog(),
+    skills,
     run,
     now,
     deadline: createProbeDeadline(timer, ENV_PROBE_TIMEOUT_MS),
@@ -109,6 +110,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   // 探测要 agent:read 能力，没授权时只降级，不影响复制提示词。
   const skillCommand = createSkillCommandService({
     hasHarness: hasHarnessMarker,
+    hasSkill: async (workspaceRoot, name) => (await skills.locate(workspaceRoot, name)) !== undefined,
     getSetting: async (key) => {
       const result = await orca.host.call('settings.get')
       const settings = isRecord(result) ? result['settings'] : undefined

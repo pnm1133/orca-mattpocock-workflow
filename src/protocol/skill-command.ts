@@ -43,6 +43,8 @@ export interface SkillCommandResolution {
   readonly source: SkillCommandSource
   /** Present when the asked workspace uses agent-harness. */
   readonly harness?: boolean
+  /** Present when New feature would copy `/mattwf-feature` and that skill is not installed. */
+  readonly featureSkillMissing?: boolean
 }
 
 /** A workspace with this file uses agent-harness (docs/adr/0002). */

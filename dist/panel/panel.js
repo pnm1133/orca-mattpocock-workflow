@@ -1364,7 +1364,7 @@
           return dispatcher;
         }
         "undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
-        var React42 = require_react(), Internals = {
+        var React43 = require_react(), Internals = {
           d: {
             f: noop,
             r: function() {
@@ -1382,7 +1382,7 @@
           },
           p: 0,
           findDOMNode: null
-        }, REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = /* @__PURE__ */ Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = /* @__PURE__ */ Symbol.for("react.optimistic_key"), ReactSharedInternals = React42.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+        }, REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = /* @__PURE__ */ Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = /* @__PURE__ */ Symbol.for("react.optimistic_key"), ReactSharedInternals = React43.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
         "function" === typeof Map && null != Map.prototype && "function" === typeof Map.prototype.forEach && "function" === typeof Set && null != Set.prototype && "function" === typeof Set.prototype.clear && "function" === typeof Set.prototype.forEach || console.error(
           "React depends on Map and Set built-in types. Make sure that you load a polyfill in older browsers. https://reactjs.org/link/react-polyfills"
         );
@@ -3068,7 +3068,7 @@
           node.defaultValue !== "" + value && (node.defaultValue = "" + value);
         }
         function validateOptionProps(element, props) {
-          null == props.value && ("object" === typeof props.children && null !== props.children ? React42.Children.forEach(props.children, function(child) {
+          null == props.value && ("object" === typeof props.children && null !== props.children ? React43.Children.forEach(props.children, function(child) {
             null == child || "string" === typeof child || "number" === typeof child || "bigint" === typeof child || didWarnInvalidChild || (didWarnInvalidChild = true, console.error(
               "Cannot infer the option value of complex children. Pass a `value` prop or use a plain string as children to <option>."
             ));
@@ -20216,11 +20216,11 @@
           ));
         }
         "undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
-        var Scheduler = require_scheduler(), React42 = require_react(), ReactDOM = require_react_dom(), searchTarget = null, searchBoundary = null, assign = Object.assign, REACT_LEGACY_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.element"), REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_FRAGMENT_TYPE = /* @__PURE__ */ Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = /* @__PURE__ */ Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = /* @__PURE__ */ Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = /* @__PURE__ */ Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = /* @__PURE__ */ Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = /* @__PURE__ */ Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = /* @__PURE__ */ Symbol.for("react.suspense"), REACT_SUSPENSE_LIST_TYPE = /* @__PURE__ */ Symbol.for("react.suspense_list"), REACT_MEMO_TYPE = /* @__PURE__ */ Symbol.for("react.memo"), REACT_LAZY_TYPE = /* @__PURE__ */ Symbol.for("react.lazy");
+        var Scheduler = require_scheduler(), React43 = require_react(), ReactDOM = require_react_dom(), searchTarget = null, searchBoundary = null, assign = Object.assign, REACT_LEGACY_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.element"), REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_FRAGMENT_TYPE = /* @__PURE__ */ Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = /* @__PURE__ */ Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = /* @__PURE__ */ Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = /* @__PURE__ */ Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = /* @__PURE__ */ Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = /* @__PURE__ */ Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = /* @__PURE__ */ Symbol.for("react.suspense"), REACT_SUSPENSE_LIST_TYPE = /* @__PURE__ */ Symbol.for("react.suspense_list"), REACT_MEMO_TYPE = /* @__PURE__ */ Symbol.for("react.memo"), REACT_LAZY_TYPE = /* @__PURE__ */ Symbol.for("react.lazy");
         /* @__PURE__ */ Symbol.for("react.scope");
         var REACT_ACTIVITY_TYPE = /* @__PURE__ */ Symbol.for("react.activity"), REACT_LEGACY_HIDDEN_TYPE = /* @__PURE__ */ Symbol.for("react.legacy_hidden");
         /* @__PURE__ */ Symbol.for("react.tracing_marker");
-        var REACT_MEMO_CACHE_SENTINEL = /* @__PURE__ */ Symbol.for("react.memo_cache_sentinel"), REACT_VIEW_TRANSITION_TYPE = /* @__PURE__ */ Symbol.for("react.view_transition"), REACT_RECOVERABLE_TYPE = /* @__PURE__ */ Symbol.for("react.recoverable"), MAYBE_ITERATOR_SYMBOL = Symbol.iterator, REACT_CLIENT_REFERENCE = /* @__PURE__ */ Symbol.for("react.client.reference"), isArrayImpl = Array.isArray, ReactSharedInternals = React42.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, ReactDOMSharedInternals = ReactDOM.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, NotPending = Object.freeze({
+        var REACT_MEMO_CACHE_SENTINEL = /* @__PURE__ */ Symbol.for("react.memo_cache_sentinel"), REACT_VIEW_TRANSITION_TYPE = /* @__PURE__ */ Symbol.for("react.view_transition"), REACT_RECOVERABLE_TYPE = /* @__PURE__ */ Symbol.for("react.recoverable"), MAYBE_ITERATOR_SYMBOL = Symbol.iterator, REACT_CLIENT_REFERENCE = /* @__PURE__ */ Symbol.for("react.client.reference"), isArrayImpl = Array.isArray, ReactSharedInternals = React43.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, ReactDOMSharedInternals = ReactDOM.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, NotPending = Object.freeze({
           pending: false,
           data: null,
           method: null,
@@ -23412,7 +23412,7 @@
           }
         };
         (function() {
-          var isomorphicReactPackageVersion = React42.version;
+          var isomorphicReactPackageVersion = React43.version;
           if ("19.3.1" !== isomorphicReactPackageVersion)
             throw Error(
               'Incompatible React versions: The "react" and "react-dom" packages must have the exact same version. Instead got:\n  - react:      ' + (isomorphicReactPackageVersion + "\n  - react-dom:  19.3.1\nLearn more: https://react.dev/warnings/version-mismatch")
@@ -23768,18 +23768,18 @@
         function isValidElement(object) {
           return "object" === typeof object && null !== object && object.$$typeof === REACT_ELEMENT_TYPE;
         }
-        var React42 = require_react(), REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_FRAGMENT_TYPE = /* @__PURE__ */ Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = /* @__PURE__ */ Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = /* @__PURE__ */ Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = /* @__PURE__ */ Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = /* @__PURE__ */ Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = /* @__PURE__ */ Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = /* @__PURE__ */ Symbol.for("react.suspense"), REACT_SUSPENSE_LIST_TYPE = /* @__PURE__ */ Symbol.for("react.suspense_list"), REACT_MEMO_TYPE = /* @__PURE__ */ Symbol.for("react.memo"), REACT_LAZY_TYPE = /* @__PURE__ */ Symbol.for("react.lazy"), REACT_ACTIVITY_TYPE = /* @__PURE__ */ Symbol.for("react.activity"), REACT_VIEW_TRANSITION_TYPE = /* @__PURE__ */ Symbol.for("react.view_transition"), REACT_CLIENT_REFERENCE = /* @__PURE__ */ Symbol.for("react.client.reference"), ReactSharedInternals = React42.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, hasOwnProperty = Object.prototype.hasOwnProperty, isArrayImpl = Array.isArray, createTask = console.createTask ? console.createTask : function() {
+        var React43 = require_react(), REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_FRAGMENT_TYPE = /* @__PURE__ */ Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = /* @__PURE__ */ Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = /* @__PURE__ */ Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = /* @__PURE__ */ Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = /* @__PURE__ */ Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = /* @__PURE__ */ Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = /* @__PURE__ */ Symbol.for("react.suspense"), REACT_SUSPENSE_LIST_TYPE = /* @__PURE__ */ Symbol.for("react.suspense_list"), REACT_MEMO_TYPE = /* @__PURE__ */ Symbol.for("react.memo"), REACT_LAZY_TYPE = /* @__PURE__ */ Symbol.for("react.lazy"), REACT_ACTIVITY_TYPE = /* @__PURE__ */ Symbol.for("react.activity"), REACT_VIEW_TRANSITION_TYPE = /* @__PURE__ */ Symbol.for("react.view_transition"), REACT_CLIENT_REFERENCE = /* @__PURE__ */ Symbol.for("react.client.reference"), ReactSharedInternals = React43.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, hasOwnProperty = Object.prototype.hasOwnProperty, isArrayImpl = Array.isArray, createTask = console.createTask ? console.createTask : function() {
           return null;
         };
-        React42 = {
+        React43 = {
           react_stack_bottom_frame: function(callStackForError) {
             return callStackForError();
           }
         };
         var specialPropKeyWarningShown;
         var didWarnAboutElementRef = {};
-        var unknownOwnerDebugStack = React42.react_stack_bottom_frame.bind(
-          React42,
+        var unknownOwnerDebugStack = React43.react_stack_bottom_frame.bind(
+          React43,
           UnknownOwner
         )();
         var unknownOwnerDebugTask = createTask(getTaskName(UnknownOwner));
@@ -23836,7 +23836,7 @@
   });
 
   // src/panel/main.tsx
-  var React41 = __toESM(require_react(), 1);
+  var React42 = __toESM(require_react(), 1);
   var import_client = __toESM(require_client(), 1);
 
   // src/panel/avatar-source.ts
@@ -24027,6 +24027,8 @@
     "tickets.newFeature": "\u65B0\u5EFA\u9700\u6C42",
     "tickets.newFeatureHint": "\u628A\u9700\u6C42\u5165\u6C60\u63D0\u793A\u8BCD\u590D\u5236\u5230\u526A\u8D34\u677F",
     "tickets.newFeatureLabel": "\u65B0\u5EFA\u9700\u6C42\uFF1A\u590D\u5236\u63D0\u793A\u8BCD",
+    "tickets.featureSkillMissing": "\u672A\u5B89\u88C5\u6280\u80FD",
+    "tickets.featureSkillMissingHint": "\u672A\u5B89\u88C5 mattwf-feature \u6280\u80FD\uFF0C\u590D\u5236\u7684\u547D\u4EE4\u4E0D\u4F1A\u8FD0\u884C\u3002\u70B9\u51FB\u6253\u5F00\u73AF\u5883\u68C0\u67E5\u67E5\u770B\u5B89\u88C5\u65B9\u6CD5\u3002",
     "tickets.newBug": "bug",
     "tickets.newBugHint": "\u628A\u7F3A\u9677\u5165\u6C60\u63D0\u793A\u8BCD\u590D\u5236\u5230\u526A\u8D34\u677F",
     "tickets.newBugLabel": "bug\uFF1A\u590D\u5236\u63D0\u793A\u8BCD",
@@ -24576,6 +24578,8 @@
     "tickets.newFeature": "New feature",
     "tickets.newFeatureHint": "Copy the feature intake prompt to the clipboard",
     "tickets.newFeatureLabel": "New feature: copy prompt",
+    "tickets.featureSkillMissing": "Skill missing",
+    "tickets.featureSkillMissingHint": "The mattwf-feature skill is not installed, so the copied command will not run. Open the environment check to see how to install it.",
     "tickets.newBug": "bug",
     "tickets.newBugHint": "Copy the bug intake prompt to the clipboard",
     "tickets.newBugLabel": "bug: copy prompt",
@@ -25742,7 +25746,7 @@
     return isRpcResult(value, isSkillCommandResolution);
   }
   function isSkillCommandResolution(value) {
-    return isObject(value) && isSkillCommandStyle(value["style"]) && isSkillCommandSource(value["source"]) && (value["harness"] === void 0 || typeof value["harness"] === "boolean");
+    return isObject(value) && isSkillCommandStyle(value["style"]) && isSkillCommandSource(value["source"]) && (value["harness"] === void 0 || typeof value["harness"] === "boolean") && (value["featureSkillMissing"] === void 0 || typeof value["featureSkillMissing"] === "boolean");
   }
   function isSkillCommandStyle(value) {
     return SKILL_COMMAND_STYLES.some((style) => style === value);
@@ -25752,7 +25756,7 @@
   }
 
   // src/panel/task-panel.tsx
-  var React39 = __toESM(require_react(), 1);
+  var React40 = __toESM(require_react(), 1);
 
   // src/panel/detail-navigation.ts
   var React3 = __toESM(require_react(), 1);
@@ -30937,7 +30941,7 @@ ${MARKDOWN_SHEET}
   }
 
   // src/panel/ticket-detail-view.tsx
-  var React29 = __toESM(require_react(), 1);
+  var React30 = __toESM(require_react(), 1);
 
   // src/panel/author-text.ts
   function authorName(user) {
@@ -33368,7 +33372,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/ticket-actions.ts
-  var React27 = __toESM(require_react(), 1);
+  var React28 = __toESM(require_react(), 1);
 
   // src/panel/prompts.ts
   function ticketPrompt(ticket, style, harness = false) {
@@ -33396,22 +33400,40 @@ ${String(target.number)}`;
   }
 
   // src/panel/skill-command.ts
+  var React27 = __toESM(require_react(), 1);
   async function resolveSkillCommandContext(client2, workspaceRoot) {
-    const fallback = { style: DEFAULT_SKILL_COMMAND_STYLE, harness: false };
+    const fallback = { style: DEFAULT_SKILL_COMMAND_STYLE, harness: false, featureSkillMissing: false };
     try {
       const result = await client2.skillCommand(workspaceRoot);
       if (!result.ok) return fallback;
-      return { style: result.result.style, harness: result.result.harness === true };
+      return {
+        style: result.result.style,
+        harness: result.result.harness === true,
+        featureSkillMissing: result.result.featureSkillMissing === true
+      };
     } catch {
       return fallback;
     }
   }
+  function useFeatureSkillMissing(client2, workspaceRoot, refreshKey) {
+    const [missingRoot, setMissingRoot] = React27.useState(null);
+    React27.useEffect(() => {
+      let active = true;
+      void resolveSkillCommandContext(client2, workspaceRoot).then((context) => {
+        if (active) setMissingRoot(context.featureSkillMissing ? workspaceRoot ?? null : null);
+      });
+      return () => {
+        active = false;
+      };
+    }, [client2, workspaceRoot, refreshKey]);
+    return missingRoot !== null && missingRoot === workspaceRoot;
+  }
 
   // src/panel/ticket-actions.ts
   function useTicketActions(workspaceRoot, port, client2) {
-    const [copied, setCopied] = React27.useState(null);
+    const [copied, setCopied] = React28.useState(null);
     const { state, copy, dismiss } = usePromptCopy(port);
-    React27.useEffect(() => {
+    React28.useEffect(() => {
       setCopied(null);
     }, [workspaceRoot]);
     const copyPrompt = async (build) => {
@@ -33443,7 +33465,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/worktree-action.tsx
-  var React28 = __toESM(require_react(), 1);
+  var React29 = __toESM(require_react(), 1);
 
   // src/panel/worktree-text.ts
   function blockedWorktreeReason(openBlockers, t) {
@@ -33487,13 +33509,13 @@ ${String(target.number)}`;
     return { visible: true, enabled: true, reason: null };
   }
   function useWorktreeCreate(client2, workspaceRoot, ticket) {
-    const [busy, setBusy] = React28.useState(false);
-    const [error, setError] = React28.useState(null);
-    const [result, setResult] = React28.useState(null);
-    const running = React28.useRef(false);
-    const generation = React28.useRef(0);
+    const [busy, setBusy] = React29.useState(false);
+    const [error, setError] = React29.useState(null);
+    const [result, setResult] = React29.useState(null);
+    const running = React29.useRef(false);
+    const generation = React29.useRef(0);
     const ref = ticket?.ref;
-    React28.useEffect(() => {
+    React29.useEffect(() => {
       generation.current += 1;
       setBusy(false);
       setError(null);
@@ -33632,8 +33654,8 @@ ${String(target.number)}`;
     ] });
   }
   function useCopyPath(path) {
-    const [state, setState] = React28.useState("idle");
-    React28.useEffect(() => {
+    const [state, setState] = React29.useState("idle");
+    React29.useEffect(() => {
       if (state !== "copied") return void 0;
       const timer = window.setTimeout(() => {
         setState("idle");
@@ -33733,8 +33755,8 @@ ${String(target.number)}`;
     const detail = request.detail;
     const blockers = blockerItems(ticket, props.snapshotTickets);
     const canExpandBlockers = ticket !== null && ticket.skillActionReason === "blocked" && blockers.length > 0;
-    const [expandedRef, setExpandedRef] = React29.useState(null);
-    React29.useEffect(() => {
+    const [expandedRef, setExpandedRef] = React30.useState(null);
+    React30.useEffect(() => {
       setExpandedRef(null);
     }, [ref]);
     const blockersExpanded = expandedRef === ref && canExpandBlockers;
@@ -33991,7 +34013,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/tickets-view.tsx
-  var React38 = __toESM(require_react(), 1);
+  var React39 = __toESM(require_react(), 1);
 
   // src/panel/hierarchy-text.ts
   function hierarchyAvailability(backend, hierarchy, t) {
@@ -34014,7 +34036,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/hierarchy-notice.tsx
-  var React30 = __toESM(require_react(), 1);
+  var React31 = __toESM(require_react(), 1);
   var import_jsx_runtime23 = __toESM(require_jsx_runtime(), 1);
   function HierarchyNotice(props) {
     const t = useMessages();
@@ -34037,10 +34059,10 @@ ${String(target.number)}`;
   };
 
   // src/panel/layout-toggle.tsx
-  var React32 = __toESM(require_react(), 1);
+  var React33 = __toESM(require_react(), 1);
 
   // src/panel/segmented-control.tsx
-  var React31 = __toESM(require_react(), 1);
+  var React32 = __toESM(require_react(), 1);
   var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
   function SegmentedGroup(props) {
     return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { role: "group", "aria-label": props.label, style: GROUP_STYLE, children: props.children });
@@ -34142,10 +34164,10 @@ ${String(target.number)}`;
   }
 
   // src/panel/ticket-list.tsx
-  var React34 = __toESM(require_react(), 1);
+  var React35 = __toESM(require_react(), 1);
 
   // src/panel/ticket-hover-card.tsx
-  var React33 = __toESM(require_react(), 1);
+  var React34 = __toESM(require_react(), 1);
   var import_react_dom2 = __toESM(require_react_dom(), 1);
 
   // src/panel/hover-card-position.ts
@@ -34176,9 +34198,9 @@ ${String(target.number)}`;
   var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
   function TicketHoverCard(props) {
     const t = useMessages();
-    const cardRef = React33.useRef(null);
-    const [position, setPosition] = React33.useState(null);
-    React33.useLayoutEffect(() => {
+    const cardRef = React34.useRef(null);
+    const [position, setPosition] = React34.useState(null);
+    React34.useLayoutEffect(() => {
       const card = cardRef.current;
       if (card === null) return;
       const rect = card.getBoundingClientRect();
@@ -34297,18 +34319,18 @@ ${String(target.number)}`;
     timer.current = null;
   }
   function TicketList(props) {
-    const [hovered, setHovered] = React34.useState(null);
-    const listRef = React34.useRef(null);
-    const openTimer = React34.useRef(null);
-    const closeTimer = React34.useRef(null);
-    const hoveredRef = React34.useRef(null);
-    const closeHover = React34.useCallback(() => {
+    const [hovered, setHovered] = React35.useState(null);
+    const listRef = React35.useRef(null);
+    const openTimer = React35.useRef(null);
+    const closeTimer = React35.useRef(null);
+    const hoveredRef = React35.useRef(null);
+    const closeHover = React35.useCallback(() => {
       clearTimer(openTimer);
       clearTimer(closeTimer);
       hoveredRef.current = null;
       setHovered(null);
     }, []);
-    const scheduleClose = React34.useCallback(() => {
+    const scheduleClose = React35.useCallback(() => {
       clearTimer(closeTimer);
       closeTimer.current = window.setTimeout(() => {
         closeTimer.current = null;
@@ -34316,7 +34338,7 @@ ${String(target.number)}`;
         setHovered(null);
       }, HOVER_CLOSE_DELAY_MS);
     }, []);
-    const openHover = React34.useCallback((ref, anchor) => {
+    const openHover = React35.useCallback((ref, anchor) => {
       clearTimer(openTimer);
       clearTimer(closeTimer);
       if (hoveredRef.current !== null && hoveredRef.current !== ref) {
@@ -34329,20 +34351,20 @@ ${String(target.number)}`;
         setHovered({ ref, anchor });
       }, HOVER_OPEN_DELAY_MS);
     }, []);
-    const leaveHover = React34.useCallback(
+    const leaveHover = React35.useCallback(
       (ref) => {
         clearTimer(openTimer);
         if (hoveredRef.current === ref) scheduleClose();
       },
       [scheduleClose]
     );
-    const enterCard = React34.useCallback(() => {
+    const enterCard = React35.useCallback(() => {
       clearTimer(closeTimer);
     }, []);
-    const leaveCard = React34.useCallback(() => {
+    const leaveCard = React35.useCallback(() => {
       scheduleClose();
     }, [scheduleClose]);
-    React34.useEffect(
+    React35.useEffect(
       () => () => {
         clearTimer(openTimer);
         clearTimer(closeTimer);
@@ -34350,7 +34372,7 @@ ${String(target.number)}`;
       []
     );
     const hoverActive = hovered !== null;
-    React34.useEffect(() => {
+    React35.useEffect(() => {
       if (!hoverActive) return void 0;
       const list = listRef.current;
       const onScroll = () => {
@@ -34381,7 +34403,7 @@ ${String(target.number)}`;
         document.removeEventListener("pointerdown", onPointerDown);
       };
     }, [hoverActive, closeHover]);
-    React34.useEffect(() => {
+    React35.useEffect(() => {
       if (hovered === null) return;
       if (props.rows.some((row) => row.ticket.ref === hovered.ref)) return;
       closeHover();
@@ -34430,7 +34452,7 @@ ${String(target.number)}`;
     ] });
   }
   var INDENT_STEP = 12;
-  var TicketRow = React34.memo(function TicketRow2(props) {
+  var TicketRow = React35.memo(function TicketRow2(props) {
     const { ticket } = props.row;
     const t = useMessages();
     const display = refDisplay(ticket);
@@ -34813,7 +34835,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/ticket-search.tsx
-  var React35 = __toESM(require_react(), 1);
+  var React36 = __toESM(require_react(), 1);
 
   // src/panel/ticket-search-styles.ts
   var SEARCH_TRIGGER_STYLE = {
@@ -34895,31 +34917,31 @@ ${String(target.number)}`;
   var import_jsx_runtime28 = __toESM(require_jsx_runtime(), 1);
   function TicketSearch(props) {
     const t = useMessages();
-    const [focused, setFocused] = React35.useState(false);
-    const wrapper = React35.useRef(null);
-    const trigger = React35.useRef(null);
-    const input = React35.useRef(null);
-    const returnFocus = React35.useRef(false);
-    const close = React35.useCallback(() => {
+    const [focused, setFocused] = React36.useState(false);
+    const wrapper = React36.useRef(null);
+    const trigger = React36.useRef(null);
+    const input = React36.useRef(null);
+    const returnFocus = React36.useRef(false);
+    const close = React36.useCallback(() => {
       props.onKeyword("");
       returnFocus.current = true;
       props.onOpenChange(false);
     }, [props.onKeyword, props.onOpenChange]);
-    React35.useEffect(() => {
+    React36.useEffect(() => {
       if (!props.open) return;
       const element = input.current;
       element?.focus();
       element?.select();
     }, [props.open]);
-    React35.useEffect(() => {
+    React36.useEffect(() => {
       if (props.open || !returnFocus.current) return;
       returnFocus.current = false;
       trigger.current?.focus();
     }, [props.open]);
-    React35.useEffect(() => {
+    React36.useEffect(() => {
       props.onOpenChange(false);
     }, [props.workspaceRoot]);
-    React35.useEffect(() => {
+    React36.useEffect(() => {
       if (!props.open) return void 0;
       const onPointerDown = (event) => {
         if (wrapper.current?.contains(event.target) === true) return;
@@ -34938,9 +34960,9 @@ ${String(target.number)}`;
         document.removeEventListener("keydown", onKeyDown);
       };
     }, [props.open, close]);
-    const openRef = React35.useRef(props.onOpenChange);
+    const openRef = React36.useRef(props.onOpenChange);
     openRef.current = props.onOpenChange;
-    React35.useEffect(() => {
+    React36.useEffect(() => {
       const onKeyDown = (event) => {
         if (event.altKey || event.shiftKey) return;
         if (!event.metaKey && !event.ctrlKey) return;
@@ -35259,7 +35281,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/row-display-control.tsx
-  var React36 = __toESM(require_react(), 1);
+  var React37 = __toESM(require_react(), 1);
   var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
   var DISPLAY_ITEMS = [
     { field: "showAssignees", testId: "display-assignees", messageId: "tickets.row.assignees" },
@@ -35269,10 +35291,10 @@ ${String(target.number)}`;
   ];
   function RowDisplayControl(props) {
     const t = useMessages();
-    const [open, setOpen] = React36.useState(false);
-    const wrapper = React36.useRef(null);
-    const trigger = React36.useRef(null);
-    React36.useEffect(() => {
+    const [open, setOpen] = React37.useState(false);
+    const wrapper = React37.useRef(null);
+    const trigger = React37.useRef(null);
+    React37.useEffect(() => {
       if (!open) return void 0;
       const onPointerDown = (event) => {
         if (wrapper.current?.contains(event.target) === true) return;
@@ -35355,7 +35377,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/view-preference.ts
-  var React37 = __toESM(require_react(), 1);
+  var React38 = __toESM(require_react(), 1);
   var DEFAULT_ROW_FIELDS = {
     showAuthor: true,
     showCreatedAt: true,
@@ -35518,11 +35540,11 @@ ${String(target.number)}`;
     return typeof value === "boolean";
   }
   function useViewPreference(workspaceRoot, snapshot) {
-    const store = React37.useMemo(resolvePreferenceStore, []);
+    const store = React38.useMemo(resolvePreferenceStore, []);
     const key = viewPreferenceKey(snapshot, workspaceRoot);
-    const [preference, setPreference] = React37.useState(DEFAULT_VIEW);
-    const generation = React37.useRef(0);
-    React37.useEffect(() => {
+    const [preference, setPreference] = React38.useState(DEFAULT_VIEW);
+    const generation = React38.useRef(0);
+    React38.useEffect(() => {
       const current = generation.current + 1;
       generation.current = current;
       if (key === void 0 || workspaceRoot === void 0) {
@@ -35538,7 +35560,7 @@ ${String(target.number)}`;
         active = false;
       };
     }, [store, key, workspaceRoot]);
-    const apply = React37.useCallback(
+    const apply = React38.useCallback(
       (next) => {
         generation.current += 1;
         setPreference(next);
@@ -35613,7 +35635,15 @@ ${String(target.number)}`;
     const { preference, setFilter, toggleSort, togglePerson, clearPeople, setLayout, toggleRowField } = useViewPreference(props.workspaceRoot, snapshot);
     const nowValue = useNow(clock);
     const actions = useTicketActions(props.workspaceRoot, props.copy, props.client);
-    const [keyword, setKeyword] = React38.useState("");
+    const featureSkillMissing = useFeatureSkillMissing(
+      props.client,
+      props.workspaceRoot,
+      snapshot?.fetchedAt
+    );
+    const fixFeatureSkill = featureSkillMissing ? () => {
+      props.onOpenEnvCheck();
+    } : void 0;
+    const [keyword, setKeyword] = React39.useState("");
     const tickets = snapshot?.tickets ?? [];
     const chipCounts = countByFilter(countTickets(tickets));
     const view = viewTickets(tickets, {
@@ -35634,13 +35664,13 @@ ${String(target.number)}`;
     const focused = focusedTicket.ref;
     const hierarchy = snapshot === null ? { available: false, hint: t("tickets.layout.unavailable") } : hierarchyAvailability(snapshot.backend, snapshot.hierarchy, t);
     const layout = preference.layout === "hierarchy" && hierarchy.available ? "hierarchy" : "flat";
-    const [collapsed, setCollapsed] = React38.useState(/* @__PURE__ */ new Set());
-    const expandedFocusToken = React38.useRef(0);
-    React38.useEffect(() => {
+    const [collapsed, setCollapsed] = React39.useState(/* @__PURE__ */ new Set());
+    const expandedFocusToken = React39.useRef(0);
+    React39.useEffect(() => {
       setCollapsed(/* @__PURE__ */ new Set());
       setKeyword("");
     }, [props.workspaceRoot]);
-    React38.useEffect(() => {
+    React39.useEffect(() => {
       if (focusedTicket.ref === null || expandedFocusToken.current === focusedTicket.token) return;
       if (!tickets.some((ticket) => ticket.ref === focusedTicket.ref)) return;
       expandedFocusToken.current = focusedTicket.token;
@@ -35689,7 +35719,8 @@ ${String(target.number)}`;
               onFilter: setFilter,
               onSort: toggleSort,
               onNewFeature: newFeature,
-              onNewBug: newBug
+              onNewBug: newBug,
+              onFixFeatureSkill: fixFeatureSkill
             }
           ),
           error !== null ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(ErrorBanner, { error, onOpenEnvCheck: props.onOpenEnvCheck }) : null,
@@ -35727,6 +35758,7 @@ ${String(target.number)}`;
                 onLoadMore: loadMore,
                 onNewFeature: newFeature,
                 onNewBug: newBug,
+                onFixFeatureSkill: fixFeatureSkill,
                 onToggleRowField: toggleRowField,
                 onPick: props.onOpenTicket,
                 onSkillAction: actions.onSkillAction,
@@ -35741,16 +35773,16 @@ ${String(target.number)}`;
     );
   }
   function useFocusedTicket(focusRef, onFocusHandled, workspaceRoot) {
-    const [focused, setFocused] = React38.useState({ ref: null, token: 0 });
-    const token = React38.useRef(0);
-    React38.useEffect(() => {
+    const [focused, setFocused] = React39.useState({ ref: null, token: 0 });
+    const token = React39.useRef(0);
+    React39.useEffect(() => {
       if (focusRef === null || focusRef === void 0) return;
       token.current += 1;
       setFocused({ ref: focusRef, token: token.current });
       onFocusHandled?.();
     }, [focusRef, onFocusHandled]);
-    const previousRoot = React38.useRef(workspaceRoot);
-    React38.useEffect(() => {
+    const previousRoot = React39.useRef(workspaceRoot);
+    React39.useEffect(() => {
       if (previousRoot.current === workspaceRoot) return;
       previousRoot.current = workspaceRoot;
       setFocused((current) => current.ref === null ? current : { ref: null, token: token.current });
@@ -35759,7 +35791,7 @@ ${String(target.number)}`;
   }
   function TicketRows(props) {
     const t = useMessages();
-    const [searchOpen, setSearchOpen] = React38.useState(false);
+    const [searchOpen, setSearchOpen] = React39.useState(false);
     const remaining = Math.max(0, props.snapshot.total - props.snapshot.loaded);
     const trimmedKeyword = props.keyword.trim();
     const emptyText = props.ticketCount === 0 ? t("tickets.emptyRepo") : trimmedKeyword === "" ? t("tickets.emptyFiltered") : t("tickets.emptySearch", { keyword: trimmedKeyword });
@@ -35775,7 +35807,8 @@ ${String(target.number)}`;
             {
               compact: true,
               onNewFeature: props.onNewFeature,
-              onNewBug: props.onNewBug
+              onNewBug: props.onNewBug,
+              onFixFeatureSkill: props.onFixFeatureSkill
             }
           ),
           /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
@@ -35938,6 +35971,21 @@ ${String(target.number)}`;
     const t = useMessages();
     const compact = props.compact === true;
     return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { style: INTAKE_ACTIONS_STYLE, children: [
+      props.onFixFeatureSkill === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(
+        "button",
+        {
+          type: "button",
+          "data-testid": "feature-skill-missing",
+          "data-hover": "soft",
+          title: t("tickets.featureSkillMissingHint"),
+          onClick: props.onFixFeatureSkill,
+          style: SKILL_WARNING_STYLE,
+          children: [
+            "\u26A0 ",
+            t("tickets.featureSkillMissing")
+          ]
+        }
+      ),
       /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
         IntakeAction,
         {
@@ -35966,6 +36014,16 @@ ${String(target.number)}`;
   }
   var COMPACT_INTAKE_STYLE = {
     padding: "2px 8px 2px 6px"
+  };
+  var SKILL_WARNING_STYLE = {
+    border: "none",
+    background: "transparent",
+    padding: "2px 4px",
+    color: COLORS.warn,
+    font: "inherit",
+    fontSize: 11,
+    whiteSpace: "nowrap",
+    cursor: "pointer"
   };
   var INTAKE_ACTIONS_STYLE = {
     display: "flex",
@@ -36000,7 +36058,14 @@ ${String(target.number)}`;
           ))
         }
       ),
-      counts === null ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { style: TOOLBAR_FALLBACK_STYLE, children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(IntakeActions, { onNewFeature: props.onNewFeature, onNewBug: props.onNewBug }) }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { role: "group", "aria-label": t("tickets.sortGroup"), style: SORT_GROUP_STYLE, children: [
+      counts === null ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { style: TOOLBAR_FALLBACK_STYLE, children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
+        IntakeActions,
+        {
+          onNewFeature: props.onNewFeature,
+          onNewBug: props.onNewBug,
+          onFixFeatureSkill: props.onFixFeatureSkill
+        }
+      ) }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { role: "group", "aria-label": t("tickets.sortGroup"), style: SORT_GROUP_STYLE, children: [
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
           "select",
           {
@@ -36158,11 +36223,11 @@ ${String(target.number)}`;
   var import_jsx_runtime31 = __toESM(require_jsx_runtime(), 1);
   var NO_CAPABILITIES = () => [];
   function TaskPanel(props) {
-    const [view, setView] = React39.useState("tickets");
-    const [focusBackend, setFocusBackend] = React39.useState(null);
+    const [view, setView] = React40.useState("tickets");
+    const [focusBackend, setFocusBackend] = React40.useState(null);
     const navigation2 = useDetailNavigation(props.workspaceRoot);
-    const [focusTicket, setFocusTicket] = React39.useState(null);
-    const previousView = React39.useRef("tickets");
+    const [focusTicket, setFocusTicket] = React40.useState(null);
+    const previousView = React40.useRef("tickets");
     const clientCapabilities = props.clientCapabilities ?? NO_CAPABILITIES;
     const request = useSnapshotRequest(props.client, props.workspaceRoot, props.refreshToken ?? 0);
     const open = navigation2.open;
@@ -36203,7 +36268,7 @@ ${String(target.number)}`;
           focusTicket,
           clientCapabilities,
           onOpenEnvCheck: (code) => {
-            setFocusBackend(ERROR_BACKENDS[code] ?? null);
+            setFocusBackend(code === void 0 ? null : ERROR_BACKENDS[code] ?? null);
             setView("env");
           },
           onOpenTicket: (ticket) => {
@@ -36421,7 +36486,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/workspace-picker.tsx
-  var React40 = __toESM(require_react(), 1);
+  var React41 = __toESM(require_react(), 1);
   var import_jsx_runtime32 = __toESM(require_jsx_runtime(), 1);
   var PICKER_STYLE = {
     display: "flex",
@@ -36575,10 +36640,10 @@ ${String(target.number)}`;
     });
   }
   function App(props) {
-    const host = React41.useSyncExternalStore(subscribeHost, getHostState);
-    const [probe, setProbe] = React41.useState(null);
-    const [workerReachable, setWorkerReachable] = React41.useState(false);
-    React41.useEffect(() => {
+    const host = React42.useSyncExternalStore(subscribeHost, getHostState);
+    const [probe, setProbe] = React42.useState(null);
+    const [workerReachable, setWorkerReachable] = React42.useState(false);
+    React42.useEffect(() => {
       let active = true;
       void probePanelCapabilities().then((next) => {
         if (active) setProbe(next);
@@ -36587,7 +36652,7 @@ ${String(target.number)}`;
         active = false;
       };
     }, []);
-    React41.useEffect(() => {
+    React42.useEffect(() => {
       let active = true;
       void props.client.cache("").then(
         () => {
@@ -36601,11 +36666,11 @@ ${String(target.number)}`;
         active = false;
       };
     }, [props.client]);
-    const capabilities = React41.useMemo(
+    const capabilities = React42.useMemo(
       () => probe === null ? [] : panelCapabilityDiagnostics(probe, workerReachable),
       [probe, workerReachable]
     );
-    const loadAvatar = React41.useMemo(
+    const loadAvatar = React42.useMemo(
       () => createAvatarSourceLoader(props.client),
       [props.client]
     );

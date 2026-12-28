@@ -109,7 +109,7 @@ export function TaskPanel(props: TaskPanelProps): React.ReactElement {
         focusTicket={focusTicket}
         clientCapabilities={clientCapabilities}
         onOpenEnvCheck={(code) => {
-          setFocusBackend(ERROR_BACKENDS[code] ?? null)
+          setFocusBackend(code === undefined ? null : (ERROR_BACKENDS[code] ?? null))
           setView('env')
         }}
         onOpenTicket={(ticket: TicketSnapshot) => {
@@ -150,7 +150,7 @@ function PanelContent(props: {
   readonly focusBackend: FocusBackend
   readonly focusTicket: string | null
   readonly clientCapabilities: () => readonly CapabilityDiagnostic[]
-  readonly onOpenEnvCheck: (code: ErrorCode) => void
+  readonly onOpenEnvCheck: (code?: ErrorCode) => void
   readonly onOpenTicket: (ticket: TicketSnapshot) => void
   readonly onOpenBlocker: (ref: string) => void
   readonly onFocusHandled: () => void
@@ -249,7 +249,7 @@ function TicketsPane(props: {
   /** 详情返回栈顶的引用；栈空时为 null。 */
   readonly backRef: string | null
   readonly focusTicket: string | null
-  readonly onOpenEnvCheck: (code: ErrorCode) => void
+  readonly onOpenEnvCheck: (code?: ErrorCode) => void
   readonly onOpenTicket: (ticket: TicketSnapshot) => void
   readonly onOpenBlocker: (ref: string) => void
   readonly onFocusHandled: () => void

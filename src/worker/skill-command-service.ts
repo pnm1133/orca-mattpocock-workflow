@@ -14,6 +14,7 @@ import {
   toSkillCommandStyle,
   type AgentKindState,
 } from '../core/skill-command.ts'
+import { FLOW_COMMANDS } from '../protocol/flow.ts'
 import {
   HARNESS_MARKER_FILE,
   SKILL_COMMAND_SETTING_KEY,
@@ -36,6 +37,8 @@ export interface SkillCommandHost {
   readonly writeRemembered: (style: SkillCommandStyle) => Promise<void>
   /** Whether the workspace uses agent-harness. */
   readonly hasHarness: (workspaceRoot: string) => Promise<boolean>
+  /** Whether a skill is installed where the workspace's agents can see it. */
+  readonly hasSkill: (workspaceRoot: string, name: string) => Promise<boolean>
 }
 
 /** Checks a workspace for the agent-harness marker file. */
@@ -72,7 +75,13 @@ export function createSkillCommandService(host: SkillCommandHost): SkillCommandS
       const harness =
         workspaceRoot !== undefined &&
         (await readOrNull(() => host.hasHarness(workspaceRoot))) === true
-      return harness ? { ...resolution, harness } : resolution
+      if (harness) return { ...resolution, harness }
+      // Only a definite "not installed" warns; a failed check stays quiet.
+      const featureSkillMissing =
+        workspaceRoot !== undefined &&
+        (await readOrNull(() => host.hasSkill(workspaceRoot, FLOW_COMMANDS.intakeFeature.name))) ===
+          false
+      return featureSkillMissing ? { ...resolution, featureSkillMissing } : resolution
     },
   }
 }

@@ -116,6 +116,7 @@ function view(
     readonly onOpenTicket?: (ticket: TicketSnapshot) => void
     readonly request?: (name: string, input: unknown) => Promise<unknown>
     readonly workspaceRoot?: string
+    readonly onOpenEnvCheck?: () => void
   } = {},
 ) {
   const snapshot = makeSnapshot({
@@ -145,7 +146,7 @@ function view(
       }}
       now={() => NOW}
       request={request}
-      onOpenEnvCheck={() => undefined}
+      onOpenEnvCheck={options.onOpenEnvCheck ?? (() => undefined)}
       onOpenTicket={options.onOpenTicket ?? (() => undefined)}
     />
   )
@@ -304,6 +305,9 @@ describe('行内显示菜单', () => {
         row.getAttribute('data-ref'),
       )
     const before = refs()
+
+    // Mounting asks for the skill state once; only the toggles must stay local.
+    request.mockClear()
 
     await click(button('display-settings'))
     await click(button('display-updated'))
@@ -485,11 +489,49 @@ describe('关键词搜索', () => {
     const request = vi.fn(() => Promise.reject(new Error('搜索不应发请求')))
     await mount(view({ tickets: SEARCH_TICKETS, request }))
     const loaded = mustFind('loaded-total').textContent
+    // Mounting asks for the skill state once; only the search itself must stay local.
+    request.mockClear()
 
     await openSearch()
     await typeInto(searchBox(), 'gitea')
 
     expect(request).not.toHaveBeenCalled()
     expect(mustFind('loaded-total').textContent).toBe(loaded)
+  })
+})
+
+describe('New feature skill warning', () => {
+  beforeEach(() => {
+    setupDom()
+  })
+
+  afterEach(async () => {
+    await teardownDom()
+    Reflect.deleteProperty(window, 'orca')
+  })
+
+  const resolution = (extra: object) => async () => ({
+    ok: true,
+    result: { style: 'claude', source: 'default', ...extra },
+  })
+
+  it('warns next to the button and opens the environment check', async () => {
+    const onOpenEnvCheck = vi.fn()
+    await mount(view({ request: resolution({ featureSkillMissing: true }), onOpenEnvCheck }))
+    await flush()
+
+    const warning = button('feature-skill-missing')
+    expect(warning.textContent).toContain(ZH['tickets.featureSkillMissing'])
+    expect(warning.title).toBe(ZH['tickets.featureSkillMissingHint'])
+    await click(warning)
+    expect(onOpenEnvCheck).toHaveBeenCalledOnce()
+  })
+
+  it('stays quiet when the skill is installed', async () => {
+    await mount(view({ request: resolution({}) }))
+    await flush()
+
+    expect(find('new-feature')).not.toBeNull()
+    expect(find('feature-skill-missing')).toBeNull()
   })
 })

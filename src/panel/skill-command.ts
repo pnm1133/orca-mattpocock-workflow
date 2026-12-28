@@ -5,6 +5,8 @@
  * 否则技能不会被加载。worker 不可用或返回不认识的值时回落到默认写法，
  * 复制提示词不能因为拿不到写法就失败。
  */
+import * as React from 'react'
+
 import { DEFAULT_SKILL_COMMAND_STYLE, type SkillCommandStyle } from '../protocol/skill-command.ts'
 import type { PanelClient } from './transport.ts'
 
@@ -12,6 +14,7 @@ import type { PanelClient } from './transport.ts'
 export interface SkillCommandContext {
   readonly style: SkillCommandStyle
   readonly harness: boolean
+  readonly featureSkillMissing: boolean
 }
 
 /**
@@ -24,12 +27,41 @@ export async function resolveSkillCommandContext(
   client: PanelClient,
   workspaceRoot: string | undefined,
 ): Promise<SkillCommandContext> {
-  const fallback = { style: DEFAULT_SKILL_COMMAND_STYLE, harness: false }
+  const fallback = { style: DEFAULT_SKILL_COMMAND_STYLE, harness: false, featureSkillMissing: false }
   try {
     const result = await client.skillCommand(workspaceRoot)
     if (!result.ok) return fallback
-    return { style: result.result.style, harness: result.result.harness === true }
+    return {
+      style: result.result.style,
+      harness: result.result.harness === true,
+      featureSkillMissing: result.result.featureSkillMissing === true,
+    }
   } catch {
     return fallback
   }
+}
+
+/**
+ * Whether New feature would copy a command whose skill is not installed.
+ * @param client - panel client.
+ * @param workspaceRoot - the open workspace.
+ * @param refreshKey - ask again when this changes, so a refresh clears the warning after an install.
+ * @returns false until the worker says the skill is missing.
+ */
+export function useFeatureSkillMissing(
+  client: PanelClient,
+  workspaceRoot: string | undefined,
+  refreshKey: unknown,
+): boolean {
+  const [missingRoot, setMissingRoot] = React.useState<string | null>(null)
+  React.useEffect(() => {
+    let active = true
+    void resolveSkillCommandContext(client, workspaceRoot).then((context) => {
+      if (active) setMissingRoot(context.featureSkillMissing ? (workspaceRoot ?? null) : null)
+    })
+    return () => {
+      active = false
+    }
+  }, [client, workspaceRoot, refreshKey])
+  return missingRoot !== null && missingRoot === workspaceRoot
 }

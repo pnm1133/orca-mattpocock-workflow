@@ -19,11 +19,17 @@ function fakeHost(overrides: {
   readonly failSetting?: boolean
   readonly failAgents?: boolean
   readonly harnessRoots?: readonly string[]
+  readonly skills?: readonly string[]
+  readonly failSkills?: boolean
 }): SkillCommandHost & { readonly stored: string[] } {
   const stored: string[] = []
   return {
     stored,
     hasHarness: async (root) => overrides.harnessRoots?.includes(root) ?? false,
+    hasSkill: async (_root, name) => {
+      if (overrides.failSkills === true) throw new Error('unreadable')
+      return (overrides.skills ?? ['mattwf-feature']).includes(name)
+    },
     getSetting: async () => {
       if (overrides.failSetting === true) throw new Error('没有 settings:own')
       return overrides.setting ?? null
@@ -94,5 +100,31 @@ describe('harness repo detection', () => {
     } finally {
       await rm(root, { recursive: true, force: true })
     }
+  })
+})
+
+describe('feature intake skill detection', () => {
+  it('marks the resolution when mattwf-feature is not installed', async () => {
+    const service = createSkillCommandService(fakeHost({ skills: [] }))
+    await expect(service.resolve('/repo')).resolves.toMatchObject({ featureSkillMissing: true })
+  })
+
+  it('does not mark an installed skill', async () => {
+    const service = createSkillCommandService(fakeHost({}))
+    await expect(service.resolve('/repo')).resolves.not.toHaveProperty('featureSkillMissing')
+  })
+
+  it('does not mark a harness workspace, which copies another command', async () => {
+    const service = createSkillCommandService(fakeHost({ skills: [], harnessRoots: ['/repo'] }))
+    await expect(service.resolve('/repo')).resolves.not.toHaveProperty('featureSkillMissing')
+  })
+
+  it('does not warn without a workspace or when the check fails', async () => {
+    await expect(createSkillCommandService(fakeHost({ skills: [] })).resolve()).resolves.not.toHaveProperty(
+      'featureSkillMissing',
+    )
+    await expect(
+      createSkillCommandService(fakeHost({ failSkills: true })).resolve('/repo'),
+    ).resolves.not.toHaveProperty('featureSkillMissing')
   })
 })
