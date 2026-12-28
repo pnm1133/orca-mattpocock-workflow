@@ -1,0 +1,120 @@
+# Single source of truth for tunable harness parameters.
+# Role and skill docs reference these keys instead of hardcoding numbers.
+
+[workers]
+# Which agent and model each role runs on: "<agent>/<model>", such as "claude/claude-opus-5-6",
+# or "<agent>" for that agent's default model. List them with `orca agent installed` and `orca agent models`.
+# An empty role uses `default`. An empty `default` inherits the agent and model of the supervisor.
+default = ""
+architect = ""
+builder = ""
+fe_dev = ""
+reviewer = ""
+pm = ""
+# The second spec reviewer needs a model that no builder uses. Empty: the supervisor picks a strong one.
+second_spec_reviewer = ""
+
+[concurrency]
+# Default cap for parallel writing workers on child worktrees.
+max_parallel_builders = 3
+
+[grill]
+# Maximum challenge rounds per weak answer before marking UNRESOLVED.
+max_challenges_per_question = 2
+# Maximum grill rounds per brief before stopping to recommend /wayfinder or splitting.
+max_rounds = 4
+# Maximum total grill questions per brief before stopping to recommend /wayfinder or splitting.
+max_questions = 15
+# Maximum high-impact questions sent to the Owner in the one owner gate after the grill.
+max_owner_questions = 3
+
+[retries]
+# Maximum follow-up retry sends after a worker fails or stops unfinished.
+max_worker_retries = 1
+
+[review]
+# Reviewers on the spec axis: 2 adds one on another model, 1 turns that off and saves a worker.
+spec_reviewers = 2
+# Maximum length (in words) for each review axis report.
+max_report_words = 400
+# Maximum length (in words) for the post-fix delta verification report.
+max_fix_delta_words = 150
+# Maximum fix and fix-delta verification passes after the initial review fix.
+max_fix_delta_passes = 1
+
+[factory]
+# Open tickets with the label `factory-claimed` before the Factory stops picking new ones.
+max_open_tickets = 1
+
+[memory]
+# Maximum Lessons a worker should save per task.
+max_lessons_per_worker = 3
+# Recommended query length (in words) when searching Light mem before unfamiliar code.
+search_query_words_min = 2
+search_query_words_max = 3
+
+[report]
+# Target line range per section for small/bug PR review packets.
+small_pr_section_lines_min = 1
+small_pr_section_lines_max = 2
+# Maximum actionable harness-retro improvements captured per run.
+max_retro_items = 3
+
+[guards]
+# Thresholds for proposing a Guard from lm review --json (never auto-edits Owner Rules).
+# Item counts are parsed from items[].text on kind == "ignored_rule" ("<N> repeats in <M> Sessions since linked").
+ignored_rule_min_repeats = 2
+ignored_rule_min_sessions = 2
+# Propose a stronger Guard when guarded_rules[].repeats_despite_guard meets this count.
+max_repeats_despite_guard = 1
+
+[eval]
+# Post-merge window (in days) to watch for reverts or linked regressions.
+defect_window_days = 14
+# Deterministic collector overhead ceiling (in seconds) at I6/I7.
+max_collector_secs = 5
+# Diff-churn thresholds (total added + deleted lines) for size_bucket.
+size_bucket_xs_max = 50
+size_bucket_s_max = 250
+size_bucket_m_max = 800
+# Fixed log-only human feedback taxonomy.
+feedback_categories = [
+  "task-result",
+  "instruction-following",
+  "product-interaction",
+  "service-stability",
+  "resource-cost",
+  "security-privacy-permission",
+  "other",
+]
+
+[boundaries]
+# Maximum reasoning turns per single-worker/session invocation.
+max_turns = 100
+# Maximum wall-clock timeout (in seconds) for a single worker/session run.
+timeout_secs = 2700
+# Maximum execution timeout (in seconds) for a single verification command.
+command_timeout_secs = 300
+# Maximum new tokens per worker run before escalation/stop: input, output and cache writes.
+# Cache reads do not count, because every turn reads the whole history again.
+token_budget = 600000
+# Branches protected from force-push or direct unreviewed pushes.
+protected_branches = ["main", "master"]
+# Network hosts allowed for raw CLI/script requests (loopback collector/tests).
+allowed_network_hosts = ["127.0.0.1", "localhost", "::1"]
+# Immutable eval, manifest, boundary, and reviewer files builders must not modify.
+protected_eval_paths = [
+  "scripts/smoke.mjs",
+  "scripts/release-check.mjs",
+  "scripts/factory/",
+  "scripts/harness-eval/",
+  "docs/agents/harness-manifest.json",
+  "docs/agents/harness.toml",
+  "docs/agents/boundaries.md",
+  "docs/agents/eval.md",
+  "docs/agents/roles/reviewer.md",
+  ".claude/settings.json",
+  ".codex/hooks.json",
+  ".agents/hooks.json",
+  ".claude/agents/reviewer.md",
+]
