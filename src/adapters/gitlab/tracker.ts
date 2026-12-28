@@ -144,7 +144,7 @@ export function createGitlabTracker(deps: GitlabTrackerDeps): Tracker {
       since: number,
     ): Promise<TrackerChanges> {
       if (!Number.isFinite(since)) {
-        throw new TrackerError('fetch-failed', '增量窗口的起点不是有效时间戳。')
+        throw new TrackerError('fetch-failed', { id: 'error.badSince' })
       }
 
       const project = await readProjectAddress(deps.run, workspaceRoot)

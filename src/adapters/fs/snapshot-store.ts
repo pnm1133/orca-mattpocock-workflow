@@ -50,6 +50,7 @@ import {
 } from '../../core/snapshot-store.ts'
 import type { SnapshotMetrics } from '../../protocol/tracker.ts'
 import type { Ticket, TicketState } from '../../core/ticket.ts'
+import type { DisplayText } from '../../protocol/message.ts'
 
 /** 缓存条目超过多少天没有更新就淘汰。 */
 export const SNAPSHOT_STORE_TTL_MS = 30 * 24 * 60 * 60 * 1000
@@ -109,7 +110,7 @@ export interface SnapshotStore {
    */
   changesSince(key: string, fromRevision: number): Promise<SnapshotStoreChangeSet | undefined>
   /** 缓存目录的位置，用符号形式给出。 */
-  location(): string
+  location(): DisplayText
 }
 
 /** 文件实现的依赖；测试可以注入目录与提交阶段钩子。 */
@@ -139,11 +140,11 @@ export function createNodeSnapshotStore(deps: SnapshotStoreDeps = {}): SnapshotS
   const fallbackRoot = join(resolveTmp(deps), `${DIRECTORY_NAME}-cache`)
   const preferredRoot =
     deps.root ?? (home === undefined ? fallbackRoot : join(home, `.${DIRECTORY_NAME}`, 'cache'))
-  const preferredDisplay =
-    deps.root ?? (home === undefined ? '系统临时目录' : `~/.${DIRECTORY_NAME}/cache`)
+  const preferredDisplay: DisplayText =
+    deps.root ?? (home === undefined ? { id: 'error.cacheInTemp' } : `~/.${DIRECTORY_NAME}/cache`)
 
   let root = preferredRoot
-  let display = preferredDisplay
+  let display: DisplayText = preferredDisplay
   let checked = false
 
   /**
@@ -159,7 +160,7 @@ export function createNodeSnapshotStore(deps: SnapshotStoreDeps = {}): SnapshotS
       return root
     }
     root = fallbackRoot
-    display = '系统临时目录'
+    display = { id: 'error.cacheInTemp' }
     return root
   }
 

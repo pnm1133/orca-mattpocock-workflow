@@ -21,6 +21,7 @@ import {
   type MessageParams,
   type Messages,
 } from '../protocol/i18n.ts'
+import { formatMessage, renderText, type DisplayText } from '../protocol/message.ts'
 import { readFrame } from './host.ts'
 
 /** 没有可识别宿主语言时的默认语言。 */
@@ -35,32 +36,10 @@ export type MessageArgs<K extends MessageId> = K extends keyof MessageParams
   : readonly []
 
 /** 按消息 id 取文案的翻译函数；参数类型跟着消息 id 走。 */
-export type Translate = <K extends MessageId>(
-  id: K,
-  ...args: MessageArgs<K>
-) => string
-
-/** 只匹配目录里约定的 `{name}` 占位符。 */
-const PLACEHOLDER = /\{([A-Za-z0-9_.-]+)\}/g
-
-/**
- * 把一条模板里的 `{name}` 换掉。
- * @param template - 目录里的原文。
- * @param params - 本次消息的参数；缺项保留占位符。
- * @returns 填好的文案。
- */
-export function formatMessage(
-  template: string,
-  params?: Readonly<Record<string, string | number>>,
-): string {
-  if (params === undefined) return template
-  return template.replace(PLACEHOLDER, (match, rawName: string) => {
-    if (!Object.prototype.hasOwnProperty.call(params, rawName)) return match
-    const value = params[rawName]
-    if (value === undefined) return match
-    if (typeof value === 'number' && !Number.isFinite(value)) return match
-    return String(value)
-  })
+export interface Translate {
+  <K extends MessageId>(id: K, ...args: MessageArgs<K>): string
+  /** 渲染 worker 送来的内容：引用按当前语言翻译，原文原样返回。 */
+  readonly text: (text: DisplayText) => string
 }
 
 /**
@@ -75,7 +54,7 @@ export function createTranslator(locale: Locale): Translate {
     const params = args[0] as Readonly<Record<string, string | number>> | undefined
     return formatMessage(template, params)
   }
-  return translate
+  return Object.assign(translate, { text: (text: DisplayText) => renderText(text, messages) })
 }
 
 /**

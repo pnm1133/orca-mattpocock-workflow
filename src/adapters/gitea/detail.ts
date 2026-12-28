@@ -29,6 +29,7 @@ import type {
   TicketReference,
   TicketState,
 } from '../../core/ticket.ts'
+import { missing, named, problem } from '../../core/malformed.ts'
 import { TrackerError } from '../../core/tracker-error.ts'
 import { GITEA_AUTHOR_FIELDS, parseCurrentLogin, type ApiResponse } from './parse.ts'
 import {
@@ -38,6 +39,7 @@ import {
   readRepository,
   type GiteaRepository,
 } from './shared.ts'
+import type { MessageRef } from '../../protocol/message.ts'
 
 const MAX_PAGES = 200
 
@@ -171,7 +173,7 @@ async function readIssue(
     workspaceRoot,
     `/repos/${repository.owner}/${repository.name}/issues/${String(number)}`,
   )
-  ensureDetailSuccess(response, '读取 Gitea 工单详情')
+  ensureDetailSuccess(response, { id: 'error.gitea.readDetail' })
   return parseIssue(response.body, repository.avatarBaseUrl)
 }
 
@@ -189,7 +191,7 @@ async function readComments(
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const endpoint = `/repos/${repository.owner}/${repository.name}/issues/${String(number)}/comments?page=${String(page)}&limit=${String(deps.pageSize)}`
     const response = await callGiteaApi(deps.run, workspaceRoot, endpoint)
-    ensureDetailSuccess(response, '读取 Gitea 工单评论')
+    ensureDetailSuccess(response, { id: 'error.gitea.readComments' })
     total ??= response.total
     const parsed = parseCommentsPage(response.body, repository.avatarBaseUrl)
 
@@ -222,7 +224,7 @@ async function readComments(
   if (!complete) {
     throw new TrackerError(
       'fetch-failed',
-      `Gitea 工单评论超过 ${String(MAX_PAGES)} 页，无法取全。`,
+      { id: 'error.tooManyComments', params: { pages: MAX_PAGES } },
     )
   }
 
@@ -231,34 +233,34 @@ async function readComments(
 
 async function readCurrentLogin(run: CommandRunner, workspaceRoot: string): Promise<string> {
   const response = await callGiteaApi(run, workspaceRoot, '/user')
-  ensureDetailSuccess(response, '读取 Gitea 当前用户')
+  ensureDetailSuccess(response, { id: 'error.gitea.readUser' })
   const login = parseCurrentLogin(response.body)
-  if (login === null) throw invalidDetail('当前用户缺少 login')
+  if (login === null) throw invalidDetail(missing(named('currentUser'), 'login'))
   return login
 }
 
 /** 404 是「这张票不存在」，与普通的执行失败分开。 */
-function ensureDetailSuccess(response: ApiResponse, action: string): void {
+function ensureDetailSuccess(response: ApiResponse, action: MessageRef): void {
   if (response.status === 404) {
-    throw new TrackerError('ticket-not-found', '找不到这张工单，它可能已被删除。')
+    throw new TrackerError('ticket-not-found', { id: 'error.ticket-not-found' })
   }
   ensureSuccess(response, action)
 }
 
 function parseIssue(body: string, avatarBaseUrl: string): GiteaIssue {
   const payload = parseJson(body)
-  if (!isRecord(payload)) throw invalidDetail('工单详情不是对象')
+  if (!isRecord(payload)) throw invalidDetail(problem('notObject', named('detail')))
 
   return {
-    title: readRequiredString(payload.title, '标题'),
+    title: readRequiredString(payload.title, named('title')),
     state: readState(payload.state),
     author: readAuthor(payload.user, GITEA_AUTHOR_FIELDS, avatarBaseUrl),
     body: typeof payload.body === 'string' ? payload.body : '',
     labels: readNameList(payload.labels),
     assignees: readAuthors(payload.assignees, GITEA_AUTHOR_FIELDS, avatarBaseUrl),
     url: readOptionalString(payload.html_url),
-    createdAt: readRequiredString(payload.created_at, '创建时间'),
-    updatedAt: readRequiredString(payload.updated_at, '更新时间'),
+    createdAt: readRequiredString(payload.created_at, named('createdAt')),
+    updatedAt: readRequiredString(payload.updated_at, named('updatedAt')),
   }
 }
 
@@ -276,7 +278,7 @@ interface ParsedCommentsPage {
 
 function parseCommentsPage(body: string, avatarBaseUrl: string): ParsedCommentsPage {
   const payload = parseJson(body)
-  if (!Array.isArray(payload)) throw invalidDetail('评论列表不是数组')
+  if (!Array.isArray(payload)) throw invalidDetail(problem('notArray', named('comments')))
 
   const comments: ParsedComment[] = []
   for (const entry of payload) {
@@ -309,13 +311,13 @@ function commentKey(id: unknown, comment: TicketComment): string {
 function readState(value: unknown): TicketState {
   if (value === 'open') return 'open'
   if (value === 'closed') return 'closed'
-  throw invalidDetail('状态不是 open 或 closed')
+  throw invalidDetail({ id: 'error.reason.notState', params: { field: named('state'), open: 'open', closed: 'closed' } })
 }
 
 function parseJson(body: string): unknown {
   try {
     return JSON.parse(body)
   } catch (error) {
-    throw new TrackerError('fetch-failed', 'Gitea 返回的不是有效 JSON。', { cause: error })
+    throw new TrackerError('fetch-failed', { id: 'error.notJson', params: { source: 'Gitea' } }, { cause: error })
   }
 }

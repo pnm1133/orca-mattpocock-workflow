@@ -10,6 +10,7 @@ import { dirname, join, resolve } from 'node:path'
 
 import { FLOW_COMMANDS } from '../protocol/flow.ts'
 import { providerSkillDirectories } from './skill-catalog.ts'
+import type { DisplayText } from '../protocol/message.ts'
 
 /** 入池技能的名字；与协议里的命令名一致。 */
 const POOL_SKILL_NAMES = [
@@ -27,7 +28,7 @@ export interface SkillInstallResult {
   readonly failed: readonly {
     readonly skill: string
     readonly directory: string
-    readonly reason: string
+    readonly reason: DisplayText
   }[]
 }
 
@@ -50,12 +51,12 @@ export async function installPoolSkills(options: SkillInstallOptions = {}): Prom
     options.targets === undefined ? await existingProviderDirectories() : options.targets
   const source = await locatePluginSkillsDirectory()
   const installed: { skill: string; directory: string }[] = []
-  const failed: { skill: string; directory: string; reason: string }[] = []
+  const failed: { skill: string; directory: string; reason: DisplayText }[] = []
 
   if (source === undefined) {
     for (const directory of targets) {
       for (const skill of POOL_SKILL_NAMES) {
-        failed.push({ skill, directory, reason: '插件目录里找不到 skills 源文件' })
+        failed.push({ skill, directory, reason: { id: 'error.skillSourceMissing' } })
       }
     }
     return { targets, installed, failed }

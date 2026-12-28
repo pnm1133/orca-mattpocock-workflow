@@ -20,6 +20,7 @@ import {
   type SkillCommandResolution,
   type SkillCommandStyle,
 } from '../protocol/skill-command.ts'
+import type { DisplayText } from '../protocol/message.ts'
 import { activeTranslate, type Translate } from './i18n.ts'
 import { readFrame } from './host.ts'
 import {
@@ -167,7 +168,7 @@ export interface SkillsInstallResult {
   readonly failed: readonly {
     readonly skill: string
     readonly directory: string
-    readonly reason: string
+    readonly reason: DisplayText
   }[]
 }
 
@@ -504,9 +505,14 @@ function isSnapshotCacheResult(value: unknown): value is RpcResult<SnapshotCache
   return isRpcResult(value, isSnapshotCacheInfo)
 }
 
+/** 原文或消息引用；引用的参数由目录类型保证，这里只认形状。 */
+function isDisplayText(value: unknown): value is DisplayText {
+  return typeof value === 'string' || (isObject(value) && typeof value['id'] === 'string')
+}
+
 function isSnapshotCacheInfo(value: unknown): value is SnapshotCacheInfo {
   if (typeof value !== 'object' || value === null) return false
-  if (!('location' in value) || typeof value.location !== 'string') return false
+  if (!('location' in value) || !isDisplayText(value.location)) return false
   if (!('entries' in value) || typeof value.entries !== 'number') return false
   if (!('lastWrittenAt' in value)) return false
   if (value.lastWrittenAt !== null && typeof value.lastWrittenAt !== 'number') return false

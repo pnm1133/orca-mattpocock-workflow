@@ -7,13 +7,14 @@
  */
 import { isRecord } from '../core/json.ts'
 import type { CommandRunner } from '../core/ticket.ts'
-import { CommandError, commandFailureDetail } from '../core/tracker-error.ts'
+import { CommandError, commandFailureDetail, errorBody } from '../core/tracker-error.ts'
 import type {
   LinkOpenDestination,
   LinkOpenResult,
 } from '../protocol/link-open.ts'
 import { ERROR_CODES, type ErrorCode, type RpcResult } from '../protocol/tracker.ts'
 import { resolveOrcaCli } from './orca-cli.ts'
+import type { DisplayText } from '../protocol/message.ts'
 
 /** 打开一个链接最多等这么久；命令行异常或浏览器卡住时不让面板一直转圈。 */
 export const LINK_OPEN_TIMEOUT_MS = 15_000
@@ -61,17 +62,17 @@ async function openLink(
   input: unknown,
 ): Promise<RpcResult<LinkOpenResult>> {
   if (!isRecord(input)) {
-    return failure(ERROR_CODES.invalidParams, '缺少链接地址与打开方式。')
+    return failure(ERROR_CODES.invalidParams, { id: 'error.linkParams' })
   }
   const destination = input['destination']
   if (destination !== 'orca' && destination !== 'external') {
-    return failure(ERROR_CODES.invalidParams, '打开方式只能是 orca 或 external。')
+    return failure(ERROR_CODES.invalidParams, { id: 'error.linkDestination' })
   }
   const url = normalizeUrl(input['url'], destination)
   if (url === undefined) {
     return failure(
       ERROR_CODES.invalidParams,
-      destination === 'orca' ? '只能打开 http(s) 链接。' : '只能打开 http(s) 或 mailto 链接。',
+      destination === 'orca' ? { id: 'error.linkHttpOnly' } : { id: 'error.linkHttpOrMailto' },
     )
   }
   return destination === 'orca' ? await openInOrca(deps, url) : await openExternal(deps, url)
@@ -111,7 +112,7 @@ async function openInOrca(
   if (cli === undefined) {
     return failure(
       ERROR_CODES.orcaMissing,
-      '未找到 Orca 命令行，请先安装 Orca 或在环境检查里设置 ORCA_CLI_COMMAND。',
+      { id: 'error.orca-missing' },
     )
   }
   const args = [
@@ -129,11 +130,11 @@ async function openInOrca(
       timeoutMs: LINK_OPEN_TIMEOUT_MS,
     })
     if (!tabCreated(output.stdout)) {
-      return failure(ERROR_CODES.internal, 'Orca 返回的浏览器标签页创建结果格式不正确。')
+      return failure(ERROR_CODES.internal, { id: 'error.linkTabResult' })
     }
     return { ok: true, result: { opened: true, destination: 'orca' } }
   } catch (error) {
-    return failure(ERROR_CODES.internal, `在 Orca 中打开链接失败：${cliFailureDetail(error)}`)
+    return failure(ERROR_CODES.internal, { id: 'error.linkOrcaFailed', params: { detail: cliFailureDetail(error) } })
   }
 }
 
@@ -148,7 +149,7 @@ async function openExternal(
     await deps.run(command, args, { timeoutMs: LINK_OPEN_TIMEOUT_MS })
     return { ok: true, result: { opened: true, destination: 'external' } }
   } catch (error) {
-    return failure(ERROR_CODES.internal, `在外部浏览器中打开链接失败：${cliFailureDetail(error)}`)
+    return failure(ERROR_CODES.internal, { id: 'error.linkExternalFailed', params: { detail: cliFailureDetail(error) } })
   }
 }
 
@@ -184,7 +185,7 @@ function tabCreated(stdout: string): boolean {
 }
 
 /** 命令失败诊断：优先 Orca 的 JSON 错误信封，其次标准错误第一行。 */
-function cliFailureDetail(error: unknown): string {
+function cliFailureDetail(error: unknown): DisplayText {
   if (error instanceof CommandError) {
     const envelope = parseErrorEnvelope(error.stdout)
     return envelope ?? commandFailureDetail(error)
@@ -206,6 +207,6 @@ function parseErrorEnvelope(stdout: string): string | undefined {
   }
 }
 
-function failure<T>(code: ErrorCode, message: string): RpcResult<T> {
-  return { ok: false, error: { code, message } }
+function failure<T>(code: ErrorCode, message: DisplayText): RpcResult<T> {
+  return { ok: false, error: errorBody(code, message) }
 }

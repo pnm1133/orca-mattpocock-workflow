@@ -4,6 +4,7 @@
  * 成员只保留 `state === 'active'` 或没有 state 字段的条目。
  */
 import { isRecord } from '../../core/json.ts'
+import { named, problem } from '../../core/malformed.ts'
 import { dedupeBy, normalizeLabelColor, readOptionalString } from '../../core/ticket-detail.ts'
 import type {
   AssigneeOption,
@@ -13,6 +14,7 @@ import type {
 } from '../../core/ticket.ts'
 import { TrackerError } from '../../core/tracker-error.ts'
 import { callGlabApi, projectEndpoint, readProjectPath } from './shared.ts'
+import type { MessageRef } from '../../protocol/message.ts'
 
 /** 补全候选读取依赖。 */
 export interface GitlabOptionsDeps {
@@ -65,8 +67,8 @@ async function readPages<T>(
 }
 
 function parseLabels(body: string): OptionsPage<LabelOption> {
-  const payload = parseJson(body, '标签')
-  if (!Array.isArray(payload)) throw invalidOptions('标签列表不是数组')
+  const payload = parseJson(body, named('labels'))
+  if (!Array.isArray(payload)) throw invalidOptions(problem('notArray', named('labels')))
 
   const labels: LabelOption[] = []
   for (const entry of payload) {
@@ -83,8 +85,8 @@ function parseLabels(body: string): OptionsPage<LabelOption> {
 }
 
 function parseMembers(body: string): OptionsPage<AssigneeOption> {
-  const payload = parseJson(body, '可分配用户')
-  if (!Array.isArray(payload)) throw invalidOptions('可分配用户列表不是数组')
+  const payload = parseJson(body, named('assignees'))
+  if (!Array.isArray(payload)) throw invalidOptions(problem('notArray', named('assignees')))
 
   const assignees: AssigneeOption[] = []
   for (const entry of payload) {
@@ -98,16 +100,16 @@ function parseMembers(body: string): OptionsPage<AssigneeOption> {
   return { items: dedupeBy(assignees, (assignee) => assignee.username), received: payload.length }
 }
 
-function parseJson(body: string, field: string): unknown {
+function parseJson(body: string, field: MessageRef): unknown {
   try {
     return JSON.parse(body)
   } catch (error) {
-    throw new TrackerError('fetch-failed', `GitLab 返回的${field}不是有效 JSON。`, {
+    throw new TrackerError('fetch-failed', { id: 'error.fieldNotJson', params: { source: 'GitLab', field } }, {
       cause: error,
     })
   }
 }
 
-function invalidOptions(message: string): TrackerError {
-  return new TrackerError('fetch-failed', `补全候选格式不正确：${message}`)
+function invalidOptions(reason: MessageRef): TrackerError {
+  return new TrackerError('fetch-failed', { id: 'error.badOptions', params: { reason } })
 }

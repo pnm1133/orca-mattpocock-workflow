@@ -178,7 +178,7 @@ async function readGiteaChanges(
   since: number,
 ): Promise<TrackerChanges> {
   if (!Number.isFinite(since)) {
-    throw new TrackerError('fetch-failed', '增量窗口的起点不是有效时间戳。')
+    throw new TrackerError('fetch-failed', { id: 'error.badSince' })
   }
 
   const repository = await readRepository(deps.run, workspaceRoot)
@@ -337,7 +337,7 @@ async function readIssues(
       workspaceRoot,
       issuesEndpoint(repository, pageSize, page, since),
     )
-    ensureSuccess(response, '读取 Gitea 工单')
+    ensureSuccess(response, { id: 'error.gitea.readTickets' })
 
     const parsed = parseIssuesPage(response.body, repository.avatarBaseUrl)
     items.push(...parsed)
@@ -393,7 +393,7 @@ async function readDependencies(
     )
     // 依赖功能被实例或仓库关闭时，Gitea 对依赖接口返回 404。
     if (response.status === 404) throw new DependenciesUnavailable()
-    ensureSuccess(response, '读取 Gitea 工单依赖')
+    ensureSuccess(response, { id: 'error.gitea.readDependencies' })
 
     const parsed = parseDependencies(response.body)
     open += parsed.open

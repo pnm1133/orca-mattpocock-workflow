@@ -22,14 +22,14 @@ export async function readProjectAddress(
   try {
     output = (await run('git', ['remote', '-v'], { cwd: workspaceRoot })).stdout
   } catch (error) {
-    throw new TrackerError('fetch-failed', '读取 git 远端失败，无法识别 GitLab 项目。', {
+    throw new TrackerError('fetch-failed', { id: 'error.gitRemoteNoRepository', params: { backend: 'GitLab' } }, {
       cause: error,
     })
   }
 
   const address = pickRemoteAddress(parseRemotes(output))
   if (address === undefined) {
-    throw new TrackerError('fetch-failed', '当前仓库的 origin 不是可识别的 GitLab 远端。')
+    throw new TrackerError('fetch-failed', { id: 'error.originNotBackend', params: { backend: 'GitLab' } })
   }
   return { path: address.path, host: address.host }
 }
@@ -96,26 +96,26 @@ export function mapGlabError(error: unknown): TrackerError {
     if (error.kind === 'not-found') {
       return new TrackerError(
         'glab-missing',
-        '未找到 glab 命令，请先安装 GitLab CLI（https://gitlab.com/gitlab-org/cli）。',
+        { id: 'error.glab-missing' },
         { cause: error },
       )
     }
     if (isAuthenticationFailure(error.stderr)) {
       return new TrackerError(
         'glab-unauthenticated',
-        'glab 未登录或令牌已失效，请运行 glab auth login。',
+        { id: 'error.glab-unauthenticated' },
         { cause: error },
       )
     }
     return new TrackerError(
       'fetch-failed',
-      `读取 GitLab 工单失败：${commandFailureDetail(error)}`,
+      { id: 'error.readFailedWith', params: { backend: 'GitLab', detail: commandFailureDetail(error) } },
       {
         cause: error,
       },
     )
   }
-  return new TrackerError('fetch-failed', '读取 GitLab 工单失败。', { cause: error })
+  return new TrackerError('fetch-failed', { id: 'error.readFailed', params: { backend: 'GitLab' } }, { cause: error })
 }
 
 function isAuthenticationFailure(stderr: string): boolean {

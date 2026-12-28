@@ -41,7 +41,7 @@ describe('GitHub 环境探测', () => {
 
     await expect(probe.cli('/repo')).resolves.toEqual({
       status: 'fail',
-      detail: '未找到 gh 可执行文件',
+      detail: { id: 'env.detail.commandMissing', params: { command: 'gh' } },
       reason: 'cli-missing',
     })
   })
@@ -51,7 +51,7 @@ describe('GitHub 环境探测', () => {
       run: runner({ stdout: 'Logged in to github.com as someone', stderr: '' }).run,
     })
 
-    await expect(probe.auth('/repo', REMOTE)).resolves.toEqual({ status: 'pass', detail: '已登录' })
+    await expect(probe.auth('/repo', REMOTE)).resolves.toEqual({ status: 'pass', detail: { id: 'env.detail.loggedIn' } })
   })
 
   it('其他主机未登录导致非零退出时，仍按当前主机判定已登录', async () => {
@@ -67,7 +67,7 @@ describe('GitHub 环境探测', () => {
 
     await expect(probe.auth('/repo', REMOTE)).resolves.toEqual({
       status: 'pass',
-      detail: '已登录',
+      detail: { id: 'env.detail.loggedIn' },
     })
   })
 
@@ -78,7 +78,7 @@ describe('GitHub 环境探测', () => {
 
     await expect(probe.auth('/repo', REMOTE)).resolves.toEqual({
       status: 'fail',
-      detail: '未登录 github.com',
+      detail: { id: 'env.detail.notLoggedInHost', params: { host: 'github.com' } },
       reason: 'cli-unauthenticated',
     })
   })
@@ -90,7 +90,7 @@ describe('GitHub 环境探测', () => {
 
     await expect(probe.auth('/repo', REMOTE)).resolves.toEqual({
       status: 'fail',
-      detail: '未登录或令牌已失效',
+      detail: { id: 'env.detail.loginInvalid' },
       reason: 'cli-unauthenticated',
     })
   })
@@ -100,7 +100,7 @@ describe('GitHub 环境探测', () => {
 
     await expect(probe.repository('/repo', REMOTE)).resolves.toEqual({
       status: 'pass',
-      detail: '可访问 owner/repo',
+      detail: { id: 'env.detail.repositoryAccessible', params: { repository: 'owner/repo' } },
     })
   })
 
@@ -127,7 +127,7 @@ describe('GitHub 环境探测', () => {
 
     await expect(probe.repository('/repo', REMOTE)).resolves.toEqual({
       status: 'fail',
-      detail: '网络不可达或请求超时',
+      detail: { id: 'env.detail.network' },
       reason: 'repository-network',
     })
   })

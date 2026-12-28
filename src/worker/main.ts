@@ -4,6 +4,7 @@
  * 这里只做组装：工单规则在 core，各后端读取在 adapters，RPC 契约在 protocol，
  * 面板处理器、命令与技能安装都注册在这一层。
  */
+import { errorBody } from '../core/tracker-error.ts'
 import { createNodeEnvFiles } from '../adapters/fs/env-files.ts'
 import { createNodeSnapshotStore } from '../adapters/fs/snapshot-store.ts'
 import { createGiteaEnvProbe } from '../adapters/gitea/env.ts'
@@ -176,10 +177,10 @@ export default function activate(orca: OrcaWorkerApi): void {
     const resolution = await workspace.resolve()
     if (resolution.status !== 'resolved') {
       reportWorkspaceFailure(orca, resolution, log)
-      return '认不到当前工作区，请在面板顶部选一个。'
+      return 'Could not identify the current workspace. Pick one at the top of the panel.'
     }
     await orca.host.call('workspace.open', { workspaceId: resolution.candidate.id })
-    return `已在 Orca 里打开 ${resolution.candidate.path}`
+    return `Opened ${resolution.candidate.path} in Orca`
   })
 
   // 工作区切换后缓存的解析结果失效，面板随后用 workspace.current 重新问一次。
@@ -205,10 +206,7 @@ export async function refreshWorkspace(
     reportWorkspaceFailure(orca, resolution, deps.log)
     return {
       ok: false,
-      error: {
-        code: ERROR_CODES.invalidParams,
-        message: workspaceFailureMessage(resolution),
-      },
+      error: errorBody(ERROR_CODES.invalidParams, workspaceFailureMessage(resolution)),
     }
   }
   return await deps.snapshot.handle(RPC_METHODS.snapshotRefresh, {

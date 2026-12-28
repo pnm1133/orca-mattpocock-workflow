@@ -26,7 +26,7 @@ import { parseLoggedInHosts, parseTeaLoginHosts, type BackendChoice } from '../c
 import { parseRemotes, pickRemoteAddress } from '../core/remote.ts'
 import type { RepositoryAddress } from '../core/remote.ts'
 import type { CommandRunner } from '../core/ticket.ts'
-import { TrackerError } from '../core/tracker-error.ts'
+import { TrackerError, errorBody } from '../core/tracker-error.ts'
 import type { BackendKind } from '../protocol/backend.ts'
 import { LOG_EVENTS } from '../protocol/log-events.ts'
 import {
@@ -50,6 +50,7 @@ import { resolveOrcaCli } from './orca-cli.ts'
 import type { ProbeDeadline } from './probe-deadline.ts'
 import { resolveExecutable } from './subprocess-runner.ts'
 import { FLOW_COMMANDS } from '../protocol/flow.ts'
+import type { DisplayText } from '../protocol/message.ts'
 
 /** 工作区初始化后的工单操作说明；存在即视为已初始化。 */
 const TRACKER_DOC = 'docs/agents/issue-tracker.md'
@@ -159,13 +160,13 @@ export function createEnvCheckService(deps: EnvCheckServiceDeps): EnvCheckServic
   return {
     handle(method, params) {
       if (method !== RPC_METHODS.envCheck) {
-        return Promise.resolve(failure(ERROR_CODES.unknownMethod, `未知方法：${method}`))
+        return Promise.resolve(failure(ERROR_CODES.unknownMethod, { id: 'error.unknownMethod', params: { method } }))
       }
 
       const workspaceRoot = readWorkspaceRoot(params)
       if (workspaceRoot === undefined) {
         return Promise.resolve(
-          failure(ERROR_CODES.invalidParams, '缺少非空的 workspaceRoot 参数。'),
+          failure(ERROR_CODES.invalidParams, { id: 'error.missingParams', params: { params: 'workspaceRoot' } }),
         )
       }
       const force = readForce(params)
@@ -244,7 +245,7 @@ async function cachedOrRunCheck(
 /** 退避窗口内的请求：回上次的失败，并说清还有多久能重试。 */
 function blockedFailure(blocked: EnvFailureState, now: number): RpcResult<EnvCheckReport> {
   const seconds = Math.max(1, Math.ceil((blocked.nextAt - now) / 1000))
-  return failure(blocked.error.code, `${blocked.error.message}（${String(seconds)} 秒后可重试）`)
+  return failure(blocked.error.code, { id: 'error.retryLater', params: { reason: blocked.error.detail ?? blocked.error.message, seconds } })
 }
 
 /** 所有检查项都通过才算「成功」；跳过项说明前置没通过，不算成功。 */
@@ -295,7 +296,7 @@ async function runCheck(
       result: 'error',
       durationMs: Math.max(0, deps.now() - startedAt),
     })
-    return failure(ERROR_CODES.internal, '环境检查时发生未预期的错误。')
+    return failure(ERROR_CODES.internal, { id: 'error.unexpected.envCheck' })
   }
 }
 
@@ -314,7 +315,7 @@ async function collectFacts(
   const home = deps.files.homeDirectory()
   const homeOutcome: ProbeOutcome =
     home === undefined
-      ? { status: 'fail', detail: '无法解析用户主目录', reason: 'home-unresolved' }
+      ? { status: 'fail', detail: { id: 'env.detail.homeUnresolved' }, reason: 'home-unresolved' }
       : { status: 'pass', detail: home }
 
   // 主目录、后端、工作区与技能插件互不依赖，并发探测；本地工单目录与命令行链等后端结果。
@@ -371,14 +372,14 @@ async function probeOrcaCli(deps: EnvCheckServiceDeps): Promise<ProbeOutcome> {
   try {
     const result = await deps.deadline(resolveOrcaCli(deps.run))
     if (!result.ok) {
-      return { status: 'fail', detail: 'Orca 命令行探测超时', reason: 'timeout' }
+      return { status: 'fail', detail: { id: 'env.detail.orcaTimeout' }, reason: 'timeout' }
     }
     if (result.value === undefined) {
-      return { status: 'fail', detail: '未找到 Orca 命令行', reason: 'orca-cli-missing' }
+      return { status: 'fail', detail: { id: 'env.detail.orcaMissing' }, reason: 'orca-cli-missing' }
     }
     return { status: 'pass', detail: result.value.executable ?? result.value.command }
   } catch {
-    return { status: 'fail', detail: 'Orca 命令行探测失败', reason: 'probe-failed' }
+    return { status: 'fail', detail: { id: 'env.detail.orcaFailed' }, reason: 'probe-failed' }
   }
 }
 
@@ -399,6 +400,16 @@ interface BackendProbeResult {
   readonly remote: RepositoryAddress | undefined
 }
 
+/** 环境类错误码对应的依据；键与 {@link ERROR_BACKENDS} 一致。 */
+const ERROR_DETAILS: Readonly<Partial<Record<ErrorCode, DisplayText>>> = {
+  [ERROR_CODES.ghMissing]: { id: 'error.gh-missing' },
+  [ERROR_CODES.ghUnauthenticated]: { id: 'error.gh-unauthenticated' },
+  [ERROR_CODES.glabMissing]: { id: 'error.glab-missing' },
+  [ERROR_CODES.glabUnauthenticated]: { id: 'error.glab-unauthenticated' },
+  [ERROR_CODES.teaMissing]: { id: 'error.tea-missing' },
+  [ERROR_CODES.teaUnauthenticated]: { id: 'error.tea-unauthenticated' },
+}
+
 async function probeBackend(
   deps: EnvCheckServiceDeps,
   workspaceRoot: string,
@@ -407,7 +418,7 @@ async function probeBackend(
     const result = await deps.deadline(deps.resolve(workspaceRoot))
     if (!result.ok) {
       return {
-        outcome: { status: 'fail', detail: '后端判定超时', reason: 'timeout' },
+        outcome: { status: 'fail', detail: { id: 'env.detail.backendTimeout' }, reason: 'timeout' },
         remote: undefined,
       }
     }
@@ -437,12 +448,13 @@ async function probeBackend(
   } catch (error) {
     if (error instanceof TrackerError) {
       const backend = ERROR_BACKENDS[error.code]
-      if (backend !== undefined) {
-        // 环境类错误码的 message 是写好的说明，可以直接进报告；码尾区分缺工具与未登录。
+      const detail = ERROR_DETAILS[error.code]
+      if (backend !== undefined && detail !== undefined) {
+        // 依据只送错误码对应的消息 id，不送 message；码尾区分缺工具与未登录。
         return {
           outcome: {
             status: 'fail',
-            detail: error.message,
+            detail,
             reason: error.code.endsWith('-unauthenticated') ? 'cli-unauthenticated' : 'cli-missing',
             backend,
           },
@@ -452,23 +464,25 @@ async function probeBackend(
     }
     // 其余错误可能带命令输出，不进入报告；解决由 core 按原因选择。
     return {
-      outcome: { status: 'fail', detail: '无法判定工单后端', reason: 'backend-unavailable' },
+      outcome: { status: 'fail', detail: { id: 'env.detail.backendUnavailable' }, reason: 'backend-unavailable' },
       remote: undefined,
     }
   }
 }
 
-function backendDetail(choice: BackendChoice, address: RepositoryAddress | undefined): string {
+function backendDetail(choice: BackendChoice, address: RepositoryAddress | undefined): DisplayText {
   const basis = `${choice.source}:${choice.kind}`
   // 判定来源之后补上远端主机：自建实例同名仓库很多，用户要能核对认的是哪一台。
-  return address === undefined ? basis : `${basis}（${address.host}）`
+  return address === undefined
+    ? basis
+    : { id: 'env.detail.backendWithHost', params: { basis, host: address.host } }
 }
 
 async function probeWorkspace(files: EnvFiles, workspaceRoot: string): Promise<ProbeOutcome> {
   const exists = await files.isFile(join(workspaceRoot, TRACKER_DOC))
   return exists
-    ? { status: 'pass', detail: `${TRACKER_DOC} 存在` }
-    : { status: 'fail', detail: `未找到 ${TRACKER_DOC}`, reason: 'workspace-uninitialized' }
+    ? { status: 'pass', detail: { id: 'env.detail.fileExists', params: { path: TRACKER_DOC } } }
+    : { status: 'fail', detail: { id: 'env.detail.fileMissing', params: { path: TRACKER_DOC } }, reason: 'workspace-uninitialized' }
 }
 
 interface CommandFacts {
@@ -491,13 +505,13 @@ async function probeCommands(
   const probe = probeFor(deps, outcome.choice.kind)
   const remote = backend.remote
 
-  const cli = await guarded(deps, probe.cli(workspaceRoot), '命令行检查失败')
+  const cli = await guarded(deps, probe.cli(workspaceRoot), { id: 'env.detail.cliFailed' })
   if (cli.status !== 'pass') return { cli, auth: undefined, repository: undefined }
 
-  const auth = await guarded(deps, probe.auth(workspaceRoot, remote), '登录检查失败')
+  const auth = await guarded(deps, probe.auth(workspaceRoot, remote), { id: 'env.detail.authFailed' })
   if (auth.status !== 'pass') return { cli, auth, repository: undefined }
 
-  const repository = await guarded(deps, probe.repository(workspaceRoot, remote), '仓库检查失败')
+  const repository = await guarded(deps, probe.repository(workspaceRoot, remote), { id: 'env.detail.repositoryFailed' })
   return { cli, auth, repository }
 }
 
@@ -518,11 +532,11 @@ function probeFor(
 async function guarded(
   deps: EnvCheckServiceDeps,
   task: Promise<ProbeOutcome>,
-  failureDetail: string,
+  failureDetail: DisplayText,
 ): Promise<ProbeOutcome> {
   try {
     const result = await deps.deadline(task)
-    return result.ok ? result.value : { status: 'fail', detail: '探测超时', reason: 'timeout' }
+    return result.ok ? result.value : { status: 'fail', detail: { id: 'env.detail.timeout' }, reason: 'timeout' }
   } catch {
     return { status: 'fail', detail: failureDetail, reason: 'probe-failed' }
   }
@@ -551,26 +565,27 @@ async function probePlugin(
       ),
     )
     const missing = REQUIRED_SKILLS.filter((_name, index) => located[index] !== true)
-    const installs = plugins
-      .map((plugin) => `${AGENT_LABELS[plugin.agent]} ${plugin.version}`)
-      .join('、')
+    const installs = plugins.map((plugin) => `${AGENT_LABELS[plugin.agent]} ${plugin.version}`)
 
     if (missing.length === 0) {
       return {
         status: 'pass',
-        detail: plugins.length === 0 ? '未装插件；技能目录里已有全部必需技能' : installs,
+        detail:
+          plugins.length === 0
+            ? { id: 'env.detail.pluginFromSkills' }
+            : { id: 'env.detail.pluginVersions', params: { installs } },
       }
     }
     return {
       status: 'fail',
       detail:
         plugins.length === 0
-          ? 'Claude Code 与 Codex 里都没有启用这个插件'
-          : `${installs} 的插件缺少技能：${missing.join('、')}`,
+          ? { id: 'env.detail.pluginNotEnabled' }
+          : { id: 'env.detail.pluginMissingSkills', params: { installs, skills: missing } },
       reason: 'plugin-missing',
     }
   } catch {
-    return { status: 'fail', detail: '插件探测失败', reason: 'probe-failed' }
+    return { status: 'fail', detail: { id: 'env.detail.pluginFailed' }, reason: 'probe-failed' }
   }
 }
 
@@ -742,6 +757,6 @@ function readForce(params: unknown): boolean {
   return typeof params === 'object' && params !== null && 'force' in params && params.force === true
 }
 
-function failure(code: ErrorCode, message: string): RpcResult<EnvCheckReport> {
-  return { ok: false, error: { code, message } }
+function failure(code: ErrorCode, message: DisplayText): RpcResult<EnvCheckReport> {
+  return { ok: false, error: errorBody(code, message) }
 }

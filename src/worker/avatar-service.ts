@@ -9,6 +9,7 @@
  * - 不缓存图片字节：每次读取都重新下载，用户换头像后刷新就能看到；
  * - 不写磁盘、不进快照：图片只在响应里过一手。
  */
+import { errorBody } from '../core/tracker-error.ts'
 import { normalizeAvatarUrl } from '../core/author.ts'
 import { isRecord } from '../core/json.ts'
 import {
@@ -17,6 +18,7 @@ import {
   type ErrorCode,
   type RpcResult,
 } from '../protocol/tracker.ts'
+import type { DisplayText } from '../protocol/message.ts'
 
 /** 头像下载的默认超时。头像不是关键路径，超时就降级成首字母色块。 */
 const DEFAULT_TIMEOUT_MS = 8_000
@@ -58,7 +60,7 @@ export function createAvatarService(deps: AvatarServiceDeps = {}): AvatarService
     async read(params, signal) {
       const url = readAvatarUrl(params)
       if (url === null) {
-        return failure(ERROR_CODES.invalidParams, '头像地址不是 http(s) 绝对地址。')
+        return failure(ERROR_CODES.invalidParams, { id: 'error.avatarUrl' })
       }
       return await loadAvatar(fetchImpl, url, timeoutMs, maxBytes, signal)
     },
@@ -102,20 +104,20 @@ async function loadAvatar(
       redirect: 'follow',
       headers: { accept: 'image/*' },
     })
-    if (!response.ok) return failure(ERROR_CODES.fetchFailed, `读取头像失败：HTTP ${response.status}`)
+    if (!response.ok) return failure(ERROR_CODES.fetchFailed, { id: 'error.avatarHttp', params: { status: response.status } })
 
     const mime = readImageMime(response.headers.get('content-type'))
-    if (mime === null) return failure(ERROR_CODES.fetchFailed, '远端返回的不是图片。')
+    if (mime === null) return failure(ERROR_CODES.fetchFailed, { id: 'error.avatarNotImage' })
 
     const bytes = await readBody(response, maxBytes)
-    if (bytes === null) return failure(ERROR_CODES.fetchFailed, '头像文件过大或读取失败。')
+    if (bytes === null) return failure(ERROR_CODES.fetchFailed, { id: 'error.avatarTooLarge' })
 
     return {
       ok: true,
       result: { dataUrl: `data:${mime};base64,${bytes.toString('base64')}` },
     }
   } catch {
-    return failure(ERROR_CODES.fetchFailed, '读取头像失败。')
+    return failure(ERROR_CODES.fetchFailed, { id: 'error.avatarFailed' })
   } finally {
     clearTimeout(timer)
     signal?.removeEventListener('abort', abort)
@@ -160,6 +162,6 @@ async function readBody(response: Response, maxBytes: number): Promise<Buffer | 
   return Buffer.concat(chunks)
 }
 
-function failure(code: ErrorCode, message: string): RpcResult<AvatarReadResult> {
-  return { ok: false, error: { code, message } }
+function failure(code: ErrorCode, message: DisplayText): RpcResult<AvatarReadResult> {
+  return { ok: false, error: errorBody(code, message) }
 }

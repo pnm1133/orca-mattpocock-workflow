@@ -112,7 +112,7 @@ export async function resolveExecutable(command: string): Promise<string> {
     const resolved = await lookup(candidate)
     if (resolved !== undefined) return resolved
   }
-  throw new CommandError('not-found', `找不到可执行文件：${command}`, '', null)
+  throw new CommandError('not-found', { id: 'error.command.notFound', params: { command } }, '', null)
 }
 
 /** 一个命令要尝试的候选：命令本身，加上 Homebrew 兜底路径。 */
@@ -203,10 +203,10 @@ function runCommand(
     child.on('error', (error: NodeJS.ErrnoException) => {
       clearTimeout(timeout)
       if (error.code === 'ENOENT') {
-        reject(new CommandError('not-found', `找不到可执行文件：${command}`, '', null))
+        reject(new CommandError('not-found', { id: 'error.command.notFound', params: { command } }, '', null))
         return
       }
-      reject(new CommandError('failed', `${command} 启动失败`, error.message, null))
+      reject(new CommandError('failed', { id: 'error.command.startFailed', params: { command } }, error.message, null))
     })
 
     child.on('close', (code: number | null) => {
@@ -220,7 +220,7 @@ function runCommand(
         reject(
           new CommandError(
             'timeout',
-            `${command} 超时（${String(Math.round(timeoutMs / 1000))} 秒）`,
+            { id: 'error.command.timeout', params: { command, seconds: Math.round(timeoutMs / 1000) } },
             collected.stderr,
             collected.exitCode,
             collected.stdout.toString('utf8'),
@@ -229,12 +229,12 @@ function runCommand(
         return
       }
       if (collected.exitCode !== 0) {
-        const label =
-          collected.exitCode === null ? '被信号终止' : `退出码 ${String(collected.exitCode)}`
         reject(
           new CommandError(
             'failed',
-            `${command} ${label}`,
+            collected.exitCode === null
+              ? { id: 'error.command.killed', params: { command } }
+              : { id: 'error.command.exitCode', params: { command, code: collected.exitCode } },
             collected.stderr,
             collected.exitCode,
             collected.stdout.toString('utf8'),

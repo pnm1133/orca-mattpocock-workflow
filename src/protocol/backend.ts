@@ -8,15 +8,24 @@
  * 单独成文件：快照契约和环境检查契约都要用它，放在其中一个文件里会让两个
  * protocol 模块互相引用。
  */
+import type { DisplayText } from './message.ts'
+
 export type BackendKind = 'github' | 'gitlab' | 'gitea' | 'markdown'
 
 /**
- * 后端在界面与错误提示里的显示名。宿主写「哪个后端不支持哪项能力」、
- * 界面画后端徽标都用这一份，两处文案不会脱节。
+ * 托管后端在界面与错误提示里的显示名；本地 Markdown 的名字随语言变化，在消息目录里。
  */
-export const BACKEND_LABELS: Record<BackendKind, string> = {
+export const BACKEND_LABELS: Readonly<Record<Exclude<BackendKind, 'markdown'>, string>> = {
   github: 'GitHub',
   gitlab: 'GitLab',
   gitea: 'Gitea',
-  markdown: '本地',
+}
+
+/**
+ * 后端名，放进要翻译的提示里。
+ * @param backend - 后端类型。
+ * @returns 品牌名原文，或本地 Markdown 的消息引用。
+ */
+export function backendName(backend: BackendKind): DisplayText {
+  return backend === 'markdown' ? { id: 'backend.markdown' } : BACKEND_LABELS[backend]
 }

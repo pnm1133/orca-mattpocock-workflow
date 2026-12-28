@@ -1,10 +1,13 @@
 /**
- * 防回归守卫：面板与流程定义里不许再出现写死的中文界面文案。
+ * 防回归守卫：源码里不许再出现写死的中文界面文案。
  *
  * 用 TypeScript 的 AST 而不是正则扫源码：
  * - 注释里的中文不参与判定（注释不是字面量节点）；
  * - 模板字符串里的中文会被检查；
  * - JSX 文本节点会被检查。
+ *
+ * worker、core 与 adapters 也在守卫范围内：它们不知道面板的语言，
+ * 错误与依据只能送消息 id 与参数，由面板翻译。
  *
  * 白名单只有消息目录与追踪标签：目录本身就是中文的来源，
  * 标签名是跟踪器里的产品契约，必须原样保留。
@@ -24,17 +27,19 @@ const WHITELIST = new Set([
   join(SRC, 'protocol', 'labels.ts'),
 ])
 
-/** 面板里除测试外的全部源码；测试里的中文断言不属于界面文案。 */
-function panelSources(directory: string): readonly string[] {
+/** 除测试外的全部源码；测试、夹具与契约用例里的中文不属于界面文案。 */
+const TEST_SOURCE = /(?:\.test|\.test-suite|fixtures|test-support)\.tsx?$/
+
+function sources(directory: string): readonly string[] {
   const files: string[] = []
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name)
     if (entry.isDirectory()) {
-      files.push(...panelSources(path))
+      files.push(...sources(path))
       continue
     }
     if (!entry.name.endsWith('.ts') && !entry.name.endsWith('.tsx')) continue
-    if (entry.name.endsWith('.test.ts') || entry.name.endsWith('.test.tsx')) continue
+    if (TEST_SOURCE.test(entry.name)) continue
     files.push(path)
   }
   return files
@@ -95,7 +100,7 @@ function scanSource(file: string, text: string): readonly Violation[] {
   return violations
 }
 
-describe('面板文案守卫', () => {
+describe('界面文案守卫', () => {
   it('能抓字面量、模板与 JSX 文本，忽略注释与类型', () => {
     const violations = scanSource(
       'sample.tsx',
@@ -116,13 +121,9 @@ describe('面板文案守卫', () => {
     ])
   })
 
-  it('面板与流程定义里没有硬编码中文', () => {
-    const files = [
-      ...panelSources(join(SRC, 'panel')),
-      join(SRC, 'protocol', 'flow.ts'),
-      // 白名单文件被列进来后由 scan 跳过；漏掉白名单会立刻变成失败。
-      ...WHITELIST,
-    ]
+  it('源码里没有硬编码中文', () => {
+    // 白名单文件由 scan 跳过；漏掉白名单会立刻变成失败。
+    const files = sources(SRC)
 
     const violations = files.flatMap((file) => scan(file))
 

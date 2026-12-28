@@ -35,17 +35,17 @@ export async function readRepository(
 
   const address = pickRemoteAddress(parseRemotes(output))
   if (address?.host !== GITHUB_HOST) {
-    throw new TrackerError('fetch-failed', '当前仓库的 origin 不是 GitHub 远端。')
+    throw new TrackerError('fetch-failed', { id: 'error.originNotBackend', params: { backend: 'GitHub' } })
   }
 
   const segments = address.path.split('/')
   const owner = segments[0]
   const name = segments[1]
   if (segments.length !== 2 || owner === undefined || name === undefined) {
-    throw new TrackerError('fetch-failed', 'GitHub 远端地址无法识别 owner/name。')
+    throw new TrackerError('fetch-failed', { id: 'error.remoteNoOwnerName', params: { backend: 'GitHub' } })
   }
   if (!SEGMENT.test(owner) || !SEGMENT.test(name)) {
-    throw new TrackerError('fetch-failed', 'GitHub 远端地址无法识别 owner/name。')
+    throw new TrackerError('fetch-failed', { id: 'error.remoteNoOwnerName', params: { backend: 'GitHub' } })
   }
 
   return { owner, name }
@@ -79,13 +79,13 @@ export function repositoryLabel(repository: GithubRepository): string {
 function mapGitError(error: unknown): TrackerError {
   if (error instanceof CommandError) {
     if (error.kind === 'not-found') {
-      return new TrackerError('fetch-failed', '未找到 git 命令，无法识别仓库。', { cause: error })
+      return new TrackerError('fetch-failed', { id: 'error.gitMissing' }, { cause: error })
     }
-    return new TrackerError('fetch-failed', `读取 git 远端失败：${commandFailureDetail(error)}`, {
+    return new TrackerError('fetch-failed', { id: 'error.gitRemoteFailedWith', params: { detail: commandFailureDetail(error) } }, {
       cause: error,
     })
   }
-  return new TrackerError('fetch-failed', '读取 git 远端失败。', { cause: error })
+  return new TrackerError('fetch-failed', { id: 'error.gitRemoteFailed' }, { cause: error })
 }
 
 /**
@@ -98,20 +98,20 @@ export function mapGhError(error: unknown): TrackerError {
     if (error.kind === 'not-found') {
       return new TrackerError(
         'gh-missing',
-        '未找到 gh 命令，请先安装 GitHub CLI（https://cli.github.com）。',
+        { id: 'error.gh-missing' },
         { cause: error },
       )
     }
     if (isAuthenticationFailure(error.stderr)) {
-      return new TrackerError('gh-unauthenticated', 'gh 未登录，请运行 gh auth login。', {
+      return new TrackerError('gh-unauthenticated', { id: 'error.gh-unauthenticated' }, {
         cause: error,
       })
     }
-    return new TrackerError('fetch-failed', `读取工单失败：${commandFailureDetail(error)}`, {
+    return new TrackerError('fetch-failed', { id: 'error.readFailedWith', params: { backend: 'GitHub', detail: commandFailureDetail(error) } }, {
       cause: error,
     })
   }
-  return new TrackerError('fetch-failed', '读取工单失败。', { cause: error })
+  return new TrackerError('fetch-failed', { id: 'error.readFailed', params: { backend: 'GitHub' } }, { cause: error })
 }
 
 function isAuthenticationFailure(stderr: string): boolean {

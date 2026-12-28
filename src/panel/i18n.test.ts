@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest'
 
 import type { AttentionItem, TicketSnapshot } from '../protocol/tracker.ts'
 import { MESSAGES, MESSAGE_PARAMS_COMPLETE, type MessageId } from '../protocol/i18n.ts'
+import { formatMessage } from '../protocol/message.ts'
+import { parseIssuesPage } from '../adapters/gitea/parse.ts'
+import {
+  CommandError,
+  TrackerError,
+  commandFailureDetail,
+  errorBody,
+} from '../core/tracker-error.ts'
 import { avatarHint, avatarLabel } from './avatar-display.ts'
 import { backendFullLabel, backendLabel } from './backend-label.ts'
 import { capabilityText, envBackendLabel, envCheckTitle } from './env-check-text.ts'
@@ -10,7 +18,6 @@ import { errorText } from './error-text.ts'
 import {
   activeTranslate,
   createTranslator,
-  formatMessage,
   normalizeLanguageSetting,
   resolveLocale,
 } from './i18n.ts'
@@ -106,6 +113,14 @@ describe('消息目录', () => {
     }
   })
 
+  it('英文目录里没有中文与全角标点', () => {
+    // 语言菜单里的「中文」就是要用它自己的文字显示。
+    const leaked = Object.entries(MESSAGES.en).filter(
+      ([id, text]) => id !== 'language.zhCN' && /[\p{Script=Han}\u3000-\u303f\uff00-\uffef]/u.test(text),
+    )
+    expect(leaked).toEqual([])
+  })
+
   it('复制失败提示由原因码与手动复制说明拼成一句', () => {
     expect(
       ZH('copy.manualNotice', { reason: ZH('copy.clipboardUnavailable') }),
@@ -191,6 +206,35 @@ describe('纯函数模块的双语输出', () => {
     expect(errorText({ code: 'gh-missing', message: 'raw' }, ZH)).toContain('未找到 gh')
     expect(errorText({ code: 'gh-missing', message: 'raw' }, EN)).toContain('gh was not found')
     expect(errorText({ code: 'fetch-failed', message: '后端诊断' }, EN)).toBe('后端诊断')
+  })
+
+  it('worker 送来的失败原因按界面语言翻译，嵌套的引用一并翻译', () => {
+    let error: unknown
+    try {
+      parseIssuesPage('[{"number":3}]')
+    } catch (cause) {
+      error = cause
+    }
+    if (!(error instanceof TrackerError)) throw new Error('expected a TrackerError')
+    const body = errorBody(error.code, error.detail ?? error.message)
+
+    expect(errorText(body, EN)).toBe(
+      'Malformed ticket data: title of ticket #3 is not a non-empty string',
+    )
+    expect(errorText(body, ZH)).toBe('工单数据格式不正确：第 3 张票的标题不是非空字符串')
+    expect(body.message).toBe(errorText(body, ZH))
+  })
+
+  it('命令失败没有标准错误时，诊断也能翻译', () => {
+    const failure = new CommandError('timeout', {
+      id: 'error.command.timeout',
+      params: { command: 'gh', seconds: 30 },
+    })
+    const body = errorBody('fetch-failed', {
+      id: 'error.readFailedWith',
+      params: { backend: 'GitHub', detail: commandFailureDetail(failure) },
+    })
+    expect(errorText(body, EN)).toBe('Failed to read GitHub tickets: gh timed out (30s)')
   })
 
   it('环境检查标题、能力诊断与解决方式', () => {

@@ -9,7 +9,7 @@
 import { categorize } from '../core/classify.ts'
 import { isRecord } from '../core/json.ts'
 import type { CommandRunner, TicketReference } from '../core/ticket.ts'
-import { CommandError, TrackerError, commandFailureDetail } from '../core/tracker-error.ts'
+import { CommandError, TrackerError, commandFailureDetail, diagnosticText, errorBody } from '../core/tracker-error.ts'
 import {
   WORKTREE_CREATE_TIMEOUT_MS,
   type CurrentWorktree,
@@ -24,7 +24,7 @@ import {
   worktreeCurrentArgs,
   worktreeListArgs,
 } from '../core/worktree.ts'
-import { BACKEND_LABELS, type BackendKind } from '../protocol/backend.ts'
+import { backendName, type BackendKind } from '../protocol/backend.ts'
 import { TRACKER_LABELS } from '../protocol/labels.ts'
 import { LOG_EVENTS, TICKET_ACTIONS } from '../protocol/log-events.ts'
 import {
@@ -33,12 +33,14 @@ import {
   type ErrorCode,
   type RpcResult,
   type TicketWorktreeResult,
+  type RpcErrorBody,
 } from '../protocol/tracker.ts'
 import type { BackendResolver } from './backend-resolver.ts'
 import type { LogSink } from './log.ts'
 import type { OrcaCli } from './orca-cli.ts'
 import { resolveOrcaCli } from './orca-cli.ts'
 import { readTicketParams, type TicketParams } from './rpc-params.ts'
+import type { DisplayText, MessageRef } from '../protocol/message.ts'
 
 /** worktree 服务依赖。 */
 export interface TicketWorktreeServiceDeps {
@@ -74,7 +76,7 @@ export function createTicketWorktreeService(
   return {
     handle(method, params) {
       if (method !== RPC_METHODS.ticketWorktree) {
-        return Promise.resolve(failure(ERROR_CODES.unknownMethod, `未知方法：${method}`))
+        return Promise.resolve(failure(ERROR_CODES.unknownMethod, { id: 'error.unknownMethod', params: { method } }))
       }
       return createWorktree(deps, params)
     },
@@ -87,7 +89,7 @@ async function createWorktree(
 ): Promise<RpcResult<TicketWorktreeResult>> {
   const target = readTicketParams(params)
   if (target === undefined) {
-    return failure(ERROR_CODES.invalidParams, '缺少 workspaceRoot、ref 或 number 参数。')
+    return failure(ERROR_CODES.invalidParams, { id: 'error.missingParams', params: { params: ['workspaceRoot', 'ref', 'number'] } })
   }
 
   const startedAt = deps.now()
@@ -97,18 +99,18 @@ async function createWorktree(
     kind = resolved.kind
     const fetchDetail = resolved.tracker.fetchDetail
     if (kind === 'markdown' || fetchDetail === undefined) {
-      return unsupported(kind, '为工单创建 worktree')
+      return unsupported(kind, { id: 'error.action.createWorktree' })
     }
 
     const detail = await fetchDetail(target.workspaceRoot, referenceOf(target))
     if (detail.url === null) {
       return failure(
         ERROR_CODES.capabilityUnsupported,
-        `工单没有远端链接，无法挂到 worktree（${BACKEND_LABELS[kind]}）。`,
+        { id: 'error.worktreeNoUrl', params: { backend: backendName(kind) } },
       )
     }
     if (detail.number === null) {
-      return failure(ERROR_CODES.capabilityUnsupported, '工单没有编号，无法推导分支名。')
+      return failure(ERROR_CODES.capabilityUnsupported, { id: 'error.worktreeNoNumber' })
     }
 
     const cli = await resolveOrcaCli(deps.run, {
@@ -120,7 +122,7 @@ async function createWorktree(
       logResult(deps, 'warn', kind, 'worktree', startedAt, code)
       return failure(
         code,
-        '未找到 Orca 命令行，请先安装 Orca 或在环境检查里设置 ORCA_CLI_COMMAND。',
+        { id: 'error.orca-missing' },
       )
     }
 
@@ -136,7 +138,7 @@ async function createWorktree(
     if (current === undefined) {
       const code = ERROR_CODES.worktreeCreateFailed
       logResult(deps, 'warn', kind, 'worktree', startedAt, code)
-      return failure(code, '无法识别当前工作区所属的仓库，Orca 没有返回仓库 id。')
+      return failure(code, { id: 'error.worktreeNoRepo' })
     }
 
     const existing = await listExisting(deps, cli, target.workspaceRoot, current.repoId, plan.branch)
@@ -153,7 +155,7 @@ async function createWorktree(
     if (created === undefined) {
       const code = ERROR_CODES.worktreeCreateFailed
       logResult(deps, 'warn', kind, 'worktree', startedAt, code)
-      return failure(code, 'Orca 返回的 worktree 创建结果格式不正确。')
+      return failure(code, { id: 'error.worktreeBadResult' })
     }
 
     logResult(deps, 'info', kind, 'worktree', startedAt)
@@ -161,7 +163,7 @@ async function createWorktree(
   } catch (error) {
     const mapped = mapError(error)
     logResult(deps, 'warn', kind, 'worktree', startedAt, mapped.code)
-    return failure(mapped.code, mapped.message)
+    return { ok: false, error: mapped }
   }
 }
 
@@ -209,7 +211,7 @@ async function listExisting(
   })
   const records = parseWorktreeListOutput(output.stdout)
   if (records === undefined) {
-    throw new OrcaOutputError('无法解析 Orca 的 worktree 列表输出。')
+    throw new OrcaOutputError({ id: 'error.worktreeBadList' })
   }
   return findWorktreeByBranch(records, branch)
 }
@@ -247,7 +249,7 @@ const UNSUPPORTED_REFERENCE = /Unsupported reference URL/i
  * @param error - 命令执行失败。
  * @returns 截断后的诊断。
  */
-function commandDiagnostic(error: CommandError): string {
+function commandDiagnostic(error: CommandError): DisplayText {
   const parsed = parseErrorEnvelope(error.stdout)
   if (parsed !== undefined) return parsed
   return commandFailureDetail(error)
@@ -270,8 +272,11 @@ function parseErrorEnvelope(stdout: string): string | undefined {
 
 /** 输出形状不符合预期；由外层映射成创建失败。 */
 class OrcaOutputError extends Error {
-  constructor(message: string) {
-    super(message)
+  readonly detail: MessageRef
+
+  constructor(detail: MessageRef) {
+    super(diagnosticText(detail))
+    this.detail = detail
     this.name = 'OrcaOutputError'
   }
 }
@@ -280,48 +285,40 @@ function referenceOf(target: TicketParams): TicketReference {
   return { ref: target.ref, number: target.number }
 }
 
-function unsupported<T>(kind: BackendKind, action: string): RpcResult<T> {
+function unsupported<T>(kind: BackendKind, action: MessageRef): RpcResult<T> {
   if (kind === 'markdown') {
     return failure(
       ERROR_CODES.capabilityUnsupported,
-      '本地工单没有远端链接，无法挂到 worktree。',
+      { id: 'error.worktreeLocalTicket' },
     )
   }
   return failure(
     ERROR_CODES.capabilityUnsupported,
-    `当前后端（${BACKEND_LABELS[kind]}）不支持${action}。`,
+    { id: 'error.unsupported', params: { backend: backendName(kind), action } },
   )
 }
 
-function mapError(error: unknown): { readonly code: ErrorCode; readonly message: string } {
+function mapError(error: unknown): RpcErrorBody {
   if (error instanceof TrackerError) {
-    return { code: error.code, message: error.message }
+    return errorBody(error.code, error.detail ?? error.message)
   }
   if (error instanceof CommandError) {
     if (error.kind === 'not-found') {
-      return {
-        code: ERROR_CODES.orcaMissing,
-        message: '未找到 Orca 命令行，请先安装 Orca 或在环境检查里设置 ORCA_CLI_COMMAND。',
-      }
+      return errorBody(ERROR_CODES.orcaMissing, { id: 'error.orca-missing' })
     }
     const detail = commandDiagnostic(error)
-    const prefix = error.kind === 'timeout' ? '创建 worktree 超时' : '创建 worktree 失败'
-    if (error.kind !== 'timeout' && UNSUPPORTED_REFERENCE.test(detail)) {
-      return {
-        code: ERROR_CODES.worktreeCreateFailed,
-        message:
-          '创建 worktree 失败：该工单链接不受 Orca 支持，worktree 未创建。请换用 Orca 能识别的工单链接，或稍后重试。',
-      }
+    if (error.kind !== 'timeout' && UNSUPPORTED_REFERENCE.test(diagnosticText(detail))) {
+      return errorBody(ERROR_CODES.worktreeCreateFailed, { id: 'error.worktreeBadLink' })
     }
-    return {
-      code: ERROR_CODES.worktreeCreateFailed,
-      message: detail.length === 0 ? `${prefix}。` : `${prefix}：${detail}`,
-    }
+    return errorBody(ERROR_CODES.worktreeCreateFailed, {
+      id: error.kind === 'timeout' ? 'error.worktreeTimeout' : 'error.worktreeFailed',
+      params: { detail },
+    })
   }
   if (error instanceof OrcaOutputError) {
-    return { code: ERROR_CODES.worktreeCreateFailed, message: error.message }
+    return errorBody(ERROR_CODES.worktreeCreateFailed, error.detail)
   }
-  return { code: ERROR_CODES.internal, message: '创建 worktree 时发生未预期的错误。' }
+  return errorBody(ERROR_CODES.internal, { id: 'error.unexpected.worktree' })
 }
 
 function logResult(
@@ -341,6 +338,6 @@ function logResult(
   })
 }
 
-function failure<T>(code: ErrorCode, message: string): RpcResult<T> {
-  return { ok: false, error: { code, message } }
+function failure<T>(code: ErrorCode, message: DisplayText): RpcResult<T> {
+  return { ok: false, error: errorBody(code, message) }
 }

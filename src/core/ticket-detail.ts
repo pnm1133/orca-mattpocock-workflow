@@ -4,9 +4,11 @@
  * 补丁只表达「期望的最终状态」，各后端 CLI 的增量 / 整体替换 / 带前缀增删语义
  * 由适配器按这里算出的差异落地。core 不做 IO。
  */
+import { problem } from './malformed.ts'
 import type { TicketComment, TicketReference } from './ticket.ts'
 import { isRecord } from './json.ts'
 import { TrackerError } from './tracker-error.ts'
+import type { MessageRef } from '../protocol/message.ts'
 
 /** 一次集合变更的增删差异，保持输入顺序。 */
 export interface SetDiff {
@@ -120,8 +122,8 @@ export function readOptionalString(value: unknown): string | null {
  * @returns 原值。
  * @throws {TrackerError} 不是非空字符串。
  */
-export function readRequiredString(value: unknown, field: string): string {
-  if (typeof value !== 'string' || value.length === 0) throw invalidDetail(`${field}不是非空字符串`)
+export function readRequiredString(value: unknown, field: MessageRef): string {
+  if (typeof value !== 'string' || value.length === 0) throw invalidDetail(problem('notText', field))
   return value
 }
 
@@ -150,7 +152,7 @@ export function readNameList(value: unknown): readonly string[] {
  */
 export function requireTicketNumber(reference: TicketReference): number {
   if (reference.number === null) {
-    throw new TrackerError('ticket-not-found', '工单缺少数字编号，无法定位。')
+    throw new TrackerError('ticket-not-found', { id: 'error.noTicketNumber' })
   }
   return reference.number
 }
@@ -160,8 +162,8 @@ export function requireTicketNumber(reference: TicketReference): number {
  * @param message - 具体哪个字段不合法。
  * @returns 带 `fetch-failed` 的 `TrackerError`。
  */
-export function invalidDetail(message: string): TrackerError {
-  return new TrackerError('fetch-failed', `工单详情格式不正确：${message}`)
+export function invalidDetail(reason: MessageRef): TrackerError {
+  return new TrackerError('fetch-failed', { id: 'error.badDetail', params: { reason } })
 }
 
 /**

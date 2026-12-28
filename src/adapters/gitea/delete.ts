@@ -4,10 +4,12 @@
  * 所以只能按解析出的 HTTP 状态判断成败（204 表示删除成功）。
  */
 import { isRecord } from '../../core/json.ts'
+import { named, problem } from '../../core/malformed.ts'
 import { requireTicketNumber } from '../../core/ticket-detail.ts'
 import type { CommandRunner, TicketReference } from '../../core/ticket.ts'
 import { TrackerError } from '../../core/tracker-error.ts'
 import { callGiteaApi, ensureSuccess, readRepository } from './shared.ts'
+import type { MessageRef } from '../../protocol/message.ts'
 
 /** 删除权限与删除共用的依赖。 */
 export interface GiteaDeleteDeps {
@@ -31,10 +33,10 @@ export async function readGiteaDeletePermission(
     workspaceRoot,
     `/repos/${repository.owner}/${repository.name}`,
   )
-  ensureSuccess(response, '读取 Gitea 仓库权限')
+  ensureSuccess(response, { id: 'error.gitea.readPermission' })
 
-  const payload = parseJson(response.body, '仓库权限')
-  if (!isRecord(payload)) throw invalidPermission('仓库权限不是对象')
+  const payload = parseJson(response.body, named('repositoryPermission'))
+  if (!isRecord(payload)) throw invalidPermission(problem('notObject', named('repositoryPermission')))
   return isRecord(payload.permissions) && payload.permissions.admin === true
 }
 
@@ -61,24 +63,24 @@ export async function deleteGiteaTicket(
 
   if (response.status >= 200 && response.status < 300) return
   if (response.status === 404) {
-    throw new TrackerError('ticket-not-found', '找不到这张工单，它可能已被删除。')
+    throw new TrackerError('ticket-not-found', { id: 'error.ticket-not-found' })
   }
   if (response.status === 403) {
-    throw new TrackerError('fetch-failed', '没有删除这张工单的权限：需要 Gitea 仓库管理员。')
+    throw new TrackerError('fetch-failed', { id: 'error.deleteDenied.gitea' })
   }
-  ensureSuccess(response, '删除 Gitea 工单')
+  ensureSuccess(response, { id: 'error.gitea.deleteTicket' })
 }
 
-function parseJson(body: string, field: string): unknown {
+function parseJson(body: string, field: MessageRef): unknown {
   try {
     return JSON.parse(body)
   } catch (error) {
-    throw new TrackerError('fetch-failed', `Gitea 返回的${field}不是有效 JSON。`, {
+    throw new TrackerError('fetch-failed', { id: 'error.fieldNotJson', params: { source: 'Gitea', field } }, {
       cause: error,
     })
   }
 }
 
-function invalidPermission(message: string): TrackerError {
-  return new TrackerError('fetch-failed', `删除权限格式不正确：${message}`)
+function invalidPermission(reason: MessageRef): TrackerError {
+  return new TrackerError('fetch-failed', { id: 'error.badPermission', params: { reason } })
 }

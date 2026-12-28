@@ -17,15 +17,16 @@ const MARKDOWN_BACKEND: BackendProbeOutcome = {
   detail: 'no-remote:markdown',
 }
 
-function pass(detail = '依据'): ProbeOutcome {
-  return { status: 'pass', detail }
+function pass(text = '依据'): ProbeOutcome {
+  return { status: 'pass', detail: text }
 }
 
 function failure(
-  detail: string,
+  text: string,
   reason: ProbeFailureReason,
   backend?: EnvCliBackend,
 ): ProbeOutcome {
+  const detail = text
   return backend === undefined
     ? { status: 'fail', detail, reason }
     : { status: 'fail', detail, reason, backend }
@@ -44,7 +45,7 @@ function facts(overrides: Partial<EnvCheckFacts> = {}): EnvCheckFacts {
     orca: pass('/Applications/Orca.app/Contents/Resources/bin/orca'),
     cli: pass('/opt/homebrew/bin/gh'),
     auth: pass('已登录'),
-    repository: pass('可访问 owner/repo'),
+    repository: pass('owner/repo'),
     plugin: pass('Claude Code 1.3.2'),
     ...overrides,
   }
@@ -97,8 +98,8 @@ describe('环境检查判定', () => {
           detail: 'tea-auth:gitea',
         },
         cli: pass('/opt/homebrew/bin/tea'),
-        auth: pass('已登录 gitea.example.com'),
-        repository: pass('可访问 owner/repo'),
+        auth: pass('gitea.example.com'),
+        repository: pass('owner/repo'),
       }),
     )
 
@@ -108,18 +109,18 @@ describe('环境检查判定', () => {
     })
     expect(item(items, 'auth', 'gitea')).toMatchObject({
       status: 'pass',
-      detail: '已登录 gitea.example.com',
+      detail: 'gitea.example.com',
     })
     expect(item(items, 'repository', 'gitea')).toMatchObject({
       status: 'pass',
-      detail: '可访问 owner/repo',
+      detail: 'owner/repo',
     })
   })
 
   it('判定失败但已锁定候选 Gitea 时，判定项与跳过项都点名 Gitea', () => {
     const backend: BackendProbeOutcome = {
       status: 'fail',
-      detail: '未找到 tea，远端 gitea.example.com 需要 tea 才能识别为 Gitea',
+      detail: { id: 'env.detail.teaRequired', params: { host: 'gitea.example.com' } },
       reason: 'cli-missing',
       backend: 'gitea',
     }
@@ -146,7 +147,7 @@ describe('环境检查判定', () => {
       facts({
         backend: {
           status: 'fail',
-          detail: 'tea 未登录 gitea.example.com',
+          detail: { id: 'env.detail.teaNotLoggedIn', params: { host: 'gitea.example.com' } },
           reason: 'cli-unauthenticated',
           backend: 'gitea',
         },
@@ -199,7 +200,7 @@ describe('环境检查判定', () => {
   it('后端判定因缺 glab 失败时，解决点名 GitLab 而不是「对应后端」', () => {
     const backend: BackendProbeOutcome = {
       status: 'fail',
-      detail: '未找到 glab，GitLab 后端不可用',
+      detail: { id: 'error.glab-missing' },
       reason: 'cli-missing',
       backend: 'gitlab',
     }
@@ -223,7 +224,7 @@ describe('环境检查判定', () => {
   it('后端判定没有候选后端时给出修复后端选择的解决', () => {
     const items = buildEnvCheckItems(
       facts({
-        backend: { status: 'fail', detail: '无法判定工单后端', reason: 'backend-unavailable' },
+        backend: { status: 'fail', detail: { id: 'env.detail.backendUnavailable' }, reason: 'backend-unavailable' },
         cli: undefined,
         auth: undefined,
         repository: undefined,
@@ -266,7 +267,10 @@ describe('环境检查判定', () => {
     if (localIssues.status === 'found') {
       expect(entry.status).toBe('pass')
       expect(remedy).toBeNull()
-      expect(entry.detail).toContain('.scratch/login/issues/01-token.md')
+      expect(entry.detail).toEqual({
+        id: 'env.detail.localFound',
+        params: { n: 1, files: ['.scratch/login/issues/01-token.md'] },
+      })
       return
     }
     expect(entry.status).toBe('fail')
@@ -299,7 +303,7 @@ describe('环境检查判定', () => {
   it('后端判定失败时仍检查本地工单目录，因为可能回退本地 Markdown', () => {
     const items = buildEnvCheckItems(
       facts({
-        backend: { status: 'fail', detail: '无法判定工单后端', reason: 'backend-unavailable' },
+        backend: { status: 'fail', detail: { id: 'env.detail.backendUnavailable' }, reason: 'backend-unavailable' },
         localIssues: { status: 'found', files: ['.scratch/login/issues/01-token.md'] },
         cli: undefined,
         auth: undefined,
@@ -412,7 +416,7 @@ describe('环境检查判定', () => {
   it('Orca 命令行检查不依赖工单后端，后端判定失败时仍会执行', () => {
     const items = buildEnvCheckItems(
       facts({
-        backend: { status: 'fail', detail: '无法判定工单后端', reason: 'backend-unavailable' },
+        backend: { status: 'fail', detail: { id: 'env.detail.backendUnavailable' }, reason: 'backend-unavailable' },
         cli: undefined,
         auth: undefined,
         repository: undefined,

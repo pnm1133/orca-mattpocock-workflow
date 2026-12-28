@@ -4,6 +4,7 @@
  * 面板用 `orca.plugin.request(name, input)` 找 worker 里的同名处理器，
  * 所以这里按协议里的方法名逐个注册，入参与出参形状保持不变。
  */
+import { errorBody } from '../core/tracker-error.ts'
 import { isRecord } from '../core/json.ts'
 import { LINK_OPEN_METHOD } from '../protocol/link-open.ts'
 import { LOG_EVENTS } from '../protocol/log-events.ts'
@@ -30,6 +31,7 @@ import type {
   WorkspaceResolution,
   WorkspaceResolver,
 } from './workspace-resolver.ts'
+import type { MessageRef } from '../protocol/message.ts'
 
 /** 面板事件：工作区无法唯一确定时把候选列表推给面板。 */
 export const WORKSPACE_CANDIDATES_EVENT = 'workspace.candidates'
@@ -96,10 +98,12 @@ export function registerRpcHandlers(orca: OrcaWorkerApi, deps: RpcBridgeDeps): v
     if (target === undefined) {
       return {
         ok: false,
-        error: {
-          code: ERROR_CODES.invalidParams,
-          message: path === undefined ? '认不到当前工作区。' : `Orca 里没有这个工作区：${path}`,
-        },
+        error: errorBody(
+          ERROR_CODES.invalidParams,
+          path === undefined
+            ? { id: 'error.workspaceUnknown' }
+            : { id: 'error.workspaceNotInOrca', params: { path } },
+        ),
       }
     }
     await orca.host.call('workspace.open', { workspaceId: target.id })
@@ -216,10 +220,7 @@ async function prepareParams(
     ok: false,
     result: {
       ok: false,
-      error: {
-        code: ERROR_CODES.invalidParams,
-        message: workspaceFailureMessage(resolution),
-      },
+      error: errorBody(ERROR_CODES.invalidParams, workspaceFailureMessage(resolution)),
     },
   }
 }
@@ -261,11 +262,11 @@ export function reportWorkspaceFailure(
  * @param resolution - 失败结果。
  * @returns 一句可操作的提示。
  */
-export function workspaceFailureMessage(resolution: WorkspaceFailure): string {
+export function workspaceFailureMessage(resolution: WorkspaceFailure): MessageRef {
   if (resolution.candidates.length > 0) {
-    return '无法确定当前工作区。请在面板顶部点「使用」选择一个工作区后重试。'
+    return { id: 'error.workspaceAmbiguous' }
   }
-  return '没有可用的工作区。请先在 Orca 里打开一个仓库后重试。'
+  return { id: 'error.workspaceNone' }
 }
 
 /**

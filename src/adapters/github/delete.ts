@@ -3,6 +3,7 @@
  * 才允许删除；`gh issue delete --yes` 跳过交互确认。
  */
 import { isRecord } from '../../core/json.ts'
+import { named, problem } from '../../core/malformed.ts'
 import { requireTicketNumber } from '../../core/ticket-detail.ts'
 import type { CommandRunner, TicketReference } from '../../core/ticket.ts'
 import { CommandError, TrackerError } from '../../core/tracker-error.ts'
@@ -40,11 +41,11 @@ export async function readGithubDeletePermission(
   try {
     payload = JSON.parse(output)
   } catch (error) {
-    throw new TrackerError('fetch-failed', 'GitHub 返回的仓库权限不是有效 JSON。', {
+    throw new TrackerError('fetch-failed', { id: 'error.fieldNotJson', params: { source: 'GitHub', field: named('repositoryPermission') } }, {
       cause: error,
     })
   }
-  if (!isRecord(payload)) throw new TrackerError('fetch-failed', '仓库权限不是对象。')
+  if (!isRecord(payload)) throw new TrackerError('fetch-failed', { id: 'error.badPermission', params: { reason: problem('notObject', named('repositoryPermission')) } })
   return payload.viewerPermission === 'ADMIN'
 }
 
@@ -80,14 +81,14 @@ export async function deleteGithubTicket(
 function mapDeleteError(error: unknown): unknown {
   const stderr = commandStderr(error)
   if (NOT_FOUND.test(stderr)) {
-    return new TrackerError('ticket-not-found', '找不到这张工单，它可能已被删除。', {
+    return new TrackerError('ticket-not-found', { id: 'error.ticket-not-found' }, {
       cause: error,
     })
   }
   if (NO_PERMISSION.test(stderr)) {
     return new TrackerError(
       'fetch-failed',
-      '没有删除这张工单的权限：需要 GitHub 仓库管理员（ADMIN）。',
+      { id: 'error.deleteDenied.github' },
       { cause: error },
     )
   }

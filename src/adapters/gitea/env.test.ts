@@ -67,7 +67,7 @@ describe('Gitea 环境探测', () => {
   it('远端主机在登录列表里时通过并写明主机', async () => {
     const result = await probe().auth(ROOT, REMOTE)
 
-    expect(result).toEqual({ status: 'pass', detail: '已登录 gitea.example.com' })
+    expect(result).toEqual({ status: 'pass', detail: { id: 'env.detail.loggedInHost', params: { host: 'gitea.example.com' } } })
   })
 
   it('登录列表只有其他实例时失败并点名当前主机', async () => {
@@ -80,7 +80,7 @@ describe('Gitea 环境探测', () => {
 
     expect(result).toEqual({
       status: 'fail',
-      detail: '未登录 gitea.example.com',
+      detail: { id: 'env.detail.notLoggedInHost', params: { host: 'gitea.example.com' } },
       reason: 'cli-unauthenticated',
     })
   })
@@ -100,7 +100,7 @@ describe('Gitea 环境探测', () => {
   it('仓库接口 2xx 时通过并写明 owner/repo', async () => {
     const result = await probe().repository(ROOT, REMOTE)
 
-    expect(result).toEqual({ status: 'pass', detail: '可访问 cnzgray/dsh-workflow' })
+    expect(result).toEqual({ status: 'pass', detail: { id: 'env.detail.repositoryAccessible', params: { repository: 'cnzgray/dsh-workflow' } } })
   })
 
   it('404 归为仓库不存在', async () => {
@@ -150,7 +150,7 @@ describe('Gitea 环境探测', () => {
     })
 
     expect(result).toMatchObject({ status: 'fail', reason: 'repository-forbidden' })
-    expect(result.status === 'fail' ? result.detail : '').toContain('owner/repo')
+    expect(result).toMatchObject({ detail: { id: 'env.detail.notGitea' } })
   })
 
   it('依据里不出现命令原始输出中的令牌', async () => {

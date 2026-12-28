@@ -21,7 +21,7 @@ describe('GitLab 环境探测', () => {
 
     await expect(probe.auth('/repo', REMOTE)).resolves.toEqual({
       status: 'pass',
-      detail: '已登录 gitlab.example.com',
+      detail: { id: 'env.detail.loggedInHost', params: { host: 'gitlab.example.com' } },
     })
   })
 
@@ -32,7 +32,7 @@ describe('GitLab 环境探测', () => {
 
     await expect(probe.auth('/repo', REMOTE)).resolves.toEqual({
       status: 'fail',
-      detail: '未登录 gitlab.example.com',
+      detail: { id: 'env.detail.notLoggedInHost', params: { host: 'gitlab.example.com' } },
       reason: 'cli-unauthenticated',
     })
   })
@@ -53,7 +53,7 @@ describe('GitLab 环境探测', () => {
 
     await expect(probe.repository('/repo', REMOTE)).resolves.toEqual({
       status: 'pass',
-      detail: '可访问 group/sub/repo',
+      detail: { id: 'env.detail.repositoryAccessible', params: { repository: 'group/sub/repo' } },
     })
   })
 

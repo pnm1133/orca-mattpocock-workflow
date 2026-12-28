@@ -33,14 +33,14 @@ export function createGitlabEnvProbe(deps: GitlabEnvProbeDeps): EnvCommandProbe 
         return { status: 'pass', detail: output.executable ?? 'glab' }
       } catch (error) {
         if (isCommandNotFound(error)) {
-          return { status: 'fail', detail: '未找到 glab 可执行文件', reason: 'cli-missing' }
+          return { status: 'fail', detail: { id: 'env.detail.commandMissing', params: { command: 'glab' } }, reason: 'cli-missing' }
         }
         return { status: 'pass', detail: 'glab' }
       }
     },
     async auth(workspaceRoot, remote) {
       if (remote === undefined) {
-        return { status: 'fail', detail: '没有可核对的 GitLab 远端', reason: 'cli-unauthenticated' }
+        return { status: 'fail', detail: { id: 'env.detail.noRemote', params: { backend: 'GitLab' } }, reason: 'cli-unauthenticated' }
       }
 
       const host = normalizeHost(remote.host)
@@ -51,22 +51,22 @@ export function createGitlabEnvProbe(deps: GitlabEnvProbeDeps): EnvCommandProbe 
         output = `${result.stdout}\n${result.stderr}`
       } catch (error) {
         if (isCommandNotFound(error)) {
-          return { status: 'fail', detail: '未找到 glab 可执行文件', reason: 'cli-missing' }
+          return { status: 'fail', detail: { id: 'env.detail.commandMissing', params: { command: 'glab' } }, reason: 'cli-missing' }
         }
         output = error instanceof CommandError ? error.stderr : ''
       }
 
       const hosts = parseLoggedInHosts(output)
       if (!hosts.includes(host)) {
-        return { status: 'fail', detail: `未登录 ${host}`, reason: 'cli-unauthenticated' }
+        return { status: 'fail', detail: { id: 'env.detail.notLoggedInHost', params: { host } }, reason: 'cli-unauthenticated' }
       }
-      return { status: 'pass', detail: `已登录 ${host}` }
+      return { status: 'pass', detail: { id: 'env.detail.loggedInHost', params: { host } } }
     },
     async repository(workspaceRoot, remote) {
       if (remote === undefined) {
         return {
           status: 'fail',
-          detail: '当前远端不是 GitLab 项目',
+          detail: { id: 'env.detail.notGitlab' },
           reason: 'repository-forbidden',
         }
       }
@@ -74,7 +74,7 @@ export function createGitlabEnvProbe(deps: GitlabEnvProbeDeps): EnvCommandProbe 
       try {
         const endpoint = `projects/${encodeProjectPath(remote.path)}`
         await deps.run('glab', ['api', endpoint], { cwd: workspaceRoot })
-        return { status: 'pass', detail: `可访问 ${remote.path}` }
+        return { status: 'pass', detail: { id: 'env.detail.repositoryAccessible', params: { repository: remote.path } } }
       } catch (error) {
         return repositoryFailure(error)
       }
@@ -84,22 +84,22 @@ export function createGitlabEnvProbe(deps: GitlabEnvProbeDeps): EnvCommandProbe 
 
 function repositoryFailure(error: unknown): ProbeOutcome {
   if (isCommandNotFound(error)) {
-    return { status: 'fail', detail: '未找到 glab 可执行文件', reason: 'cli-missing' }
+    return { status: 'fail', detail: { id: 'env.detail.commandMissing', params: { command: 'glab' } }, reason: 'cli-missing' }
   }
   if (error instanceof CommandError) {
     if (isNetworkFailure(error.stderr)) {
-      return { status: 'fail', detail: '网络不可达或请求超时', reason: 'repository-network' }
+      return { status: 'fail', detail: { id: 'env.detail.network' }, reason: 'repository-network' }
     }
     if (NOT_FOUND.test(error.stderr)) {
       return {
         status: 'fail',
-        detail: '项目不存在，或当前账号无权访问',
+        detail: { id: 'env.detail.projectNotFound' },
         reason: 'repository-not-found',
       }
     }
     if (AUTH_FAILURE.test(error.stderr)) {
-      return { status: 'fail', detail: '令牌已失效', reason: 'cli-unauthenticated' }
+      return { status: 'fail', detail: { id: 'env.detail.tokenInvalid' }, reason: 'cli-unauthenticated' }
     }
   }
-  return { status: 'fail', detail: '没有访问权限或仓库不存在', reason: 'repository-forbidden' }
+  return { status: 'fail', detail: { id: 'env.detail.forbiddenOrMissing' }, reason: 'repository-forbidden' }
 }

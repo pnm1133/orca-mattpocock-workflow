@@ -17,6 +17,7 @@ import {
   ENV_REMEDY_STYLE,
 } from './env-check-styles.ts'
 import { envCheckTitle } from './env-check-text.ts'
+import { errorText } from './error-text.ts'
 import { ExternalLink } from './external-link.tsx'
 import { useMessages, type Translate } from './i18n.ts'
 import { usePromptCopy, type PromptCopy } from './injection.ts'
@@ -54,7 +55,7 @@ export function RemedySection(props: {
       repository: props.report.repository,
       subject: remedy.subject ?? props.item.subject,
       title: envCheckTitle(props.item, t),
-      detail: props.item.detail,
+      detail: t.text(props.item.detail),
     },
     t,
   )
@@ -149,10 +150,10 @@ export function InstallPoolSkillsAction(): React.ReactElement {
 
 /** 安装结果的说明：装成功几个、失败几个、失败的原因。 */
 function installSummary(outcome: RpcResult<SkillsInstallResult>, t: Translate): string {
-  if (!outcome.ok) return t('env.remedy.installFailed', { detail: outcome.error.message })
+  if (!outcome.ok) return t('env.remedy.installFailed', { detail: errorText(outcome.error, t) })
   const { installed, failed } = outcome.result
   if (failed.length === 0) return t('env.remedy.installSummary', { count: installed.length })
-  const reason = failed[0]?.reason ?? t('env.remedy.unknownReason')
+  const reason = t.text(failed[0]?.reason ?? { id: 'env.remedy.unknownReason' })
   return t('env.remedy.installSummaryPartial', {
     installed: installed.length,
     failed: failed.length,

@@ -3,6 +3,32 @@
  * 但命令执行和远端读取没有“返回值即失败”的形状，因此用带错误码的异常。
  */
 
+import { MESSAGES } from '../protocol/i18n.ts'
+import { renderText, type DisplayText, type MessageRef } from '../protocol/message.ts'
+import type { ErrorCode, RpcErrorBody } from '../protocol/tracker.ts'
+
+/**
+ * 把文案引用写成一行诊断，给 `Error.message`、日志与命令行调用方用。
+ * 面板不显示它，而是翻译引用本身。
+ * @param text - 原文或引用。
+ * @returns 固定语言的诊断。
+ */
+export function diagnosticText(text: DisplayText): string {
+  return renderText(text, MESSAGES['zh-CN'])
+}
+
+/**
+ * 组装失败响应体：引用随诊断一起送出，面板据此按当前语言翻译。
+ * @param code - 错误码。
+ * @param text - 失败原因。
+ * @returns 失败响应体。
+ */
+export function errorBody(code: ErrorCode, text: DisplayText): RpcErrorBody {
+  return typeof text === 'string'
+    ? { code, message: text }
+    : { code, message: diagnosticText(text), detail: text }
+}
+
 /** 工单读取的业务错误码。 */
 export type TrackerErrorCode =
   | 'gh-missing'
@@ -18,14 +44,17 @@ export type TrackerErrorCode =
 /** 带稳定错误码的工单读取失败。 */
 export class TrackerError extends Error {
   readonly code: TrackerErrorCode
+  /** 可翻译的失败原因；只有原文诊断时缺省。 */
+  readonly detail: MessageRef | undefined
 
   /**
    * @param code - 客户端可据以给出操作提示的错误码。
    * @param message - 面向用户的失败原因。
    * @param options - 原始错误，保留调用链。
    */
-  constructor(code: TrackerErrorCode, message: string, options?: ErrorOptions) {
-    super(message, options)
+  constructor(code: TrackerErrorCode, message: DisplayText, options?: ErrorOptions) {
+    super(diagnosticText(message), options)
+    this.detail = typeof message === 'string' ? undefined : message
     this.name = 'TrackerError'
     this.code = code
   }
@@ -47,6 +76,8 @@ export class CommandError extends Error {
   readonly stderr: string
   readonly stdout: string
   readonly exitCode: number | null
+  /** 可翻译的失败原因；只有原文诊断时缺省。 */
+  readonly detail: MessageRef | undefined
 
   /**
    * @param kind - 找不到可执行文件、超时或进程非零退出。
@@ -57,12 +88,13 @@ export class CommandError extends Error {
    */
   constructor(
     kind: CommandFailureKind,
-    message: string,
+    message: DisplayText,
     stderr = '',
     exitCode: number | null = null,
     stdout = '',
   ) {
-    super(message)
+    super(diagnosticText(message))
+    this.detail = typeof message === 'string' ? undefined : message
     this.name = 'CommandError'
     this.kind = kind
     this.stderr = stderr
@@ -93,10 +125,11 @@ export function isCommandNotFound(error: unknown): error is CommandError {
  * 取命令失败的一行诊断：优先标准错误，最多 200 字符。
  * 两个后端都要把子进程错误翻译成用户能看懂的提示，格式保持一致。
  * @param error - 命令执行失败。
- * @returns 第一行诊断。
+ * @returns 标准错误的第一行；没有标准错误时为可翻译的失败原因。
  */
-export function commandFailureDetail(error: CommandError): string {
-  const text = error.stderr.trim() || error.message
+export function commandFailureDetail(error: CommandError): DisplayText {
+  const text = error.stderr.trim()
+  if (text.length === 0) return error.detail ?? error.message
   const firstLine = text.split('\n')[0] ?? text
   return firstLine.length > 200 ? `${firstLine.slice(0, 200)}…` : firstLine
 }

@@ -23,7 +23,7 @@ export function createLog(orca: OrcaWorkerApi): LogSink {
       orca.log(`[mattwf] ${level} ${event} ${JSON.stringify(fields)}`)
     } catch {
       // 日志出口失败不能影响 RPC 响应，但不能静默吞掉：退回标准错误。
-      console.error('[mattwf] 日志写入失败', event)
+      console.error('[mattwf] failed to write a log entry', event)
     }
   }
 }

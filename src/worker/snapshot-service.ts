@@ -27,7 +27,7 @@ import { mergeTickets } from '../core/merge.ts'
 import { scopedKeysOf, storeKeyOf } from '../core/repository-scope.ts'
 import { withSkillActions, type SkillActionDecision } from '../core/skill-action.ts'
 import type { TicketReference, TrackerChanges, TrackerSnapshot } from '../core/ticket.ts'
-import { TrackerError } from '../core/tracker-error.ts'
+import { TrackerError, errorBody } from '../core/tracker-error.ts'
 import type { BackendKind } from '../protocol/backend.ts'
 import { LOG_EVENTS, SNAPSHOT_STAGES } from '../protocol/log-events.ts'
 import {
@@ -41,6 +41,7 @@ import {
   type SnapshotRefreshResult,
   type SnapshotSource,
   type WorkspaceSnapshot,
+  type RpcErrorBody,
 } from '../protocol/tracker.ts'
 import type { BackendResolver, ResolvedBackend } from './backend-resolver.ts'
 import { createRefreshGuard, type RefreshGuard } from './refresh-guard.ts'
@@ -62,6 +63,7 @@ import {
   type SnapshotLibraryDeps,
   type StoredHit,
 } from './snapshot-library.ts'
+import type { DisplayText } from '../protocol/message.ts'
 
 /**
  * 增量窗口向前重叠的时长。远端时钟偏移与最终一致性都可能让边界上的票漏掉，
@@ -119,12 +121,12 @@ export function createSnapshotService(deps: SnapshotServiceDeps): SnapshotServic
   return {
     async handle(method, params) {
       if (!isSnapshotMethod(method)) {
-        return failure(ERROR_CODES.unknownMethod, `未知方法：${method}`)
+        return failure(ERROR_CODES.unknownMethod, { id: 'error.unknownMethod', params: { method } })
       }
 
       const workspaceRoot = readWorkspaceRoot(params)
       if (workspaceRoot === undefined) {
-        return failure(ERROR_CODES.invalidParams, '缺少非空的 workspaceRoot 参数。')
+        return failure(ERROR_CODES.invalidParams, { id: 'error.missingParams', params: { params: 'workspaceRoot' } })
       }
       const target: Target = { scopeRoot: await scopeOf(deps, workspaceRoot), workspaceRoot }
 
@@ -157,7 +159,7 @@ export function createSnapshotService(deps: SnapshotServiceDeps): SnapshotServic
       if (readWorkspaceRoot(params) === undefined) {
         return Promise.resolve({
           ok: false,
-          error: { code: ERROR_CODES.invalidParams, message: '缺少非空的 workspaceRoot 参数。' },
+          error: errorBody(ERROR_CODES.invalidParams, { id: 'error.missingParams', params: { params: 'workspaceRoot' } }),
         })
       }
       return cacheInfo(deps, cache, params)
@@ -349,7 +351,7 @@ async function serveStored(
     const mapped = mapError(error)
     const snapshot = buildStoredSnapshot(deps, stored, {
       stale: true,
-      refreshError: { code: mapped.code, message: mapped.message },
+      refreshError: mapped,
     })
     cache.set(hit.key, storedEntry(stored, null, snapshot))
     return { ok: true, result: snapshot }
@@ -427,10 +429,7 @@ async function refreshSnapshot(
   }
 
   /** 失败出口：记一次失败进闸门，再保留旧数据回包。 */
-  const failWith = async (mapped: {
-    readonly code: ErrorCode
-    readonly message: string
-  }): Promise<RpcResult<SnapshotRefreshResult>> => {
+  const failWith = async (mapped: RpcErrorBody): Promise<RpcResult<SnapshotRefreshResult>> => {
     guard.noteFailure(target.workspaceRoot, startedAt)
     return asFull(await keepOldSnapshot(deps, cache, target, mapped, startedAt))
   }
@@ -521,10 +520,7 @@ function coolingReject(
     deps,
     cache,
     target,
-    {
-      code: ERROR_CODES.fetchFailed,
-      message: '刷新已暂停：连续失败后正在退避，稍后会自动恢复，显示的是本地缓存。',
-    },
+    errorBody(ERROR_CODES.fetchFailed, { id: 'error.refreshCooling' }),
     startedAt,
   ).then(asFull)
 }
@@ -963,7 +959,7 @@ async function appendPage(
     )
     if (!refreshed.ok) return refreshed
     if (refreshed.result.kind !== 'snapshot') {
-      return failure(ERROR_CODES.internal, '全量刷新没有返回整份快照。')
+      return failure(ERROR_CODES.internal, { id: 'error.noFullSnapshot' })
     }
     return { ok: true, result: refreshed.result.snapshot }
   }
@@ -979,7 +975,7 @@ async function appendPage(
   if (cache.get(key) !== entry) {
     const current = cache.get(key)
     if (current === undefined) {
-      return failure(ERROR_CODES.internal, '加载更多时缓存被清空，请重新读取工单。')
+      return failure(ERROR_CODES.internal, { id: 'error.cacheCleared' })
     }
     return { ok: true, result: current.snapshot }
   }
@@ -1048,7 +1044,7 @@ async function fetchAndCache(
       code: mapped.code,
       durationMs: Math.max(0, deps.now() - startedAt),
     })
-    return failure(mapped.code, mapped.message)
+    return { ok: false, error: mapped }
   }
 }
 
@@ -1160,10 +1156,10 @@ async function keepOldSnapshot(
   deps: SnapshotServiceDeps,
   cache: Map<string, CachedWorkspace>,
   target: Target,
-  mapped: { readonly code: ErrorCode; readonly message: string },
+  mapped: RpcErrorBody,
   startedAt: number,
 ): Promise<RpcResult<WorkspaceSnapshot>> {
-  const refreshError = { code: mapped.code, message: mapped.message }
+  const refreshError = mapped
   const cached = cachedWorkspace(cache, target)
   if (cached !== undefined) {
     const snapshot: WorkspaceSnapshot = { ...cached.snapshot, stale: true, refreshError }
@@ -1180,7 +1176,7 @@ async function keepOldSnapshot(
 
   // 内存里还没有快照，但库里可能有：把库里的数据显示出来并说明刷新失败。
   const hit = await readStoredFor(deps, target.scopeRoot, target.workspaceRoot)
-  if (hit === undefined) return failure(mapped.code, mapped.message)
+  if (hit === undefined) return { ok: false, error: mapped }
 
   const snapshot = buildStoredSnapshot(deps, hit.entry, { stale: true, refreshError })
   cache.set(hit.key, storedEntry(hit.entry, null, snapshot))
@@ -1245,7 +1241,7 @@ async function finalize(
     .map((ticket) => ({ ref: ticket.ref, number: ticket.number }))
 
   let settled: WorkspaceSnapshot
-  let failure: { readonly code: ErrorCode; readonly message: string } | null = null
+  let failure: RpcErrorBody | null = null
 
   try {
     const native = await resolver(target.workspaceRoot, targets)
@@ -1306,7 +1302,7 @@ function buildSnapshot(
   metrics: SnapshotMetrics,
   source: SnapshotSource,
   stale: boolean,
-  refreshError: { readonly code: ErrorCode; readonly message: string } | null,
+  refreshError: RpcErrorBody | null,
   storeRevision: number,
 ): WorkspaceSnapshot {
   return {
@@ -1330,13 +1326,13 @@ function buildSnapshot(
   }
 }
 
-function mapError(error: unknown): { readonly code: ErrorCode; readonly message: string } {
+function mapError(error: unknown): RpcErrorBody {
   if (error instanceof TrackerError) {
-    return { code: error.code, message: error.message }
+    return errorBody(error.code, error.detail ?? error.message)
   }
-  return { code: ERROR_CODES.internal, message: '读取工单时发生未预期的错误。' }
+  return errorBody(ERROR_CODES.internal, { id: 'error.unexpected.readTickets' })
 }
 
-function failure(code: ErrorCode, message: string): RpcResult<WorkspaceSnapshot> {
-  return { ok: false, error: { code, message } }
+function failure(code: ErrorCode, message: DisplayText): RpcResult<WorkspaceSnapshot> {
+  return { ok: false, error: errorBody(code, message) }
 }

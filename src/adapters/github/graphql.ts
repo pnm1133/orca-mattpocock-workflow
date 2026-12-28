@@ -18,7 +18,9 @@ import type {
   TicketComment,
   TicketState,
 } from '../../core/ticket.ts'
+import { missing, named, problem, ticketField } from '../../core/malformed.ts'
 import { TrackerError } from '../../core/tracker-error.ts'
+import type { MessageRef } from '../../protocol/message.ts'
 
 /**
  * GraphQL 里的用户字段。列表、详情、分配人与评论作者共用这一份选择集，
@@ -68,18 +70,18 @@ export interface ParsedChanges {
  * @throws {TrackerError} 输出不是 JSON、仓库不存在、工单字段不合法或缺少分页信息。
  */
 export function parseIssueGraphql(output: string): ParsedIssues {
-  const payload = parseJson(output, 'gh 返回的不是有效 JSON')
+  const payload = parseJson(output, { id: 'error.notJson', params: { source: 'gh' } })
   const repository = readRepository(payload)
   const repositoryName = readRepositoryName(repository)
   const issues = readIssues(repository)
 
   const nodes = issues.nodes
-  if (!Array.isArray(nodes)) throw invalid('仓库的 issues.nodes 不是数组')
+  if (!Array.isArray(nodes)) throw invalid(problem('notArray', 'issues.nodes'))
 
   const tickets = nodes.map((node, index) => parseIssueNode(node, index, repositoryName))
   const total = issues.totalCount
   if (typeof total !== 'number' || !Number.isInteger(total) || total < 0) {
-    throw invalid('仓库的 issues.totalCount 不是非负整数')
+    throw invalid(problem('notCount', 'issues.totalCount'))
   }
 
   const nextCursor = readNextCursor(issues)
@@ -101,13 +103,13 @@ export function parseIssueGraphql(output: string): ParsedIssues {
  * @throws {TrackerError} 输出不是 JSON、仓库不存在或工单字段不合法。
  */
 export function parseIssueChangesGraphql(output: string): ParsedChanges {
-  const payload = parseJson(output, 'gh 返回的不是有效 JSON')
+  const payload = parseJson(output, { id: 'error.notJson', params: { source: 'gh' } })
   const repository = readRepository(payload)
   const repositoryName = readRepositoryName(repository)
   const issues = readIssues(repository)
 
   const nodes = issues.nodes
-  if (!Array.isArray(nodes)) throw invalid('仓库的 issues.nodes 不是数组')
+  if (!Array.isArray(nodes)) throw invalid(problem('notArray', 'issues.nodes'))
 
   const tickets = nodes.map((node, index) => parseIssueNode(node, index, repositoryName))
   const total = readRepositoryTotal(repository)
@@ -156,17 +158,17 @@ function revisionOf(total: number, nodes: readonly unknown[]): SourceRevision | 
  */
 function readNextCursor(issues: Record<string, unknown>): string | undefined {
   const pageInfo = issues.pageInfo
-  if (!isRecord(pageInfo)) throw invalid('仓库的 issues.pageInfo 缺失')
+  if (!isRecord(pageInfo)) throw invalid(missing(named('repository'), 'issues.pageInfo'))
 
   const hasNextPage = pageInfo.hasNextPage
   if (typeof hasNextPage !== 'boolean') {
-    throw invalid('仓库的 issues.pageInfo.hasNextPage 不是布尔值')
+    throw invalid(problem('notBoolean', 'issues.pageInfo.hasNextPage'))
   }
   if (!hasNextPage) return undefined
 
   const endCursor = pageInfo.endCursor
   if (typeof endCursor !== 'string' || endCursor.length === 0) {
-    throw invalid('仓库还有下一页，但 issues.pageInfo.endCursor 不是非空字符串')
+    throw invalid(problem('notText', 'issues.pageInfo.endCursor'))
   }
   return endCursor
 }
@@ -184,7 +186,7 @@ function readHasNextPage(issues: Record<string, unknown>): boolean {
 
   const hasNextPage = pageInfo.hasNextPage
   if (typeof hasNextPage !== 'boolean') {
-    throw invalid('仓库的 issues.pageInfo.hasNextPage 不是布尔值')
+    throw invalid(problem('notBoolean', 'issues.pageInfo.hasNextPage'))
   }
   return hasNextPage
 }
@@ -206,13 +208,13 @@ function readRepositoryTotal(repository: Record<string, unknown>): number | unde
 }
 
 function parseIssueNode(value: unknown, index: number, repository: string | undefined): Ticket {
-  if (!isRecord(value)) throw invalid(`第 ${String(index + 1)} 张票不是对象`)
+  if (!isRecord(value)) throw invalid(problem('notObject', { id: 'error.field.ticketAt', params: { n: index + 1 } }))
   const number = value.number
   if (typeof number !== 'number' || !Number.isInteger(number) || number <= 0) {
-    throw invalid(`第 ${String(index + 1)} 张票的编号不合法`)
+    throw invalid(problem('invalid', { id: 'error.field.numberAt', params: { n: index + 1 } }))
   }
 
-  const title = readString(value.title, `第 ${String(number)} 张票的标题`)
+  const title = readString(value.title, ticketField(number, named('title')))
   const state = readState(value.state, number)
   const closedAt = readClosedAt(value.closedAt, number)
   const parent = readParent(value.parent, repository)
@@ -229,8 +231,8 @@ function parseIssueNode(value: unknown, index: number, repository: string | unde
     labels: readLabels(value.labels),
     author: readAuthor(value.author, AUTHOR_FIELDS),
     assignees: readUserNodes(value.assignees),
-    createdAt: readString(value.createdAt, `第 ${String(number)} 张票的创建时间`),
-    updatedAt: readString(value.updatedAt, `第 ${String(number)} 张票的更新时间`),
+    createdAt: readString(value.createdAt, ticketField(number, named('createdAt'))),
+    updatedAt: readString(value.updatedAt, ticketField(number, named('updatedAt'))),
     openBlockers: readOpenBlockers(value.issueDependenciesSummary),
     ...(closedAt === undefined ? {} : { closedAt }),
     ...(parent === undefined ? {} : { parent }),
@@ -273,12 +275,12 @@ function readParent(value: unknown, repository: string | undefined): string | un
 }
 
 function readRepository(payload: unknown): Record<string, unknown> {
-  if (!isRecord(payload)) throw invalid('gh 输出的顶层不是对象')
+  if (!isRecord(payload)) throw invalid(problem('notObject', named('ghOutput')))
   const data = payload.data
-  if (!isRecord(data)) throw invalid('gh 输出缺少 data')
+  if (!isRecord(data)) throw invalid(missing(named('ghOutput'), 'data'))
   const repository = data.repository
   if (!isRecord(repository)) {
-    throw new TrackerError('fetch-failed', 'GitHub 上找不到这个仓库，或当前账号没有访问权限。')
+    throw new TrackerError('fetch-failed', { id: 'error.repositoryNotVisible' })
   }
   return repository
 }
@@ -298,7 +300,7 @@ function readViewer(payload: unknown): string | null {
 
 function readIssues(repository: Record<string, unknown>): Record<string, unknown> {
   const issues = repository.issues
-  if (!isRecord(issues)) throw invalid('仓库缺少 issues 字段')
+  if (!isRecord(issues)) throw invalid(missing(named('repository'), 'issues'))
   return issues
 }
 
@@ -306,7 +308,7 @@ function readState(value: unknown, number: number): TicketState {
   const normalized = typeof value === 'string' ? value.toLowerCase() : value
   if (normalized === 'open') return 'open'
   if (normalized === 'closed') return 'closed'
-  throw invalid(`第 ${String(number)} 张票的状态不合法`)
+  throw invalid(problem('invalid', ticketField(number, named('state'))))
 }
 
 function readLabels(value: unknown): readonly string[] {
@@ -329,11 +331,11 @@ function readLabels(value: unknown): readonly string[] {
  */
 function readOpenBlockers(value: unknown): number {
   if (value === undefined || value === null) return 0
-  if (!isRecord(value)) throw invalid('issueDependenciesSummary 不是对象')
+  if (!isRecord(value)) throw invalid(problem('notObject', 'issueDependenciesSummary'))
   const blockedBy = value.blockedBy
   if (blockedBy === undefined || blockedBy === null) return 0
   if (typeof blockedBy !== 'number' || !Number.isFinite(blockedBy) || blockedBy < 0) {
-    throw invalid('issueDependenciesSummary.blockedBy 不是非负数')
+    throw invalid(problem('notCount', 'issueDependenciesSummary.blockedBy'))
   }
   return blockedBy
 }
@@ -349,9 +351,9 @@ function readCommentTotal(value: unknown): number | undefined {
   return total
 }
 
-function readString(value: unknown, field: string): string {
+function readString(value: unknown, field: MessageRef): string {
   if (typeof value !== 'string' || value.length === 0) {
-    throw invalid(`${field} 不是非空字符串`)
+    throw invalid(problem('notText', field))
   }
   return value
 }
@@ -365,12 +367,12 @@ function readString(value: unknown, field: string): string {
 function readClosedAt(value: unknown, number: number): string | undefined {
   if (value === undefined || value === null) return undefined
   if (typeof value !== 'string' || value.length === 0) {
-    throw invalid(`第 ${String(number)} 张票的关闭时间不合法`)
+    throw invalid(problem('invalid', ticketField(number, named('closedAt'))))
   }
   return value
 }
 
-function parseJson(output: string, message: string): unknown {
+function parseJson(output: string, message: MessageRef): unknown {
   try {
     return JSON.parse(output)
   } catch (error) {
@@ -378,8 +380,8 @@ function parseJson(output: string, message: string): unknown {
   }
 }
 
-function invalid(message: string): TrackerError {
-  return new TrackerError('fetch-failed', `工单数据格式不正确：${message}`)
+function invalid(reason: MessageRef): TrackerError {
+  return new TrackerError('fetch-failed', { id: 'error.badTickets', params: { reason } })
 }
 
 /**
@@ -413,7 +415,7 @@ export interface ParsedDetailPage extends ParsedIssueCore {
  * @throws {TrackerError} 工单不存在、输出不是 JSON 或字段不合法。
  */
 export function parseIssueCore(output: string): ParsedIssueCore {
-  return readIssueCore(readIssuePayload(parseJson(output, 'gh 返回的不是有效 JSON')))
+  return readIssueCore(readIssuePayload(parseJson(output, { id: 'error.notJson', params: { source: 'gh' } })))
 }
 
 /**
@@ -423,7 +425,7 @@ export function parseIssueCore(output: string): ParsedIssueCore {
  * @throws {TrackerError} 工单不存在、输出不是 JSON 或字段不合法。
  */
 export function parseIssueDetailPage(output: string): ParsedDetailPage {
-  const issue = readIssuePayload(parseJson(output, 'gh 返回的不是有效 JSON'))
+  const issue = readIssuePayload(parseJson(output, { id: 'error.notJson', params: { source: 'gh' } }))
   const pageInfo = readCommentPageInfo(issue.comments)
 
   return {
@@ -436,19 +438,19 @@ export function parseIssueDetailPage(output: string): ParsedDetailPage {
 
 /** 取出 `data.repository.issue`；仓库不可见与工单不存在是两种不同的结果。 */
 function readIssuePayload(payload: unknown): Record<string, unknown> {
-  if (!isRecord(payload)) throw invalidDetail('gh 输出的顶层不是对象')
+  if (!isRecord(payload)) throw invalidDetail(problem('notObject', named('ghOutput')))
   const data = payload.data
-  if (!isRecord(data)) throw invalidDetail('gh 输出缺少 data')
+  if (!isRecord(data)) throw invalidDetail(missing(named('ghOutput'), 'data'))
   const repository = data.repository
   if (!isRecord(repository)) {
-    throw new TrackerError('fetch-failed', 'GitHub 上找不到这个仓库，或当前账号没有访问权限。')
+    throw new TrackerError('fetch-failed', { id: 'error.repositoryNotVisible' })
   }
 
   const issue = repository.issue
   if (issue === null || issue === undefined) {
-    throw new TrackerError('ticket-not-found', '找不到这张工单，它可能已被删除。')
+    throw new TrackerError('ticket-not-found', { id: 'error.ticket-not-found' })
   }
-  if (!isRecord(issue)) throw invalidDetail('issue 不是对象')
+  if (!isRecord(issue)) throw invalidDetail(problem('notObject', named('detail')))
   return issue
 }
 
@@ -457,15 +459,15 @@ function readIssueCore(issue: Record<string, unknown>): ParsedIssueCore {
 
   return {
     number,
-    title: readRequiredString(issue.title, '标题'),
+    title: readRequiredString(issue.title, named('title')),
     body: typeof issue.body === 'string' ? issue.body : '',
     state: readState(issue.state, number),
     labels: readLabels(issue.labels),
     author: readAuthor(issue.author, AUTHOR_FIELDS),
     assignees: readUserNodes(issue.assignees),
     url: readOptionalString(issue.url),
-    createdAt: readRequiredString(issue.createdAt, '创建时间'),
-    updatedAt: readRequiredString(issue.updatedAt, '更新时间'),
+    createdAt: readRequiredString(issue.createdAt, named('createdAt')),
+    updatedAt: readRequiredString(issue.updatedAt, named('updatedAt')),
   }
 }
 
@@ -496,20 +498,20 @@ function readCommentPageInfo(value: unknown): {
   readonly hasNextPage: boolean
   readonly endCursor: string | null
 } {
-  if (!isRecord(value)) throw invalidDetail('缺少评论连接')
+  if (!isRecord(value)) throw invalidDetail(missing(named('detail'), 'comments'))
   const pageInfo = value.pageInfo
-  if (!isRecord(pageInfo)) throw invalidDetail('评论缺少 pageInfo')
+  if (!isRecord(pageInfo)) throw invalidDetail(missing(named('comments'), 'pageInfo'))
 
   const hasNextPage = pageInfo.hasNextPage
   if (typeof hasNextPage !== 'boolean') {
-    throw invalidDetail('评论的 pageInfo.hasNextPage 不是布尔值')
+    throw invalidDetail(problem('notBoolean', 'comments.pageInfo.hasNextPage'))
   }
   return { hasNextPage, endCursor: readOptionalString(pageInfo.endCursor) }
 }
 
 function readPositiveInteger(value: unknown): number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
-    throw invalidDetail('编号不是正整数')
+    throw invalidDetail(problem('notPositive', named('number')))
   }
   return value
 }

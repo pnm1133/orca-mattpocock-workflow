@@ -52,7 +52,7 @@ export async function readMarkdownDetail(
   if (!isLocalRef(relative)) {
     throw new TrackerError(
       'ticket-not-found',
-      '找不到这张本地工单：引用不是 .scratch 下的工单路径。',
+      { id: 'error.notLocalRef' },
     )
   }
 
@@ -94,12 +94,12 @@ async function readTicketFile(
     return { content, timestamps }
   } catch (error) {
     if (isMissingFile(error)) {
-      throw new TrackerError('ticket-not-found', '找不到这张本地工单，它可能已被删除。', {
+      throw new TrackerError('ticket-not-found', { id: 'error.ticket-not-found' }, {
         cause: error,
       })
     }
     // 权限或 IO 失败不是「票不存在」，与列表阶段用同一个错误码。
-    throw new TrackerError('markdown-read-failed', '读取本地工单文件失败，请检查文件读取权限。', {
+    throw new TrackerError('markdown-read-failed', { id: 'error.markdown-read-failed' }, {
       cause: error,
     })
   }

@@ -33,7 +33,7 @@ export function createGithubEnvProbe(deps: GithubEnvProbeDeps): EnvCommandProbe 
         return { status: 'pass', detail: output.executable ?? 'gh' }
       } catch (error) {
         if (isCommandNotFound(error)) {
-          return { status: 'fail', detail: '未找到 gh 可执行文件', reason: 'cli-missing' }
+          return { status: 'fail', detail: { id: 'env.detail.commandMissing', params: { command: 'gh' } }, reason: 'cli-missing' }
         }
         // 版本命令失败但可执行文件存在，仍算已安装。
         return { status: 'pass', detail: 'gh' }
@@ -47,19 +47,19 @@ export function createGithubEnvProbe(deps: GithubEnvProbeDeps): EnvCommandProbe 
         const hosts = parseLoggedInHosts(`${output.stdout}\n${output.stderr}`)
         // 退出码为 0 且没有可识别行时按已登录处理：旧版本的提示语可能不同。
         if (hosts.length === 0 || hosts.includes(host)) {
-          return { status: 'pass', detail: '已登录' }
+          return { status: 'pass', detail: { id: 'env.detail.loggedIn' } }
         }
-        return { status: 'fail', detail: `未登录 ${host}`, reason: 'cli-unauthenticated' }
+        return { status: 'fail', detail: { id: 'env.detail.notLoggedInHost', params: { host } }, reason: 'cli-unauthenticated' }
       } catch (error) {
         if (isCommandNotFound(error)) {
-          return { status: 'fail', detail: '未找到 gh 可执行文件', reason: 'cli-missing' }
+          return { status: 'fail', detail: { id: 'env.detail.commandMissing', params: { command: 'gh' } }, reason: 'cli-missing' }
         }
         const hosts = error instanceof CommandError ? parseLoggedInHosts(error.stderr) : []
-        if (hosts.includes(host)) return { status: 'pass', detail: '已登录' }
+        if (hosts.includes(host)) return { status: 'pass', detail: { id: 'env.detail.loggedIn' } }
         if (error instanceof CommandError && AUTH_FAILURE.test(error.stderr)) {
-          return { status: 'fail', detail: '未登录或令牌已失效', reason: 'cli-unauthenticated' }
+          return { status: 'fail', detail: { id: 'env.detail.loginInvalid' }, reason: 'cli-unauthenticated' }
         }
-        return { status: 'fail', detail: '无法确认登录状态', reason: 'cli-unauthenticated' }
+        return { status: 'fail', detail: { id: 'env.detail.loginUnknown' }, reason: 'cli-unauthenticated' }
       }
     },
     async repository(workspaceRoot, remote) {
@@ -67,14 +67,14 @@ export function createGithubEnvProbe(deps: GithubEnvProbeDeps): EnvCommandProbe 
       if (repository === undefined) {
         return {
           status: 'fail',
-          detail: '当前远端不是 GitHub 仓库',
+          detail: { id: 'env.detail.notGithub' },
           reason: 'repository-forbidden',
         }
       }
 
       try {
         await deps.run('gh', ['api', `repos/${repository}`], { cwd: workspaceRoot })
-        return { status: 'pass', detail: `可访问 ${repository}` }
+        return { status: 'pass', detail: { id: 'env.detail.repositoryAccessible', params: { repository } } }
       } catch (error) {
         return repositoryFailure(error)
       }
@@ -84,22 +84,22 @@ export function createGithubEnvProbe(deps: GithubEnvProbeDeps): EnvCommandProbe 
 
 function repositoryFailure(error: unknown): ProbeOutcome {
   if (isCommandNotFound(error)) {
-    return { status: 'fail', detail: '未找到 gh 可执行文件', reason: 'cli-missing' }
+    return { status: 'fail', detail: { id: 'env.detail.commandMissing', params: { command: 'gh' } }, reason: 'cli-missing' }
   }
   if (error instanceof CommandError) {
     if (isNetworkFailure(error.stderr)) {
-      return { status: 'fail', detail: '网络不可达或请求超时', reason: 'repository-network' }
+      return { status: 'fail', detail: { id: 'env.detail.network' }, reason: 'repository-network' }
     }
     if (NOT_FOUND.test(error.stderr)) {
       return {
         status: 'fail',
-        detail: '仓库不存在，或当前账号无权访问',
+        detail: { id: 'env.detail.repositoryNotFound' },
         reason: 'repository-not-found',
       }
     }
     if (AUTH_FAILURE.test(error.stderr)) {
-      return { status: 'fail', detail: '令牌已失效', reason: 'cli-unauthenticated' }
+      return { status: 'fail', detail: { id: 'env.detail.tokenInvalid' }, reason: 'cli-unauthenticated' }
     }
   }
-  return { status: 'fail', detail: '没有访问权限或仓库不存在', reason: 'repository-forbidden' }
+  return { status: 'fail', detail: { id: 'env.detail.forbiddenOrMissing' }, reason: 'repository-forbidden' }
 }

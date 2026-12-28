@@ -2,7 +2,7 @@
  * 错误码到用户可操作提示的映射。列表视图与详情视图共用同一套文案，
  * 同一个后端故障在两个入口不会给出两种说法。
  *
- * 未覆盖的错误码回落到后端给的原始诊断；翻译只发生在有固定文案的码上。
+ * 没有固定文案的错误码用 worker 送来的可翻译原因，再没有才显示原始诊断。
  */
 import type { MessageId } from '../protocol/i18n.ts'
 import { ENV_ISSUE_ERROR_CODES, type ErrorCode, type RpcErrorBody } from '../protocol/tracker.ts'
@@ -24,11 +24,11 @@ const ERROR_MESSAGES: Partial<Record<ErrorCode, MessageId>> = {
  * 把 RPC 错误翻译成一句可操作的提示。
  * @param error - 宿主返回的错误体。
  * @param t - 当前语言的翻译函数。
- * @returns 固定文案；没有固定文案时用后端给的诊断。
+ * @returns 固定文案；没有固定文案时用 worker 给的原因。
  */
 export function errorText(error: RpcErrorBody, t: Translate): string {
   const id = ERROR_MESSAGES[error.code]
-  return id === undefined ? error.message : t(id)
+  return id === undefined ? t.text(error.detail ?? error.message) : t(id)
 }
 
 /**

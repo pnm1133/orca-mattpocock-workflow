@@ -24,6 +24,7 @@ import type { BinaryCommandRunner, CommandRunner, Tracker } from '../core/ticket
 import { CommandError, TrackerError, isCommandNotFound } from '../core/tracker-error.ts'
 import type { BackendKind } from '../protocol/backend.ts'
 import type { RepositoryScopeResolver } from './repository-scope.ts'
+import type { DisplayText } from '../protocol/message.ts'
 
 /** 一个工作区解析出的后端。 */
 export interface ResolvedBackend {
@@ -76,7 +77,7 @@ interface CliLoginState {
 export interface BackendCandidate {
   readonly kind: Exclude<BackendKind, 'markdown'>
   readonly reason: 'cli-missing' | 'cli-unauthenticated'
-  readonly detail: string
+  readonly detail: DisplayText
 }
 
 /**
@@ -128,7 +129,7 @@ async function resolveBackend(
     if (glab !== undefined && !glab.installed && address.host === GITLAB_HOST) {
       throw new TrackerError(
         'glab-missing',
-        '未找到 glab 命令，请先安装 GitLab CLI（https://gitlab.com/gitlab-org/cli）。',
+        { id: 'error.glab-missing' },
       )
     }
 
@@ -171,12 +172,12 @@ function giteaCandidate(host: string, tea: CliLoginState): BackendCandidate {
     ? {
         kind: 'gitea',
         reason: 'cli-unauthenticated',
-        detail: `tea 未登录 ${host}`,
+        detail: { id: 'env.detail.teaNotLoggedIn', params: { host } },
       }
     : {
         kind: 'gitea',
         reason: 'cli-missing',
-        detail: `未找到 tea，远端 ${host} 需要 tea 才能识别为 Gitea`,
+        detail: { id: 'env.detail.teaRequired', params: { host } },
       }
 }
 

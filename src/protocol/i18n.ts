@@ -284,6 +284,55 @@ const ZH_CN = {
   'env.title.workspace': '工作区已初始化',
   'env.title.localIssues': '本地工单目录可用',
   'env.title.plugin': '插件 {plugin} 已安装',
+  'env.detail.commandMissing': '未找到 {command} 可执行文件',
+  'env.detail.loggedIn': '已登录',
+  'env.detail.loggedInHost': '已登录 {host}',
+  'env.detail.notLoggedInHost': '未登录 {host}',
+  'env.detail.loginInvalid': '未登录或令牌已失效',
+  'env.detail.loginUnknown': '无法确认登录状态',
+  'env.detail.tokenInvalid': '令牌已失效，请重新登录',
+  'env.detail.noRemote': '没有可核对的 {backend} 远端',
+  'env.detail.notGithub': '当前远端不是 GitHub 仓库',
+  'env.detail.notGitlab': '当前远端不是 GitLab 项目',
+  'env.detail.notGitea': '当前远端不是 Gitea 仓库（需要 owner/repo 两段路径）',
+  'env.detail.repositoryAccessible': '可访问 {repository}',
+  'env.detail.repositoryDenied': '无权访问 {repository}',
+  'env.detail.repositoryMissing': '仓库不存在：{repository}',
+  'env.detail.repositoryNotFound': '仓库不存在，或当前账号无权访问',
+  'env.detail.projectNotFound': '项目不存在，或当前账号无权访问',
+  'env.detail.forbidden': '没有访问权限',
+  'env.detail.forbiddenOrMissing': '没有访问权限或仓库不存在',
+  'env.detail.giteaHttp': 'Gitea 返回 HTTP {status}',
+  'env.detail.network': '网络不可达或请求超时',
+  'env.detail.homeUnresolved': '无法解析用户主目录',
+  'env.detail.orcaTimeout': 'Orca 命令行探测超时',
+  'env.detail.orcaMissing': '未找到 Orca 命令行',
+  'env.detail.orcaFailed': 'Orca 命令行探测失败',
+  'env.detail.backendWithHost': '{basis}（{host}）',
+  'env.detail.backendTimeout': '后端判定超时',
+  'env.detail.backendUnavailable': '无法判定工单后端',
+  'env.detail.teaNotLoggedIn': 'tea 未登录 {host}',
+  'env.detail.teaRequired': '未找到 tea，远端 {host} 需要 tea 才能识别为 Gitea',
+  'env.detail.fileExists': '{path} 存在',
+  'env.detail.fileMissing': '未找到 {path}',
+  'env.detail.cliFailed': '命令行检查失败',
+  'env.detail.authFailed': '登录检查失败',
+  'env.detail.repositoryFailed': '仓库检查失败',
+  'env.detail.timeout': '探测超时',
+  'env.detail.pluginVersions': '{installs}',
+  'env.detail.pluginFromSkills': '未装插件；技能目录里已有全部必需技能',
+  'env.detail.pluginNotEnabled': 'Claude Code 与 Codex 里都没有启用这个插件',
+  'env.detail.pluginMissingSkills': '{installs} 的插件缺少技能：{skills}',
+  'env.detail.pluginFailed': '插件探测失败',
+  'env.detail.localFound': '找到 {n} 张本地工单：{files}',
+  'env.detail.localFoundMore': '找到 {n} 张本地工单：{files} 等',
+  'env.detail.localNoScratch': '工作区里没有 .scratch 目录',
+  'env.detail.localNoFiles': '.scratch 下没有工单文件，工单应放在 .scratch/<feature>/issues/ 下',
+  'env.detail.localUnparsable': '工单文件缺少可解析的 Status: 行：{files}',
+  'env.detail.localUnparsableMore': '工单文件缺少可解析的 Status: 行：{files} 等 {n} 个',
+  'env.detail.localFailed': '本地工单目录探测失败',
+  'env.detail.skipped': '未执行检查',
+  'env.detail.noResult': '探测没有返回结果',
   'env.status.pass': '通过',
   'env.status.fail': '失败',
   'env.status.skipped': '跳过',
@@ -540,6 +589,131 @@ const ZH_CN = {
   'error.markdown-read-failed': '读取 .scratch 里的工单失败，请检查文件读取权限。',
   'error.ticket-not-found': '找不到这张工单，它可能已被删除。',
   'error.orca-missing': '未找到 Orca 命令行，请先在环境检查里确认安装或设置 ORCA_CLI_COMMAND。',
+  'error.retryLater': '{reason}（{seconds} 秒后可重试）',
+  'error.unknownMethod': '未知方法：{method}',
+  'error.missingParams': '缺少参数：{params}。',
+  'error.badPatch': 'patch 形状不正确：需要至少一项已知属性。',
+  'error.unexpected.envCheck': '环境检查时发生未预期的错误。',
+  'error.unexpected.readTickets': '读取工单时发生未预期的错误。',
+  'error.unexpected.ticket': '处理工单时发生未预期的错误。',
+  'error.unexpected.worktree': '创建 worktree 时发生未预期的错误。',
+  'error.unsupported': '当前后端（{backend}）不支持{action}。',
+  'error.action.readDetail': '读取工单详情',
+  'error.action.updateTicket': '修改工单属性',
+  'error.action.readOptions': '读取标签与分配人候选',
+  'error.action.deleteTicket': '删除工单',
+  'error.action.createWorktree': '为工单创建 worktree',
+  'error.deleteConfirm': '删除工单需要确认词 {word}。',
+  'error.deleteDenied': '没有删除这张工单的权限（{backend}）。',
+  'error.deleteDenied.github': '没有删除这张工单的权限：需要 GitHub 仓库管理员（ADMIN）。',
+  'error.deleteDenied.gitlab': '没有删除这张工单的权限：需要 GitLab 项目 Owner 或实例管理员。',
+  'error.deleteDenied.gitea': '没有删除这张工单的权限：需要 Gitea 仓库管理员。',
+  'error.noTicketNumber': '工单缺少数字编号，无法定位。',
+  'error.notLocalRef': '找不到这张本地工单：引用不是 .scratch 下的工单路径。',
+  'error.refreshCooling': '刷新已暂停：连续失败后正在退避，稍后会自动恢复，显示的是本地缓存。',
+  'error.noFullSnapshot': '全量刷新没有返回整份快照。',
+  'error.cacheCleared': '加载更多时缓存被清空，请重新读取工单。',
+  'error.cacheConfirm': '清空本地快照库需要确认词。',
+  'error.cacheDisabled': '未启用本地快照库',
+  'error.cacheInTemp': '系统临时目录',
+  'error.avatarUrl': '头像地址不是 http(s) 绝对地址。',
+  'error.avatarHttp': '读取头像失败：HTTP {status}',
+  'error.avatarNotImage': '远端返回的不是图片。',
+  'error.avatarTooLarge': '头像文件过大或读取失败。',
+  'error.avatarFailed': '读取头像失败。',
+  'error.linkParams': '缺少链接地址与打开方式。',
+  'error.linkDestination': '打开方式只能是 orca 或 external。',
+  'error.linkHttpOnly': '只能打开 http(s) 链接。',
+  'error.linkHttpOrMailto': '只能打开 http(s) 或 mailto 链接。',
+  'error.linkTabResult': 'Orca 返回的浏览器标签页创建结果格式不正确。',
+  'error.linkOrcaFailed': '在 Orca 中打开链接失败：{detail}',
+  'error.linkExternalFailed': '在外部浏览器中打开链接失败：{detail}',
+  'error.workspaceUnknown': '认不到当前工作区。',
+  'error.workspaceNotInOrca': 'Orca 里没有这个工作区：{path}',
+  'error.workspaceAmbiguous': '无法确定当前工作区。请在面板顶部点「使用」选择一个工作区后重试。',
+  'error.workspaceNone': '没有可用的工作区。请先在 Orca 里打开一个仓库后重试。',
+  'error.skillSourceMissing': '插件目录里找不到 skills 源文件',
+  'error.worktreeNoUrl': '工单没有远端链接，无法挂到 worktree（{backend}）。',
+  'error.worktreeLocalTicket': '本地工单没有远端链接，无法挂到 worktree。',
+  'error.worktreeNoNumber': '工单没有编号，无法推导分支名。',
+  'error.worktreeNoRepo': '无法识别当前工作区所属的仓库，Orca 没有返回仓库 id。',
+  'error.worktreeBadResult': 'Orca 返回的 worktree 创建结果格式不正确。',
+  'error.worktreeBadList': '无法解析 Orca 的 worktree 列表输出。',
+  'error.worktreeBadLink':
+    '创建 worktree 失败：该工单链接不受 Orca 支持，worktree 未创建。请换用 Orca 能识别的工单链接，或稍后重试。',
+  'error.worktreeTimeout': '创建 worktree 超时：{detail}',
+  'error.worktreeFailed': '创建 worktree 失败：{detail}',
+  'error.command.notFound': '找不到可执行文件：{command}',
+  'error.command.startFailed': '{command} 启动失败',
+  'error.command.timeout': '{command} 超时（{seconds} 秒）',
+  'error.command.killed': '{command} 被信号终止',
+  'error.command.exitCode': '{command} 退出码 {code}',
+  'error.gitMissing': '未找到 git 命令，无法识别仓库。',
+  'error.gitRemoteFailed': '读取 git 远端失败。',
+  'error.gitRemoteFailedWith': '读取 git 远端失败：{detail}',
+  'error.gitRemoteNoRepository': '读取 git 远端失败，无法识别 {backend} 仓库。',
+  'error.originNotBackend': '当前仓库的 origin 不是可识别的 {backend} 远端。',
+  'error.remoteNoOwnerName': '{backend} 远端地址无法识别 owner/name。',
+  'error.repositoryNotVisible': 'GitHub 上找不到这个仓库，或当前账号没有访问权限。',
+  'error.readFailed': '读取 {backend} 工单失败。',
+  'error.readFailedWith': '读取 {backend} 工单失败：{detail}',
+  'error.giteaHttp': '{action}失败：Gitea 返回 HTTP {status}。',
+  'error.gitea.readPermission': '读取 Gitea 仓库权限',
+  'error.gitea.deleteTicket': '删除 Gitea 工单',
+  'error.gitea.readDetail': '读取 Gitea 工单详情',
+  'error.gitea.readComments': '读取 Gitea 工单评论',
+  'error.gitea.readUser': '读取 Gitea 当前用户',
+  'error.gitea.readLabels': '读取 Gitea 标签',
+  'error.gitea.readAssignees': '读取 Gitea 可分配用户',
+  'error.gitea.readTickets': '读取 Gitea 工单',
+  'error.gitea.readDependencies': '读取 Gitea 工单依赖',
+  'error.tooManyComments': 'Gitea 工单评论超过 {pages} 页，无法取全。',
+  'error.commentsNoCursor': 'GitHub 评论分页缺少游标，已停止读取。',
+  'error.commentsStuckCursor': 'GitHub 评论分页游标没有前进，已停止读取。',
+  'error.badSince': '增量窗口的起点不是有效时间戳。',
+  'error.notJson': '{source} 返回的不是有效 JSON。',
+  'error.fieldNotJson': '{source} 返回的{field}不是有效 JSON。',
+  'error.badTickets': '工单数据格式不正确：{reason}',
+  'error.badDetail': '工单详情格式不正确：{reason}',
+  'error.badOptions': '补全候选格式不正确：{reason}',
+  'error.badPermission': '删除权限格式不正确：{reason}',
+  'error.reason.notObject': '{field}不是对象',
+  'error.reason.notArray': '{field}不是数组',
+  'error.reason.notText': '{field}不是非空字符串',
+  'error.reason.notBoolean': '{field}不是布尔值',
+  'error.reason.notCount': '{field}不是非负整数',
+  'error.reason.notPositive': '{field}不是正整数',
+  'error.reason.invalid': '{field}不合法',
+  'error.reason.missing': '{field}缺少 {name}',
+  'error.reason.notState': '{field}不是 {open} 或 {closed}',
+  'error.reason.blockedQuery': '阻塞计数查询失败：{detail}',
+  'error.reason.hierarchyQuery': '工作项层级查询失败：{detail}',
+  'error.reason.unknownGraphql': '未知 GraphQL 错误',
+  'error.field.ticketAt': '第 {n} 张票',
+  'error.field.numberAt': '第 {n} 张票的编号',
+  'error.field.ofTicket': '第 {n} 张票的{field}',
+  'error.field.title': '标题',
+  'error.field.state': '状态',
+  'error.field.number': '编号',
+  'error.field.createdAt': '创建时间',
+  'error.field.updatedAt': '更新时间',
+  'error.field.closedAt': '关闭时间',
+  'error.field.tickets': '工单列表',
+  'error.field.links': '工单链接',
+  'error.field.dependencies': '工单依赖',
+  'error.field.detail': '工单详情',
+  'error.field.comments': '评论列表',
+  'error.field.labels': '标签列表',
+  'error.field.assignees': '可分配用户列表',
+  'error.field.repository': '仓库',
+  'error.field.repositoryPermission': '仓库权限',
+  'error.field.projectPermission': '项目权限',
+  'error.field.currentUser': '当前用户',
+  'error.field.ghOutput': 'gh 输出',
+  'error.field.blockedCounts': '阻塞计数响应',
+  'error.field.blockedNode': '阻塞计数节点',
+  'error.field.blockedNumber': '阻塞计数里的工单编号',
+  'error.field.hierarchy': '工作项层级响应',
   'error.viewEnvCheck': '查看环境检查',
   'error.noWorkspaceTickets': '当前会话没有工作区目录，无法读取工单。',
   'error.staleData': '数据可能不是最新的',
@@ -887,6 +1061,61 @@ const EN = {
   'env.title.workspace': 'Workspace initialized',
   'env.title.localIssues': 'Local issues directory available',
   'env.title.plugin': 'Plugin {plugin} installed',
+  'env.detail.commandMissing': '{command} executable not found',
+  'env.detail.loggedIn': 'Signed in',
+  'env.detail.loggedInHost': 'Signed in to {host}',
+  'env.detail.notLoggedInHost': 'Not signed in to {host}',
+  'env.detail.loginInvalid': 'Not signed in, or the token is no longer valid',
+  'env.detail.loginUnknown': 'Could not confirm the sign-in status',
+  'env.detail.tokenInvalid': 'The token is no longer valid; sign in again',
+  'env.detail.noRemote': 'No {backend} remote to check',
+  'env.detail.notGithub': 'The current remote is not a GitHub repository',
+  'env.detail.notGitlab': 'The current remote is not a GitLab project',
+  'env.detail.notGitea':
+    'The current remote is not a Gitea repository (an owner/repo path is required)',
+  'env.detail.repositoryAccessible': 'Can access {repository}',
+  'env.detail.repositoryDenied': 'No access to {repository}',
+  'env.detail.repositoryMissing': 'Repository does not exist: {repository}',
+  'env.detail.repositoryNotFound':
+    'The repository does not exist, or this account cannot access it',
+  'env.detail.projectNotFound': 'The project does not exist, or this account cannot access it',
+  'env.detail.forbidden': 'Access denied',
+  'env.detail.forbiddenOrMissing': 'Access denied, or the repository does not exist',
+  'env.detail.giteaHttp': 'Gitea returned HTTP {status}',
+  'env.detail.network': 'Network unreachable, or the request timed out',
+  'env.detail.homeUnresolved': 'Could not resolve the home directory',
+  'env.detail.orcaTimeout': 'Checking the Orca CLI timed out',
+  'env.detail.orcaMissing': 'Orca CLI not found',
+  'env.detail.orcaFailed': 'Checking the Orca CLI failed',
+  'env.detail.backendWithHost': '{basis} ({host})',
+  'env.detail.backendTimeout': 'Detecting the backend timed out',
+  'env.detail.backendUnavailable': 'Could not determine the ticket backend',
+  'env.detail.teaNotLoggedIn': 'tea is not signed in to {host}',
+  'env.detail.teaRequired':
+    'tea not found; it is needed to recognize the remote {host} as Gitea',
+  'env.detail.fileExists': '{path} exists',
+  'env.detail.fileMissing': '{path} not found',
+  'env.detail.cliFailed': 'Checking the CLI failed',
+  'env.detail.authFailed': 'Checking the sign-in failed',
+  'env.detail.repositoryFailed': 'Checking the repository failed',
+  'env.detail.timeout': 'The check timed out',
+  'env.detail.pluginVersions': '{installs}',
+  'env.detail.pluginFromSkills':
+    'Plugin not installed; the skill directories already have every required skill',
+  'env.detail.pluginNotEnabled': 'The plugin is not enabled in Claude Code or Codex',
+  'env.detail.pluginMissingSkills': 'The plugin in {installs} is missing skills: {skills}',
+  'env.detail.pluginFailed': 'Checking the plugin failed',
+  'env.detail.localFound': 'Local ticket files found ({n}): {files}',
+  'env.detail.localFoundMore': 'Local ticket files found ({n}), including {files}',
+  'env.detail.localNoScratch': 'The workspace has no .scratch directory',
+  'env.detail.localNoFiles':
+    'No ticket files under .scratch; put tickets in .scratch/<feature>/issues/',
+  'env.detail.localUnparsable': 'Ticket files without a readable Status: line: {files}',
+  'env.detail.localUnparsableMore':
+    'Ticket files without a readable Status: line ({n}), including {files}',
+  'env.detail.localFailed': 'Checking the local ticket directory failed',
+  'env.detail.skipped': 'Not checked',
+  'env.detail.noResult': 'The check returned no result',
   'env.status.pass': 'Pass',
   'env.status.fail': 'Fail',
   'env.status.skipped': 'Skipped',
@@ -1144,6 +1373,146 @@ const EN = {
   'error.markdown-read-failed': 'Failed to read tickets under .scratch. Check file read permissions.',
   'error.ticket-not-found': 'This ticket was not found; it may have been deleted.',
   'error.orca-missing': 'Orca command line not found. Confirm the installation or set ORCA_CLI_COMMAND in the environment check.',
+  'error.retryLater': '{reason} (retry in {seconds}s)',
+  'error.unknownMethod': 'Unknown method: {method}',
+  'error.missingParams': 'Missing parameters: {params}.',
+  'error.badPatch': 'Invalid patch: at least one known property is required.',
+  'error.unexpected.envCheck': 'An unexpected error occurred during the environment check.',
+  'error.unexpected.readTickets': 'An unexpected error occurred while reading tickets.',
+  'error.unexpected.ticket': 'An unexpected error occurred while handling the ticket.',
+  'error.unexpected.worktree': 'An unexpected error occurred while creating the worktree.',
+  'error.unsupported': 'The current backend ({backend}) does not support {action}.',
+  'error.action.readDetail': 'reading ticket details',
+  'error.action.updateTicket': 'editing ticket properties',
+  'error.action.readOptions': 'reading label and assignee suggestions',
+  'error.action.deleteTicket': 'deleting tickets',
+  'error.action.createWorktree': 'creating a worktree for a ticket',
+  'error.deleteConfirm': 'Deleting a ticket requires the confirmation word {word}.',
+  'error.deleteDenied': 'You do not have permission to delete this ticket ({backend}).',
+  'error.deleteDenied.github':
+    'You do not have permission to delete this ticket: a GitHub repository admin (ADMIN) is required.',
+  'error.deleteDenied.gitlab':
+    'You do not have permission to delete this ticket: a GitLab project Owner or instance admin is required.',
+  'error.deleteDenied.gitea':
+    'You do not have permission to delete this ticket: a Gitea repository admin is required.',
+  'error.noTicketNumber': 'The ticket has no number, so it cannot be located.',
+  'error.notLocalRef':
+    'Local ticket not found: the reference is not a ticket path under .scratch.',
+  'error.refreshCooling':
+    'Refresh is paused after repeated failures and will resume automatically. Showing the local cache.',
+  'error.noFullSnapshot': 'The full refresh did not return a complete snapshot.',
+  'error.cacheCleared': 'The cache was cleared while loading more. Reload the tickets.',
+  'error.cacheConfirm': 'Clearing the local snapshot cache requires the confirmation word.',
+  'error.cacheDisabled': 'The local snapshot cache is not enabled',
+  'error.cacheInTemp': 'System temporary directory',
+  'error.avatarUrl': 'The avatar address is not an absolute http(s) URL.',
+  'error.avatarHttp': 'Failed to load the avatar: HTTP {status}',
+  'error.avatarNotImage': 'The remote did not return an image.',
+  'error.avatarTooLarge': 'The avatar is too large or could not be read.',
+  'error.avatarFailed': 'Failed to load the avatar.',
+  'error.linkParams': 'The link address and how to open it are missing.',
+  'error.linkDestination': 'A link can only be opened with orca or external.',
+  'error.linkHttpOnly': 'Only http(s) links can be opened.',
+  'error.linkHttpOrMailto': 'Only http(s) or mailto links can be opened.',
+  'error.linkTabResult': 'Orca returned a malformed result for the new browser tab.',
+  'error.linkOrcaFailed': 'Failed to open the link in Orca: {detail}',
+  'error.linkExternalFailed': 'Failed to open the link in the external browser: {detail}',
+  'error.workspaceUnknown': 'Could not identify the current workspace.',
+  'error.workspaceNotInOrca': 'Orca has no such workspace: {path}',
+  'error.workspaceAmbiguous':
+    'Could not determine the current workspace. Click “Use” at the top of the panel to pick one, then retry.',
+  'error.workspaceNone':
+    'No workspace is available. Open a repository in Orca first, then retry.',
+  'error.skillSourceMissing': 'The skill source files were not found in the plugin directory',
+  'error.worktreeNoUrl':
+    'The ticket has no remote link, so it cannot be attached to a worktree ({backend}).',
+  'error.worktreeLocalTicket':
+    'Local tickets have no remote link, so they cannot be attached to a worktree.',
+  'error.worktreeNoNumber': 'The ticket has no number, so a branch name cannot be derived.',
+  'error.worktreeNoRepo':
+    'Could not identify the repository of the current workspace: Orca returned no repository id.',
+  'error.worktreeBadResult': 'Orca returned a malformed result for the new worktree.',
+  'error.worktreeBadList': 'Could not parse the worktree list from Orca.',
+  'error.worktreeBadLink':
+    'Failed to create the worktree: Orca does not support this ticket link, so no worktree was created. Use a ticket link Orca recognizes, or retry later.',
+  'error.worktreeTimeout': 'Creating the worktree timed out: {detail}',
+  'error.worktreeFailed': 'Failed to create the worktree: {detail}',
+  'error.command.notFound': 'Executable not found: {command}',
+  'error.command.startFailed': '{command} failed to start',
+  'error.command.timeout': '{command} timed out ({seconds}s)',
+  'error.command.killed': '{command} was terminated by a signal',
+  'error.command.exitCode': '{command} exited with code {code}',
+  'error.gitMissing': 'git was not found, so the repository cannot be identified.',
+  'error.gitRemoteFailed': 'Failed to read the git remotes.',
+  'error.gitRemoteFailedWith': 'Failed to read the git remotes: {detail}',
+  'error.gitRemoteNoRepository':
+    'Failed to read the git remotes, so the {backend} repository cannot be identified.',
+  'error.originNotBackend':
+    'The origin of the current repository is not a recognizable {backend} remote.',
+  'error.remoteNoOwnerName': 'Could not find owner/name in the {backend} remote address.',
+  'error.repositoryNotVisible':
+    'The repository was not found on GitHub, or this account cannot access it.',
+  'error.readFailed': 'Failed to read {backend} tickets.',
+  'error.readFailedWith': 'Failed to read {backend} tickets: {detail}',
+  'error.giteaHttp': '{action} failed: Gitea returned HTTP {status}.',
+  'error.gitea.readPermission': 'Reading Gitea repository permissions',
+  'error.gitea.deleteTicket': 'Deleting the Gitea ticket',
+  'error.gitea.readDetail': 'Reading Gitea ticket details',
+  'error.gitea.readComments': 'Reading Gitea ticket comments',
+  'error.gitea.readUser': 'Reading the current Gitea user',
+  'error.gitea.readLabels': 'Reading Gitea labels',
+  'error.gitea.readAssignees': 'Reading assignable Gitea users',
+  'error.gitea.readTickets': 'Reading Gitea tickets',
+  'error.gitea.readDependencies': 'Reading Gitea ticket dependencies',
+  'error.tooManyComments':
+    'The Gitea ticket has more than {pages} pages of comments, so they cannot all be loaded.',
+  'error.commentsNoCursor': 'GitHub comment paging returned no cursor; reading stopped.',
+  'error.commentsStuckCursor':
+    'The GitHub comment paging cursor did not advance; reading stopped.',
+  'error.badSince': 'The start of the incremental window is not a valid timestamp.',
+  'error.notJson': '{source} did not return valid JSON.',
+  'error.fieldNotJson': '{source} returned invalid JSON for the {field}.',
+  'error.badTickets': 'Malformed ticket data: {reason}',
+  'error.badDetail': 'Malformed ticket details: {reason}',
+  'error.badOptions': 'Malformed suggestions: {reason}',
+  'error.badPermission': 'Malformed delete permission: {reason}',
+  'error.reason.notObject': '{field} is not an object',
+  'error.reason.notArray': '{field} is not an array',
+  'error.reason.notText': '{field} is not a non-empty string',
+  'error.reason.notBoolean': '{field} is not a boolean',
+  'error.reason.notCount': '{field} is not a non-negative integer',
+  'error.reason.notPositive': '{field} is not a positive integer',
+  'error.reason.invalid': '{field} is invalid',
+  'error.reason.missing': '{field} is missing {name}',
+  'error.reason.notState': '{field} is neither {open} nor {closed}',
+  'error.reason.blockedQuery': 'the blocker count query failed: {detail}',
+  'error.reason.hierarchyQuery': 'the work item hierarchy query failed: {detail}',
+  'error.reason.unknownGraphql': 'unknown GraphQL error',
+  'error.field.ticketAt': 'ticket {n} in the list',
+  'error.field.numberAt': 'number of ticket {n} in the list',
+  'error.field.ofTicket': '{field} of ticket #{n}',
+  'error.field.title': 'title',
+  'error.field.state': 'state',
+  'error.field.number': 'number',
+  'error.field.createdAt': 'creation time',
+  'error.field.updatedAt': 'update time',
+  'error.field.closedAt': 'close time',
+  'error.field.tickets': 'ticket list',
+  'error.field.links': 'ticket link list',
+  'error.field.dependencies': 'ticket dependency list',
+  'error.field.detail': 'ticket detail',
+  'error.field.comments': 'comment list',
+  'error.field.labels': 'label list',
+  'error.field.assignees': 'assignable user list',
+  'error.field.repository': 'repository',
+  'error.field.repositoryPermission': 'repository permission',
+  'error.field.projectPermission': 'project permission',
+  'error.field.currentUser': 'current user',
+  'error.field.ghOutput': 'gh output',
+  'error.field.blockedCounts': 'blocker count response',
+  'error.field.blockedNode': 'blocker count node',
+  'error.field.blockedNumber': 'ticket number in the blocker counts',
+  'error.field.hierarchy': 'work item hierarchy response',
   'error.viewEnvCheck': 'View environment check',
   'error.noWorkspaceTickets': 'This session has no workspace folder, so tickets cannot be read.',
   'error.staleData': 'Data may be out of date',
@@ -1310,6 +1679,25 @@ export interface MessageParams {
   'env.checkedAt': { readonly time: string }
   'env.title.backendWith': { readonly backend: string }
   'env.title.plugin': { readonly plugin: string }
+  'env.detail.commandMissing': { readonly command: string }
+  'env.detail.loggedInHost': { readonly host: string }
+  'env.detail.notLoggedInHost': { readonly host: string }
+  'env.detail.noRemote': { readonly backend: string }
+  'env.detail.repositoryAccessible': { readonly repository: string }
+  'env.detail.repositoryDenied': { readonly repository: string }
+  'env.detail.repositoryMissing': { readonly repository: string }
+  'env.detail.giteaHttp': { readonly status: number }
+  'env.detail.backendWithHost': { readonly basis: string; readonly host: string }
+  'env.detail.teaNotLoggedIn': { readonly host: string }
+  'env.detail.teaRequired': { readonly host: string }
+  'env.detail.fileExists': { readonly path: string }
+  'env.detail.fileMissing': { readonly path: string }
+  'env.detail.pluginVersions': { readonly installs: string }
+  'env.detail.pluginMissingSkills': { readonly installs: string; readonly skills: string }
+  'env.detail.localFound': { readonly n: number; readonly files: string }
+  'env.detail.localFoundMore': { readonly n: number; readonly files: string }
+  'env.detail.localUnparsable': { readonly files: string }
+  'env.detail.localUnparsableMore': { readonly n: number; readonly files: string }
   'env.blockedBecause': { readonly title: string }
   'env.jumpTo': { readonly title: string }
   'env.capabilities': { readonly present: number; readonly missing: number }
@@ -1371,6 +1759,52 @@ export interface MessageParams {
   'worktree.reason.blockedCount': { readonly n: number }
   'worktree.aria': { readonly action: string; readonly hint: string }
   'copy.manualNotice': { readonly reason: string }
+  'error.retryLater': { readonly reason: string; readonly seconds: number }
+  'error.unknownMethod': { readonly method: string }
+  'error.missingParams': { readonly params: string }
+  'error.unsupported': { readonly backend: string; readonly action: string }
+  'error.deleteConfirm': { readonly word: string }
+  'error.deleteDenied': { readonly backend: string }
+  'error.avatarHttp': { readonly status: number }
+  'error.linkOrcaFailed': { readonly detail: string }
+  'error.linkExternalFailed': { readonly detail: string }
+  'error.workspaceNotInOrca': { readonly path: string }
+  'error.worktreeNoUrl': { readonly backend: string }
+  'error.worktreeTimeout': { readonly detail: string }
+  'error.worktreeFailed': { readonly detail: string }
+  'error.command.notFound': { readonly command: string }
+  'error.command.startFailed': { readonly command: string }
+  'error.command.timeout': { readonly command: string; readonly seconds: number }
+  'error.command.killed': { readonly command: string }
+  'error.command.exitCode': { readonly command: string; readonly code: number }
+  'error.gitRemoteFailedWith': { readonly detail: string }
+  'error.gitRemoteNoRepository': { readonly backend: string }
+  'error.originNotBackend': { readonly backend: string }
+  'error.remoteNoOwnerName': { readonly backend: string }
+  'error.readFailed': { readonly backend: string }
+  'error.readFailedWith': { readonly backend: string; readonly detail: string }
+  'error.giteaHttp': { readonly action: string; readonly status: number }
+  'error.tooManyComments': { readonly pages: number }
+  'error.notJson': { readonly source: string }
+  'error.fieldNotJson': { readonly source: string; readonly field: string }
+  'error.badTickets': { readonly reason: string }
+  'error.badDetail': { readonly reason: string }
+  'error.badOptions': { readonly reason: string }
+  'error.badPermission': { readonly reason: string }
+  'error.reason.notObject': { readonly field: string }
+  'error.reason.notArray': { readonly field: string }
+  'error.reason.notText': { readonly field: string }
+  'error.reason.notBoolean': { readonly field: string }
+  'error.reason.notCount': { readonly field: string }
+  'error.reason.notPositive': { readonly field: string }
+  'error.reason.invalid': { readonly field: string }
+  'error.reason.missing': { readonly field: string; readonly name: string }
+  'error.reason.notState': { readonly field: string; readonly open: string; readonly closed: string }
+  'error.reason.blockedQuery': { readonly detail: string }
+  'error.reason.hierarchyQuery': { readonly detail: string }
+  'error.field.ticketAt': { readonly n: number }
+  'error.field.numberAt': { readonly n: number }
+  'error.field.ofTicket': { readonly n: number; readonly field: string }
   'error.requestFailed': { readonly message: string; readonly suffix: string }
   'error.requestCodeSuffix': { readonly code: string }
   'workspace.useAria': { readonly label: string }

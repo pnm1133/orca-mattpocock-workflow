@@ -4,6 +4,7 @@
  * `--slurp` 会把每一页包进一个数组，这里展平后按 login 去重。
  */
 import { isRecord } from '../../core/json.ts'
+import { named, problem } from '../../core/malformed.ts'
 import { dedupeBy, normalizeLabelColor, readOptionalString } from '../../core/ticket-detail.ts'
 import type {
   AssigneeOption,
@@ -13,6 +14,7 @@ import type {
 } from '../../core/ticket.ts'
 import { TrackerError } from '../../core/tracker-error.ts'
 import { callGh, readRepository, repositoryLabel } from './shared.ts'
+import type { MessageRef } from '../../protocol/message.ts'
 
 /** 补全候选读取依赖。 */
 export interface GithubOptionsDeps {
@@ -53,8 +55,8 @@ export async function readGithubOptions(
 }
 
 function parseLabels(output: string): readonly LabelOption[] {
-  const payload = parseJson(output, '标签')
-  if (!Array.isArray(payload)) throw invalidOptions('标签列表不是数组')
+  const payload = parseJson(output, named('labels'))
+  if (!Array.isArray(payload)) throw invalidOptions(problem('notArray', named('labels')))
 
   const labels: LabelOption[] = []
   for (const entry of payload) {
@@ -71,8 +73,8 @@ function parseLabels(output: string): readonly LabelOption[] {
 }
 
 function parseAssignees(output: string): readonly AssigneeOption[] {
-  const payload = parseJson(output, '可分配用户')
-  if (!Array.isArray(payload)) throw invalidOptions('可分配用户列表不是数组')
+  const payload = parseJson(output, named('assignees'))
+  if (!Array.isArray(payload)) throw invalidOptions(problem('notArray', named('assignees')))
 
   // `--paginate --slurp` 输出的是“页的数组”，展平后逐页读取。
   const users = payload.flatMap((page): unknown[] =>
@@ -89,16 +91,16 @@ function parseAssignees(output: string): readonly AssigneeOption[] {
   return dedupeBy(assignees, (assignee) => assignee.username)
 }
 
-function parseJson(output: string, field: string): unknown {
+function parseJson(output: string, field: MessageRef): unknown {
   try {
     return JSON.parse(output)
   } catch (error) {
-    throw new TrackerError('fetch-failed', `GitHub 返回的${field}不是有效 JSON。`, {
+    throw new TrackerError('fetch-failed', { id: 'error.fieldNotJson', params: { source: 'GitHub', field } }, {
       cause: error,
     })
   }
 }
 
-function invalidOptions(message: string): TrackerError {
-  return new TrackerError('fetch-failed', `补全候选格式不正确：${message}`)
+function invalidOptions(reason: MessageRef): TrackerError {
+  return new TrackerError('fetch-failed', { id: 'error.badOptions', params: { reason } })
 }

@@ -4,6 +4,7 @@
  * 分页按 `X-Total-Count` 或实际条数收口。
  */
 import { isRecord } from '../../core/json.ts'
+import { named, problem } from '../../core/malformed.ts'
 import { dedupeBy, normalizeLabelColor, readOptionalString } from '../../core/ticket-detail.ts'
 import type {
   AssigneeOption,
@@ -13,6 +14,7 @@ import type {
 } from '../../core/ticket.ts'
 import { TrackerError } from '../../core/tracker-error.ts'
 import { callGiteaApi, ensureSuccess, readRepository, type GiteaRepository } from './shared.ts'
+import type { MessageRef } from '../../protocol/message.ts'
 
 const LABEL_PAGE_SIZE = 50
 const MAX_PAGES = 200
@@ -52,7 +54,7 @@ async function readLabels(
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const endpoint = `/repos/${repository.owner}/${repository.name}/labels?limit=${String(LABEL_PAGE_SIZE)}&page=${String(page)}`
     const response = await callGiteaApi(deps.run, workspaceRoot, endpoint)
-    ensureSuccess(response, '读取 Gitea 标签')
+    ensureSuccess(response, { id: 'error.gitea.readLabels' })
 
     const parsed = parseLabels(response.body)
     labels.push(...parsed)
@@ -81,10 +83,10 @@ async function readAssignees(
     workspaceRoot,
     `/repos/${repository.owner}/${repository.name}/assignees`,
   )
-  ensureSuccess(response, '读取 Gitea 可分配用户')
+  ensureSuccess(response, { id: 'error.gitea.readAssignees' })
 
-  const payload = parseJson(response.body, '可分配用户')
-  if (!Array.isArray(payload)) throw invalidOptions('可分配用户列表不是数组')
+  const payload = parseJson(response.body, named('assignees'))
+  if (!Array.isArray(payload)) throw invalidOptions(problem('notArray', named('assignees')))
 
   const assignees: AssigneeOption[] = []
   for (const entry of payload) {
@@ -97,8 +99,8 @@ async function readAssignees(
 }
 
 function parseLabels(body: string): readonly LabelOption[] {
-  const payload = parseJson(body, '标签')
-  if (!Array.isArray(payload)) throw invalidOptions('标签列表不是数组')
+  const payload = parseJson(body, named('labels'))
+  if (!Array.isArray(payload)) throw invalidOptions(problem('notArray', named('labels')))
 
   const labels: LabelOption[] = []
   for (const entry of payload) {
@@ -114,16 +116,16 @@ function parseLabels(body: string): readonly LabelOption[] {
   return labels
 }
 
-function parseJson(body: string, field: string): unknown {
+function parseJson(body: string, field: MessageRef): unknown {
   try {
     return JSON.parse(body)
   } catch (error) {
-    throw new TrackerError('fetch-failed', `Gitea 返回的${field}不是有效 JSON。`, {
+    throw new TrackerError('fetch-failed', { id: 'error.fieldNotJson', params: { source: 'Gitea', field } }, {
       cause: error,
     })
   }
 }
 
-function invalidOptions(message: string): TrackerError {
-  return new TrackerError('fetch-failed', `补全候选格式不正确：${message}`)
+function invalidOptions(reason: MessageRef): TrackerError {
+  return new TrackerError('fetch-failed', { id: 'error.badOptions', params: { reason } })
 }

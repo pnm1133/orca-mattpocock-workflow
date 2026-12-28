@@ -4,10 +4,12 @@
  * 避免 `glab issue delete` 弹出交互确认。
  */
 import { isRecord } from '../../core/json.ts'
+import { named, problem } from '../../core/malformed.ts'
 import { requireTicketNumber } from '../../core/ticket-detail.ts'
 import type { CommandRunner, TicketReference } from '../../core/ticket.ts'
 import { CommandError, TrackerError } from '../../core/tracker-error.ts'
 import { callGlab, callGlabApi, projectEndpoint, readProjectPath } from './shared.ts'
+import type { MessageRef } from '../../protocol/message.ts'
 
 const OWNER_ACCESS_LEVEL = 50
 const NOT_FOUND = /404 Not Found|404 page not found|Not Found/i
@@ -32,14 +34,14 @@ export async function readGitlabDeletePermission(
   const project = await readProjectPath(deps.run, workspaceRoot)
   const payload = parseJson(
     await callGlabApi(deps.run, workspaceRoot, projectEndpoint(project)),
-    '项目权限',
+    named('projectPermission'),
   )
-  if (!isRecord(payload)) throw invalidPermission('项目权限不是对象')
+  if (!isRecord(payload)) throw invalidPermission(problem('notObject', named('projectPermission')))
 
   const highest = highestAccessLevel(payload.permissions)
   if (highest !== null && highest >= OWNER_ACCESS_LEVEL) return true
 
-  const user = parseJson(await callGlabApi(deps.run, workspaceRoot, 'user'), '当前用户')
+  const user = parseJson(await callGlabApi(deps.run, workspaceRoot, 'user'), named('currentUser'))
   return isRecord(user) && user.is_admin === true
 }
 
@@ -84,14 +86,14 @@ function accessLevel(value: unknown): number | null {
 function mapDeleteError(error: unknown): unknown {
   const stderr = commandStderr(error)
   if (NOT_FOUND.test(stderr)) {
-    return new TrackerError('ticket-not-found', '找不到这张工单，它可能已被删除。', {
+    return new TrackerError('ticket-not-found', { id: 'error.ticket-not-found' }, {
       cause: error,
     })
   }
   if (NO_PERMISSION.test(stderr)) {
     return new TrackerError(
       'fetch-failed',
-      '没有删除这张工单的权限：需要 GitLab 项目 Owner 或实例管理员。',
+      { id: 'error.deleteDenied.gitlab' },
       { cause: error },
     )
   }
@@ -104,16 +106,16 @@ function commandStderr(error: unknown): string {
     : ''
 }
 
-function parseJson(body: string, field: string): unknown {
+function parseJson(body: string, field: MessageRef): unknown {
   try {
     return JSON.parse(body)
   } catch (error) {
-    throw new TrackerError('fetch-failed', `GitLab 返回的${field}不是有效 JSON。`, {
+    throw new TrackerError('fetch-failed', { id: 'error.fieldNotJson', params: { source: 'GitLab', field } }, {
       cause: error,
     })
   }
 }
 
-function invalidPermission(message: string): TrackerError {
-  return new TrackerError('fetch-failed', `删除权限格式不正确：${message}`)
+function invalidPermission(reason: MessageRef): TrackerError {
+  return new TrackerError('fetch-failed', { id: 'error.badPermission', params: { reason } })
 }

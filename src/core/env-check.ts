@@ -14,6 +14,7 @@ import type {
 import { MATT_PLUGIN } from '../protocol/env-check.ts'
 import type { BackendChoice } from './backend.ts'
 import type { RepositoryAddress } from './remote.ts'
+import type { DisplayText } from '../protocol/message.ts'
 
 /**
  * 探测失败的语义原因。解决方式由 {@link remedyFor} 按原因和上下文选择，
@@ -38,10 +39,10 @@ export type ProbeFailureReason =
 
 /** 一次探测的结果。依据文本只写结论，不回显命令原始输出。 */
 export type ProbeOutcome =
-  | { readonly status: 'pass'; readonly detail: string }
+  | { readonly status: 'pass'; readonly detail: DisplayText }
   | {
       readonly status: 'fail'
-      readonly detail: string
+      readonly detail: DisplayText
       readonly reason: ProbeFailureReason
       /**
        * 缺 CLI 时对应的后端。解决据此给出该后端自己的安装命令，
@@ -52,10 +53,10 @@ export type ProbeOutcome =
 
 /** 后端判定的探测结果：成功时带上选中的后端与依据。 */
 export type BackendProbeOutcome =
-  | { readonly status: 'pass'; readonly choice: BackendChoice; readonly detail: string }
+  | { readonly status: 'pass'; readonly choice: BackendChoice; readonly detail: DisplayText }
   | {
       readonly status: 'fail'
-      readonly detail: string
+      readonly detail: DisplayText
       readonly reason: ProbeFailureReason
       /** 判定阶段就卡在这个后端上；解决据此点名后端。 */
       readonly backend?: EnvCliBackend
@@ -194,35 +195,44 @@ function localIssuesOutcome(fact: LocalIssuesFact): ProbeOutcome {
     case 'found':
       return {
         status: 'pass',
-        detail: `找到 ${String(fact.files.length)} 张本地工单：${pathList(fact.files)}`,
+        detail: foundDetail(fact.files),
       }
     case 'no-scratch':
       return {
         status: 'fail',
-        detail: '工作区里没有 .scratch 目录',
+        detail: { id: 'env.detail.localNoScratch' },
         reason: 'local-issues-missing',
       }
     case 'no-files':
       return {
         status: 'fail',
-        detail: '.scratch 下没有工单文件，工单应放在 .scratch/<feature>/issues/ 下',
+        detail: { id: 'env.detail.localNoFiles' },
         reason: 'local-issues-empty',
       }
     case 'unparsable':
       return {
         status: 'fail',
-        detail: `工单文件缺少可解析的 Status: 行：${pathList(fact.files)}`,
+        detail: unparsableDetail(fact.files),
         reason: 'local-issues-invalid',
       }
     case 'probe-failed':
-      return { status: 'fail', detail: '本地工单目录探测失败', reason: 'probe-failed' }
+      return { status: 'fail', detail: { id: 'env.detail.localFailed' }, reason: 'probe-failed' }
   }
 }
 
 /** 最多列出几个路径；其余用数量收口，避免一条依据撑满面板。 */
-function pathList(files: readonly string[]): string {
-  const shown = files.slice(0, LISTED_PATHS).join('、')
-  return files.length > LISTED_PATHS ? `${shown} 等 ${String(files.length)} 个` : shown
+function foundDetail(files: readonly string[]): DisplayText {
+  const params = { n: files.length, files: files.slice(0, LISTED_PATHS) }
+  return files.length > LISTED_PATHS
+    ? { id: 'env.detail.localFoundMore', params }
+    : { id: 'env.detail.localFound', params }
+}
+
+function unparsableDetail(files: readonly string[]): DisplayText {
+  const shown = files.slice(0, LISTED_PATHS)
+  return files.length > LISTED_PATHS
+    ? { id: 'env.detail.localUnparsableMore', params: { n: files.length, files: shown } }
+    : { id: 'env.detail.localUnparsable', params: { files: shown } }
 }
 
 function placeItem(
@@ -241,7 +251,7 @@ function placeItem(
       item: {
         ...self,
         status: 'skipped',
-        detail: '未执行检查',
+        detail: { id: 'env.detail.skipped' },
         remedy: null,
         blockedBy,
       },
@@ -255,7 +265,7 @@ function placeItem(
       item: {
         ...self,
         status: 'fail',
-        detail: '探测没有返回结果',
+        detail: { id: 'env.detail.noResult' },
         remedy: { code: 'check-logs', subject: null },
         blockedBy: null,
       },

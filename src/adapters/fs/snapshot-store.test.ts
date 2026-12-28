@@ -330,6 +330,6 @@ describe('本地快照库的目录实现', () => {
     const withoutHome = createNodeSnapshotStore({ home: '' })
 
     expect(withHome.location()).toBe('~/.orca-mattpocock-workflow-dev/cache')
-    expect(withoutHome.location()).toBe('系统临时目录')
+    expect(withoutHome.location()).toEqual({ id: 'error.cacheInTemp' })
   })
 })

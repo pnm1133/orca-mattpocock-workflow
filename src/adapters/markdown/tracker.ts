@@ -39,7 +39,7 @@ export function createMarkdownTracker(deps: MarkdownTrackerDeps): Tracker {
       } catch (error) {
         throw new TrackerError(
           'markdown-read-failed',
-          '读取 .scratch 里的工单失败，请检查文件读取权限。',
+          { id: 'error.markdown-read-failed' },
           { cause: error },
         )
       }
@@ -68,7 +68,7 @@ export function createMarkdownTracker(deps: MarkdownTrackerDeps): Tracker {
       } catch (error) {
         throw new TrackerError(
           'markdown-read-failed',
-          '读取 .scratch 里的工单失败，请检查文件读取权限。',
+          { id: 'error.markdown-read-failed' },
           { cause: error },
         )
       }

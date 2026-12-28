@@ -353,7 +353,11 @@ describe('面板 RPC 桥', () => {
 
     expect(first).toEqual({
       ok: false,
-      error: { code: 'invalid-params', message: expect.stringContaining('面板顶部') },
+      error: {
+        code: 'invalid-params',
+        message: expect.stringContaining('面板顶部'),
+        detail: { id: 'error.workspaceAmbiguous' },
+      },
     })
     const candidatePosts = posts.filter((post) => post.event === WORKSPACE_CANDIDATES_EVENT)
     expect(candidatePosts).toHaveLength(1)

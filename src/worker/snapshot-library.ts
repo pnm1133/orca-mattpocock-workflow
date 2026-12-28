@@ -8,6 +8,7 @@
  * 与快照服务分开是因为这里只关心「缓存里的数据」，不关心拉取流程：
  * 快照服务决定什么时候读、什么时候写，这里负责读出来的东西对不对。
  */
+import { errorBody } from '../core/tracker-error.ts'
 import type { SnapshotStore } from '../adapters/fs/snapshot-store.ts'
 import { classifyTickets, type ClassifiedTicket } from '../core/classify.ts'
 import { isRecord } from '../core/json.ts'
@@ -31,12 +32,12 @@ import { LOG_EVENTS, SNAPSHOT_STAGES } from '../protocol/log-events.ts'
 import {
   ERROR_CODES,
   SNAPSHOT_CLEAR_CONFIRMATION,
-  type ErrorCode,
   type RpcResult,
   type SnapshotCacheInfo,
   type SnapshotMetrics,
   type TicketSnapshot,
   type WorkspaceSnapshot,
+  type RpcErrorBody,
 } from '../protocol/tracker.ts'
 import type { ResolvedBackend } from './backend-resolver.ts'
 import type { LogSink } from './log.ts'
@@ -227,7 +228,7 @@ export function buildStoredSnapshot(
   stored: SnapshotStoreEntry,
   state: {
     readonly stale: boolean
-    readonly refreshError: { readonly code: ErrorCode; readonly message: string } | null
+    readonly refreshError: RpcErrorBody | null
   },
 ): WorkspaceSnapshot {
   const raw = rawOf(stored)
@@ -331,7 +332,7 @@ export async function cacheInfo(
   if (store === undefined) {
     return {
       ok: true,
-      result: { location: '未启用本地快照库', entries: 0, lastWrittenAt: null, cleared: 0 },
+      result: { location: { id: 'error.cacheDisabled' }, entries: 0, lastWrittenAt: null, cleared: 0 },
     }
   }
 
@@ -351,7 +352,7 @@ export async function cacheInfo(
   if (readConfirm(params) !== SNAPSHOT_CLEAR_CONFIRMATION) {
     return {
       ok: false,
-      error: { code: ERROR_CODES.invalidParams, message: '清空本地快照库需要确认词。' },
+      error: errorBody(ERROR_CODES.invalidParams, { id: 'error.cacheConfirm' }),
     }
   }
 

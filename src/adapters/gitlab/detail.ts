@@ -29,6 +29,7 @@ import type {
   TicketReference,
   TicketState,
 } from '../../core/ticket.ts'
+import { missing, named, problem } from '../../core/malformed.ts'
 import { CommandError, TrackerError } from '../../core/tracker-error.ts'
 import { GITLAB_AUTHOR_FIELDS, parseCurrentUsername } from './parse.ts'
 import {
@@ -254,7 +255,7 @@ async function readNotes(
 
 async function readCurrentUsername(run: CommandRunner, workspaceRoot: string): Promise<string> {
   const username = parseCurrentUsername(await callGlabApi(run, workspaceRoot, 'user'))
-  if (username === null) throw invalidDetail('当前用户缺少 username')
+  if (username === null) throw invalidDetail(missing(named('currentUser'), 'username'))
   return username
 }
 
@@ -271,7 +272,7 @@ async function callGlabForDetail(
       error.cause instanceof CommandError &&
       NOT_FOUND.test(error.cause.stderr)
     ) {
-      throw new TrackerError('ticket-not-found', '找不到这张工单，它可能已被删除。', {
+      throw new TrackerError('ticket-not-found', { id: 'error.ticket-not-found' }, {
         cause: error,
       })
     }
@@ -281,18 +282,18 @@ async function callGlabForDetail(
 
 function parseIssue(output: string): GitlabIssue {
   const payload = parseJson(output)
-  if (!isRecord(payload)) throw invalidDetail('工单详情不是对象')
+  if (!isRecord(payload)) throw invalidDetail(problem('notObject', named('detail')))
 
   return {
-    title: readRequiredString(payload.title, '标题'),
+    title: readRequiredString(payload.title, named('title')),
     state: readState(payload.state),
     author: readAuthor(payload.author, GITLAB_AUTHOR_FIELDS),
     body: typeof payload.description === 'string' ? payload.description : '',
     labels: readNameList(payload.labels),
     assignees: readAuthors(payload.assignees, GITLAB_AUTHOR_FIELDS),
     url: readOptionalString(payload.web_url),
-    createdAt: readRequiredString(payload.created_at, '创建时间'),
-    updatedAt: readRequiredString(payload.updated_at, '更新时间'),
+    createdAt: readRequiredString(payload.created_at, named('createdAt')),
+    updatedAt: readRequiredString(payload.updated_at, named('updatedAt')),
   }
 }
 
@@ -302,7 +303,7 @@ function parseNotesPage(output: string): {
   readonly received: number
 } {
   const payload = parseJson(output)
-  if (!Array.isArray(payload)) throw invalidDetail('评论列表不是数组')
+  if (!Array.isArray(payload)) throw invalidDetail(problem('notArray', named('comments')))
 
   const comments: TicketComment[] = []
   for (const note of payload) {
@@ -323,13 +324,13 @@ function parseNotesPage(output: string): {
 function readState(value: unknown): TicketState {
   if (value === 'opened') return 'open'
   if (value === 'closed') return 'closed'
-  throw invalidDetail('状态不是 opened 或 closed')
+  throw invalidDetail({ id: 'error.reason.notState', params: { field: named('state'), open: 'opened', closed: 'closed' } })
 }
 
 function parseJson(output: string): unknown {
   try {
     return JSON.parse(output)
   } catch (error) {
-    throw new TrackerError('fetch-failed', 'GitLab 返回的不是有效 JSON。', { cause: error })
+    throw new TrackerError('fetch-failed', { id: 'error.notJson', params: { source: 'GitLab' } }, { cause: error })
   }
 }

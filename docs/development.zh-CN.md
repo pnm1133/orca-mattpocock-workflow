@@ -89,8 +89,9 @@ orca plugin list --json                                      # 所有插件的�
 `auto` 跟随 Orca 的界面语言（`orca.locale`），`zh*` 落中文、`en*` 落英文，其余落中文。
 同一个设置也在 Orca 的 Settings → Plugins 里可改；面板订阅设置变更，不用重载。
 
-文案只维护 `src/protocol/i18n.ts` 的两份目录；`src/panel/*` 里出现中文字面量会被
-`src/panel/i18n-guard.test.ts` 拦住。技能正文固定用 `zh-CN` 目录，`skills/` 下的内容不随界面语言变化。
+文案只维护 `src/protocol/i18n.ts` 的两份目录；`src/` 里除目录与追踪标签外出现中文字面量会被
+`src/panel/i18n-guard.test.ts` 拦住。worker 不知道面板的语言，错误与环境检查的依据只送消息 id 与参数
+（`src/protocol/message.ts`），由面板翻译。技能正文固定用 `zh-CN` 目录，`skills/` 下的内容不随界面语言变化。
 
 ## 调 worker
 

@@ -19,7 +19,7 @@ const GIT_REMOTES = [
 ].join('\n')
 
 const PASS: ProbeOutcome = { status: 'pass', detail: 'ok' }
-const FAIL: ProbeOutcome = { status: 'fail', detail: '未登录', reason: 'cli-unauthenticated' }
+const FAIL: ProbeOutcome = { status: 'fail', detail: { id: 'env.detail.loginInvalid' }, reason: 'cli-unauthenticated' }
 
 /** 一个探测成功的后端；fetchSnapshot 不会在环境检查里调用。 */
 function resolved(): ResolvedBackend {
@@ -257,7 +257,10 @@ describe('技能插件检查', () => {
       ],
     })
     expect(items).toHaveLength(1)
-    expect(items[0]).toMatchObject({ status: 'pass', detail: 'Claude Code 1.3.2、Codex 1.3.1' })
+    expect(items[0]).toMatchObject({ status: 'pass', detail: {
+        id: 'env.detail.pluginVersions',
+        params: { installs: ['Claude Code 1.3.2', 'Codex 1.3.1'] },
+      } })
     expect(capability).toBe('present')
   })
 
@@ -287,6 +290,9 @@ describe('技能插件检查', () => {
       ],
     })
     expect(items[0]?.status).toBe('fail')
-    expect(items[0]?.detail).toContain('缺少技能：code-review')
+    expect(items[0]?.detail).toEqual({
+      id: 'env.detail.pluginMissingSkills',
+      params: { installs: ['Claude Code 1.0.0'], skills: ['code-review'] },
+    })
   })
 })

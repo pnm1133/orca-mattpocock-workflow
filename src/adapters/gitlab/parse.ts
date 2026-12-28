@@ -6,9 +6,11 @@ import { readAuthor, readAuthors, readLogin, type AuthorFields } from '../../cor
 import { isRecord } from '../../core/json.ts'
 import type { NativeBlockers } from '../../core/blocked-by.ts'
 import { plainExcerpt } from '../../core/excerpt.ts'
+import { missing, named, problem, ticketField } from '../../core/malformed.ts'
 import { readOptionalString } from '../../core/ticket-detail.ts'
 import type { Ticket, TicketState } from '../../core/ticket.ts'
 import { TrackerError } from '../../core/tracker-error.ts'
+import type { DisplayText, MessageRef } from '../../protocol/message.ts'
 
 /** GitLab issue 的 author 字段名。详情与评论共用同一份。 */
 export const GITLAB_AUTHOR_FIELDS: AuthorFields = {
@@ -36,7 +38,7 @@ export interface ParsedIssue {
  */
 export function parseIssuesPage(output: string): ParsedIssue[] {
   const payload = parseJson(output)
-  if (!Array.isArray(payload)) throw invalid('工单列表不是数组')
+  if (!Array.isArray(payload)) throw invalid(problem('notArray', named('tickets')))
 
   return payload.map((value, index) => parseIssue(value, index))
 }
@@ -53,7 +55,7 @@ export function parseIssuesPage(output: string): ParsedIssue[] {
  */
 export function hasNativeBlockingLinks(output: string): boolean {
   const payload = parseJson(output)
-  if (!Array.isArray(payload)) throw invalid('工单链接不是数组')
+  if (!Array.isArray(payload)) throw invalid(problem('notArray', named('links')))
 
   return payload.some(
     (link) =>
@@ -72,7 +74,7 @@ export function hasNativeBlockingLinks(output: string): boolean {
 export function parseNativeBlockers(output: string): NativeBlockers {
   const payload = parseJson(output)
   const links = Array.isArray(payload) ? payload : readLinksField(payload)
-  if (links === undefined) throw invalid('工单链接不是数组')
+  if (links === undefined) throw invalid(problem('notArray', named('links')))
 
   let open = 0
   const refs: number[] = []
@@ -99,34 +101,34 @@ export function parseNativeBlockers(output: string): NativeBlockers {
  */
 export function parseBlockedByCounts(output: string): ReadonlyMap<number, number> {
   const payload = parseJson(output)
-  if (!isRecord(payload)) throw invalid('阻塞计数响应不是对象')
+  if (!isRecord(payload)) throw invalid(problem('notObject', named('blockedCounts')))
 
   const errors: unknown = payload.errors
   if (Array.isArray(errors) && errors.length > 0) {
     const first: unknown = errors[0]
-    const message =
-      isRecord(first) && typeof first.message === 'string' ? first.message : '未知 GraphQL 错误'
-    throw invalid(`阻塞计数查询失败：${message}`)
+    const message: DisplayText =
+      isRecord(first) && typeof first.message === 'string' ? first.message : { id: 'error.reason.unknownGraphql' }
+    throw invalid({ id: 'error.reason.blockedQuery', params: { detail: message } })
   }
 
   const data = payload.data
-  if (!isRecord(data)) throw invalid('阻塞计数响应缺少 data')
+  if (!isRecord(data)) throw invalid(missing(named('blockedCounts'), 'data'))
   const project = data.project
-  if (!isRecord(project)) throw invalid('阻塞计数响应缺少 project')
+  if (!isRecord(project)) throw invalid(missing(named('blockedCounts'), 'project'))
   const issues = project.issues
-  if (!isRecord(issues)) throw invalid('阻塞计数响应缺少 project.issues')
+  if (!isRecord(issues)) throw invalid(missing(named('blockedCounts'), 'project.issues'))
   const nodes = issues.nodes
-  if (!Array.isArray(nodes)) throw invalid('阻塞计数响应的 nodes 不是数组')
+  if (!Array.isArray(nodes)) throw invalid(problem('notArray', 'project.issues.nodes'))
 
   const counts = new Map<number, number>()
   for (const node of nodes) {
-    if (!isRecord(node)) throw invalid('阻塞计数节点不是对象')
+    if (!isRecord(node)) throw invalid(problem('notObject', named('blockedNode')))
 
     const iid = readIid(node.iid)
     const count = node.blockedByCount
     if (count === undefined || count === null) continue
     if (typeof count !== 'number' || !Number.isInteger(count) || count < 0) {
-      throw invalid(`第 ${String(iid)} 张票的 blockedByCount 不是非负整数`)
+      throw invalid(problem('notCount', ticketField(iid, 'blockedByCount')))
     }
     counts.set(iid, count)
   }
@@ -145,24 +147,24 @@ export function parseBlockedByCounts(output: string): ReadonlyMap<number, number
  */
 export function parseWorkItemHierarchy(output: string): ReadonlyMap<number, string> {
   const payload = parseJson(output)
-  if (!isRecord(payload)) throw invalid('工作项层级响应不是对象')
+  if (!isRecord(payload)) throw invalid(problem('notObject', named('hierarchy')))
 
   const errors: unknown = payload.errors
   if (Array.isArray(errors) && errors.length > 0) {
     const first: unknown = errors[0]
-    const message =
-      isRecord(first) && typeof first.message === 'string' ? first.message : '未知 GraphQL 错误'
-    throw invalid(`工作项层级查询失败：${message}`)
+    const message: DisplayText =
+      isRecord(first) && typeof first.message === 'string' ? first.message : { id: 'error.reason.unknownGraphql' }
+    throw invalid({ id: 'error.reason.hierarchyQuery', params: { detail: message } })
   }
 
   const data = payload.data
-  if (!isRecord(data)) throw invalid('工作项层级响应缺少 data')
+  if (!isRecord(data)) throw invalid(missing(named('hierarchy'), 'data'))
   const project = data.project
-  if (!isRecord(project)) throw invalid('工作项层级响应缺少 project')
+  if (!isRecord(project)) throw invalid(missing(named('hierarchy'), 'project'))
   const workItems = project.workItems
-  if (!isRecord(workItems)) throw invalid('工作项层级响应缺少 project.workItems')
+  if (!isRecord(workItems)) throw invalid(missing(named('hierarchy'), 'project.workItems'))
   const nodes = workItems.nodes
-  if (!Array.isArray(nodes)) throw invalid('工作项层级响应的 nodes 不是数组')
+  if (!Array.isArray(nodes)) throw invalid(problem('notArray', 'project.workItems.nodes'))
 
   const parents = new Map<number, string>()
   for (const node of nodes) {
@@ -218,14 +220,14 @@ export function encodeProjectPath(path: string): string {
 }
 
 function parseIssue(value: unknown, index: number): ParsedIssue {
-  if (!isRecord(value)) throw invalid(`第 ${String(index + 1)} 张票不是对象`)
+  if (!isRecord(value)) throw invalid(problem('notObject', { id: 'error.field.ticketAt', params: { n: index + 1 } }))
 
   const iid = value.iid
   if (typeof iid !== 'number' || !Number.isInteger(iid) || iid <= 0) {
-    throw invalid(`第 ${String(index + 1)} 张票的编号不合法`)
+    throw invalid(problem('invalid', { id: 'error.field.numberAt', params: { n: index + 1 } }))
   }
 
-  const title = readString(value.title, `第 ${String(iid)} 张票的标题`)
+  const title = readString(value.title, ticketField(iid, named('title')))
   const state = readState(value.state, iid)
   const closedAt = readClosedAt(value.closed_at, iid)
   const url = readOptionalString(value.web_url)
@@ -242,8 +244,8 @@ function parseIssue(value: unknown, index: number): ParsedIssue {
       labels: readLabels(value.labels),
       author: readAuthor(value.author, GITLAB_AUTHOR_FIELDS),
       assignees: readAuthors(value.assignees, GITLAB_AUTHOR_FIELDS),
-      createdAt: readString(value.created_at, `第 ${String(iid)} 张票的创建时间`),
-      updatedAt: readString(value.updated_at, `第 ${String(iid)} 张票的更新时间`),
+      createdAt: readString(value.created_at, ticketField(iid, named('createdAt'))),
+      updatedAt: readString(value.updated_at, ticketField(iid, named('updatedAt'))),
       openBlockers: 0,
       blockedBy: [],
       ...(closedAt === undefined ? {} : { closedAt }),
@@ -270,7 +272,7 @@ function stripLeadingBlockedBy(text: string): string {
 function readState(value: unknown, iid: number): TicketState {
   if (value === 'opened') return 'open'
   if (value === 'closed') return 'closed'
-  throw invalid(`第 ${String(iid)} 张票的状态不合法`)
+  throw invalid(problem('invalid', ticketField(iid, named('state'))))
 }
 
 function readLabels(value: unknown): readonly string[] {
@@ -290,12 +292,12 @@ function readIid(value: unknown): number {
     const iid = Number.parseInt(value, 10)
     if (Number.isInteger(iid) && iid > 0) return iid
   }
-  throw invalid('阻塞计数里的工单编号不合法')
+  throw invalid(problem('invalid', named('blockedNumber')))
 }
 
-function readString(value: unknown, field: string): string {
+function readString(value: unknown, field: MessageRef): string {
   if (typeof value !== 'string' || value.length === 0) {
-    throw invalid(`${field} 不是非空字符串`)
+    throw invalid(problem('notText', field))
   }
   return value
 }
@@ -309,7 +311,7 @@ function readString(value: unknown, field: string): string {
 function readClosedAt(value: unknown, iid: number): string | undefined {
   if (value === undefined || value === null) return undefined
   if (typeof value !== 'string' || value.length === 0) {
-    throw invalid(`第 ${String(iid)} 张票的关闭时间不合法`)
+    throw invalid(problem('invalid', ticketField(iid, named('closedAt'))))
   }
   return value
 }
@@ -318,7 +320,7 @@ function parseJson(output: string): unknown {
   try {
     return JSON.parse(output)
   } catch (error) {
-    throw new TrackerError('fetch-failed', 'GitLab 返回的不是有效 JSON。', { cause: error })
+    throw new TrackerError('fetch-failed', { id: 'error.notJson', params: { source: 'GitLab' } }, { cause: error })
   }
 }
 
@@ -349,6 +351,6 @@ function readLinksField(payload: unknown): readonly unknown[] | undefined {
   return Array.isArray(payload.links) ? payload.links : undefined
 }
 
-function invalid(message: string): TrackerError {
-  return new TrackerError('fetch-failed', `工单数据格式不正确：${message}`)
+function invalid(reason: MessageRef): TrackerError {
+  return new TrackerError('fetch-failed', { id: 'error.badTickets', params: { reason } })
 }

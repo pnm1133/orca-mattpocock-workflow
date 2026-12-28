@@ -24205,6 +24205,55 @@
     "env.title.workspace": "\u5DE5\u4F5C\u533A\u5DF2\u521D\u59CB\u5316",
     "env.title.localIssues": "\u672C\u5730\u5DE5\u5355\u76EE\u5F55\u53EF\u7528",
     "env.title.plugin": "\u63D2\u4EF6 {plugin} \u5DF2\u5B89\u88C5",
+    "env.detail.commandMissing": "\u672A\u627E\u5230 {command} \u53EF\u6267\u884C\u6587\u4EF6",
+    "env.detail.loggedIn": "\u5DF2\u767B\u5F55",
+    "env.detail.loggedInHost": "\u5DF2\u767B\u5F55 {host}",
+    "env.detail.notLoggedInHost": "\u672A\u767B\u5F55 {host}",
+    "env.detail.loginInvalid": "\u672A\u767B\u5F55\u6216\u4EE4\u724C\u5DF2\u5931\u6548",
+    "env.detail.loginUnknown": "\u65E0\u6CD5\u786E\u8BA4\u767B\u5F55\u72B6\u6001",
+    "env.detail.tokenInvalid": "\u4EE4\u724C\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55",
+    "env.detail.noRemote": "\u6CA1\u6709\u53EF\u6838\u5BF9\u7684 {backend} \u8FDC\u7AEF",
+    "env.detail.notGithub": "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F GitHub \u4ED3\u5E93",
+    "env.detail.notGitlab": "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F GitLab \u9879\u76EE",
+    "env.detail.notGitea": "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F Gitea \u4ED3\u5E93\uFF08\u9700\u8981 owner/repo \u4E24\u6BB5\u8DEF\u5F84\uFF09",
+    "env.detail.repositoryAccessible": "\u53EF\u8BBF\u95EE {repository}",
+    "env.detail.repositoryDenied": "\u65E0\u6743\u8BBF\u95EE {repository}",
+    "env.detail.repositoryMissing": "\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF1A{repository}",
+    "env.detail.repositoryNotFound": "\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u65E0\u6743\u8BBF\u95EE",
+    "env.detail.projectNotFound": "\u9879\u76EE\u4E0D\u5B58\u5728\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u65E0\u6743\u8BBF\u95EE",
+    "env.detail.forbidden": "\u6CA1\u6709\u8BBF\u95EE\u6743\u9650",
+    "env.detail.forbiddenOrMissing": "\u6CA1\u6709\u8BBF\u95EE\u6743\u9650\u6216\u4ED3\u5E93\u4E0D\u5B58\u5728",
+    "env.detail.giteaHttp": "Gitea \u8FD4\u56DE HTTP {status}",
+    "env.detail.network": "\u7F51\u7EDC\u4E0D\u53EF\u8FBE\u6216\u8BF7\u6C42\u8D85\u65F6",
+    "env.detail.homeUnresolved": "\u65E0\u6CD5\u89E3\u6790\u7528\u6237\u4E3B\u76EE\u5F55",
+    "env.detail.orcaTimeout": "Orca \u547D\u4EE4\u884C\u63A2\u6D4B\u8D85\u65F6",
+    "env.detail.orcaMissing": "\u672A\u627E\u5230 Orca \u547D\u4EE4\u884C",
+    "env.detail.orcaFailed": "Orca \u547D\u4EE4\u884C\u63A2\u6D4B\u5931\u8D25",
+    "env.detail.backendWithHost": "{basis}\uFF08{host}\uFF09",
+    "env.detail.backendTimeout": "\u540E\u7AEF\u5224\u5B9A\u8D85\u65F6",
+    "env.detail.backendUnavailable": "\u65E0\u6CD5\u5224\u5B9A\u5DE5\u5355\u540E\u7AEF",
+    "env.detail.teaNotLoggedIn": "tea \u672A\u767B\u5F55 {host}",
+    "env.detail.teaRequired": "\u672A\u627E\u5230 tea\uFF0C\u8FDC\u7AEF {host} \u9700\u8981 tea \u624D\u80FD\u8BC6\u522B\u4E3A Gitea",
+    "env.detail.fileExists": "{path} \u5B58\u5728",
+    "env.detail.fileMissing": "\u672A\u627E\u5230 {path}",
+    "env.detail.cliFailed": "\u547D\u4EE4\u884C\u68C0\u67E5\u5931\u8D25",
+    "env.detail.authFailed": "\u767B\u5F55\u68C0\u67E5\u5931\u8D25",
+    "env.detail.repositoryFailed": "\u4ED3\u5E93\u68C0\u67E5\u5931\u8D25",
+    "env.detail.timeout": "\u63A2\u6D4B\u8D85\u65F6",
+    "env.detail.pluginVersions": "{installs}",
+    "env.detail.pluginFromSkills": "\u672A\u88C5\u63D2\u4EF6\uFF1B\u6280\u80FD\u76EE\u5F55\u91CC\u5DF2\u6709\u5168\u90E8\u5FC5\u9700\u6280\u80FD",
+    "env.detail.pluginNotEnabled": "Claude Code \u4E0E Codex \u91CC\u90FD\u6CA1\u6709\u542F\u7528\u8FD9\u4E2A\u63D2\u4EF6",
+    "env.detail.pluginMissingSkills": "{installs} \u7684\u63D2\u4EF6\u7F3A\u5C11\u6280\u80FD\uFF1A{skills}",
+    "env.detail.pluginFailed": "\u63D2\u4EF6\u63A2\u6D4B\u5931\u8D25",
+    "env.detail.localFound": "\u627E\u5230 {n} \u5F20\u672C\u5730\u5DE5\u5355\uFF1A{files}",
+    "env.detail.localFoundMore": "\u627E\u5230 {n} \u5F20\u672C\u5730\u5DE5\u5355\uFF1A{files} \u7B49",
+    "env.detail.localNoScratch": "\u5DE5\u4F5C\u533A\u91CC\u6CA1\u6709 .scratch \u76EE\u5F55",
+    "env.detail.localNoFiles": ".scratch \u4E0B\u6CA1\u6709\u5DE5\u5355\u6587\u4EF6\uFF0C\u5DE5\u5355\u5E94\u653E\u5728 .scratch/<feature>/issues/ \u4E0B",
+    "env.detail.localUnparsable": "\u5DE5\u5355\u6587\u4EF6\u7F3A\u5C11\u53EF\u89E3\u6790\u7684 Status: \u884C\uFF1A{files}",
+    "env.detail.localUnparsableMore": "\u5DE5\u5355\u6587\u4EF6\u7F3A\u5C11\u53EF\u89E3\u6790\u7684 Status: \u884C\uFF1A{files} \u7B49 {n} \u4E2A",
+    "env.detail.localFailed": "\u672C\u5730\u5DE5\u5355\u76EE\u5F55\u63A2\u6D4B\u5931\u8D25",
+    "env.detail.skipped": "\u672A\u6267\u884C\u68C0\u67E5",
+    "env.detail.noResult": "\u63A2\u6D4B\u6CA1\u6709\u8FD4\u56DE\u7ED3\u679C",
     "env.status.pass": "\u901A\u8FC7",
     "env.status.fail": "\u5931\u8D25",
     "env.status.skipped": "\u8DF3\u8FC7",
@@ -24442,6 +24491,130 @@
     "error.markdown-read-failed": "\u8BFB\u53D6 .scratch \u91CC\u7684\u5DE5\u5355\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u6587\u4EF6\u8BFB\u53D6\u6743\u9650\u3002",
     "error.ticket-not-found": "\u627E\u4E0D\u5230\u8FD9\u5F20\u5DE5\u5355\uFF0C\u5B83\u53EF\u80FD\u5DF2\u88AB\u5220\u9664\u3002",
     "error.orca-missing": "\u672A\u627E\u5230 Orca \u547D\u4EE4\u884C\uFF0C\u8BF7\u5148\u5728\u73AF\u5883\u68C0\u67E5\u91CC\u786E\u8BA4\u5B89\u88C5\u6216\u8BBE\u7F6E ORCA_CLI_COMMAND\u3002",
+    "error.retryLater": "{reason}\uFF08{seconds} \u79D2\u540E\u53EF\u91CD\u8BD5\uFF09",
+    "error.unknownMethod": "\u672A\u77E5\u65B9\u6CD5\uFF1A{method}",
+    "error.missingParams": "\u7F3A\u5C11\u53C2\u6570\uFF1A{params}\u3002",
+    "error.badPatch": "patch \u5F62\u72B6\u4E0D\u6B63\u786E\uFF1A\u9700\u8981\u81F3\u5C11\u4E00\u9879\u5DF2\u77E5\u5C5E\u6027\u3002",
+    "error.unexpected.envCheck": "\u73AF\u5883\u68C0\u67E5\u65F6\u53D1\u751F\u672A\u9884\u671F\u7684\u9519\u8BEF\u3002",
+    "error.unexpected.readTickets": "\u8BFB\u53D6\u5DE5\u5355\u65F6\u53D1\u751F\u672A\u9884\u671F\u7684\u9519\u8BEF\u3002",
+    "error.unexpected.ticket": "\u5904\u7406\u5DE5\u5355\u65F6\u53D1\u751F\u672A\u9884\u671F\u7684\u9519\u8BEF\u3002",
+    "error.unexpected.worktree": "\u521B\u5EFA worktree \u65F6\u53D1\u751F\u672A\u9884\u671F\u7684\u9519\u8BEF\u3002",
+    "error.unsupported": "\u5F53\u524D\u540E\u7AEF\uFF08{backend}\uFF09\u4E0D\u652F\u6301{action}\u3002",
+    "error.action.readDetail": "\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5",
+    "error.action.updateTicket": "\u4FEE\u6539\u5DE5\u5355\u5C5E\u6027",
+    "error.action.readOptions": "\u8BFB\u53D6\u6807\u7B7E\u4E0E\u5206\u914D\u4EBA\u5019\u9009",
+    "error.action.deleteTicket": "\u5220\u9664\u5DE5\u5355",
+    "error.action.createWorktree": "\u4E3A\u5DE5\u5355\u521B\u5EFA worktree",
+    "error.deleteConfirm": "\u5220\u9664\u5DE5\u5355\u9700\u8981\u786E\u8BA4\u8BCD {word}\u3002",
+    "error.deleteDenied": "\u6CA1\u6709\u5220\u9664\u8FD9\u5F20\u5DE5\u5355\u7684\u6743\u9650\uFF08{backend}\uFF09\u3002",
+    "error.deleteDenied.github": "\u6CA1\u6709\u5220\u9664\u8FD9\u5F20\u5DE5\u5355\u7684\u6743\u9650\uFF1A\u9700\u8981 GitHub \u4ED3\u5E93\u7BA1\u7406\u5458\uFF08ADMIN\uFF09\u3002",
+    "error.deleteDenied.gitlab": "\u6CA1\u6709\u5220\u9664\u8FD9\u5F20\u5DE5\u5355\u7684\u6743\u9650\uFF1A\u9700\u8981 GitLab \u9879\u76EE Owner \u6216\u5B9E\u4F8B\u7BA1\u7406\u5458\u3002",
+    "error.deleteDenied.gitea": "\u6CA1\u6709\u5220\u9664\u8FD9\u5F20\u5DE5\u5355\u7684\u6743\u9650\uFF1A\u9700\u8981 Gitea \u4ED3\u5E93\u7BA1\u7406\u5458\u3002",
+    "error.noTicketNumber": "\u5DE5\u5355\u7F3A\u5C11\u6570\u5B57\u7F16\u53F7\uFF0C\u65E0\u6CD5\u5B9A\u4F4D\u3002",
+    "error.notLocalRef": "\u627E\u4E0D\u5230\u8FD9\u5F20\u672C\u5730\u5DE5\u5355\uFF1A\u5F15\u7528\u4E0D\u662F .scratch \u4E0B\u7684\u5DE5\u5355\u8DEF\u5F84\u3002",
+    "error.refreshCooling": "\u5237\u65B0\u5DF2\u6682\u505C\uFF1A\u8FDE\u7EED\u5931\u8D25\u540E\u6B63\u5728\u9000\u907F\uFF0C\u7A0D\u540E\u4F1A\u81EA\u52A8\u6062\u590D\uFF0C\u663E\u793A\u7684\u662F\u672C\u5730\u7F13\u5B58\u3002",
+    "error.noFullSnapshot": "\u5168\u91CF\u5237\u65B0\u6CA1\u6709\u8FD4\u56DE\u6574\u4EFD\u5FEB\u7167\u3002",
+    "error.cacheCleared": "\u52A0\u8F7D\u66F4\u591A\u65F6\u7F13\u5B58\u88AB\u6E05\u7A7A\uFF0C\u8BF7\u91CD\u65B0\u8BFB\u53D6\u5DE5\u5355\u3002",
+    "error.cacheConfirm": "\u6E05\u7A7A\u672C\u5730\u5FEB\u7167\u5E93\u9700\u8981\u786E\u8BA4\u8BCD\u3002",
+    "error.cacheDisabled": "\u672A\u542F\u7528\u672C\u5730\u5FEB\u7167\u5E93",
+    "error.cacheInTemp": "\u7CFB\u7EDF\u4E34\u65F6\u76EE\u5F55",
+    "error.avatarUrl": "\u5934\u50CF\u5730\u5740\u4E0D\u662F http(s) \u7EDD\u5BF9\u5730\u5740\u3002",
+    "error.avatarHttp": "\u8BFB\u53D6\u5934\u50CF\u5931\u8D25\uFF1AHTTP {status}",
+    "error.avatarNotImage": "\u8FDC\u7AEF\u8FD4\u56DE\u7684\u4E0D\u662F\u56FE\u7247\u3002",
+    "error.avatarTooLarge": "\u5934\u50CF\u6587\u4EF6\u8FC7\u5927\u6216\u8BFB\u53D6\u5931\u8D25\u3002",
+    "error.avatarFailed": "\u8BFB\u53D6\u5934\u50CF\u5931\u8D25\u3002",
+    "error.linkParams": "\u7F3A\u5C11\u94FE\u63A5\u5730\u5740\u4E0E\u6253\u5F00\u65B9\u5F0F\u3002",
+    "error.linkDestination": "\u6253\u5F00\u65B9\u5F0F\u53EA\u80FD\u662F orca \u6216 external\u3002",
+    "error.linkHttpOnly": "\u53EA\u80FD\u6253\u5F00 http(s) \u94FE\u63A5\u3002",
+    "error.linkHttpOrMailto": "\u53EA\u80FD\u6253\u5F00 http(s) \u6216 mailto \u94FE\u63A5\u3002",
+    "error.linkTabResult": "Orca \u8FD4\u56DE\u7684\u6D4F\u89C8\u5668\u6807\u7B7E\u9875\u521B\u5EFA\u7ED3\u679C\u683C\u5F0F\u4E0D\u6B63\u786E\u3002",
+    "error.linkOrcaFailed": "\u5728 Orca \u4E2D\u6253\u5F00\u94FE\u63A5\u5931\u8D25\uFF1A{detail}",
+    "error.linkExternalFailed": "\u5728\u5916\u90E8\u6D4F\u89C8\u5668\u4E2D\u6253\u5F00\u94FE\u63A5\u5931\u8D25\uFF1A{detail}",
+    "error.workspaceUnknown": "\u8BA4\u4E0D\u5230\u5F53\u524D\u5DE5\u4F5C\u533A\u3002",
+    "error.workspaceNotInOrca": "Orca \u91CC\u6CA1\u6709\u8FD9\u4E2A\u5DE5\u4F5C\u533A\uFF1A{path}",
+    "error.workspaceAmbiguous": "\u65E0\u6CD5\u786E\u5B9A\u5F53\u524D\u5DE5\u4F5C\u533A\u3002\u8BF7\u5728\u9762\u677F\u9876\u90E8\u70B9\u300C\u4F7F\u7528\u300D\u9009\u62E9\u4E00\u4E2A\u5DE5\u4F5C\u533A\u540E\u91CD\u8BD5\u3002",
+    "error.workspaceNone": "\u6CA1\u6709\u53EF\u7528\u7684\u5DE5\u4F5C\u533A\u3002\u8BF7\u5148\u5728 Orca \u91CC\u6253\u5F00\u4E00\u4E2A\u4ED3\u5E93\u540E\u91CD\u8BD5\u3002",
+    "error.skillSourceMissing": "\u63D2\u4EF6\u76EE\u5F55\u91CC\u627E\u4E0D\u5230 skills \u6E90\u6587\u4EF6",
+    "error.worktreeNoUrl": "\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\uFF08{backend}\uFF09\u3002",
+    "error.worktreeLocalTicket": "\u672C\u5730\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\u3002",
+    "error.worktreeNoNumber": "\u5DE5\u5355\u6CA1\u6709\u7F16\u53F7\uFF0C\u65E0\u6CD5\u63A8\u5BFC\u5206\u652F\u540D\u3002",
+    "error.worktreeNoRepo": "\u65E0\u6CD5\u8BC6\u522B\u5F53\u524D\u5DE5\u4F5C\u533A\u6240\u5C5E\u7684\u4ED3\u5E93\uFF0COrca \u6CA1\u6709\u8FD4\u56DE\u4ED3\u5E93 id\u3002",
+    "error.worktreeBadResult": "Orca \u8FD4\u56DE\u7684 worktree \u521B\u5EFA\u7ED3\u679C\u683C\u5F0F\u4E0D\u6B63\u786E\u3002",
+    "error.worktreeBadList": "\u65E0\u6CD5\u89E3\u6790 Orca \u7684 worktree \u5217\u8868\u8F93\u51FA\u3002",
+    "error.worktreeBadLink": "\u521B\u5EFA worktree \u5931\u8D25\uFF1A\u8BE5\u5DE5\u5355\u94FE\u63A5\u4E0D\u53D7 Orca \u652F\u6301\uFF0Cworktree \u672A\u521B\u5EFA\u3002\u8BF7\u6362\u7528 Orca \u80FD\u8BC6\u522B\u7684\u5DE5\u5355\u94FE\u63A5\uFF0C\u6216\u7A0D\u540E\u91CD\u8BD5\u3002",
+    "error.worktreeTimeout": "\u521B\u5EFA worktree \u8D85\u65F6\uFF1A{detail}",
+    "error.worktreeFailed": "\u521B\u5EFA worktree \u5931\u8D25\uFF1A{detail}",
+    "error.command.notFound": "\u627E\u4E0D\u5230\u53EF\u6267\u884C\u6587\u4EF6\uFF1A{command}",
+    "error.command.startFailed": "{command} \u542F\u52A8\u5931\u8D25",
+    "error.command.timeout": "{command} \u8D85\u65F6\uFF08{seconds} \u79D2\uFF09",
+    "error.command.killed": "{command} \u88AB\u4FE1\u53F7\u7EC8\u6B62",
+    "error.command.exitCode": "{command} \u9000\u51FA\u7801 {code}",
+    "error.gitMissing": "\u672A\u627E\u5230 git \u547D\u4EE4\uFF0C\u65E0\u6CD5\u8BC6\u522B\u4ED3\u5E93\u3002",
+    "error.gitRemoteFailed": "\u8BFB\u53D6 git \u8FDC\u7AEF\u5931\u8D25\u3002",
+    "error.gitRemoteFailedWith": "\u8BFB\u53D6 git \u8FDC\u7AEF\u5931\u8D25\uFF1A{detail}",
+    "error.gitRemoteNoRepository": "\u8BFB\u53D6 git \u8FDC\u7AEF\u5931\u8D25\uFF0C\u65E0\u6CD5\u8BC6\u522B {backend} \u4ED3\u5E93\u3002",
+    "error.originNotBackend": "\u5F53\u524D\u4ED3\u5E93\u7684 origin \u4E0D\u662F\u53EF\u8BC6\u522B\u7684 {backend} \u8FDC\u7AEF\u3002",
+    "error.remoteNoOwnerName": "{backend} \u8FDC\u7AEF\u5730\u5740\u65E0\u6CD5\u8BC6\u522B owner/name\u3002",
+    "error.repositoryNotVisible": "GitHub \u4E0A\u627E\u4E0D\u5230\u8FD9\u4E2A\u4ED3\u5E93\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u6CA1\u6709\u8BBF\u95EE\u6743\u9650\u3002",
+    "error.readFailed": "\u8BFB\u53D6 {backend} \u5DE5\u5355\u5931\u8D25\u3002",
+    "error.readFailedWith": "\u8BFB\u53D6 {backend} \u5DE5\u5355\u5931\u8D25\uFF1A{detail}",
+    "error.giteaHttp": "{action}\u5931\u8D25\uFF1AGitea \u8FD4\u56DE HTTP {status}\u3002",
+    "error.gitea.readPermission": "\u8BFB\u53D6 Gitea \u4ED3\u5E93\u6743\u9650",
+    "error.gitea.deleteTicket": "\u5220\u9664 Gitea \u5DE5\u5355",
+    "error.gitea.readDetail": "\u8BFB\u53D6 Gitea \u5DE5\u5355\u8BE6\u60C5",
+    "error.gitea.readComments": "\u8BFB\u53D6 Gitea \u5DE5\u5355\u8BC4\u8BBA",
+    "error.gitea.readUser": "\u8BFB\u53D6 Gitea \u5F53\u524D\u7528\u6237",
+    "error.gitea.readLabels": "\u8BFB\u53D6 Gitea \u6807\u7B7E",
+    "error.gitea.readAssignees": "\u8BFB\u53D6 Gitea \u53EF\u5206\u914D\u7528\u6237",
+    "error.gitea.readTickets": "\u8BFB\u53D6 Gitea \u5DE5\u5355",
+    "error.gitea.readDependencies": "\u8BFB\u53D6 Gitea \u5DE5\u5355\u4F9D\u8D56",
+    "error.tooManyComments": "Gitea \u5DE5\u5355\u8BC4\u8BBA\u8D85\u8FC7 {pages} \u9875\uFF0C\u65E0\u6CD5\u53D6\u5168\u3002",
+    "error.commentsNoCursor": "GitHub \u8BC4\u8BBA\u5206\u9875\u7F3A\u5C11\u6E38\u6807\uFF0C\u5DF2\u505C\u6B62\u8BFB\u53D6\u3002",
+    "error.commentsStuckCursor": "GitHub \u8BC4\u8BBA\u5206\u9875\u6E38\u6807\u6CA1\u6709\u524D\u8FDB\uFF0C\u5DF2\u505C\u6B62\u8BFB\u53D6\u3002",
+    "error.badSince": "\u589E\u91CF\u7A97\u53E3\u7684\u8D77\u70B9\u4E0D\u662F\u6709\u6548\u65F6\u95F4\u6233\u3002",
+    "error.notJson": "{source} \u8FD4\u56DE\u7684\u4E0D\u662F\u6709\u6548 JSON\u3002",
+    "error.fieldNotJson": "{source} \u8FD4\u56DE\u7684{field}\u4E0D\u662F\u6709\u6548 JSON\u3002",
+    "error.badTickets": "\u5DE5\u5355\u6570\u636E\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A{reason}",
+    "error.badDetail": "\u5DE5\u5355\u8BE6\u60C5\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A{reason}",
+    "error.badOptions": "\u8865\u5168\u5019\u9009\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A{reason}",
+    "error.badPermission": "\u5220\u9664\u6743\u9650\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A{reason}",
+    "error.reason.notObject": "{field}\u4E0D\u662F\u5BF9\u8C61",
+    "error.reason.notArray": "{field}\u4E0D\u662F\u6570\u7EC4",
+    "error.reason.notText": "{field}\u4E0D\u662F\u975E\u7A7A\u5B57\u7B26\u4E32",
+    "error.reason.notBoolean": "{field}\u4E0D\u662F\u5E03\u5C14\u503C",
+    "error.reason.notCount": "{field}\u4E0D\u662F\u975E\u8D1F\u6574\u6570",
+    "error.reason.notPositive": "{field}\u4E0D\u662F\u6B63\u6574\u6570",
+    "error.reason.invalid": "{field}\u4E0D\u5408\u6CD5",
+    "error.reason.missing": "{field}\u7F3A\u5C11 {name}",
+    "error.reason.notState": "{field}\u4E0D\u662F {open} \u6216 {closed}",
+    "error.reason.blockedQuery": "\u963B\u585E\u8BA1\u6570\u67E5\u8BE2\u5931\u8D25\uFF1A{detail}",
+    "error.reason.hierarchyQuery": "\u5DE5\u4F5C\u9879\u5C42\u7EA7\u67E5\u8BE2\u5931\u8D25\uFF1A{detail}",
+    "error.reason.unknownGraphql": "\u672A\u77E5 GraphQL \u9519\u8BEF",
+    "error.field.ticketAt": "\u7B2C {n} \u5F20\u7968",
+    "error.field.numberAt": "\u7B2C {n} \u5F20\u7968\u7684\u7F16\u53F7",
+    "error.field.ofTicket": "\u7B2C {n} \u5F20\u7968\u7684{field}",
+    "error.field.title": "\u6807\u9898",
+    "error.field.state": "\u72B6\u6001",
+    "error.field.number": "\u7F16\u53F7",
+    "error.field.createdAt": "\u521B\u5EFA\u65F6\u95F4",
+    "error.field.updatedAt": "\u66F4\u65B0\u65F6\u95F4",
+    "error.field.closedAt": "\u5173\u95ED\u65F6\u95F4",
+    "error.field.tickets": "\u5DE5\u5355\u5217\u8868",
+    "error.field.links": "\u5DE5\u5355\u94FE\u63A5",
+    "error.field.dependencies": "\u5DE5\u5355\u4F9D\u8D56",
+    "error.field.detail": "\u5DE5\u5355\u8BE6\u60C5",
+    "error.field.comments": "\u8BC4\u8BBA\u5217\u8868",
+    "error.field.labels": "\u6807\u7B7E\u5217\u8868",
+    "error.field.assignees": "\u53EF\u5206\u914D\u7528\u6237\u5217\u8868",
+    "error.field.repository": "\u4ED3\u5E93",
+    "error.field.repositoryPermission": "\u4ED3\u5E93\u6743\u9650",
+    "error.field.projectPermission": "\u9879\u76EE\u6743\u9650",
+    "error.field.currentUser": "\u5F53\u524D\u7528\u6237",
+    "error.field.ghOutput": "gh \u8F93\u51FA",
+    "error.field.blockedCounts": "\u963B\u585E\u8BA1\u6570\u54CD\u5E94",
+    "error.field.blockedNode": "\u963B\u585E\u8BA1\u6570\u8282\u70B9",
+    "error.field.blockedNumber": "\u963B\u585E\u8BA1\u6570\u91CC\u7684\u5DE5\u5355\u7F16\u53F7",
+    "error.field.hierarchy": "\u5DE5\u4F5C\u9879\u5C42\u7EA7\u54CD\u5E94",
     "error.viewEnvCheck": "\u67E5\u770B\u73AF\u5883\u68C0\u67E5",
     "error.noWorkspaceTickets": "\u5F53\u524D\u4F1A\u8BDD\u6CA1\u6709\u5DE5\u4F5C\u533A\u76EE\u5F55\uFF0C\u65E0\u6CD5\u8BFB\u53D6\u5DE5\u5355\u3002",
     "error.staleData": "\u6570\u636E\u53EF\u80FD\u4E0D\u662F\u6700\u65B0\u7684",
@@ -24754,6 +24927,55 @@
     "env.title.workspace": "Workspace initialized",
     "env.title.localIssues": "Local issues directory available",
     "env.title.plugin": "Plugin {plugin} installed",
+    "env.detail.commandMissing": "{command} executable not found",
+    "env.detail.loggedIn": "Signed in",
+    "env.detail.loggedInHost": "Signed in to {host}",
+    "env.detail.notLoggedInHost": "Not signed in to {host}",
+    "env.detail.loginInvalid": "Not signed in, or the token is no longer valid",
+    "env.detail.loginUnknown": "Could not confirm the sign-in status",
+    "env.detail.tokenInvalid": "The token is no longer valid; sign in again",
+    "env.detail.noRemote": "No {backend} remote to check",
+    "env.detail.notGithub": "The current remote is not a GitHub repository",
+    "env.detail.notGitlab": "The current remote is not a GitLab project",
+    "env.detail.notGitea": "The current remote is not a Gitea repository (an owner/repo path is required)",
+    "env.detail.repositoryAccessible": "Can access {repository}",
+    "env.detail.repositoryDenied": "No access to {repository}",
+    "env.detail.repositoryMissing": "Repository does not exist: {repository}",
+    "env.detail.repositoryNotFound": "The repository does not exist, or this account cannot access it",
+    "env.detail.projectNotFound": "The project does not exist, or this account cannot access it",
+    "env.detail.forbidden": "Access denied",
+    "env.detail.forbiddenOrMissing": "Access denied, or the repository does not exist",
+    "env.detail.giteaHttp": "Gitea returned HTTP {status}",
+    "env.detail.network": "Network unreachable, or the request timed out",
+    "env.detail.homeUnresolved": "Could not resolve the home directory",
+    "env.detail.orcaTimeout": "Checking the Orca CLI timed out",
+    "env.detail.orcaMissing": "Orca CLI not found",
+    "env.detail.orcaFailed": "Checking the Orca CLI failed",
+    "env.detail.backendWithHost": "{basis} ({host})",
+    "env.detail.backendTimeout": "Detecting the backend timed out",
+    "env.detail.backendUnavailable": "Could not determine the ticket backend",
+    "env.detail.teaNotLoggedIn": "tea is not signed in to {host}",
+    "env.detail.teaRequired": "tea not found; it is needed to recognize the remote {host} as Gitea",
+    "env.detail.fileExists": "{path} exists",
+    "env.detail.fileMissing": "{path} not found",
+    "env.detail.cliFailed": "Checking the CLI failed",
+    "env.detail.authFailed": "Checking the sign-in failed",
+    "env.detail.repositoryFailed": "Checking the repository failed",
+    "env.detail.timeout": "The check timed out",
+    "env.detail.pluginVersions": "{installs}",
+    "env.detail.pluginFromSkills": "Plugin not installed; the skill directories already have every required skill",
+    "env.detail.pluginNotEnabled": "The plugin is not enabled in Claude Code or Codex",
+    "env.detail.pluginMissingSkills": "The plugin in {installs} is missing skills: {skills}",
+    "env.detail.pluginFailed": "Checking the plugin failed",
+    "env.detail.localFound": "Local ticket files found ({n}): {files}",
+    "env.detail.localFoundMore": "Local ticket files found ({n}), including {files}",
+    "env.detail.localNoScratch": "The workspace has no .scratch directory",
+    "env.detail.localNoFiles": "No ticket files under .scratch; put tickets in .scratch/<feature>/issues/",
+    "env.detail.localUnparsable": "Ticket files without a readable Status: line: {files}",
+    "env.detail.localUnparsableMore": "Ticket files without a readable Status: line ({n}), including {files}",
+    "env.detail.localFailed": "Checking the local ticket directory failed",
+    "env.detail.skipped": "Not checked",
+    "env.detail.noResult": "The check returned no result",
     "env.status.pass": "Pass",
     "env.status.fail": "Fail",
     "env.status.skipped": "Skipped",
@@ -24984,6 +25206,130 @@
     "error.markdown-read-failed": "Failed to read tickets under .scratch. Check file read permissions.",
     "error.ticket-not-found": "This ticket was not found; it may have been deleted.",
     "error.orca-missing": "Orca command line not found. Confirm the installation or set ORCA_CLI_COMMAND in the environment check.",
+    "error.retryLater": "{reason} (retry in {seconds}s)",
+    "error.unknownMethod": "Unknown method: {method}",
+    "error.missingParams": "Missing parameters: {params}.",
+    "error.badPatch": "Invalid patch: at least one known property is required.",
+    "error.unexpected.envCheck": "An unexpected error occurred during the environment check.",
+    "error.unexpected.readTickets": "An unexpected error occurred while reading tickets.",
+    "error.unexpected.ticket": "An unexpected error occurred while handling the ticket.",
+    "error.unexpected.worktree": "An unexpected error occurred while creating the worktree.",
+    "error.unsupported": "The current backend ({backend}) does not support {action}.",
+    "error.action.readDetail": "reading ticket details",
+    "error.action.updateTicket": "editing ticket properties",
+    "error.action.readOptions": "reading label and assignee suggestions",
+    "error.action.deleteTicket": "deleting tickets",
+    "error.action.createWorktree": "creating a worktree for a ticket",
+    "error.deleteConfirm": "Deleting a ticket requires the confirmation word {word}.",
+    "error.deleteDenied": "You do not have permission to delete this ticket ({backend}).",
+    "error.deleteDenied.github": "You do not have permission to delete this ticket: a GitHub repository admin (ADMIN) is required.",
+    "error.deleteDenied.gitlab": "You do not have permission to delete this ticket: a GitLab project Owner or instance admin is required.",
+    "error.deleteDenied.gitea": "You do not have permission to delete this ticket: a Gitea repository admin is required.",
+    "error.noTicketNumber": "The ticket has no number, so it cannot be located.",
+    "error.notLocalRef": "Local ticket not found: the reference is not a ticket path under .scratch.",
+    "error.refreshCooling": "Refresh is paused after repeated failures and will resume automatically. Showing the local cache.",
+    "error.noFullSnapshot": "The full refresh did not return a complete snapshot.",
+    "error.cacheCleared": "The cache was cleared while loading more. Reload the tickets.",
+    "error.cacheConfirm": "Clearing the local snapshot cache requires the confirmation word.",
+    "error.cacheDisabled": "The local snapshot cache is not enabled",
+    "error.cacheInTemp": "System temporary directory",
+    "error.avatarUrl": "The avatar address is not an absolute http(s) URL.",
+    "error.avatarHttp": "Failed to load the avatar: HTTP {status}",
+    "error.avatarNotImage": "The remote did not return an image.",
+    "error.avatarTooLarge": "The avatar is too large or could not be read.",
+    "error.avatarFailed": "Failed to load the avatar.",
+    "error.linkParams": "The link address and how to open it are missing.",
+    "error.linkDestination": "A link can only be opened with orca or external.",
+    "error.linkHttpOnly": "Only http(s) links can be opened.",
+    "error.linkHttpOrMailto": "Only http(s) or mailto links can be opened.",
+    "error.linkTabResult": "Orca returned a malformed result for the new browser tab.",
+    "error.linkOrcaFailed": "Failed to open the link in Orca: {detail}",
+    "error.linkExternalFailed": "Failed to open the link in the external browser: {detail}",
+    "error.workspaceUnknown": "Could not identify the current workspace.",
+    "error.workspaceNotInOrca": "Orca has no such workspace: {path}",
+    "error.workspaceAmbiguous": "Could not determine the current workspace. Click \u201CUse\u201D at the top of the panel to pick one, then retry.",
+    "error.workspaceNone": "No workspace is available. Open a repository in Orca first, then retry.",
+    "error.skillSourceMissing": "The skill source files were not found in the plugin directory",
+    "error.worktreeNoUrl": "The ticket has no remote link, so it cannot be attached to a worktree ({backend}).",
+    "error.worktreeLocalTicket": "Local tickets have no remote link, so they cannot be attached to a worktree.",
+    "error.worktreeNoNumber": "The ticket has no number, so a branch name cannot be derived.",
+    "error.worktreeNoRepo": "Could not identify the repository of the current workspace: Orca returned no repository id.",
+    "error.worktreeBadResult": "Orca returned a malformed result for the new worktree.",
+    "error.worktreeBadList": "Could not parse the worktree list from Orca.",
+    "error.worktreeBadLink": "Failed to create the worktree: Orca does not support this ticket link, so no worktree was created. Use a ticket link Orca recognizes, or retry later.",
+    "error.worktreeTimeout": "Creating the worktree timed out: {detail}",
+    "error.worktreeFailed": "Failed to create the worktree: {detail}",
+    "error.command.notFound": "Executable not found: {command}",
+    "error.command.startFailed": "{command} failed to start",
+    "error.command.timeout": "{command} timed out ({seconds}s)",
+    "error.command.killed": "{command} was terminated by a signal",
+    "error.command.exitCode": "{command} exited with code {code}",
+    "error.gitMissing": "git was not found, so the repository cannot be identified.",
+    "error.gitRemoteFailed": "Failed to read the git remotes.",
+    "error.gitRemoteFailedWith": "Failed to read the git remotes: {detail}",
+    "error.gitRemoteNoRepository": "Failed to read the git remotes, so the {backend} repository cannot be identified.",
+    "error.originNotBackend": "The origin of the current repository is not a recognizable {backend} remote.",
+    "error.remoteNoOwnerName": "Could not find owner/name in the {backend} remote address.",
+    "error.repositoryNotVisible": "The repository was not found on GitHub, or this account cannot access it.",
+    "error.readFailed": "Failed to read {backend} tickets.",
+    "error.readFailedWith": "Failed to read {backend} tickets: {detail}",
+    "error.giteaHttp": "{action} failed: Gitea returned HTTP {status}.",
+    "error.gitea.readPermission": "Reading Gitea repository permissions",
+    "error.gitea.deleteTicket": "Deleting the Gitea ticket",
+    "error.gitea.readDetail": "Reading Gitea ticket details",
+    "error.gitea.readComments": "Reading Gitea ticket comments",
+    "error.gitea.readUser": "Reading the current Gitea user",
+    "error.gitea.readLabels": "Reading Gitea labels",
+    "error.gitea.readAssignees": "Reading assignable Gitea users",
+    "error.gitea.readTickets": "Reading Gitea tickets",
+    "error.gitea.readDependencies": "Reading Gitea ticket dependencies",
+    "error.tooManyComments": "The Gitea ticket has more than {pages} pages of comments, so they cannot all be loaded.",
+    "error.commentsNoCursor": "GitHub comment paging returned no cursor; reading stopped.",
+    "error.commentsStuckCursor": "The GitHub comment paging cursor did not advance; reading stopped.",
+    "error.badSince": "The start of the incremental window is not a valid timestamp.",
+    "error.notJson": "{source} did not return valid JSON.",
+    "error.fieldNotJson": "{source} returned invalid JSON for the {field}.",
+    "error.badTickets": "Malformed ticket data: {reason}",
+    "error.badDetail": "Malformed ticket details: {reason}",
+    "error.badOptions": "Malformed suggestions: {reason}",
+    "error.badPermission": "Malformed delete permission: {reason}",
+    "error.reason.notObject": "{field} is not an object",
+    "error.reason.notArray": "{field} is not an array",
+    "error.reason.notText": "{field} is not a non-empty string",
+    "error.reason.notBoolean": "{field} is not a boolean",
+    "error.reason.notCount": "{field} is not a non-negative integer",
+    "error.reason.notPositive": "{field} is not a positive integer",
+    "error.reason.invalid": "{field} is invalid",
+    "error.reason.missing": "{field} is missing {name}",
+    "error.reason.notState": "{field} is neither {open} nor {closed}",
+    "error.reason.blockedQuery": "the blocker count query failed: {detail}",
+    "error.reason.hierarchyQuery": "the work item hierarchy query failed: {detail}",
+    "error.reason.unknownGraphql": "unknown GraphQL error",
+    "error.field.ticketAt": "ticket {n} in the list",
+    "error.field.numberAt": "number of ticket {n} in the list",
+    "error.field.ofTicket": "{field} of ticket #{n}",
+    "error.field.title": "title",
+    "error.field.state": "state",
+    "error.field.number": "number",
+    "error.field.createdAt": "creation time",
+    "error.field.updatedAt": "update time",
+    "error.field.closedAt": "close time",
+    "error.field.tickets": "ticket list",
+    "error.field.links": "ticket link list",
+    "error.field.dependencies": "ticket dependency list",
+    "error.field.detail": "ticket detail",
+    "error.field.comments": "comment list",
+    "error.field.labels": "label list",
+    "error.field.assignees": "assignable user list",
+    "error.field.repository": "repository",
+    "error.field.repositoryPermission": "repository permission",
+    "error.field.projectPermission": "project permission",
+    "error.field.currentUser": "current user",
+    "error.field.ghOutput": "gh output",
+    "error.field.blockedCounts": "blocker count response",
+    "error.field.blockedNode": "blocker count node",
+    "error.field.blockedNumber": "ticket number in the blocker counts",
+    "error.field.hierarchy": "work item hierarchy response",
     "error.viewEnvCheck": "View environment check",
     "error.noWorkspaceTickets": "This session has no workspace folder, so tickets cannot be read.",
     "error.staleData": "Data may be out of date",
@@ -25067,8 +25413,7 @@
     en: EN
   };
 
-  // src/panel/i18n.ts
-  var DEFAULT_LOCALE = "zh-CN";
+  // src/protocol/message.ts
   var PLACEHOLDER = /\{([A-Za-z0-9_.-]+)\}/g;
   function formatMessage(template, params) {
     if (params === void 0) return template;
@@ -25080,6 +25425,25 @@
       return String(value);
     });
   }
+  function renderText(text, messages) {
+    if (typeof text === "string") return text;
+    if (!("params" in text)) return messages[text.id];
+    const values = text.params;
+    const params = {};
+    for (const [name, value] of Object.entries(values)) {
+      params[name] = typeof value === "number" ? value : renderValue(value, messages);
+    }
+    return formatMessage(messages[text.id], params);
+  }
+  function renderValue(value, messages) {
+    return isList(value) ? value.join(messages["common.listSeparator"]) : renderText(value, messages);
+  }
+  function isList(value) {
+    return Array.isArray(value);
+  }
+
+  // src/panel/i18n.ts
+  var DEFAULT_LOCALE = "zh-CN";
   function createTranslator(locale) {
     const messages = MESSAGES[locale];
     const translate = (id, ...args) => {
@@ -25087,7 +25451,7 @@
       const params = args[0];
       return formatMessage(template, params);
     };
-    return translate;
+    return Object.assign(translate, { text: (text) => renderText(text, messages) });
   }
   function normalizeLanguageSetting(value) {
     if (typeof value === "string") {
@@ -25585,9 +25949,12 @@
   function isSnapshotCacheResult(value) {
     return isRpcResult(value, isSnapshotCacheInfo);
   }
+  function isDisplayText(value) {
+    return typeof value === "string" || isObject(value) && typeof value["id"] === "string";
+  }
   function isSnapshotCacheInfo(value) {
     if (typeof value !== "object" || value === null) return false;
-    if (!("location" in value) || typeof value.location !== "string") return false;
+    if (!("location" in value) || !isDisplayText(value.location)) return false;
     if (!("entries" in value) || typeof value.entries !== "number") return false;
     if (!("lastWrittenAt" in value)) return false;
     if (value.lastWrittenAt !== null && typeof value.lastWrittenAt !== "number") return false;
@@ -26586,8 +26953,7 @@ ${MARKDOWN_SHEET}
   var BACKEND_LABELS = {
     github: "GitHub",
     gitlab: "GitLab",
-    gitea: "Gitea",
-    markdown: "\u672C\u5730"
+    gitea: "Gitea"
   };
 
   // src/panel/backend-label.ts
@@ -26737,6 +27103,26 @@ ${MARKDOWN_SHEET}
     };
   }
 
+  // src/panel/error-text.ts
+  var ERROR_MESSAGES = {
+    "gh-missing": "error.gh-missing",
+    "gh-unauthenticated": "error.gh-unauthenticated",
+    "glab-missing": "error.glab-missing",
+    "glab-unauthenticated": "error.glab-unauthenticated",
+    "tea-missing": "error.tea-missing",
+    "tea-unauthenticated": "error.tea-unauthenticated",
+    "markdown-read-failed": "error.markdown-read-failed",
+    "ticket-not-found": "error.ticket-not-found",
+    "orca-missing": "error.orca-missing"
+  };
+  function errorText(error, t) {
+    const id = ERROR_MESSAGES[error.code];
+    return id === void 0 ? t.text(error.detail ?? error.message) : t(id);
+  }
+  function isEnvIssue(code) {
+    return ENV_ISSUE_ERROR_CODES.includes(code);
+  }
+
   // src/panel/env-remedy-view.tsx
   var React6 = __toESM(require_react(), 1);
 
@@ -26787,7 +27173,7 @@ ${MARKDOWN_SHEET}
       const point = clickPoint(event);
       void requestOpenLink(href, destination).then((result) => {
         if (!result.ok) {
-          setFailure({ message: result.error.message, x: point.x, y: point.y });
+          setFailure({ message: errorText(result.error, activeTranslate()), x: point.x, y: point.y });
         }
       }).finally(() => {
         pendingRef.current = false;
@@ -27170,7 +27556,7 @@ ${MARKDOWN_SHEET}
         repository: props.report.repository,
         subject: remedy.subject ?? props.item.subject,
         title: envCheckTitle(props.item, t),
-        detail: props.item.detail
+        detail: t.text(props.item.detail)
       },
       t
     );
@@ -27246,10 +27632,10 @@ ${MARKDOWN_SHEET}
     ] });
   }
   function installSummary(outcome, t) {
-    if (!outcome.ok) return t("env.remedy.installFailed", { detail: outcome.error.message });
+    if (!outcome.ok) return t("env.remedy.installFailed", { detail: errorText(outcome.error, t) });
     const { installed, failed } = outcome.result;
     if (failed.length === 0) return t("env.remedy.installSummary", { count: installed.length });
-    const reason = failed[0]?.reason ?? t("env.remedy.unknownReason");
+    const reason = t.text(failed[0]?.reason ?? { id: "env.remedy.unknownReason" });
     return t("env.remedy.installSummaryPartial", {
       installed: installed.length,
       failed: failed.length,
@@ -27481,7 +27867,7 @@ ${MARKDOWN_SHEET}
     const info = props.state.info;
     return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { "data-testid": "env-cache", style: ENV_CACHE_SECTION_STYLE, children: [
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: ENV_TITLE_STYLE, children: t("env.cache.title") }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { "data-testid": "env-cache-location", style: ENV_DETAIL_STYLE, children: info === null ? t("env.cache.loading") : info.location }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { "data-testid": "env-cache-location", style: ENV_DETAIL_STYLE, children: info === null ? t("env.cache.loading") : t.text(info.location) }),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { "data-testid": "env-cache-entries", style: ENV_DETAIL_STYLE, children: info === null ? t("env.cache.entriesUnknown") : t("env.cache.entries", { n: info.entries }) }),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { "data-testid": "env-cache-written", style: ENV_DETAIL_STYLE, children: info === null ? t("env.cache.writtenUnknown") : info.lastWrittenAt === null ? t("env.cache.neverWritten") : t("env.cache.lastWritten", {
         time: formatRelativeTime(info.lastWrittenAt, Date.now(), t)
@@ -27499,7 +27885,7 @@ ${MARKDOWN_SHEET}
         }
       ),
       props.state.notice === null ? null : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { "data-testid": "env-cache-notice", style: ENV_SKIP_STYLE, children: props.state.notice }),
-      props.state.error === null ? null : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { role: "alert", "data-testid": "env-cache-error", style: ENV_CACHE_ERROR_STYLE, children: props.state.error.message })
+      props.state.error === null ? null : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { role: "alert", "data-testid": "env-cache-error", style: ENV_CACHE_ERROR_STYLE, children: errorText(props.state.error, t) })
     ] });
   }
   function useEnvCheckRequest(client2, workspaceRoot) {
@@ -27586,7 +27972,7 @@ ${MARKDOWN_SHEET}
   function ErrorAlert(props) {
     const t = useMessages();
     return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { role: "alert", "data-testid": "env-error", style: ERROR_STYLE, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { children: props.error.message }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { children: errorText(props.error, t) }),
       props.canRetry ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "button",
         {
@@ -27654,7 +28040,7 @@ ${MARKDOWN_SHEET}
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(StatusIcon, { status: item.status }),
           /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: { minWidth: 0 }, children: [
             /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { "data-testid": "env-item-title", style: ENV_TITLE_STYLE, children: envCheckTitle(item, t) }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { "data-testid": "env-item-detail", style: ENV_DETAIL_STYLE, children: item.detail }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { "data-testid": "env-item-detail", style: ENV_DETAIL_STYLE, children: t.text(item.detail) }),
             item.status === "fail" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(RemedySection, { item, report: props.report, handlers: props.handlers }) : null,
             blockerTitle === null || blockedBy === null ? null : /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { "data-testid": "env-item-blocked", style: ENV_SKIP_STYLE, children: [
               t("env.blockedBecause", { title: blockerTitle }),
@@ -29288,28 +29674,6 @@ ${MARKDOWN_SHEET}
 
   // src/panel/error-banner.tsx
   var React12 = __toESM(require_react(), 1);
-
-  // src/panel/error-text.ts
-  var ERROR_MESSAGES = {
-    "gh-missing": "error.gh-missing",
-    "gh-unauthenticated": "error.gh-unauthenticated",
-    "glab-missing": "error.glab-missing",
-    "glab-unauthenticated": "error.glab-unauthenticated",
-    "tea-missing": "error.tea-missing",
-    "tea-unauthenticated": "error.tea-unauthenticated",
-    "markdown-read-failed": "error.markdown-read-failed",
-    "ticket-not-found": "error.ticket-not-found",
-    "orca-missing": "error.orca-missing"
-  };
-  function errorText(error, t) {
-    const id = ERROR_MESSAGES[error.code];
-    return id === void 0 ? error.message : t(id);
-  }
-  function isEnvIssue(code) {
-    return ENV_ISSUE_ERROR_CODES.includes(code);
-  }
-
-  // src/panel/error-banner.tsx
   var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
   function ErrorBanner(props) {
     const t = useMessages();
@@ -30413,9 +30777,9 @@ ${MARKDOWN_SHEET}
   var AUTO_REFRESH_INTERVAL_MS = 6e4;
   var FOCUS_REFRESH_MIN_MS = 6e4;
   function snapshotRefreshNotice(snapshot, refreshError, t) {
-    if (refreshError !== null) return refreshError.message;
-    const hostMessage = snapshot?.refreshError?.message;
-    if (hostMessage !== void 0) return hostMessage;
+    if (refreshError !== null) return errorText(refreshError, t);
+    const hostError = snapshot?.refreshError ?? null;
+    if (hostError !== null) return errorText(hostError, t);
     if (snapshot?.stale === true) return t("error.staleData");
     return null;
   }

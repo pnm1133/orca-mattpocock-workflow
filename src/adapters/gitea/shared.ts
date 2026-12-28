@@ -6,6 +6,7 @@ import { parseRemotes, pickRemote, pickRemoteAddress } from '../../core/remote.t
 import type { CommandRunner } from '../../core/ticket.ts'
 import { CommandError, TrackerError, commandFailureDetail } from '../../core/tracker-error.ts'
 import { parseApiResponse, type ApiResponse } from './parse.ts'
+import type { MessageRef } from '../../protocol/message.ts'
 
 /** Gitea 仓库的 owner、name 与头像基准地址。 */
 export interface GiteaRepository {
@@ -34,7 +35,7 @@ export async function readRepository(
   try {
     output = (await run('git', ['remote', '-v'], { cwd: workspaceRoot })).stdout
   } catch (error) {
-    throw new TrackerError('fetch-failed', '读取 git 远端失败，无法识别 Gitea 仓库。', {
+    throw new TrackerError('fetch-failed', { id: 'error.gitRemoteNoRepository', params: { backend: 'Gitea' } }, {
       cause: error,
     })
   }
@@ -42,7 +43,7 @@ export async function readRepository(
   const remotes = parseRemotes(output)
   const address = pickRemoteAddress(remotes)
   if (address === undefined) {
-    throw new TrackerError('fetch-failed', '当前仓库的 origin 不是可识别的 Gitea 远端。')
+    throw new TrackerError('fetch-failed', { id: 'error.originNotBackend', params: { backend: 'Gitea' } })
   }
 
   const segments = address.path.split('/')
@@ -50,10 +51,10 @@ export async function readRepository(
   const name = segments[1]
   // Gitea 只有 owner/name 两层，子路径不是合法仓库地址。
   if (segments.length !== 2 || owner === undefined || name === undefined) {
-    throw new TrackerError('fetch-failed', 'Gitea 远端地址无法识别 owner/name。')
+    throw new TrackerError('fetch-failed', { id: 'error.remoteNoOwnerName', params: { backend: 'Gitea' } })
   }
   if (!SEGMENT.test(owner) || !SEGMENT.test(name)) {
-    throw new TrackerError('fetch-failed', 'Gitea 远端地址无法识别 owner/name。')
+    throw new TrackerError('fetch-failed', { id: 'error.remoteNoOwnerName', params: { backend: 'Gitea' } })
   }
 
   return {
@@ -113,17 +114,17 @@ export async function callGiteaApi(
  * @param action - 失败文案里的动作，例如「读取 Gitea 工单」。
  * @throws {TrackerError} 状态码不小于 400。
  */
-export function ensureSuccess(response: ApiResponse, action: string): void {
+export function ensureSuccess(response: ApiResponse, action: MessageRef): void {
   if (response.status < 400) return
   if (response.status === 401 || response.status === 403) {
     throw new TrackerError(
       'tea-unauthenticated',
-      'tea 未登录该实例或令牌已失效，请运行 tea login add。',
+      { id: 'error.tea-unauthenticated' },
     )
   }
   throw new TrackerError(
     'fetch-failed',
-    `${action}失败：Gitea 返回 HTTP ${String(response.status)}。`,
+    { id: 'error.giteaHttp', params: { action, status: response.status } },
   )
 }
 
@@ -157,20 +158,20 @@ export function mapTeaError(error: unknown): TrackerError {
     if (error.kind === 'not-found') {
       return new TrackerError(
         'tea-missing',
-        '未找到 tea 命令，请先安装 Gitea CLI（https://gitea.com/gitea/tea）。',
+        { id: 'error.tea-missing' },
         { cause: error },
       )
     }
     if (AUTH_FAILURE.test(error.stderr)) {
       return new TrackerError(
         'tea-unauthenticated',
-        'tea 未登录该实例或令牌已失效，请运行 tea login add。',
+        { id: 'error.tea-unauthenticated' },
         { cause: error },
       )
     }
-    return new TrackerError('fetch-failed', `读取 Gitea 工单失败：${commandFailureDetail(error)}`, {
+    return new TrackerError('fetch-failed', { id: 'error.readFailedWith', params: { backend: 'Gitea', detail: commandFailureDetail(error) } }, {
       cause: error,
     })
   }
-  return new TrackerError('fetch-failed', '读取 Gitea 工单失败。', { cause: error })
+  return new TrackerError('fetch-failed', { id: 'error.readFailed', params: { backend: 'Gitea' } }, { cause: error })
 }

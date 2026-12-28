@@ -1,3 +1,1541 @@
+// src/protocol/i18n.ts
+var LOCALES = ["zh-CN", "en"];
+var LANGUAGE_SETTINGS = ["auto", ...LOCALES];
+var ZH_CN = {
+  // ── 通用 ────────────────────────────────────────────────────────────────
+  "common.viewGroup": "\u89C6\u56FE",
+  "common.comma": "\uFF0C",
+  "common.listSeparator": "\u3001",
+  "common.period": "\u3002",
+  "common.loadingTickets": "\u6B63\u5728\u8BFB\u53D6\u5DE5\u5355\u2026",
+  "common.live": "\u5B9E\u65F6",
+  "common.cache": "\u672C\u5730\u7F13\u5B58",
+  "common.identifyingRepository": "\u6B63\u5728\u8BC6\u522B\u4ED3\u5E93\u2026",
+  "common.unknownRepository": "\u672A\u8BC6\u522B\u5230\u4ED3\u5E93",
+  "common.noSnapshot": "\u5C1A\u65E0\u5FEB\u7167",
+  "common.refresh": "\u5237\u65B0",
+  "common.refreshBusy": "\u5237\u65B0\u4E2D\u2026",
+  "common.recheck": "\u91CD\u65B0\u68C0\u67E5",
+  "common.recheckBusy": "\u68C0\u67E5\u4E2D\u2026",
+  "common.retry": "\u91CD\u8BD5",
+  "common.cancel": "\u53D6\u6D88",
+  "common.dismiss": "\u6536\u8D77",
+  "common.add": "\u6DFB\u52A0",
+  "common.copied": "\u5DF2\u590D\u5236",
+  // ── 视图页签与服务入口 ──────────────────────────────────────────────────
+  "view.tickets": "\u5217\u8868",
+  "view.overview": "\u6982\u89C8",
+  "view.env": "\u73AF\u5883\u68C0\u67E5",
+  "view.help": "\u6D41\u7A0B\u5E2E\u52A9",
+  "language.label": "\u8BED\u8A00",
+  "language.effective": "\u5F53\u524D\uFF1A{language}",
+  "language.autoEffective": "\u8DDF\u968F\u5BBF\u4E3B\uFF08{language}\uFF09",
+  "language.zhCN": "\u4E2D\u6587",
+  "language.en": "English",
+  // ── 相对时间 ────────────────────────────────────────────────────────────
+  "time.justNow": "\u521A\u521A",
+  "time.minutesAgo": "{n} \u5206\u949F\u524D",
+  "time.hoursAgo": "{n} \u5C0F\u65F6\u524D",
+  "time.daysAgo": "{n} \u5929\u524D",
+  // ── 后端与状态 ──────────────────────────────────────────────────────────
+  "backend.markdown": "\u672C\u5730",
+  "backend.markdownFull": "\u672C\u5730 Markdown",
+  "backend.unknown": "\u672A\u5224\u5B9A",
+  "status.ready": "\u53EF\u63A5",
+  "status.blocked": "\u963B\u585E",
+  "status.open": "\u5F00\u653E",
+  "status.closed": "\u5DF2\u5173\u95ED",
+  "category.bug": "bug",
+  "category.enhancement": "enhancement",
+  "category.untriaged": "\u672A\u5B9A\u7EA7",
+  // ── 工单列表 ────────────────────────────────────────────────────────────
+  "tickets.loadedTotal": "\u5DF2\u52A0\u8F7D {loaded} / \u5171 {total}",
+  "tickets.emptyRepo": "\u8FD9\u4E2A\u4ED3\u5E93\u8FD8\u6CA1\u6709\u5DE5\u5355\u3002",
+  "tickets.emptyFiltered": "\u6CA1\u6709\u7B26\u5408\u7B5B\u9009\u6761\u4EF6\u7684\u5DE5\u5355\u3002",
+  "tickets.emptySearch": "\u6CA1\u6709\u5339\u914D\u300C{keyword}\u300D\u7684\u5DE5\u5355\u3002",
+  "tickets.search.label": "\u641C\u7D22\u5DE5\u5355",
+  "tickets.search.placeholder": "\u641C\u7D22\u5DE5\u5355",
+  "tickets.search.clear": "\u6E05\u9664\u641C\u7D22",
+  "tickets.loadMoreRemaining": "\u8FD8\u6709 {count} \u5F20\u672A\u52A0\u8F7D",
+  "tickets.loadMoreHint": "\u7EE7\u7EED\u52A0\u8F7D\u540E\u9762\u7684\u5DE5\u5355",
+  "tickets.loadingMore": "\u52A0\u8F7D\u4E2D\u2026",
+  "tickets.loadMore": "\u52A0\u8F7D\u66F4\u591A",
+  "tickets.refreshTitle": "\u5237\u65B0\uFF08Shift+\u70B9\u51FB\uFF1A\u5FFD\u7565\u672C\u5730\u7F13\u5B58\u5168\u91CF\u91CD\u62C9\uFF09",
+  "tickets.newFeature": "\u65B0\u5EFA\u9700\u6C42",
+  "tickets.newFeatureHint": "\u628A\u9700\u6C42\u5165\u6C60\u63D0\u793A\u8BCD\u590D\u5236\u5230\u526A\u8D34\u677F",
+  "tickets.newFeatureLabel": "\u65B0\u5EFA\u9700\u6C42\uFF1A\u590D\u5236\u63D0\u793A\u8BCD",
+  "tickets.newBug": "bug",
+  "tickets.newBugHint": "\u628A\u7F3A\u9677\u5165\u6C60\u63D0\u793A\u8BCD\u590D\u5236\u5230\u526A\u8D34\u677F",
+  "tickets.newBugLabel": "bug\uFF1A\u590D\u5236\u63D0\u793A\u8BCD",
+  "tickets.filterGroup": "\u72B6\u6001\u8FC7\u6EE4",
+  "tickets.layoutGroup": "\u5E03\u5C40",
+  "tickets.layout.flat": "\u5E73\u94FA",
+  "tickets.layout.hierarchy": "\u7236\u5B50",
+  "tickets.layout.flatHint": "\u5E73\u94FA\uFF1A\u6240\u6709\u7968\u6309\u5F53\u524D\u6392\u5E8F\u6392\u6210\u4E00\u6761\u7EBF",
+  "tickets.layout.nativeHint": "\u7236\u5B50\uFF1A\u7236\u5B50\u5173\u7CFB\u6765\u81EA GitHub \u539F\u751F\u5B50\u5DE5\u5355",
+  "tickets.layout.conventionHint": "\u7236\u5B50\uFF1A\u7236\u5B50\u5173\u7CFB\u6765\u81EA\u672C\u5730\u5DE5\u5355\u7684 Parent: \u884C",
+  "tickets.layout.giteaHint": "\u7236\u5B50\uFF1A\u7236\u5B50\u5173\u7CFB\u6765\u81EA Gitea \u5DE5\u5355\u6B63\u6587\u9996\u884C\u7684 Part of \u7EA6\u5B9A",
+  "tickets.layout.gitlabHint": "\u7236\u5B50\uFF1A\u7236\u5B50\u5173\u7CFB\u6765\u81EA GitLab \u5DE5\u4F5C\u9879\u5C42\u7EA7\uFF1Bepic \u5206\u7EC4\u4E0D\u5728\u5217\u8868\u91CC",
+  "tickets.layout.unavailableGitlab": "\u8FD9\u6B21\u6CA1\u6709\u53D6\u5230 GitLab \u5DE5\u4F5C\u9879\u5C42\u7EA7\uFF0C\u7236\u5B50\u5E03\u5C40\u6682\u4E0D\u53EF\u7528\uFF1B\u4E0B\u6B21\u5237\u65B0\u4F1A\u91CD\u8BD5",
+  "tickets.layout.unavailable": "\u5F53\u524D\u540E\u7AEF\u4E0D\u63D0\u4F9B\u7236\u5B50\u5173\u7CFB\uFF0C\u7236\u5B50\u5E03\u5C40\u4E0D\u53EF\u7528",
+  "tickets.layout.fallback": "\u5F53\u524D\u5FEB\u7167\u6CA1\u6709\u7236\u5B50\u5173\u7CFB\uFF0C\u5DF2\u6309\u5E73\u94FA\u663E\u793A\uFF1B\u504F\u597D\u5DF2\u4FDD\u7559\uFF0C\u5237\u65B0\u6210\u529F\u6216\u6362\u56DE\u652F\u6301\u7684\u540E\u7AEF\u540E\u81EA\u52A8\u6062\u590D\u3002",
+  "tickets.layout.coverage": "\u7236\u5B50\u5173\u7CFB\u53EA\u8986\u76D6\u5DF2\u52A0\u8F7D\u7684 {loaded} / \u5171 {total} \u5F20\u7968\uFF1B\u7EE7\u7EED\u52A0\u8F7D\u66F4\u591A\u4F1A\u8865\u9F50\u3002",
+  "tickets.childCount": "{count} \u5F20\u5B50\u7968",
+  "tickets.collapse": "\u6536\u8D77\u5B50\u7968",
+  "tickets.expand": "\u5C55\u5F00\u5B50\u7968",
+  "tickets.parentOutside": "\u7236\u7EA7 {parent}\uFF08\u4E0D\u5728\u5217\u8868\uFF09",
+  "tickets.parentOutsideHint": "\u7236\u7EA7\u53EF\u80FD\u88AB\u7B5B\u9009\u6389\u3001\u8FD8\u6CA1\u52A0\u8F7D\u3001\u5728\u522B\u7684\u4ED3\u5E93\uFF0C\u6216\u662F GitLab epic\uFF1B\u7EE7\u7EED\u52A0\u8F7D\u6216\u8C03\u6574\u7B5B\u9009\u53EF\u80FD\u8865\u9F50\u3002",
+  "tickets.sortGroup": "\u6392\u5E8F",
+  "tickets.sortField": "\u6392\u5E8F\u5B57\u6BB5",
+  "tickets.sortAscHint": "\u5347\u5E8F\uFF0C\u70B9\u51FB\u6539\u4E3A\u964D\u5E8F",
+  "tickets.sortDescHint": "\u964D\u5E8F\uFF0C\u70B9\u51FB\u6539\u4E3A\u5347\u5E8F",
+  "tickets.filter.all": "\u5168\u90E8",
+  "tickets.filter.open": "Open",
+  "tickets.filter.closed": "\u5DF2\u5173\u95ED",
+  "tickets.filter.blocked": "\u963B\u585E",
+  "tickets.filter.ready": "\u53EF\u63A5",
+  "tickets.people.group": "\u6211\u7684\u5DE5\u5355\u7B5B\u9009",
+  "tickets.people.assigned": "\u5206\u914D\u7ED9\u6211",
+  "tickets.people.assignedHint": "\u53EA\u663E\u793A\u5206\u914D\u7ED9\u6211\u7684\u5DE5\u5355\uFF1B\u6570\u5B57\u6309\u5F53\u524D\u72B6\u6001\u7B5B\u9009\u7EDF\u8BA1",
+  "tickets.people.created": "\u6211\u521B\u5EFA\u7684",
+  "tickets.people.createdHint": "\u53EA\u663E\u793A\u6211\u521B\u5EFA\u7684\u5DE5\u5355\uFF1B\u6570\u5B57\u6309\u5F53\u524D\u72B6\u6001\u7B5B\u9009\u7EDF\u8BA1",
+  "tickets.people.clear": "\u6E05\u9664",
+  "tickets.people.viewer": "@{login}",
+  "tickets.people.viewerHint": "\u4EBA\u5458\u7B5B\u9009\u6309\u5F53\u524D\u767B\u5F55\u7528\u6237 @{login} \u5339\u914D",
+  "tickets.sort.status": "\u72B6\u6001",
+  "tickets.sort.updated": "\u66F4\u65B0",
+  "tickets.sort.created": "\u521B\u5EFA",
+  "tickets.sort.number": "\u7F16\u53F7",
+  "tickets.sort.title": "\u6807\u9898",
+  "tickets.row.trigger": "\u884C\u5185\u663E\u793A",
+  "tickets.row.author": "\u521B\u5EFA\u4EBA",
+  "tickets.row.createdAt": "\u521B\u5EFA\u65F6\u95F4",
+  "tickets.row.updatedAt": "\u66F4\u65B0\u65F6\u95F4",
+  "tickets.row.assignees": "\u5206\u914D\u4EBA",
+  "tickets.row.created": "\u521B\u5EFA {age}",
+  "tickets.row.updated": "\u66F4\u65B0 {age}",
+  "tickets.row.timeSeparator": " \xB7 ",
+  "tickets.row.assigneesLabel": "\u5206\u914D\u4EBA\uFF1A{names}",
+  "tickets.row.assigneesSeparator": ", ",
+  "tickets.hover.labels": "\u6807\u7B7E",
+  "tickets.hover.created": "\u521B\u5EFA",
+  "tickets.hover.updated": "\u66F4\u65B0",
+  "tickets.hover.commentsLabel": "\u8BC4\u8BBA",
+  "tickets.hover.blockedLabel": "\u963B\u585E",
+  "tickets.hover.blocked": "{count} \u4E2A\u672A\u5173\u95ED\u963B\u585E",
+  "tickets.hover.blockedRefs": "{count} \u4E2A\u672A\u5173\u95ED\u963B\u585E\uFF1A{refs}",
+  "tickets.hover.parentLabel": "\u7236\u7EA7",
+  "tickets.hover.parentOutside": "{parent}\uFF08\u4E0D\u5728\u5217\u8868\uFF09",
+  "tickets.hover.openHint": "\u70B9\u51FB\u6253\u5F00\u8BE6\u60C5",
+  "tickets.refCopyLabel": "\u590D\u5236\u5DE5\u5355\u94FE\u63A5 {ref}",
+  "tickets.refCopyHint": "\u590D\u5236\u5DE5\u5355\u94FE\u63A5\uFF1A{url}",
+  "tickets.refCopiedNotice": "\u5DF2\u590D\u5236\u5DE5\u5355\u94FE\u63A5 {ref}\u3002",
+  // ── 概览 ────────────────────────────────────────────────────────────────
+  "overview.loadedTickets": "\u5DF2\u52A0\u8F7D {loaded} / \u5171 {total} \u5F20",
+  "overview.noTicketsLoaded": "\u672A\u8BFB\u53D6\u5230\u5DE5\u5355",
+  "overview.section.flow": "\u6D41\u91CF",
+  "overview.opened30": "\u8FD1 30 \u5929\u65B0\u5F00",
+  "overview.closed30": "\u8FD1 30 \u5929\u5173\u95ED",
+  "overview.netFlow": "\u51C0\u6D41\u5165",
+  "overview.count": "{n} \u5F20",
+  "overview.underestimate": "\u53EF\u80FD\u4F4E\u4F30",
+  "overview.overestimate": "\u53EF\u80FD\u9AD8\u4F30",
+  "overview.section.age": "\u65F6\u6548",
+  "overview.ageCaption": "\u5F00\u653E\u7968\u8DDD\u4E0A\u6B21\u66F4\u65B0",
+  "overview.section.composition": "\u6784\u6210",
+  "overview.statusDistribution": "\u72B6\u6001\u5206\u5E03",
+  "overview.categoryDistribution": "\u5206\u7C7B\u5206\u5E03",
+  "overview.section.attention": "\u5173\u6CE8\u6E05\u5355",
+  "overview.attentionCount": "{n} \u5F20",
+  "overview.attentionEmpty": "\u6CA1\u6709\u9700\u8981\u7279\u522B\u5173\u6CE8\u7684\u7968\u3002",
+  "overview.metricUnavailable": "\u4E0D\u53EF\u7528",
+  "overview.sampleNote": "\u6837\u672C {loaded}/{total}",
+  "overview.pressure": "\u538B\u529B\u603B\u89C8",
+  "overview.pressureTierHint": "\u6574\u4F53\u6863\u4F4D\u53D6\u4E09\u4E2A\u7EF4\u5EA6\u91CC\u6700\u91CD\u7684\u4E00\u6863",
+  "overview.pressureNote": "\u6574\u4F53\u6863\u4F4D\u53D6\u4E09\u4E2A\u7EF4\u5EA6\u91CC\u6700\u91CD\u7684\u4E00\u6863",
+  "overview.pressureCoverage": "\uFF1B\u6309\u5DF2\u52A0\u8F7D\u7684 {loaded} / \u5171 {total} \u5F20\u5224\u5B9A\u3002",
+  "overview.provisional": "\u6682\u4F30",
+  "overview.dimensionHint": "\u770B{basis}",
+  "overview.tierMeterLabel": "{name}\uFF1A{tier}",
+  "overview.metric.backlog": "\u5F00\u653E\u79EF\u538B",
+  "overview.metric.ready": "\u53EF\u63A5\u5BB9\u91CF",
+  "overview.metric.triage": "\u5F85 triage",
+  "overview.metric.blockedRatio": "\u963B\u585E\u5360\u6BD4",
+  "overview.metric.chain": "\u6700\u957F\u963B\u585E\u94FE",
+  "overview.metric.stalled": "\u505C\u6EDE\u7968",
+  "overview.metric.stale": "\u9648\u65E7\u7968",
+  "overview.metric.oldest": "\u6700\u4E45\u672A\u52A8",
+  "overview.unit.layers": "{n} \u5C42",
+  "overview.unit.days": "{n} \u5929",
+  // ── 压力档位与维度 ──────────────────────────────────────────────────────
+  "pressure.tier.light": "\u8F7B\u677E",
+  "pressure.tier.normal": "\u6B63\u5E38",
+  "pressure.tier.tight": "\u5403\u7D27",
+  "pressure.dimension.scale": "\u89C4\u6A21",
+  "pressure.dimension.blocking": "\u963B\u585E",
+  "pressure.dimension.freshness": "\u65F6\u6548",
+  "pressure.basis.scale": "\u5F00\u653E\u79EF\u538B\u4E0E\u8FD1 30 \u5929\u51C0\u6D41\u5165",
+  "pressure.basis.blocking": "\u963B\u585E\u7968\u5360\u5F00\u653E\u7968\u7684\u6BD4\u4F8B",
+  "pressure.basis.freshness": "\u9648\u65E7\u7387\u4E0E\u505C\u6EDE\u7968",
+  "pressure.gap.no-timestamps": "\u540E\u7AEF\u4E0D\u63D0\u4F9B\u5DE5\u5355\u65F6\u95F4\uFF0C\u65F6\u6548\u4E0E\u6D41\u91CF\u6307\u6807\u4E0D\u53EF\u7528\u3002",
+  "pressure.gap.no-closed-time": "\u540E\u7AEF\u4E0D\u63D0\u4F9B\u5173\u95ED\u65F6\u95F4\uFF0C\u5173\u95ED\u901F\u5EA6\u4E0E\u51C0\u6D41\u5165\u4E0D\u53EF\u7528\u3002",
+  "pressure.gap.no-dependency-edges": "\u540E\u7AEF\u4E0D\u63D0\u4F9B\u963B\u585E\u4F9D\u8D56\u8FB9\uFF0C\u6700\u957F\u963B\u585E\u94FE\u4E0D\u53EF\u7528\u3002",
+  "pressure.facts.none": "\u6682\u65E0\u53EF\u5224\u5B9A\u7684\u6307\u6807\u3002",
+  "pressure.signal.backlog": "\u5F00\u653E\u79EF\u538B {n} \u5F20",
+  "pressure.signal.netFlow": "\u8FD1 30 \u5929\u51C0\u6D41\u5165 {sign}{n} \u5F20",
+  "pressure.signal.blockedRatio": "\u963B\u585E\u5360\u6BD4 {percent}",
+  "pressure.signal.staleRatio": "\u9648\u65E7\u7387 {percent}",
+  "pressure.signal.stalled": "\u505C\u6EDE\u7968 {n} \u5F20",
+  "pressure.gapNote.no-timestamps": "\u7F3A\u65F6\u95F4\u6570\u636E",
+  "pressure.gapNote.no-closed-time": "\u7F3A\u5173\u95ED\u65F6\u95F4",
+  "pressure.gapNote.no-dependency-edges": "\u7F3A\u4F9D\u8D56\u8FB9",
+  "attention.untriagedBug": "\u7F3A\u9677\u8FD8\u6CA1\u5B9A\u6027",
+  "attention.stale": "\u9648\u65E7 {n} \u5929\u672A\u66F4\u65B0",
+  "attention.mostBlocking": "\u88AB {n} \u5F20\u672A\u5173\u95ED\u7968\u6321\u4F4F",
+  "attention.oldestStalled": "\u505C\u6EDE {n} \u5929\u6CA1\u4EBA\u7BA1",
+  // ── 构成与图表 ──────────────────────────────────────────────────────────
+  "distribution.ready": "\u53EF\u63A5",
+  "distribution.blocked": "\u963B\u585E",
+  "distribution.open": "\u5176\u4ED6\u5F00\u653E",
+  "distribution.closed": "\u5DF2\u5173\u95ED",
+  "distribution.bug": "bug",
+  "distribution.enhancement": "enhancement",
+  "distribution.untriaged": "\u672A\u5B9A\u7EA7",
+  "chart.opened": "\u65B0\u5F00",
+  "chart.closed": "\u5173\u95ED",
+  "chart.thisWeek": "\u672C\u5468",
+  "chart.readoutOpened": "\u65B0\u5F00",
+  "chart.readoutClosed": "\u5173\u95ED",
+  "chart.flowSummary": "{range}\uFF1A\u65B0\u5F00 {opened} \u5F20{closed}",
+  "chart.flowSummaryClosed": "\uFF0C\u5173\u95ED {n} \u5F20",
+  "chart.ageTooltip": "{label}\uFF1A{count} \u5F20",
+  "chart.segmentSummaryItem": "{label} {count}\uFF08{percent}\uFF09",
+  "chart.segmentTitle": "{title}\uFF1A{summary}",
+  "chart.segmentTooltip": "{label}\uFF1A{count} \u5F20\uFF08{percent}\uFF09",
+  "age.week": "7 \u5929\u5185",
+  "age.fortnight": "8\u201314 \u5929",
+  "age.month": "15\u201330 \u5929",
+  "age.older": "\u8D85\u8FC7 30 \u5929",
+  // ── 环境检查 ────────────────────────────────────────────────────────────
+  "env.summary": "\u73AF\u5883\u68C0\u67E5 {passed}/{total}",
+  "env.checkedAt": "\u68C0\u67E5\u4E8E {time}",
+  "env.loading": "\u6B63\u5728\u68C0\u67E5\u73AF\u5883\u2026",
+  "env.noWorkspace": "\u5F53\u524D\u4F1A\u8BDD\u6CA1\u6709\u5DE5\u4F5C\u533A\u76EE\u5F55\uFF0C\u65E0\u6CD5\u68C0\u67E5\u73AF\u5883\u3002\u8BF7\u5728\u6253\u5F00\u7684\u5DE5\u4F5C\u533A\u91CC\u91CD\u65B0\u6253\u5F00\u9762\u677F\u3002",
+  "env.title.home": "\u7528\u6237\u4E3B\u76EE\u5F55\u53EF\u89E3\u6790",
+  "env.title.backend": "\u5DF2\u9009\u62E9\u5DE5\u5355\u540E\u7AEF",
+  "env.title.backendWith": "\u5DF2\u9009\u62E9\u5DE5\u5355\u540E\u7AEF\uFF08{backend}\uFF09",
+  "env.title.cli.github": "GitHub CLI (gh) \u5DF2\u5B89\u88C5",
+  "env.title.cli.gitlab": "GitLab CLI (glab) \u5DF2\u5B89\u88C5",
+  "env.title.cli.gitea": "Gitea CLI (tea) \u5DF2\u5B89\u88C5",
+  "env.title.cliFallback": "\u547D\u4EE4\u884C\u5DE5\u5177\u5DF2\u5B89\u88C5",
+  "env.title.auth.github": "gh \u5DF2\u767B\u5F55",
+  "env.title.auth.gitlab": "glab \u5DF2\u767B\u5F55\u8FDC\u7AEF\u5B9E\u4F8B",
+  "env.title.auth.gitea": "tea \u5DF2\u767B\u5F55\u8FDC\u7AEF\u5B9E\u4F8B",
+  "env.title.authFallback": "\u547D\u4EE4\u884C\u5DE5\u5177\u5DF2\u767B\u5F55",
+  "env.title.repository.github": "GitHub \u4ED3\u5E93\u53EF\u8FBE",
+  "env.title.repository.gitlab": "GitLab \u4ED3\u5E93\u53EF\u8FBE",
+  "env.title.repository.gitea": "Gitea \u4ED3\u5E93\u53EF\u8FBE",
+  "env.title.repositoryFallback": "\u4ED3\u5E93\u53EF\u8FBE",
+  "env.title.orca": "Orca \u547D\u4EE4\u884C\u53EF\u7528",
+  "env.title.workspace": "\u5DE5\u4F5C\u533A\u5DF2\u521D\u59CB\u5316",
+  "env.title.localIssues": "\u672C\u5730\u5DE5\u5355\u76EE\u5F55\u53EF\u7528",
+  "env.title.plugin": "\u63D2\u4EF6 {plugin} \u5DF2\u5B89\u88C5",
+  "env.detail.commandMissing": "\u672A\u627E\u5230 {command} \u53EF\u6267\u884C\u6587\u4EF6",
+  "env.detail.loggedIn": "\u5DF2\u767B\u5F55",
+  "env.detail.loggedInHost": "\u5DF2\u767B\u5F55 {host}",
+  "env.detail.notLoggedInHost": "\u672A\u767B\u5F55 {host}",
+  "env.detail.loginInvalid": "\u672A\u767B\u5F55\u6216\u4EE4\u724C\u5DF2\u5931\u6548",
+  "env.detail.loginUnknown": "\u65E0\u6CD5\u786E\u8BA4\u767B\u5F55\u72B6\u6001",
+  "env.detail.tokenInvalid": "\u4EE4\u724C\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55",
+  "env.detail.noRemote": "\u6CA1\u6709\u53EF\u6838\u5BF9\u7684 {backend} \u8FDC\u7AEF",
+  "env.detail.notGithub": "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F GitHub \u4ED3\u5E93",
+  "env.detail.notGitlab": "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F GitLab \u9879\u76EE",
+  "env.detail.notGitea": "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F Gitea \u4ED3\u5E93\uFF08\u9700\u8981 owner/repo \u4E24\u6BB5\u8DEF\u5F84\uFF09",
+  "env.detail.repositoryAccessible": "\u53EF\u8BBF\u95EE {repository}",
+  "env.detail.repositoryDenied": "\u65E0\u6743\u8BBF\u95EE {repository}",
+  "env.detail.repositoryMissing": "\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF1A{repository}",
+  "env.detail.repositoryNotFound": "\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u65E0\u6743\u8BBF\u95EE",
+  "env.detail.projectNotFound": "\u9879\u76EE\u4E0D\u5B58\u5728\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u65E0\u6743\u8BBF\u95EE",
+  "env.detail.forbidden": "\u6CA1\u6709\u8BBF\u95EE\u6743\u9650",
+  "env.detail.forbiddenOrMissing": "\u6CA1\u6709\u8BBF\u95EE\u6743\u9650\u6216\u4ED3\u5E93\u4E0D\u5B58\u5728",
+  "env.detail.giteaHttp": "Gitea \u8FD4\u56DE HTTP {status}",
+  "env.detail.network": "\u7F51\u7EDC\u4E0D\u53EF\u8FBE\u6216\u8BF7\u6C42\u8D85\u65F6",
+  "env.detail.homeUnresolved": "\u65E0\u6CD5\u89E3\u6790\u7528\u6237\u4E3B\u76EE\u5F55",
+  "env.detail.orcaTimeout": "Orca \u547D\u4EE4\u884C\u63A2\u6D4B\u8D85\u65F6",
+  "env.detail.orcaMissing": "\u672A\u627E\u5230 Orca \u547D\u4EE4\u884C",
+  "env.detail.orcaFailed": "Orca \u547D\u4EE4\u884C\u63A2\u6D4B\u5931\u8D25",
+  "env.detail.backendWithHost": "{basis}\uFF08{host}\uFF09",
+  "env.detail.backendTimeout": "\u540E\u7AEF\u5224\u5B9A\u8D85\u65F6",
+  "env.detail.backendUnavailable": "\u65E0\u6CD5\u5224\u5B9A\u5DE5\u5355\u540E\u7AEF",
+  "env.detail.teaNotLoggedIn": "tea \u672A\u767B\u5F55 {host}",
+  "env.detail.teaRequired": "\u672A\u627E\u5230 tea\uFF0C\u8FDC\u7AEF {host} \u9700\u8981 tea \u624D\u80FD\u8BC6\u522B\u4E3A Gitea",
+  "env.detail.fileExists": "{path} \u5B58\u5728",
+  "env.detail.fileMissing": "\u672A\u627E\u5230 {path}",
+  "env.detail.cliFailed": "\u547D\u4EE4\u884C\u68C0\u67E5\u5931\u8D25",
+  "env.detail.authFailed": "\u767B\u5F55\u68C0\u67E5\u5931\u8D25",
+  "env.detail.repositoryFailed": "\u4ED3\u5E93\u68C0\u67E5\u5931\u8D25",
+  "env.detail.timeout": "\u63A2\u6D4B\u8D85\u65F6",
+  "env.detail.pluginVersions": "{installs}",
+  "env.detail.pluginFromSkills": "\u672A\u88C5\u63D2\u4EF6\uFF1B\u6280\u80FD\u76EE\u5F55\u91CC\u5DF2\u6709\u5168\u90E8\u5FC5\u9700\u6280\u80FD",
+  "env.detail.pluginNotEnabled": "Claude Code \u4E0E Codex \u91CC\u90FD\u6CA1\u6709\u542F\u7528\u8FD9\u4E2A\u63D2\u4EF6",
+  "env.detail.pluginMissingSkills": "{installs} \u7684\u63D2\u4EF6\u7F3A\u5C11\u6280\u80FD\uFF1A{skills}",
+  "env.detail.pluginFailed": "\u63D2\u4EF6\u63A2\u6D4B\u5931\u8D25",
+  "env.detail.localFound": "\u627E\u5230 {n} \u5F20\u672C\u5730\u5DE5\u5355\uFF1A{files}",
+  "env.detail.localFoundMore": "\u627E\u5230 {n} \u5F20\u672C\u5730\u5DE5\u5355\uFF1A{files} \u7B49",
+  "env.detail.localNoScratch": "\u5DE5\u4F5C\u533A\u91CC\u6CA1\u6709 .scratch \u76EE\u5F55",
+  "env.detail.localNoFiles": ".scratch \u4E0B\u6CA1\u6709\u5DE5\u5355\u6587\u4EF6\uFF0C\u5DE5\u5355\u5E94\u653E\u5728 .scratch/<feature>/issues/ \u4E0B",
+  "env.detail.localUnparsable": "\u5DE5\u5355\u6587\u4EF6\u7F3A\u5C11\u53EF\u89E3\u6790\u7684 Status: \u884C\uFF1A{files}",
+  "env.detail.localUnparsableMore": "\u5DE5\u5355\u6587\u4EF6\u7F3A\u5C11\u53EF\u89E3\u6790\u7684 Status: \u884C\uFF1A{files} \u7B49 {n} \u4E2A",
+  "env.detail.localFailed": "\u672C\u5730\u5DE5\u5355\u76EE\u5F55\u63A2\u6D4B\u5931\u8D25",
+  "env.detail.skipped": "\u672A\u6267\u884C\u68C0\u67E5",
+  "env.detail.noResult": "\u63A2\u6D4B\u6CA1\u6709\u8FD4\u56DE\u7ED3\u679C",
+  "env.status.pass": "\u901A\u8FC7",
+  "env.status.fail": "\u5931\u8D25",
+  "env.status.skipped": "\u8DF3\u8FC7",
+  "env.blockedBecause": "\u56E0\u4E3A\u300C{title}\u300D\u672A\u901A\u8FC7",
+  "env.jumpTo": "\u8DF3\u5230\u300C{title}\u300D",
+  "env.capabilities": "\u80FD\u529B\u8BCA\u65AD \xB7 present {present} / missing {missing}",
+  "env.capability.impact": "\u5F71\u54CD\uFF1A{impact}",
+  "env.capability.fix": "\u8865\u6CD5\uFF1A{fix}",
+  "env.category.hostService": "\u5BBF\u4E3B\u670D\u52A1",
+  "env.category.uiExtension": "\u754C\u9762\u6269\u5C55\u70B9",
+  "env.state.present": "\u53EF\u7528",
+  "env.state.missing": "\u7F3A\u5931",
+  "env.cap.cli.gh": "GitHub CLI (gh) \u5DF2\u5B89\u88C5",
+  "env.cap.cli.gh.impact": "\u8BFB\u4E0D\u5230 GitHub \u4ED3\u5E93\u7684\u5DE5\u5355\uFF0C\u5217\u8868\u4E0E\u8BE6\u60C5\u90FD\u4E0D\u53EF\u7528\u3002",
+  "env.cap.cli.gh.fix": "\u5B89\u88C5 gh\uFF1Abrew install gh",
+  "env.cap.cli.ghAuth": "gh \u5DF2\u767B\u5F55",
+  "env.cap.cli.ghAuth.impact": "gh \u6CA1\u767B\u5F55\u65F6\u8BFB\u4E0D\u5230\u8FDC\u7AEF\u5DE5\u5355\u3002",
+  "env.cap.cli.ghAuth.fix": "\u8FD0\u884C gh auth login",
+  "env.cap.cli.glab": "GitLab CLI (glab) \u5DF2\u5B89\u88C5",
+  "env.cap.cli.glab.impact": "\u8BFB\u4E0D\u5230 GitLab \u4ED3\u5E93\u7684\u5DE5\u5355\u3002",
+  "env.cap.cli.glab.fix": "\u5B89\u88C5 glab\uFF1Abrew install glab",
+  "env.cap.cli.glabAuth": "glab \u5DF2\u767B\u5F55\u8FDC\u7AEF\u5B9E\u4F8B",
+  "env.cap.cli.glabAuth.impact": "glab \u6CA1\u767B\u5F55\u65F6\u8BFB\u4E0D\u5230\u8FDC\u7AEF\u5DE5\u5355\u3002",
+  "env.cap.cli.glabAuth.fix": "\u8FD0\u884C glab auth login\uFF1B\u81EA\u5EFA\u5B9E\u4F8B\u8981\u5728\u767B\u5F55\u65F6\u586B\u5B9E\u4F8B\u5730\u5740",
+  "env.cap.cli.tea": "Gitea CLI (tea) \u5DF2\u5B89\u88C5",
+  "env.cap.cli.tea.impact": "\u8BFB\u4E0D\u5230 Gitea \u4ED3\u5E93\u7684\u5DE5\u5355\u3002",
+  "env.cap.cli.tea.fix": "\u5B89\u88C5 tea\uFF1Abrew install tea",
+  "env.cap.cli.teaAuth": "tea \u5DF2\u767B\u5F55\u8FDC\u7AEF\u5B9E\u4F8B",
+  "env.cap.cli.teaAuth.impact": "tea \u6CA1\u767B\u5F55\u65F6\u8BFB\u4E0D\u5230\u8FDC\u7AEF\u5DE5\u5355\u3002",
+  "env.cap.cli.teaAuth.fix": "\u8FD0\u884C tea login add",
+  "env.cap.remote": "\u8FDC\u7AEF\u5730\u5740\u53EF\u89E3\u6790",
+  "env.cap.remote.impact": "\u8BA4\u4E0D\u51FA\u4ED3\u5E93\u7528\u54EA\u4E2A\u540E\u7AEF\uFF0C\u5217\u8868\u8BFB\u4E0D\u5230\u5DE5\u5355\u3002",
+  "env.cap.remote.fix": "\u6838\u5BF9 origin \u6307\u5411\u7684\u8FDC\u7AEF\u5730\u5740\uFF1Agit remote -v",
+  "env.cap.workspace": "\u5DE5\u4F5C\u533A\u53EF\u521D\u59CB\u5316",
+  "env.cap.workspace.impact": "\u5DE5\u4F5C\u533A\u6CA1\u6309\u63D2\u4EF6\u8981\u6C42\u521D\u59CB\u5316\uFF0C\u672C\u5730\u5DE5\u5355\u76EE\u5F55\u4E0E\u6280\u80FD\u90FD\u4E0D\u53EF\u7528\u3002",
+  "env.cap.workspace.fix": "\u8BA9 agent \u8FD0\u884C setup-matt-pocock-skills \u521D\u59CB\u5316\u5F53\u524D\u5DE5\u4F5C\u533A",
+  "env.cap.localIssues": "\u672C\u5730\u5DE5\u5355\u76EE\u5F55\u53EF\u8BFB",
+  "env.cap.localIssues.impact": "\u672C\u5730 Markdown \u540E\u7AEF\u8BFB\u4E0D\u5230 .scratch \u91CC\u7684\u5DE5\u5355\u3002",
+  "env.cap.localIssues.fix": "\u6309 docs/local-issues.md \u7684\u7EA6\u5B9A\u653E\u597D\u5DE5\u5355\u6587\u4EF6",
+  "env.cap.panelBridge": "\u9762\u677F\u6865",
+  "env.cap.panelBridge.impact": "\u9762\u677F\u53D1\u4E0D\u51FA\u8BF7\u6C42\uFF0C\u5DE5\u5355\u5217\u8868\u4E0E\u73AF\u5883\u68C0\u67E5\u90FD\u6253\u4E0D\u5F00\u3002",
+  "env.cap.panelBridge.fix": "\u5347\u7EA7\u5BBF\u4E3B\u5230\u63D0\u4F9B\u63D2\u4EF6\u6865\u7684\u7248\u672C\u540E\u91CD\u542F\u9762\u677F",
+  "env.cap.clipboard": "\u526A\u8D34\u677F",
+  "env.cap.clipboard.impact": "\u9762\u677F\u5185\u4E00\u952E\u590D\u5236\u53EF\u80FD\u88AB\u5BBF\u4E3B\u7B56\u7565\u62D2\u7EDD\uFF0C\u4F1A\u81EA\u52A8\u5C1D\u8BD5\u517C\u5BB9\u5199\u5165\uFF0C\u4ECD\u5931\u8D25\u65F6\u53EA\u80FD\u7528\u624B\u52A8\u590D\u5236\u533A\u3002",
+  "env.cap.clipboard.fix": "\u70B9\u63D0\u793A\u8BCD\u6309\u94AE\uFF1B\u5199\u5165\u5931\u8D25\u65F6\u9762\u677F\u4F1A\u81EA\u52A8\u5C55\u5F00\u624B\u52A8\u590D\u5236\u533A\uFF0C\u6309 \u2318C \u590D\u5236",
+  "env.cap.worker": "worker \u53EF\u8FBE",
+  "env.cap.worker.impact": "\u9762\u677F\u53D1\u4E0D\u51FA\u4E1A\u52A1\u8BF7\u6C42\uFF0C\u5DE5\u5355\u5217\u8868\u4E0E\u73AF\u5883\u68C0\u67E5\u90FD\u6253\u4E0D\u5F00\u3002",
+  "env.cap.worker.fix": "\u786E\u8BA4\u63D2\u4EF6\u7684 worker \u5DF2\u542F\u52A8\uFF1A\u67E5\u770B\u5BBF\u4E3B\u65E5\u5FD7\u91CC\u7684\u63D2\u4EF6\u542F\u52A8\u62A5\u9519",
+  "env.cap.skill": "\u6280\u80FD {skill} \u5DF2\u5B89\u88C5",
+  "env.cap.skill.impact": "\u76F8\u5173\u7684\u624B\u52BF\u4E0E\u63D0\u793A\u8BCD\u5728\u4F1A\u8BDD\u91CC\u4E0D\u53EF\u7528\u3002",
+  "env.cap.skill.fix": "\u70B9\u4E0B\u9762\u7684\u300C\u5B89\u88C5\u5165\u6C60\u6280\u80FD\u300D",
+  "env.cap.plugin": "mattpocock-skills \u63D2\u4EF6\u5DF2\u5B89\u88C5",
+  "env.cap.plugin.impact": "\u5DE5\u5355\u4E0A\u7684\u6280\u80FD\u624B\u52BF\u5728\u4F1A\u8BDD\u91CC\u4E0D\u4F1A\u52A0\u8F7D\u3002",
+  "env.cap.plugin.fix": "\u6309\u4E0A\u9762\u5BF9\u5E94\u68C0\u67E5\u9879\u7ED9\u51FA\u7684\u547D\u4EE4\u5B89\u88C5\u63D2\u4EF6",
+  // ── 环境检查：快照库 ────────────────────────────────────────────────────
+  "env.cache.title": "\u672C\u5730\u5FEB\u7167\u5E93",
+  "env.cache.loading": "\u6B63\u5728\u8BFB\u53D6\u672C\u5730\u5FEB\u7167\u5E93\u2026",
+  "env.cache.entriesUnknown": "\u6761\u76EE\u6570\u672A\u77E5",
+  "env.cache.entries": "\u6309\u4ED3\u5E93\u8BA1\uFF1A{n} \u4EFD\u7F13\u5B58",
+  "env.cache.writtenUnknown": "\u5199\u5165\u65F6\u95F4\u672A\u77E5",
+  "env.cache.neverWritten": "\u8FD8\u6CA1\u6709\u5199\u5165\u8BB0\u5F55",
+  "env.cache.lastWritten": "\u6700\u8FD1\u5199\u5165\uFF1A{time}",
+  "env.cache.clear": "\u6E05\u9664\u672C\u5730\u5FEB\u7167\u5E93",
+  "env.cache.clearing": "\u6E05\u9664\u4E2D\u2026",
+  "env.cache.cleared": "\u5DF2\u6E05\u9664 {n} \u6761\u672C\u5730\u5FEB\u7167\u3002",
+  "env.cache.failed": "\u672C\u5730\u5FEB\u7167\u5E93\u64CD\u4F5C\u5931\u8D25\uFF1A{detail}",
+  "env.cache.unknownError": "\u672A\u77E5\u9519\u8BEF",
+  // ── 环境检查：解决方式 ──────────────────────────────────────────────────
+  "env.remedy.installCli.named": "\u5B89\u88C5 {cli}\uFF1A\u547D\u4EE4\u5728\u672C\u673A\u7EC8\u7AEF\u8FD0\u884C\uFF0C\u88C5\u597D\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
+  "env.remedy.installCli.unnamed": "\u5B89\u88C5\u540E\u7AEF\u5BF9\u5E94\u7684\u547D\u4EE4\u884C\u5DE5\u5177\uFF08gh / glab / tea\uFF09\uFF0C\u88C5\u597D\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
+  "env.remedy.installCli.link": "{cli} \u5B89\u88C5\u8BF4\u660E",
+  "env.remedy.installOrca.summary": "\u5B89\u88C5 Orca\uFF0C\u6216\u628A ORCA_CLI_COMMAND \u6307\u5230 Orca \u81EA\u5E26\u7684\u547D\u4EE4\u884C\uFF1B\u6539\u597D\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
+  "env.remedy.installOrca.link": "Orca \u4E0B\u8F7D\u4E0E\u6587\u6863",
+  "env.remedy.loginCli.named": "\u767B\u5F55 {cli}\uFF1B\u81EA\u5EFA\u5B9E\u4F8B\u8981\u5728\u767B\u5F55\u65F6\u586B\u5B9E\u4F8B\u5730\u5740\uFF0C\u767B\u5F55\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
+  "env.remedy.loginCli.unnamed": "\u767B\u5F55\u540E\u7AEF\u5BF9\u5E94\u7684\u547D\u4EE4\u884C\u5DE5\u5177\uFF08gh / glab / tea\uFF09\uFF0C\u767B\u5F55\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
+  "env.remedy.installPlugin.summary": "\u5728\u4F60\u7528\u7684 agent \u91CC\u88C5\u4E00\u6B21 {plugin} \u63D2\u4EF6\uFF0C\u5168\u90E8\u6280\u80FD\u968F\u5B83\u4E00\u8D77\u88C5\u597D\uFF1B\u5DF2\u88C5\u4F46\u7F3A\u6280\u80FD\u65F6\u6539\u4E3A\u66F4\u65B0\u63D2\u4EF6\u3002\u5B8C\u6210\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
+  "env.remedy.installPlugin.link": "mattpocock/skills \u4ED3\u5E93",
+  "env.remedy.initWorkspace.summary": "\u8BA9 agent \u8FD0\u884C {skill}\uFF0C\u628A\u5DE5\u4F5C\u533A\u6309\u9762\u677F\u8981\u6C42\u521D\u59CB\u5316\u3002",
+  "env.remedy.initWorkspace.prompt": "\u521D\u59CB\u5316\u5F53\u524D\u5DE5\u4F5C\u533A\u3002\u73AF\u5883\u68C0\u67E5\u9879\u300C{title}\u300D\u672A\u901A\u8FC7\uFF1A{detail}\u3002",
+  "env.remedy.initWorkspace.promptTail": "\u6309\u6280\u80FD\u5B8C\u6210\u521D\u59CB\u5316\u540E\u544A\u8BC9\u6211\uFF0C\u6211\u518D\u91CD\u65B0\u68C0\u67E5\u3002",
+  "env.remedy.placeLocalIssues.summary": "\u628A\u5DE5\u5355\u653E\u8FDB\u5DE5\u4F5C\u533A\u7684 .scratch/<feature>/issues/\uFF0C\u6BCF\u4E2A\u6587\u4EF6\u5F00\u5934\u5199 Status: \u884C\uFF1B\u7EA6\u5B9A\u89C1 docs/local-issues.md\u3002",
+  "env.remedy.placeLocalIssues.prompt": "\u73AF\u5883\u68C0\u67E5\u9879\u300C{title}\u300D\u672A\u901A\u8FC7\uFF1A{detail}\u3002\u6309 docs/local-issues.md \u7684\u7EA6\u5B9A\uFF0C\u5728\u5F53\u524D\u5DE5\u4F5C\u533A\u7684 .scratch/<feature>/issues/ \u4E0B\u8865\u4E0A\u672C\u5730\u5DE5\u5355\u6587\u4EF6\uFF08\u6587\u4EF6\u540D\u4EE5\u7F16\u53F7\u5F00\u5934\uFF0C\u5F00\u5934\u5199 # \u6807\u9898 \u4E0E Status: \u884C\uFF09\u3002\u653E\u597D\u540E\u544A\u8BC9\u6211\uFF0C\u6211\u518D\u91CD\u65B0\u68C0\u67E5\u3002",
+  "env.remedy.checkRepositoryAccess.summary": "\u6838\u5BF9\u5F53\u524D\u8D26\u53F7\u5BF9 {repository} \u7684\u8BBF\u95EE\u6743\u9650\uFF1B\u547D\u4EE4\u53EA\u8BFB\uFF0C\u4E0D\u4F1A\u6539\u52A8\u4ED3\u5E93\u3002",
+  "env.remedy.remoteRepository": "\u8FDC\u7AEF\u4ED3\u5E93",
+  "env.remedy.checkRemoteAddress.summary": "\u6838\u5BF9 origin \u6307\u5411\u7684\u4ED3\u5E93\u5730\u5740\uFF1B\u8FDC\u7AEF\u5199\u9519\u65F6\u5148\u6539\u6B63\uFF0C\u518D\u91CD\u65B0\u68C0\u67E5\u3002",
+  "env.remedy.checkNetwork.summary": "\u7F51\u7EDC\u4E0D\u53EF\u8FBE\uFF1A\u68C0\u67E5\u4EE3\u7406\u4E0E\u7F51\u7EDC\u8BBE\u7F6E\uFF0C\u786E\u8BA4\u80FD\u8BBF\u95EE\u4EE3\u7801\u6258\u7BA1\u670D\u52A1\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
+  "env.remedy.checkHome.summary": "\u5BBF\u4E3B\u8FDB\u7A0B\u6CA1\u6709\u53EF\u7528\u7684\u7528\u6237\u4E3B\u76EE\u5F55\u3002\u5728\u542F\u52A8 Orca \u7684\u7EC8\u7AEF\u6216\u670D\u52A1\u914D\u7F6E\u91CC\u8BBE\u7F6E HOME\uFF0C\u7136\u540E\u91CD\u542F Orca\uFF1B\u547D\u4EE4\u53EA\u6838\u5BF9\u5F53\u524D\u73AF\u5883\u3002",
+  "env.remedy.hostLogs": "Orca \u7684\u63D2\u4EF6\u65E5\u5FD7\u76EE\u5F55",
+  "env.remedy.checkLogs.summary": "\u63A2\u6D4B\u6CA1\u6709\u8FD4\u56DE\u7ED3\u679C\u3002\u5BBF\u4E3B\u65E5\u5FD7\u5728 {logs} \u4E0B\uFF0C\u6700\u65B0\u4E00\u4EFD\u5C31\u662F\u672C\u6B21\u542F\u52A8\u7684\u62A5\u544A\u3002",
+  "env.remedy.fixBackend.summary": "\u4FEE\u597D\u540E\u7AEF\u9009\u62E9\uFF1A\u6838\u5BF9 origin \u8FDC\u7AEF\uFF0C\u6216\u8865\u4E0A glab / tea \u7684\u5B89\u88C5\u4E0E\u767B\u5F55\u3002",
+  "env.remedy.fixBackend.prompt": "\u73AF\u5883\u68C0\u67E5\u9879\u300C{title}\u300D\u672A\u901A\u8FC7\uFF1A{detail}\u3002\u68C0\u67E5\u5F53\u524D\u4ED3\u5E93\u7684 origin \u8FDC\u7AEF\uFF1AGitHub \u4ED3\u5E93\u8981\u6307\u5411 github.com\uFF1BGitLab \u81EA\u5EFA\u5B9E\u4F8B\u9700\u8981\u5B89\u88C5\u5E76\u767B\u5F55 glab\uFF1BGitea \u5B9E\u4F8B\u9700\u8981\u5B89\u88C5\u5E76\u767B\u5F55 tea\u3002\u4FEE\u597D\u540E\u544A\u8BC9\u6211\uFF0C\u6211\u518D\u91CD\u65B0\u68C0\u67E5\u3002",
+  "env.remedy.retry.summary": "\u91CD\u65B0\u68C0\u67E5\u4E00\u6B21\uFF0C\u786E\u8BA4\u662F\u5426\u4E3A\u5076\u53D1\u5931\u8D25\uFF1B\u4ECD\u7136\u5931\u8D25\u65F6\u770B {logs} \u4E0B\u6700\u65B0\u7684\u542F\u52A8\u62A5\u544A\u3002",
+  "env.remedy.copyCommand": "\u590D\u5236\u547D\u4EE4",
+  "env.remedy.commandNoun": "\u547D\u4EE4",
+  "env.remedy.copied": "\u5DF2\u590D\u5236",
+  "env.remedy.copyFailed": "\u590D\u5236\u5931\u8D25\uFF0C\u8BF7\u624B\u52A8\u9009\u62E9{noun}\u3002",
+  "env.remedy.copyPrompt": "\u590D\u5236\u63D0\u793A\u8BCD",
+  "env.remedy.copyPromptAria": "\u590D\u5236\u63D0\u793A\u8BCD",
+  "env.remedy.manualPrompt": "\u624B\u52A8\u590D\u5236",
+  "env.remedy.manualPromptAria": "\u624B\u52A8\u590D\u5236\u63D0\u793A\u8BCD",
+  "env.remedy.installing": "\u5B89\u88C5\u4E2D\u2026",
+  "env.remedy.install": "\u5B89\u88C5\u5165\u6C60\u6280\u80FD",
+  "env.remedy.installFailed": "\u5B89\u88C5\u5931\u8D25\uFF1A{detail}",
+  "env.remedy.installSummary": "\u5DF2\u5B89\u88C5 {count} \u4E2A\u6280\u80FD\u3002",
+  "env.remedy.installSummaryPartial": "\u5DF2\u5B89\u88C5 {installed} \u4E2A\u6280\u80FD\uFF0C{failed} \u4E2A\u5931\u8D25\uFF1A{reason}",
+  "env.remedy.unknownReason": "\u672A\u77E5\u539F\u56E0",
+  // ── 工单详情 ────────────────────────────────────────────────────────────
+  "detail.loading": "\u6B63\u5728\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5\u2026",
+  "detail.back": "\u8FD4\u56DE\u5217\u8868",
+  "detail.backHint": "\u8FD4\u56DE\u5217\u8868\uFF08Esc\uFF09",
+  "detail.backTo": "\u8FD4\u56DE {ref}",
+  "detail.backToTitle": "\u8FD4\u56DE {ref}\uFF08Esc\uFF09",
+  "detail.blockers.title": "\u963B\u585E\u9879",
+  "detail.blockers.expand": "\u5C55\u5F00\u67E5\u770B\u963B\u585E\u9879",
+  "detail.blockers.collapse": "\u6536\u8D77\u963B\u585E\u9879",
+  "detail.blockers.unloaded": "\u672A\u52A0\u8F7D",
+  "detail.blockers.unloadedTitle": "\u8FD9\u5F20\u963B\u585E\u7968\u4E0D\u5728\u5F53\u524D\u5217\u8868\u5FEB\u7167\u91CC",
+  "detail.blockers.hint": "{hint}\uFF1B{action}",
+  "detail.blockers.openTitle": "\u6253\u5F00 {ref}\uFF1A{title}",
+  "detail.blockers.toggle": "{label}\uFF1A{hint}",
+  "detail.openInBrowser": "\u6253\u5F00 {url}\uFF08\u9ED8\u8BA4 Orca\uFF0CShift+Cmd/Ctrl \u5916\u90E8\u6D4F\u89C8\u5668\uFF09",
+  "detail.createdAt": "\u521B\u5EFA\u4E8E {time}",
+  "detail.updatedAt": "\u66F4\u65B0\u4E8E {time}",
+  "detail.commentCount": "{n} \u6761\u8BC4\u8BBA",
+  "detail.loadFailed": "\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5\u5931\u8D25\u3002",
+  "detail.refresh": "\u5237\u65B0\u5DE5\u5355",
+  "detail.refreshing": "\u6B63\u5728\u5237\u65B0\u5DE5\u5355\u2026",
+  "detail.refreshFailed": "\u5237\u65B0\u5931\u8D25\uFF1A{detail}",
+  "detail.close": "\u5173\u95ED\u5DE5\u5355",
+  "detail.reopen": "\u91CD\u65B0\u6253\u5F00",
+  "detail.copyLink": "\u590D\u5236\u94FE\u63A5",
+  "detail.copyLinkWithUrl": "\u590D\u5236\u94FE\u63A5 {url}",
+  "detail.copiedLinkNotice": "\u5DF2\u590D\u5236\u94FE\u63A5\u5730\u5740\u3002",
+  "detail.linkLabel": "\u5DE5\u5355\u94FE\u63A5",
+  "detail.labels": "\u6807\u7B7E",
+  "detail.addLabels": "\u6DFB\u52A0\u6807\u7B7E",
+  "detail.removeLabel": "\u79FB\u9664\u6807\u7B7E {value}",
+  "detail.noLabels": "\u65E0\u6807\u7B7E",
+  "detail.searchLabels": "\u641C\u7D22\u6216\u8F93\u5165\u6807\u7B7E",
+  "detail.assignees": "\u5206\u914D\u4EBA",
+  "detail.addAssignees": "\u6DFB\u52A0\u5206\u914D\u4EBA",
+  "detail.removeAssignee": "\u79FB\u9664\u5206\u914D\u4EBA {value}",
+  "detail.unassigned": "\u672A\u5206\u914D",
+  "detail.searchAssignees": "\u641C\u7D22\u6216\u8F93\u5165\u7528\u6237\u540D",
+  "detail.assignSelf": "\u5206\u914D\u7ED9\u6211",
+  "detail.unsupported": "\u5F53\u524D\u540E\u7AEF\uFF08{backend}\uFF09\u4E0D\u652F\u6301{actions}\u3002",
+  "detail.unsupported.labels": "\u4FEE\u6539\u6807\u7B7E",
+  "detail.unsupported.assignees": "\u4FEE\u6539\u5206\u914D\u4EBA",
+  "detail.unsupported.state": "\u5173\u95ED\u6216\u91CD\u5F00",
+  "detail.unsupported.link": "\u63D0\u4F9B\u94FE\u63A5\u5730\u5740",
+  "detail.body": "\u6B63\u6587",
+  "detail.noBody": "\u8FD9\u5F20\u5DE5\u5355\u6CA1\u6709\u6B63\u6587\u3002",
+  "detail.comments": "\u8BC4\u8BBA\uFF08{n}\uFF09",
+  "detail.noComments": "\u8FD8\u6CA1\u6709\u8BC4\u8BBA\u3002",
+  "detail.commentBy": "{author}\u7684\u8BC4\u8BBA",
+  "detail.unnamed": "\u672A\u7F72\u540D",
+  "detail.verb.created": "\u521B\u5EFA\u4E8E",
+  "detail.verb.commented": "\u8BC4\u8BBA\u4E8E",
+  "detail.authorBadge": "\u4F5C\u8005",
+  "detail.more": "\u66F4\u591A\u64CD\u4F5C",
+  "detail.delete.menu": "\u5220\u9664\u5DE5\u5355\u2026",
+  "detail.delete.title": "\u6C38\u4E45\u5220\u9664 {ref}\uFF1F",
+  "detail.delete.body": "\u300C{title}\u300D\u548C\u5B83\u7684\u5168\u90E8\u8BC4\u8BBA\u4F1A\u4ECE {backend} \u4E0A\u5220\u9664\uFF0C\u65E0\u6CD5\u6062\u590D\u3002",
+  "detail.delete.confirmPrefix": "\u8F93\u5165 ",
+  "detail.delete.confirmSuffix": " \u786E\u8BA4\uFF1A",
+  "detail.delete.deleting": "\u6B63\u5728\u5220\u9664\u2026",
+  "detail.delete.confirm": "\u6C38\u4E45\u5220\u9664",
+  "detail.combobox.aria": "\u8981\u6DFB\u52A0\u7684{name}",
+  "detail.combobox.suggestions": "\u5019\u9009",
+  "detail.combobox.loading": "\u6B63\u5728\u8BFB\u53D6\u5019\u9009\u2026",
+  "detail.combobox.unavailable": "{reason}\u53EF\u4EE5\u76F4\u63A5\u8F93\u5165\u540E\u56DE\u8F66\u6DFB\u52A0\u3002",
+  "detail.combobox.noMore": "\u6CA1\u6709\u66F4\u591A\u5019\u9009\u3002",
+  "detail.combobox.noMatch": "\u6CA1\u6709\u5339\u914D\u7684\u5019\u9009\uFF0C\u56DE\u8F66\u6DFB\u52A0\u201C{query}\u201D\u3002",
+  "detail.optionsFailed": "\u8BFB\u53D6\u5019\u9009\u5931\u8D25\uFF1A{detail}",
+  // ── 头像与作者 ──────────────────────────────────────────────────────────
+  "avatar.role.creator": "\u521B\u5EFA\u4EBA",
+  "avatar.role.commenter": "\u8BC4\u8BBA\u4F5C\u8005",
+  "avatar.role.assignee": "\u5206\u914D\u4EBA",
+  "avatar.role.candidate": "\u53EF\u5206\u914D\u7528\u6237",
+  "avatar.unnamed": "\u672A\u7F72\u540D",
+  "avatar.label": "{role}\uFF1A{name}",
+  "author.title": "{name}\uFF08@{login}\uFF09",
+  // ── 技能动作与 worktree ─────────────────────────────────────────────────
+  "skill.action.closed": "\u5DF2\u5173\u95ED",
+  "skill.action.blocked": "\u963B\u585E {n}",
+  "skill.action.wontfix": "wontfix",
+  "skill.action.readyForHuman": "\u9700\u4EBA\u5DE5\u5B9E\u73B0",
+  "skill.action.factoryClaimed": "Factory \u5904\u7406\u4E2D",
+  "skill.action.factoryQueued": "Factory \u6392\u961F",
+  "skill.hint.factoryClaimed": "\u5E26 factory-claimed\uFF1AFactory Run \u5DF2\u63A5\u624B\uFF0C\u4E0D\u8981\u91CD\u590D\u5F00\u5DE5",
+  "skill.hint.factoryQueued": "\u5E26 factory \u4E0E ready-for-agent\uFF0C\u7B49\u5F85 Factory \u63A5\u624B\uFF1B\u8981\u624B\u52A8\u505A\u5148\u79FB\u9664 factory",
+  "skill.hint.closed": "\u5DE5\u5355\u5DF2\u5173\u95ED\uFF0C\u4E0D\u518D\u5F00\u5DE5",
+  "skill.hint.blocked": "\u8FD8\u6709\u672A\u5173\u95ED\u7684\u963B\u585E\u5DE5\u5355\uFF0C\u4F9D\u8D56\u89E3\u5F00\u540E\u624D\u5F00\u5DE5",
+  "skill.hint.wontfix": "\u5DF2\u6807\u8BB0 wontfix\uFF0C\u4E0D\u518D\u5904\u7406",
+  "skill.hint.readyForHuman": "\u5DF2\u6807\u8BB0 ready-for-human\uFF0C\u7531\u4EBA\u5DE5\u5B9E\u73B0",
+  "skill.hint.needsTriage": "\u5E26 needs-triage\uFF0C\u5148\u6309 triage \u72B6\u6001\u673A\u5B9A\u6027\u5E76\u8865\u6807\u7B7E",
+  "skill.hint.needsInfo": "\u5E26 needs-info\uFF0C\u5148\u8FFD\u95EE\u7F3A\u5931\u4FE1\u606F",
+  "skill.hint.bug": "\u5E26 ready-for-agent \u4E14\u5206\u7C7B\u4E3A bug\uFF0C\u5148\u5EFA\u7ACB\u590D\u73B0\u56DE\u8DEF\u518D\u5B9A\u4F4D\u6839\u56E0",
+  "skill.hint.readyForAgent": "\u5E26 ready-for-agent\uFF0C\u6309\u89C4\u683C\u5B9E\u73B0",
+  "skill.hint.untriaged": "\u6CA1\u6709 triage \u72B6\u6001\u6807\u7B7E\uFF0C\u5148\u6309\u72B6\u6001\u673A\u5206\u7C7B",
+  "skill.badge.aria": "{label}\uFF1A{hint}",
+  "skill.badge.copiedHint": "{hint}\uFF1B\u63D0\u793A\u8BCD\u5DF2\u590D\u5236",
+  "worktree.reason.closed": "\u5DE5\u5355\u5DF2\u5173\u95ED",
+  "worktree.reason.blocked": "\u8FD8\u6709\u672A\u5173\u95ED\u7684\u963B\u585E\u7968",
+  "worktree.reason.blockedCount": "\u8FD8\u6709 {n} \u5F20\u672A\u5173\u95ED\u7684\u963B\u585E\u7968",
+  "worktree.reason.localOnly": "\u672C\u5730\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree",
+  "worktree.action": "\u5EFA worktree",
+  "worktree.actionCompact": "worktree",
+  "worktree.busy": "\u521B\u5EFA\u4E2D\u2026",
+  "worktree.busyHint": "\u6B63\u5728\u521B\u5EFA worktree\uFF0C\u8BF7\u7A0D\u5019",
+  "worktree.hint": "\u4E3A\u8FD9\u5F20\u5DE5\u5355\u521B\u5EFA Orca worktree",
+  "worktree.aria": "{action}\uFF1A{hint}",
+  "worktree.notice.created": "\u5DF2\u521B\u5EFA worktree\uFF0COrca \u5DF2\u5207\u5230\u65B0\u5DE5\u4F5C\u533A\u3002",
+  "worktree.notice.existing": "\u8FD9\u5F20\u7968\u5DF2\u7ECF\u6709 worktree\uFF08\u5DF2\u5B58\u5728\uFF09\uFF0C\u6CA1\u6709\u91CD\u590D\u521B\u5EFA\u3002",
+  "worktree.branch": "\u5206\u652F",
+  "worktree.path": "\u8DEF\u5F84",
+  "worktree.reference": "\u5DE5\u5355",
+  "worktree.copyPath": "\u590D\u5236\u8DEF\u5F84",
+  "worktree.copiedPath": "\u5DF2\u590D\u5236\u8DEF\u5F84",
+  "worktree.copyFailed": "\u590D\u5236\u5931\u8D25\uFF0C\u8BF7\u624B\u52A8\u9009\u4E2D\u8DEF\u5F84\u3002",
+  "worktree.openEnvCheck": "\u67E5\u770B\u73AF\u5883\u68C0\u67E5",
+  // ── 提示词复制 ──────────────────────────────────────────────────────────
+  "copy.copied": "\u63D0\u793A\u8BCD\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F\uFF0C\u7C98\u8D34\u5230\u4F1A\u8BDD\u91CC\u5373\u53EF\u4F7F\u7528\u3002",
+  "copy.manualHint": "\u4E0B\u9762\u7684\u6587\u672C\u6846\u5DF2\u5168\u9009\uFF0C\u6309 \u2318C \u590D\u5236\u3002",
+  "copy.manualNotice": "{reason}\u4E0B\u9762\u7684\u6587\u672C\u6846\u5DF2\u5168\u9009\uFF0C\u6309 \u2318C \u590D\u5236\u3002",
+  "copy.clipboardUnavailable": "\u590D\u5236\u5931\u8D25\uFF1A\u5F53\u524D\u73AF\u5883\u4E0D\u5141\u8BB8\u5199\u5165\u526A\u8D34\u677F\u3002",
+  "copy.fieldAria": "\u63D0\u793A\u8BCD\uFF0C\u624B\u52A8\u590D\u5236",
+  // ── 错误 ────────────────────────────────────────────────────────────────
+  "error.gh-missing": "\u672A\u627E\u5230 gh \u547D\u4EE4\uFF0C\u8BF7\u5148\u5B89\u88C5 GitHub CLI\uFF08https://cli.github.com\uFF09\u3002",
+  "error.gh-unauthenticated": "gh \u672A\u767B\u5F55\uFF0C\u8BF7\u8FD0\u884C gh auth login \u540E\u91CD\u8BD5\u3002",
+  "error.glab-missing": "\u672A\u627E\u5230 glab \u547D\u4EE4\uFF0C\u8BF7\u5148\u5B89\u88C5 GitLab CLI\uFF08https://gitlab.com/gitlab-org/cli\uFF09\u3002",
+  "error.glab-unauthenticated": "glab \u672A\u767B\u5F55\u6216\u4EE4\u724C\u5DF2\u5931\u6548\uFF0C\u8BF7\u8FD0\u884C glab auth login \u540E\u91CD\u8BD5\u3002",
+  "error.tea-missing": "\u672A\u627E\u5230 tea \u547D\u4EE4\uFF0C\u8BF7\u5148\u5B89\u88C5 Gitea CLI\uFF08https://gitea.com/gitea/tea\uFF09\u3002",
+  "error.tea-unauthenticated": "tea \u672A\u767B\u5F55\u8BE5\u5B9E\u4F8B\u6216\u4EE4\u724C\u5DF2\u5931\u6548\uFF0C\u8BF7\u8FD0\u884C tea login add \u540E\u91CD\u8BD5\u3002",
+  "error.markdown-read-failed": "\u8BFB\u53D6 .scratch \u91CC\u7684\u5DE5\u5355\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u6587\u4EF6\u8BFB\u53D6\u6743\u9650\u3002",
+  "error.ticket-not-found": "\u627E\u4E0D\u5230\u8FD9\u5F20\u5DE5\u5355\uFF0C\u5B83\u53EF\u80FD\u5DF2\u88AB\u5220\u9664\u3002",
+  "error.orca-missing": "\u672A\u627E\u5230 Orca \u547D\u4EE4\u884C\uFF0C\u8BF7\u5148\u5728\u73AF\u5883\u68C0\u67E5\u91CC\u786E\u8BA4\u5B89\u88C5\u6216\u8BBE\u7F6E ORCA_CLI_COMMAND\u3002",
+  "error.retryLater": "{reason}\uFF08{seconds} \u79D2\u540E\u53EF\u91CD\u8BD5\uFF09",
+  "error.unknownMethod": "\u672A\u77E5\u65B9\u6CD5\uFF1A{method}",
+  "error.missingParams": "\u7F3A\u5C11\u53C2\u6570\uFF1A{params}\u3002",
+  "error.badPatch": "patch \u5F62\u72B6\u4E0D\u6B63\u786E\uFF1A\u9700\u8981\u81F3\u5C11\u4E00\u9879\u5DF2\u77E5\u5C5E\u6027\u3002",
+  "error.unexpected.envCheck": "\u73AF\u5883\u68C0\u67E5\u65F6\u53D1\u751F\u672A\u9884\u671F\u7684\u9519\u8BEF\u3002",
+  "error.unexpected.readTickets": "\u8BFB\u53D6\u5DE5\u5355\u65F6\u53D1\u751F\u672A\u9884\u671F\u7684\u9519\u8BEF\u3002",
+  "error.unexpected.ticket": "\u5904\u7406\u5DE5\u5355\u65F6\u53D1\u751F\u672A\u9884\u671F\u7684\u9519\u8BEF\u3002",
+  "error.unexpected.worktree": "\u521B\u5EFA worktree \u65F6\u53D1\u751F\u672A\u9884\u671F\u7684\u9519\u8BEF\u3002",
+  "error.unsupported": "\u5F53\u524D\u540E\u7AEF\uFF08{backend}\uFF09\u4E0D\u652F\u6301{action}\u3002",
+  "error.action.readDetail": "\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5",
+  "error.action.updateTicket": "\u4FEE\u6539\u5DE5\u5355\u5C5E\u6027",
+  "error.action.readOptions": "\u8BFB\u53D6\u6807\u7B7E\u4E0E\u5206\u914D\u4EBA\u5019\u9009",
+  "error.action.deleteTicket": "\u5220\u9664\u5DE5\u5355",
+  "error.action.createWorktree": "\u4E3A\u5DE5\u5355\u521B\u5EFA worktree",
+  "error.deleteConfirm": "\u5220\u9664\u5DE5\u5355\u9700\u8981\u786E\u8BA4\u8BCD {word}\u3002",
+  "error.deleteDenied": "\u6CA1\u6709\u5220\u9664\u8FD9\u5F20\u5DE5\u5355\u7684\u6743\u9650\uFF08{backend}\uFF09\u3002",
+  "error.deleteDenied.github": "\u6CA1\u6709\u5220\u9664\u8FD9\u5F20\u5DE5\u5355\u7684\u6743\u9650\uFF1A\u9700\u8981 GitHub \u4ED3\u5E93\u7BA1\u7406\u5458\uFF08ADMIN\uFF09\u3002",
+  "error.deleteDenied.gitlab": "\u6CA1\u6709\u5220\u9664\u8FD9\u5F20\u5DE5\u5355\u7684\u6743\u9650\uFF1A\u9700\u8981 GitLab \u9879\u76EE Owner \u6216\u5B9E\u4F8B\u7BA1\u7406\u5458\u3002",
+  "error.deleteDenied.gitea": "\u6CA1\u6709\u5220\u9664\u8FD9\u5F20\u5DE5\u5355\u7684\u6743\u9650\uFF1A\u9700\u8981 Gitea \u4ED3\u5E93\u7BA1\u7406\u5458\u3002",
+  "error.noTicketNumber": "\u5DE5\u5355\u7F3A\u5C11\u6570\u5B57\u7F16\u53F7\uFF0C\u65E0\u6CD5\u5B9A\u4F4D\u3002",
+  "error.notLocalRef": "\u627E\u4E0D\u5230\u8FD9\u5F20\u672C\u5730\u5DE5\u5355\uFF1A\u5F15\u7528\u4E0D\u662F .scratch \u4E0B\u7684\u5DE5\u5355\u8DEF\u5F84\u3002",
+  "error.refreshCooling": "\u5237\u65B0\u5DF2\u6682\u505C\uFF1A\u8FDE\u7EED\u5931\u8D25\u540E\u6B63\u5728\u9000\u907F\uFF0C\u7A0D\u540E\u4F1A\u81EA\u52A8\u6062\u590D\uFF0C\u663E\u793A\u7684\u662F\u672C\u5730\u7F13\u5B58\u3002",
+  "error.noFullSnapshot": "\u5168\u91CF\u5237\u65B0\u6CA1\u6709\u8FD4\u56DE\u6574\u4EFD\u5FEB\u7167\u3002",
+  "error.cacheCleared": "\u52A0\u8F7D\u66F4\u591A\u65F6\u7F13\u5B58\u88AB\u6E05\u7A7A\uFF0C\u8BF7\u91CD\u65B0\u8BFB\u53D6\u5DE5\u5355\u3002",
+  "error.cacheConfirm": "\u6E05\u7A7A\u672C\u5730\u5FEB\u7167\u5E93\u9700\u8981\u786E\u8BA4\u8BCD\u3002",
+  "error.cacheDisabled": "\u672A\u542F\u7528\u672C\u5730\u5FEB\u7167\u5E93",
+  "error.cacheInTemp": "\u7CFB\u7EDF\u4E34\u65F6\u76EE\u5F55",
+  "error.avatarUrl": "\u5934\u50CF\u5730\u5740\u4E0D\u662F http(s) \u7EDD\u5BF9\u5730\u5740\u3002",
+  "error.avatarHttp": "\u8BFB\u53D6\u5934\u50CF\u5931\u8D25\uFF1AHTTP {status}",
+  "error.avatarNotImage": "\u8FDC\u7AEF\u8FD4\u56DE\u7684\u4E0D\u662F\u56FE\u7247\u3002",
+  "error.avatarTooLarge": "\u5934\u50CF\u6587\u4EF6\u8FC7\u5927\u6216\u8BFB\u53D6\u5931\u8D25\u3002",
+  "error.avatarFailed": "\u8BFB\u53D6\u5934\u50CF\u5931\u8D25\u3002",
+  "error.linkParams": "\u7F3A\u5C11\u94FE\u63A5\u5730\u5740\u4E0E\u6253\u5F00\u65B9\u5F0F\u3002",
+  "error.linkDestination": "\u6253\u5F00\u65B9\u5F0F\u53EA\u80FD\u662F orca \u6216 external\u3002",
+  "error.linkHttpOnly": "\u53EA\u80FD\u6253\u5F00 http(s) \u94FE\u63A5\u3002",
+  "error.linkHttpOrMailto": "\u53EA\u80FD\u6253\u5F00 http(s) \u6216 mailto \u94FE\u63A5\u3002",
+  "error.linkTabResult": "Orca \u8FD4\u56DE\u7684\u6D4F\u89C8\u5668\u6807\u7B7E\u9875\u521B\u5EFA\u7ED3\u679C\u683C\u5F0F\u4E0D\u6B63\u786E\u3002",
+  "error.linkOrcaFailed": "\u5728 Orca \u4E2D\u6253\u5F00\u94FE\u63A5\u5931\u8D25\uFF1A{detail}",
+  "error.linkExternalFailed": "\u5728\u5916\u90E8\u6D4F\u89C8\u5668\u4E2D\u6253\u5F00\u94FE\u63A5\u5931\u8D25\uFF1A{detail}",
+  "error.workspaceUnknown": "\u8BA4\u4E0D\u5230\u5F53\u524D\u5DE5\u4F5C\u533A\u3002",
+  "error.workspaceNotInOrca": "Orca \u91CC\u6CA1\u6709\u8FD9\u4E2A\u5DE5\u4F5C\u533A\uFF1A{path}",
+  "error.workspaceAmbiguous": "\u65E0\u6CD5\u786E\u5B9A\u5F53\u524D\u5DE5\u4F5C\u533A\u3002\u8BF7\u5728\u9762\u677F\u9876\u90E8\u70B9\u300C\u4F7F\u7528\u300D\u9009\u62E9\u4E00\u4E2A\u5DE5\u4F5C\u533A\u540E\u91CD\u8BD5\u3002",
+  "error.workspaceNone": "\u6CA1\u6709\u53EF\u7528\u7684\u5DE5\u4F5C\u533A\u3002\u8BF7\u5148\u5728 Orca \u91CC\u6253\u5F00\u4E00\u4E2A\u4ED3\u5E93\u540E\u91CD\u8BD5\u3002",
+  "error.skillSourceMissing": "\u63D2\u4EF6\u76EE\u5F55\u91CC\u627E\u4E0D\u5230 skills \u6E90\u6587\u4EF6",
+  "error.worktreeNoUrl": "\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\uFF08{backend}\uFF09\u3002",
+  "error.worktreeLocalTicket": "\u672C\u5730\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\u3002",
+  "error.worktreeNoNumber": "\u5DE5\u5355\u6CA1\u6709\u7F16\u53F7\uFF0C\u65E0\u6CD5\u63A8\u5BFC\u5206\u652F\u540D\u3002",
+  "error.worktreeNoRepo": "\u65E0\u6CD5\u8BC6\u522B\u5F53\u524D\u5DE5\u4F5C\u533A\u6240\u5C5E\u7684\u4ED3\u5E93\uFF0COrca \u6CA1\u6709\u8FD4\u56DE\u4ED3\u5E93 id\u3002",
+  "error.worktreeBadResult": "Orca \u8FD4\u56DE\u7684 worktree \u521B\u5EFA\u7ED3\u679C\u683C\u5F0F\u4E0D\u6B63\u786E\u3002",
+  "error.worktreeBadList": "\u65E0\u6CD5\u89E3\u6790 Orca \u7684 worktree \u5217\u8868\u8F93\u51FA\u3002",
+  "error.worktreeBadLink": "\u521B\u5EFA worktree \u5931\u8D25\uFF1A\u8BE5\u5DE5\u5355\u94FE\u63A5\u4E0D\u53D7 Orca \u652F\u6301\uFF0Cworktree \u672A\u521B\u5EFA\u3002\u8BF7\u6362\u7528 Orca \u80FD\u8BC6\u522B\u7684\u5DE5\u5355\u94FE\u63A5\uFF0C\u6216\u7A0D\u540E\u91CD\u8BD5\u3002",
+  "error.worktreeTimeout": "\u521B\u5EFA worktree \u8D85\u65F6\uFF1A{detail}",
+  "error.worktreeFailed": "\u521B\u5EFA worktree \u5931\u8D25\uFF1A{detail}",
+  "error.command.notFound": "\u627E\u4E0D\u5230\u53EF\u6267\u884C\u6587\u4EF6\uFF1A{command}",
+  "error.command.startFailed": "{command} \u542F\u52A8\u5931\u8D25",
+  "error.command.timeout": "{command} \u8D85\u65F6\uFF08{seconds} \u79D2\uFF09",
+  "error.command.killed": "{command} \u88AB\u4FE1\u53F7\u7EC8\u6B62",
+  "error.command.exitCode": "{command} \u9000\u51FA\u7801 {code}",
+  "error.gitMissing": "\u672A\u627E\u5230 git \u547D\u4EE4\uFF0C\u65E0\u6CD5\u8BC6\u522B\u4ED3\u5E93\u3002",
+  "error.gitRemoteFailed": "\u8BFB\u53D6 git \u8FDC\u7AEF\u5931\u8D25\u3002",
+  "error.gitRemoteFailedWith": "\u8BFB\u53D6 git \u8FDC\u7AEF\u5931\u8D25\uFF1A{detail}",
+  "error.gitRemoteNoRepository": "\u8BFB\u53D6 git \u8FDC\u7AEF\u5931\u8D25\uFF0C\u65E0\u6CD5\u8BC6\u522B {backend} \u4ED3\u5E93\u3002",
+  "error.originNotBackend": "\u5F53\u524D\u4ED3\u5E93\u7684 origin \u4E0D\u662F\u53EF\u8BC6\u522B\u7684 {backend} \u8FDC\u7AEF\u3002",
+  "error.remoteNoOwnerName": "{backend} \u8FDC\u7AEF\u5730\u5740\u65E0\u6CD5\u8BC6\u522B owner/name\u3002",
+  "error.repositoryNotVisible": "GitHub \u4E0A\u627E\u4E0D\u5230\u8FD9\u4E2A\u4ED3\u5E93\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u6CA1\u6709\u8BBF\u95EE\u6743\u9650\u3002",
+  "error.readFailed": "\u8BFB\u53D6 {backend} \u5DE5\u5355\u5931\u8D25\u3002",
+  "error.readFailedWith": "\u8BFB\u53D6 {backend} \u5DE5\u5355\u5931\u8D25\uFF1A{detail}",
+  "error.giteaHttp": "{action}\u5931\u8D25\uFF1AGitea \u8FD4\u56DE HTTP {status}\u3002",
+  "error.gitea.readPermission": "\u8BFB\u53D6 Gitea \u4ED3\u5E93\u6743\u9650",
+  "error.gitea.deleteTicket": "\u5220\u9664 Gitea \u5DE5\u5355",
+  "error.gitea.readDetail": "\u8BFB\u53D6 Gitea \u5DE5\u5355\u8BE6\u60C5",
+  "error.gitea.readComments": "\u8BFB\u53D6 Gitea \u5DE5\u5355\u8BC4\u8BBA",
+  "error.gitea.readUser": "\u8BFB\u53D6 Gitea \u5F53\u524D\u7528\u6237",
+  "error.gitea.readLabels": "\u8BFB\u53D6 Gitea \u6807\u7B7E",
+  "error.gitea.readAssignees": "\u8BFB\u53D6 Gitea \u53EF\u5206\u914D\u7528\u6237",
+  "error.gitea.readTickets": "\u8BFB\u53D6 Gitea \u5DE5\u5355",
+  "error.gitea.readDependencies": "\u8BFB\u53D6 Gitea \u5DE5\u5355\u4F9D\u8D56",
+  "error.tooManyComments": "Gitea \u5DE5\u5355\u8BC4\u8BBA\u8D85\u8FC7 {pages} \u9875\uFF0C\u65E0\u6CD5\u53D6\u5168\u3002",
+  "error.commentsNoCursor": "GitHub \u8BC4\u8BBA\u5206\u9875\u7F3A\u5C11\u6E38\u6807\uFF0C\u5DF2\u505C\u6B62\u8BFB\u53D6\u3002",
+  "error.commentsStuckCursor": "GitHub \u8BC4\u8BBA\u5206\u9875\u6E38\u6807\u6CA1\u6709\u524D\u8FDB\uFF0C\u5DF2\u505C\u6B62\u8BFB\u53D6\u3002",
+  "error.badSince": "\u589E\u91CF\u7A97\u53E3\u7684\u8D77\u70B9\u4E0D\u662F\u6709\u6548\u65F6\u95F4\u6233\u3002",
+  "error.notJson": "{source} \u8FD4\u56DE\u7684\u4E0D\u662F\u6709\u6548 JSON\u3002",
+  "error.fieldNotJson": "{source} \u8FD4\u56DE\u7684{field}\u4E0D\u662F\u6709\u6548 JSON\u3002",
+  "error.badTickets": "\u5DE5\u5355\u6570\u636E\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A{reason}",
+  "error.badDetail": "\u5DE5\u5355\u8BE6\u60C5\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A{reason}",
+  "error.badOptions": "\u8865\u5168\u5019\u9009\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A{reason}",
+  "error.badPermission": "\u5220\u9664\u6743\u9650\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A{reason}",
+  "error.reason.notObject": "{field}\u4E0D\u662F\u5BF9\u8C61",
+  "error.reason.notArray": "{field}\u4E0D\u662F\u6570\u7EC4",
+  "error.reason.notText": "{field}\u4E0D\u662F\u975E\u7A7A\u5B57\u7B26\u4E32",
+  "error.reason.notBoolean": "{field}\u4E0D\u662F\u5E03\u5C14\u503C",
+  "error.reason.notCount": "{field}\u4E0D\u662F\u975E\u8D1F\u6574\u6570",
+  "error.reason.notPositive": "{field}\u4E0D\u662F\u6B63\u6574\u6570",
+  "error.reason.invalid": "{field}\u4E0D\u5408\u6CD5",
+  "error.reason.missing": "{field}\u7F3A\u5C11 {name}",
+  "error.reason.notState": "{field}\u4E0D\u662F {open} \u6216 {closed}",
+  "error.reason.blockedQuery": "\u963B\u585E\u8BA1\u6570\u67E5\u8BE2\u5931\u8D25\uFF1A{detail}",
+  "error.reason.hierarchyQuery": "\u5DE5\u4F5C\u9879\u5C42\u7EA7\u67E5\u8BE2\u5931\u8D25\uFF1A{detail}",
+  "error.reason.unknownGraphql": "\u672A\u77E5 GraphQL \u9519\u8BEF",
+  "error.field.ticketAt": "\u7B2C {n} \u5F20\u7968",
+  "error.field.numberAt": "\u7B2C {n} \u5F20\u7968\u7684\u7F16\u53F7",
+  "error.field.ofTicket": "\u7B2C {n} \u5F20\u7968\u7684{field}",
+  "error.field.title": "\u6807\u9898",
+  "error.field.state": "\u72B6\u6001",
+  "error.field.number": "\u7F16\u53F7",
+  "error.field.createdAt": "\u521B\u5EFA\u65F6\u95F4",
+  "error.field.updatedAt": "\u66F4\u65B0\u65F6\u95F4",
+  "error.field.closedAt": "\u5173\u95ED\u65F6\u95F4",
+  "error.field.tickets": "\u5DE5\u5355\u5217\u8868",
+  "error.field.links": "\u5DE5\u5355\u94FE\u63A5",
+  "error.field.dependencies": "\u5DE5\u5355\u4F9D\u8D56",
+  "error.field.detail": "\u5DE5\u5355\u8BE6\u60C5",
+  "error.field.comments": "\u8BC4\u8BBA\u5217\u8868",
+  "error.field.labels": "\u6807\u7B7E\u5217\u8868",
+  "error.field.assignees": "\u53EF\u5206\u914D\u7528\u6237\u5217\u8868",
+  "error.field.repository": "\u4ED3\u5E93",
+  "error.field.repositoryPermission": "\u4ED3\u5E93\u6743\u9650",
+  "error.field.projectPermission": "\u9879\u76EE\u6743\u9650",
+  "error.field.currentUser": "\u5F53\u524D\u7528\u6237",
+  "error.field.ghOutput": "gh \u8F93\u51FA",
+  "error.field.blockedCounts": "\u963B\u585E\u8BA1\u6570\u54CD\u5E94",
+  "error.field.blockedNode": "\u963B\u585E\u8BA1\u6570\u8282\u70B9",
+  "error.field.blockedNumber": "\u963B\u585E\u8BA1\u6570\u91CC\u7684\u5DE5\u5355\u7F16\u53F7",
+  "error.field.hierarchy": "\u5DE5\u4F5C\u9879\u5C42\u7EA7\u54CD\u5E94",
+  "error.viewEnvCheck": "\u67E5\u770B\u73AF\u5883\u68C0\u67E5",
+  "error.noWorkspaceTickets": "\u5F53\u524D\u4F1A\u8BDD\u6CA1\u6709\u5DE5\u4F5C\u533A\u76EE\u5F55\uFF0C\u65E0\u6CD5\u8BFB\u53D6\u5DE5\u5355\u3002",
+  "error.staleData": "\u6570\u636E\u53EF\u80FD\u4E0D\u662F\u6700\u65B0\u7684",
+  "error.bridgeUnavailable": "Orca \u63D2\u4EF6\u6865\u4E0D\u53EF\u7528",
+  "error.badResponse": "worker \u8FD4\u56DE\u7684\u54CD\u5E94\u683C\u5F0F\u4E0D\u6B63\u786E\u3002",
+  "error.requestFailedUnknown": "\u8BF7\u6C42 worker \u5931\u8D25\uFF1A\u672A\u77E5\u9519\u8BEF",
+  "error.requestFailed": "\u8BF7\u6C42 worker \u5931\u8D25\uFF1A{message}{suffix}",
+  "error.requestCodeSuffix": "\uFF08{code}\uFF09",
+  // ── 工作区候选 ──────────────────────────────────────────────────────────
+  "workspace.pickerTitle": "\u8BA4\u4E0D\u5230\u5F53\u524D\u5DE5\u4F5C\u533A\uFF0C\u70B9\u300C\u4F7F\u7528\u300D\u9009\u4E00\u4E2A\u4ED3\u5E93\u76EE\u5F55\uFF1A",
+  "workspace.use": "\u4F7F\u7528",
+  "workspace.useAria": "\u4F7F\u7528 {label}",
+  // ── 流程帮助与流程定义 ──────────────────────────────────────────────────
+  "help.back": "\u2190 \u8FD4\u56DE",
+  "help.title": "\u6D41\u7A0B\u5E2E\u52A9",
+  "help.intro": "\u5165\u6C60\u53EA\u5EFA\u7968\u3001\u4E0D\u5904\u7406\uFF1B\u5904\u7406\u4ECE\u7968\u51FA\u53D1\uFF0C\u6BCF\u4E00\u6B65\u90FD\u5728\u547D\u4EE4\u4E4B\u95F4\u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4\u3002",
+  "help.tabsAria": "\u573A\u666F",
+  "help.legend.plugin": "mattwf-dev- \u63D2\u4EF6\u547D\u4EE4",
+  "help.legend.matt": "matt \u6280\u80FD",
+  "help.legend.stop": "agent \u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4",
+  // ── 手动技能 ──────────────────────────────────────────────────────────
+  "manualSkill.title": "\u624B\u52A8\u6280\u80FD\uFF08\u4E0D\u81EA\u52A8\u63A8\u8350\uFF09",
+  "manualSkill.help.intro": "\u9762\u677F\u53EA\u5728\u80FD\u4ECE\u6807\u7B7E\u6216\u9636\u6BB5\u63A8\u5BFC\u65F6\u63A8\u8350\u6280\u80FD\u3002\u4E0B\u9762\u8FD9\u4E9B\u53D6\u51B3\u4E8E\u5F53\u524D\u95EE\u9898\uFF0C\u7531\u4F60\u51B3\u5B9A\u4F55\u65F6\u89E6\u53D1\uFF1B\u5728\u5DE5\u5355\u884C\u6216\u5DE5\u5355\u8BE6\u60C5\u5934\u90E8\u7684\u300C\u624B\u52A8\u6280\u80FD\u300D\u83DC\u5355\u91CC\u9009\u4E00\u9879\uFF0C\u628A\u624B\u52BF\u548C\u5DE5\u5355\u5F15\u7528\u590D\u5236\u5230\u526A\u8D34\u677F\uFF0C\u518D\u7C98\u5230\u4F60\u8981\u7528\u7684\u4F1A\u8BDD\u91CC\u3002",
+  "manualSkill.research": "\u9700\u8981\u5916\u90E8\u4F9D\u636E\uFF08\u5B98\u65B9\u6587\u6863\u3001API \u884C\u4E3A\u3001\u540C\u7C7B\u5B9E\u73B0\uFF09\u624D\u80FD\u51B3\u5B9A\u505A\u6CD5\u65F6\uFF0C\u5148\u67E5\u8BC1\u5E76\u628A\u5E26\u51FA\u5904\u7684\u7ED3\u8BBA\u6574\u7406\u6210\u4ED3\u5E93\u91CC\u7684 Markdown\u3002",
+  "manualSkill.codebaseDesign": "\u5B9E\u73B0\u524D\u8981\u5B9A\u6A21\u5757\u843D\u70B9\u3001\u63A5\u53E3\u5F62\u72B6\u6216 seam \u65F6\uFF0C\u5148\u7528\u6DF1\u6A21\u5757\u8BCD\u6C47\u628A\u8BBE\u8BA1\u8BB2\u6E05\u695A\uFF0C\u518D\u52A8\u624B\u3002",
+  "manualSkill.prototype": "\u72B6\u6001\u6A21\u578B\u3001\u4E1A\u52A1\u903B\u8F91\u6216\u4EA4\u4E92\u5916\u89C2\u5728\u7EB8\u4E0A\u5B9A\u4E0D\u4E0B\u6765\u65F6\uFF0C\u5148\u5199\u4E00\u4E2A\u53EF\u4E22\u5F03\u7684\u539F\u578B\uFF0C\u7528\u4E00\u4E2A\u80FD\u8FD0\u884C\u6216\u80FD\u770B\u89C1\u7684\u7B54\u6848\u518D\u8BA8\u8BBA\u3002",
+  "manualSkill.copy": "\u590D\u5236\u5230\u526A\u8D34\u677F\uFF1A{prompt}",
+  "manualSkill.copiedTitle": "\u5DF2\u590D\u5236\uFF1A{prompt}",
+  "manualSkill.label": "\u624B\u52A8\u6280\u80FD",
+  "manualSkill.menuHint": "\u6309\u5F53\u524D\u95EE\u9898\u9009\u62E9",
+  "manualSkill.triggerHint": "\u9762\u677F\u4E0D\u81EA\u52A8\u63A8\u8350\uFF1B\u6309\u5F53\u524D\u95EE\u9898\u9009\u62E9\u8981\u590D\u5236\u7684\u6280\u80FD\u624B\u52BF",
+  "flow.command.intakeBug.summary": "\u628A\u7F3A\u9677\u62A5\u544A\u5199\u6210\u539F\u59CB\u5DE5\u5355",
+  "flow.command.intakeFeature.summary": "\u628A\u9700\u6C42\u5199\u6210\u539F\u59CB\u5DE5\u5355",
+  "flow.command.triage.summary": "\u5B9A\u6027\u539F\u59CB\u5DE5\u5355",
+  "flow.command.toSpec.summary": "\u5199\u6210\u89C4\u683C",
+  "flow.command.toTickets.summary": "\u62C6\u6210\u53EF\u63A5\u7684\u5DE5\u5355",
+  "flow.command.grillWithDocs.summary": "\u8BBF\u8C08\u9700\u6C42",
+  "flow.command.wayfinder.summary": "\u753B\u51B3\u7B56\u5730\u56FE",
+  "flow.command.diagnosingBugs.summary": "\u8BCA\u65AD\u96BE\u67E5\u7684\u7F3A\u9677",
+  "flow.command.implement.summary": "\u6309\u89C4\u683C\u5B9E\u73B0",
+  "flow.command.codeReview.summary": "\u4E24\u8F74\u8BC4\u5BA1\u6539\u52A8",
+  "flow.command.pr.summary": "\u5199 PR \u6B63\u6587",
+  "flow.command.intakeBug.description": "\u628A\u7F3A\u9677\u62A5\u544A\u5199\u6210\u539F\u59CB\u5DE5\u5355\uFF1B\u53EA\u5165\u6C60\uFF0C\u4E0D\u5904\u7406\u3002",
+  "flow.command.intakeFeature.description": "\u628A\u9700\u6C42\u5199\u6210\u539F\u59CB\u5DE5\u5355\uFF1B\u53EA\u5165\u6C60\uFF0C\u4E0D\u5904\u7406\u3002",
+  "intake.bug.slot1": "\u73B0\u8C61\uFF1A",
+  "intake.bug.slot2": "\u590D\u73B0\u6B65\u9AA4\uFF1A",
+  "intake.bug.slot3": "\u9884\u671F\u884C\u4E3A\uFF1A",
+  "intake.feature.slot1": "\u9700\u6C42\uFF08\u4E00\u53E5\u8BDD\uFF09\uFF1A",
+  "flow.diagram.intake-triage.title": "\u5165\u6C60\u4E0E triage",
+  "flow.diagram.intake-triage.summary": "\u539F\u59CB\u62A5\u544A\u5148\u53D8\u6210\u6C60\u91CC\u7684\u7968\uFF0C\u518D\u7531 triage \u5B9A\u6027\u3002",
+  "flow.diagram.feature-chain.title": "\u9700\u6C42\u94FE",
+  "flow.diagram.feature-chain.summary": "\u9700\u6C42\u5148\u5165\u6C60\uFF0C\u518D\u6309\u60C5\u51B5\u8D70\u5B9A\u6027\u3001\u8BBF\u8C08\u6216\u753B\u56FE\uFF1B\u4E4B\u540E\u5199\u89C4\u683C\u3001\u62C6\u7968\u3001\u5B9E\u73B0\u3002",
+  "flow.diagram.bug-chain.title": "\u7F3A\u9677\u94FE",
+  "flow.diagram.bug-chain.summary": "\u7F3A\u9677\u4E00\u5F8B\u5148 triage\uFF1B\u96BE\u67E5\u7684\u518D\u8BCA\u65AD\uFF0C\u6839\u56E0\u6E05\u695A\u7684\u76F4\u63A5\u5B9E\u73B0\u3002",
+  "flow.diagram.choose-interview.title": "\u8BBF\u8C08\u8FD8\u662F\u753B\u56FE",
+  "flow.diagram.choose-interview.summary": "\u9700\u6C42\u9700\u8981\u8BA8\u8BBA\u65F6\uFF0C\u6309\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u4E0D\u88C5\u5F97\u4E0B\u6765\u9009\u3002",
+  "flow.node.defect": "\u7F3A\u9677",
+  "flow.node.feature": "\u9700\u6C42",
+  "flow.node.triage": "\u5B9A\u6027",
+  "flow.node.feature-chain.intakeFeature": "\u4E00\u53E5\u8BDD\u9700\u6C42",
+  "flow.node.feature-chain.triage": "\u9ED8\u8BA4",
+  "flow.node.feature-chain.toSpec": "\u8BA8\u8BBA\u5DF2\u6E05\u695A",
+  "flow.node.feature-chain.grillWithDocs": "\u9700\u6C42\u8FD8\u6A21\u7CCA",
+  "flow.node.feature-chain.wayfinder": "\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u4E0D\u4E0B",
+  "flow.node.feature-chain.toSpecAfter": "\u8D70\u5B8C\u4E4B\u540E",
+  "flow.node.bug-chain.intakeBug": "\u4E09\u884C\u69FD\u4F4D",
+  "flow.node.bug-chain.diagnose": "\u786E\u5B9E\u96BE\u67E5",
+  "flow.node.bug-chain.implement": "\u6839\u56E0\u5DF2\u7ECF\u6E05\u695A",
+  "flow.node.bug-chain.implementAfter": "\u8BCA\u65AD\u4E4B\u540E",
+  "flow.node.choose-interview.state": "\u9700\u6C42\u9700\u8981\u8BA8\u8BBA",
+  "flow.node.choose-interview.grill": "\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u5F97\u4E0B",
+  "flow.node.choose-interview.wayfinder": "\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u4E0D\u4E0B",
+  "flow.diagram.after-implement.title": "\u5B9E\u73B0\u4E4B\u540E",
+  "flow.diagram.after-implement.summary": "\u5B9E\u73B0\u5B8C\u6210\u540E\u5148\u8BC4\u5BA1\uFF1B\u8BC4\u5BA1\u610F\u89C1\u4FEE\u5B8C\u518D\u5199 PR \u6B63\u6587\uFF0C\u5408\u5E76\u540E\u5173\u7968\u3002",
+  "flow.node.after-implement.done": "\u5B9E\u73B0\u5B8C\u6210",
+  "flow.node.after-implement.codeReview": "\u4E24\u8F74\u8BC4\u5BA1",
+  "flow.node.after-implement.reviewed": "\u8BC4\u5BA1\u610F\u89C1\u5DF2\u4FEE\u5B8C",
+  "flow.node.after-implement.pr": "\u5199 PR \u6B63\u6587",
+  "flow.node.after-implement.merged": "\u5DF2\u5408\u5E76\u3001\u7968\u5DF2\u5173\u95ED"
+};
+var EN = {
+  "common.viewGroup": "View",
+  "common.comma": ", ",
+  "common.listSeparator": ", ",
+  "common.period": ".",
+  "common.loadingTickets": "Loading tickets\u2026",
+  "common.live": "Live",
+  "common.cache": "Local cache",
+  "common.identifyingRepository": "Identifying repository\u2026",
+  "common.unknownRepository": "No repository identified",
+  "common.noSnapshot": "No snapshot yet",
+  "common.refresh": "Refresh",
+  "common.refreshBusy": "Refreshing\u2026",
+  "common.recheck": "Check again",
+  "common.recheckBusy": "Checking\u2026",
+  "common.retry": "Retry",
+  "common.cancel": "Cancel",
+  "common.dismiss": "Dismiss",
+  "common.add": "Add",
+  "common.copied": "Copied",
+  "view.tickets": "Tickets",
+  "view.overview": "Overview",
+  "view.env": "Environment",
+  "view.help": "Workflow help",
+  "language.label": "Language",
+  "language.effective": "Current: {language}",
+  "language.autoEffective": "Follow host ({language})",
+  "language.zhCN": "\u4E2D\u6587",
+  "language.en": "English",
+  "time.justNow": "just now",
+  "time.minutesAgo": "{n} minutes ago",
+  "time.hoursAgo": "{n} hours ago",
+  "time.daysAgo": "{n} days ago",
+  "backend.markdown": "Local",
+  "backend.markdownFull": "Local Markdown",
+  "backend.unknown": "Not determined",
+  "status.ready": "Ready",
+  "status.blocked": "Blocked",
+  "status.open": "Open",
+  "status.closed": "Closed",
+  "category.bug": "bug",
+  "category.enhancement": "enhancement",
+  "category.untriaged": "Untriaged",
+  "tickets.loadedTotal": "Loaded {loaded} of {total}",
+  "tickets.emptyRepo": "No tickets in this repository yet.",
+  "tickets.emptyFiltered": "No tickets match the current filter.",
+  "tickets.emptySearch": "No tickets match \u201C{keyword}\u201D.",
+  "tickets.search.label": "Search tickets",
+  "tickets.search.placeholder": "Search tickets",
+  "tickets.search.clear": "Clear search",
+  "tickets.loadMoreRemaining": "{count} more not loaded",
+  "tickets.loadMoreHint": "Load more tickets",
+  "tickets.loadingMore": "Loading\u2026",
+  "tickets.loadMore": "Load more",
+  "tickets.refreshTitle": "Refresh (Shift+click: refetch all, ignoring the local store)",
+  "tickets.newFeature": "New feature",
+  "tickets.newFeatureHint": "Copy the feature intake prompt to the clipboard",
+  "tickets.newFeatureLabel": "New feature: copy prompt",
+  "tickets.newBug": "bug",
+  "tickets.newBugHint": "Copy the bug intake prompt to the clipboard",
+  "tickets.newBugLabel": "bug: copy prompt",
+  "tickets.filterGroup": "Status filter",
+  "tickets.layoutGroup": "Layout",
+  "tickets.layout.flat": "Flat",
+  "tickets.layout.hierarchy": "Hierarchy",
+  "tickets.layout.flatHint": "Flat: every ticket follows the current sort in one list",
+  "tickets.layout.nativeHint": "Hierarchy: relationships come from GitHub sub-issues",
+  "tickets.layout.conventionHint": "Hierarchy: relationships come from the Parent: line in local tickets",
+  "tickets.layout.giteaHint": "Hierarchy: relationships come from the first-line Part of convention in Gitea issue bodies",
+  "tickets.layout.gitlabHint": "Hierarchy: relationships come from GitLab work item hierarchy; epic groups are not in the list",
+  "tickets.layout.unavailableGitlab": "This refresh could not read the GitLab work item hierarchy, so hierarchy layout is unavailable; the next refresh retries",
+  "tickets.layout.unavailable": "This backend does not provide parent-child relationships, so hierarchy layout is unavailable",
+  "tickets.layout.fallback": "This snapshot has no parent-child relationships, so the list is flat. Your preference is kept and returns when a refresh succeeds or you switch back to a capable backend.",
+  "tickets.layout.coverage": "Parent-child relationships cover only the {loaded} loaded of {total} tickets; load more to fill the rest.",
+  "tickets.childCount": "{count} sub-tickets",
+  "tickets.collapse": "Collapse sub-tickets",
+  "tickets.expand": "Expand sub-tickets",
+  "tickets.parentOutside": "Parent {parent} (not in list)",
+  "tickets.parentOutsideHint": "The parent may be filtered out, not loaded yet, in another repository, or a GitLab epic; loading more or changing the filter may fill it in.",
+  "tickets.sortGroup": "Sort",
+  "tickets.sortField": "Sort field",
+  "tickets.sortAscHint": "Ascending; click for descending",
+  "tickets.sortDescHint": "Descending; click for ascending",
+  "tickets.filter.all": "All",
+  "tickets.filter.open": "Open",
+  "tickets.filter.closed": "Closed",
+  "tickets.filter.blocked": "Blocked",
+  "tickets.filter.ready": "Ready",
+  "tickets.people.group": "My ticket filters",
+  "tickets.people.assigned": "Assigned to me",
+  "tickets.people.assignedHint": "Show only tickets assigned to me; counts follow the status filter",
+  "tickets.people.created": "Created by me",
+  "tickets.people.createdHint": "Show only tickets I created; counts follow the status filter",
+  "tickets.people.clear": "Clear",
+  "tickets.people.viewer": "@{login}",
+  "tickets.people.viewerHint": "People filters match the current login @{login}",
+  "tickets.sort.status": "Status",
+  "tickets.sort.updated": "Updated",
+  "tickets.sort.created": "Created",
+  "tickets.sort.number": "Number",
+  "tickets.sort.title": "Title",
+  "tickets.row.trigger": "Row details",
+  "tickets.row.author": "Author",
+  "tickets.row.createdAt": "Created time",
+  "tickets.row.updatedAt": "Updated time",
+  "tickets.row.assignees": "Assignees",
+  "tickets.row.created": "Created {age}",
+  "tickets.row.updated": "Updated {age}",
+  "tickets.row.timeSeparator": " \xB7 ",
+  "tickets.row.assigneesLabel": "Assignees: {names}",
+  "tickets.row.assigneesSeparator": ", ",
+  "tickets.hover.labels": "Labels",
+  "tickets.hover.created": "Created",
+  "tickets.hover.updated": "Updated",
+  "tickets.hover.commentsLabel": "Comments",
+  "tickets.hover.blockedLabel": "Blocked",
+  "tickets.hover.blocked": "{count} open blockers",
+  "tickets.hover.blockedRefs": "{count} open blockers: {refs}",
+  "tickets.hover.parentLabel": "Parent",
+  "tickets.hover.parentOutside": "{parent} (not in list)",
+  "tickets.hover.openHint": "Click to open details",
+  "tickets.refCopyLabel": "Copy link to {ref}",
+  "tickets.refCopyHint": "Copy link: {url}",
+  "tickets.refCopiedNotice": "Copied ticket link {ref}.",
+  "overview.loadedTickets": "Loaded {loaded} of {total}",
+  "overview.noTicketsLoaded": "No tickets loaded",
+  "overview.section.flow": "Flow",
+  "overview.opened30": "Opened in 30 days",
+  "overview.closed30": "Closed in 30 days",
+  "overview.netFlow": "Net flow",
+  "overview.count": "{n}",
+  "overview.underestimate": "may be underestimated",
+  "overview.overestimate": "may be overestimated",
+  "overview.section.age": "Freshness",
+  "overview.ageCaption": "Open tickets since last update",
+  "overview.section.composition": "Composition",
+  "overview.statusDistribution": "Status distribution",
+  "overview.categoryDistribution": "Category distribution",
+  "overview.section.attention": "Attention",
+  "overview.attentionCount": "{n}",
+  "overview.attentionEmpty": "Nothing needs special attention.",
+  "overview.metricUnavailable": "N/A",
+  "overview.sampleNote": "Sample {loaded}/{total}",
+  "overview.pressure": "Pressure",
+  "overview.pressureTierHint": "Overall tier is the heaviest of the three dimensions",
+  "overview.pressureNote": "Overall tier is the heaviest of the three dimensions",
+  "overview.pressureCoverage": "; judged on {loaded} of {total} loaded tickets.",
+  "overview.provisional": "Provisional",
+  "overview.dimensionHint": "Based on {basis}",
+  "overview.tierMeterLabel": "{name}: {tier}",
+  "overview.metric.backlog": "Open backlog",
+  "overview.metric.ready": "Ready capacity",
+  "overview.metric.triage": "Needs triage",
+  "overview.metric.blockedRatio": "Blocked share",
+  "overview.metric.chain": "Longest blocker chain",
+  "overview.metric.stalled": "Stalled",
+  "overview.metric.stale": "Stale",
+  "overview.metric.oldest": "Oldest update",
+  "overview.unit.layers": "{n} levels",
+  "overview.unit.days": "{n} days",
+  "pressure.tier.light": "Light",
+  "pressure.tier.normal": "Normal",
+  "pressure.tier.tight": "Tight",
+  "pressure.dimension.scale": "Scale",
+  "pressure.dimension.blocking": "Blocking",
+  "pressure.dimension.freshness": "Freshness",
+  "pressure.basis.scale": "open backlog and 30-day net flow",
+  "pressure.basis.blocking": "share of open tickets that are blocked",
+  "pressure.basis.freshness": "stale rate and stalled tickets",
+  "pressure.gap.no-timestamps": "The backend provides no ticket timestamps; freshness and flow metrics are unavailable.",
+  "pressure.gap.no-closed-time": "The backend provides no close time; close rate and net flow are unavailable.",
+  "pressure.gap.no-dependency-edges": "The backend provides no blocking edges; the longest blocker chain is unavailable.",
+  "pressure.facts.none": "No metric can be judged yet.",
+  "pressure.signal.backlog": "Open backlog: {n}",
+  "pressure.signal.netFlow": "30-day net flow: {sign}{n}",
+  "pressure.signal.blockedRatio": "Blocked share: {percent}",
+  "pressure.signal.staleRatio": "Stale rate: {percent}",
+  "pressure.signal.stalled": "Stalled: {n}",
+  "pressure.gapNote.no-timestamps": "no timestamp data",
+  "pressure.gapNote.no-closed-time": "no close time",
+  "pressure.gapNote.no-dependency-edges": "no dependency edges",
+  "attention.untriagedBug": "Bug not classified yet",
+  "attention.stale": "Stale: no update for {n} days",
+  "attention.mostBlocking": "Blocked by {n} open tickets",
+  "attention.oldestStalled": "Stalled: no activity for {n} days",
+  "distribution.ready": "Ready",
+  "distribution.blocked": "Blocked",
+  "distribution.open": "Other open",
+  "distribution.closed": "Closed",
+  "distribution.bug": "bug",
+  "distribution.enhancement": "enhancement",
+  "distribution.untriaged": "Untriaged",
+  "chart.opened": "Opened",
+  "chart.closed": "Closed",
+  "chart.thisWeek": "This week",
+  "chart.readoutOpened": "opened",
+  "chart.readoutClosed": "closed",
+  "chart.flowSummary": "{range}: {opened} opened{closed}",
+  "chart.flowSummaryClosed": ", {n} closed",
+  "chart.ageTooltip": "{label}: {count}",
+  "chart.segmentSummaryItem": "{label} {count} ({percent})",
+  "chart.segmentTitle": "{title}: {summary}",
+  "chart.segmentTooltip": "{label}: {count} ({percent})",
+  "age.week": "Within 7 days",
+  "age.fortnight": "8\u201314 days",
+  "age.month": "15\u201330 days",
+  "age.older": "Over 30 days",
+  "env.summary": "Environment check {passed}/{total}",
+  "env.checkedAt": "Checked {time}",
+  "env.loading": "Checking environment\u2026",
+  "env.noWorkspace": "This session has no workspace folder, so the environment cannot be checked. Reopen the panel inside a workspace.",
+  "env.title.home": "Home directory resolves",
+  "env.title.backend": "Ticket backend selected",
+  "env.title.backendWith": "Ticket backend selected ({backend})",
+  "env.title.cli.github": "GitHub CLI (gh) installed",
+  "env.title.cli.gitlab": "GitLab CLI (glab) installed",
+  "env.title.cli.gitea": "Gitea CLI (tea) installed",
+  "env.title.cliFallback": "Command-line tool installed",
+  "env.title.auth.github": "gh signed in",
+  "env.title.auth.gitlab": "glab signed in to the remote instance",
+  "env.title.auth.gitea": "tea signed in to the remote instance",
+  "env.title.authFallback": "Command-line tool signed in",
+  "env.title.repository.github": "GitHub repository reachable",
+  "env.title.repository.gitlab": "GitLab repository reachable",
+  "env.title.repository.gitea": "Gitea repository reachable",
+  "env.title.repositoryFallback": "Repository reachable",
+  "env.title.orca": "Orca command line available",
+  "env.title.workspace": "Workspace initialized",
+  "env.title.localIssues": "Local issues directory available",
+  "env.title.plugin": "Plugin {plugin} installed",
+  "env.detail.commandMissing": "{command} executable not found",
+  "env.detail.loggedIn": "Signed in",
+  "env.detail.loggedInHost": "Signed in to {host}",
+  "env.detail.notLoggedInHost": "Not signed in to {host}",
+  "env.detail.loginInvalid": "Not signed in, or the token is no longer valid",
+  "env.detail.loginUnknown": "Could not confirm the sign-in status",
+  "env.detail.tokenInvalid": "The token is no longer valid; sign in again",
+  "env.detail.noRemote": "No {backend} remote to check",
+  "env.detail.notGithub": "The current remote is not a GitHub repository",
+  "env.detail.notGitlab": "The current remote is not a GitLab project",
+  "env.detail.notGitea": "The current remote is not a Gitea repository (an owner/repo path is required)",
+  "env.detail.repositoryAccessible": "Can access {repository}",
+  "env.detail.repositoryDenied": "No access to {repository}",
+  "env.detail.repositoryMissing": "Repository does not exist: {repository}",
+  "env.detail.repositoryNotFound": "The repository does not exist, or this account cannot access it",
+  "env.detail.projectNotFound": "The project does not exist, or this account cannot access it",
+  "env.detail.forbidden": "Access denied",
+  "env.detail.forbiddenOrMissing": "Access denied, or the repository does not exist",
+  "env.detail.giteaHttp": "Gitea returned HTTP {status}",
+  "env.detail.network": "Network unreachable, or the request timed out",
+  "env.detail.homeUnresolved": "Could not resolve the home directory",
+  "env.detail.orcaTimeout": "Checking the Orca CLI timed out",
+  "env.detail.orcaMissing": "Orca CLI not found",
+  "env.detail.orcaFailed": "Checking the Orca CLI failed",
+  "env.detail.backendWithHost": "{basis} ({host})",
+  "env.detail.backendTimeout": "Detecting the backend timed out",
+  "env.detail.backendUnavailable": "Could not determine the ticket backend",
+  "env.detail.teaNotLoggedIn": "tea is not signed in to {host}",
+  "env.detail.teaRequired": "tea not found; it is needed to recognize the remote {host} as Gitea",
+  "env.detail.fileExists": "{path} exists",
+  "env.detail.fileMissing": "{path} not found",
+  "env.detail.cliFailed": "Checking the CLI failed",
+  "env.detail.authFailed": "Checking the sign-in failed",
+  "env.detail.repositoryFailed": "Checking the repository failed",
+  "env.detail.timeout": "The check timed out",
+  "env.detail.pluginVersions": "{installs}",
+  "env.detail.pluginFromSkills": "Plugin not installed; the skill directories already have every required skill",
+  "env.detail.pluginNotEnabled": "The plugin is not enabled in Claude Code or Codex",
+  "env.detail.pluginMissingSkills": "The plugin in {installs} is missing skills: {skills}",
+  "env.detail.pluginFailed": "Checking the plugin failed",
+  "env.detail.localFound": "Local ticket files found ({n}): {files}",
+  "env.detail.localFoundMore": "Local ticket files found ({n}), including {files}",
+  "env.detail.localNoScratch": "The workspace has no .scratch directory",
+  "env.detail.localNoFiles": "No ticket files under .scratch; put tickets in .scratch/<feature>/issues/",
+  "env.detail.localUnparsable": "Ticket files without a readable Status: line: {files}",
+  "env.detail.localUnparsableMore": "Ticket files without a readable Status: line ({n}), including {files}",
+  "env.detail.localFailed": "Checking the local ticket directory failed",
+  "env.detail.skipped": "Not checked",
+  "env.detail.noResult": "The check returned no result",
+  "env.status.pass": "Pass",
+  "env.status.fail": "Fail",
+  "env.status.skipped": "Skipped",
+  "env.blockedBecause": "Blocked by \u201C{title}\u201D",
+  "env.jumpTo": "Go to \u201C{title}\u201D",
+  "env.capabilities": "Capabilities \xB7 present {present} / missing {missing}",
+  "env.capability.impact": "Impact: {impact}",
+  "env.capability.fix": "Fix: {fix}",
+  "env.category.hostService": "Host services",
+  "env.category.uiExtension": "UI extension points",
+  "env.state.present": "Available",
+  "env.state.missing": "Missing",
+  "env.cap.cli.gh": "GitHub CLI (gh) installed",
+  "env.cap.cli.gh.impact": "GitHub tickets cannot be read; lists and details are unavailable.",
+  "env.cap.cli.gh.fix": "Install gh: brew install gh",
+  "env.cap.cli.ghAuth": "gh signed in",
+  "env.cap.cli.ghAuth.impact": "Remote tickets cannot be read while gh is signed out.",
+  "env.cap.cli.ghAuth.fix": "Run gh auth login",
+  "env.cap.cli.glab": "GitLab CLI (glab) installed",
+  "env.cap.cli.glab.impact": "GitLab tickets cannot be read.",
+  "env.cap.cli.glab.fix": "Install glab: brew install glab",
+  "env.cap.cli.glabAuth": "glab signed in to the remote instance",
+  "env.cap.cli.glabAuth.impact": "Remote tickets cannot be read while glab is signed out.",
+  "env.cap.cli.glabAuth.fix": "Run glab auth login; enter the instance address when signing in to a self-hosted instance",
+  "env.cap.cli.tea": "Gitea CLI (tea) installed",
+  "env.cap.cli.tea.impact": "Gitea tickets cannot be read.",
+  "env.cap.cli.tea.fix": "Install tea: brew install tea",
+  "env.cap.cli.teaAuth": "tea signed in to the remote instance",
+  "env.cap.cli.teaAuth.impact": "Remote tickets cannot be read while tea is signed out.",
+  "env.cap.cli.teaAuth.fix": "Run tea login add",
+  "env.cap.remote": "Remote address resolves",
+  "env.cap.remote.impact": "The ticket backend cannot be determined, so tickets cannot be read.",
+  "env.cap.remote.fix": "Check the origin remote: git remote -v",
+  "env.cap.workspace": "Workspace can be initialized",
+  "env.cap.workspace.impact": "The workspace is not initialized for this plugin; local issues and skills are unavailable.",
+  "env.cap.workspace.fix": "Have the agent run setup-matt-pocock-skills for the current workspace",
+  "env.cap.localIssues": "Local issues directory readable",
+  "env.cap.localIssues.impact": "The local Markdown backend cannot read tickets under .scratch.",
+  "env.cap.localIssues.fix": "Place ticket files as described in docs/local-issues.md",
+  "env.cap.panelBridge": "Panel bridge",
+  "env.cap.panelBridge.impact": "The panel cannot send requests; tickets and the environment check cannot open.",
+  "env.cap.panelBridge.fix": "Upgrade the host to a version with the plugin bridge, then reopen the panel",
+  "env.cap.clipboard": "Clipboard",
+  "env.cap.clipboard.impact": "One-click copy may be refused by host policy; a compatible write is attempted, and manual copy remains when that fails.",
+  "env.cap.clipboard.fix": "Use the prompt button; if the write fails the panel opens a manual copy area, then press \u2318C",
+  "env.cap.worker": "Worker reachable",
+  "env.cap.worker.impact": "The panel cannot send business requests; tickets and the environment check cannot open.",
+  "env.cap.worker.fix": "Confirm the plugin worker started: check the plugin startup error in the host log",
+  "env.cap.skill": "Skill {skill} installed",
+  "env.cap.skill.impact": "The related gestures and prompts are unavailable in sessions.",
+  "env.cap.skill.fix": 'Click "Install intake skills" below',
+  "env.cap.plugin": "mattpocock-skills plugin installed",
+  "env.cap.plugin.impact": "Skill commands copied from tickets do not load in sessions.",
+  "env.cap.plugin.fix": "Install the plugin with the command in its check above",
+  "env.cache.title": "Local snapshot cache",
+  "env.cache.loading": "Reading the local snapshot cache\u2026",
+  "env.cache.entriesUnknown": "Entry count unknown",
+  "env.cache.entries": "Per repository: {n} caches",
+  "env.cache.writtenUnknown": "Write time unknown",
+  "env.cache.neverWritten": "No writes yet",
+  "env.cache.lastWritten": "Last written: {time}",
+  "env.cache.clear": "Clear local snapshot cache",
+  "env.cache.clearing": "Clearing\u2026",
+  "env.cache.cleared": "Cleared {n} local snapshots.",
+  "env.cache.failed": "Local snapshot cache operation failed: {detail}",
+  "env.cache.unknownError": "Unknown error",
+  "env.remedy.installCli.named": "Install {cli}: run the command in a local terminal, then check again.",
+  "env.remedy.installCli.unnamed": "Install the command-line tool for the backend (gh / glab / tea), then check again.",
+  "env.remedy.installCli.link": "{cli} installation guide",
+  "env.remedy.installOrca.summary": "Install Orca, or point ORCA_CLI_COMMAND at the command line bundled with Orca; then check again.",
+  "env.remedy.installOrca.link": "Orca downloads and docs",
+  "env.remedy.loginCli.named": "Sign in to {cli}; enter the instance address for a self-hosted instance, then check again.",
+  "env.remedy.loginCli.unnamed": "Sign in to the command-line tool for the backend (gh / glab / tea), then check again.",
+  "env.remedy.installPlugin.summary": "Install the {plugin} plugin once in the agent you use; it brings every skill. If it is installed but skills are missing, update it instead. Then check again.",
+  "env.remedy.installPlugin.link": "mattpocock/skills repository",
+  "env.remedy.initWorkspace.summary": "Have the agent run {skill} to initialize the workspace as the panel expects.",
+  "env.remedy.initWorkspace.prompt": "Initialize the current workspace. Environment check \u201C{title}\u201D failed: {detail}.",
+  "env.remedy.initWorkspace.promptTail": "Tell me when the skill has finished, and I will check again.",
+  "env.remedy.placeLocalIssues.summary": "Put tickets under the workspace\u2019s .scratch/<feature>/issues/, with a Status: line at the top of each file; see docs/local-issues.md.",
+  "env.remedy.placeLocalIssues.prompt": "Environment check \u201C{title}\u201D failed: {detail}. Following docs/local-issues.md, add the local ticket files under the current workspace\u2019s .scratch/<feature>/issues/ (file names start with the number, and each file starts with a # title and a Status: line). Tell me when they are in place, and I will check again.",
+  "env.remedy.checkRepositoryAccess.summary": "Check this account\u2019s access to {repository}; the command is read-only and does not change the repository.",
+  "env.remedy.remoteRepository": "the remote repository",
+  "env.remedy.checkRemoteAddress.summary": "Check the repository address origin points at; fix a wrong remote, then check again.",
+  "env.remedy.checkNetwork.summary": "Network unreachable: check proxy and network settings, confirm the code host is reachable, then check again.",
+  "env.remedy.checkHome.summary": "The host process has no usable home directory. Set HOME in the terminal or service configuration that starts Orca, then restart Orca; the command only inspects the current environment.",
+  "env.remedy.hostLogs": "Orca\u2019s plugin log directory",
+  "env.remedy.checkLogs.summary": "The probe returned no result. Host logs are under {logs}; the newest one is this startup\u2019s report.",
+  "env.remedy.fixBackend.summary": "Fix the backend choice: check the origin remote, or install and sign in to glab / tea.",
+  "env.remedy.fixBackend.prompt": "Environment check \u201C{title}\u201D failed: {detail}. Check the current repository\u2019s origin remote: GitHub repositories must point at github.com; self-hosted GitLab instances need glab installed and signed in; Gitea instances need tea installed and signed in. Tell me when it is fixed, and I will check again.",
+  "env.remedy.retry.summary": "Check once more in case the failure was transient; if it persists, read the newest startup report under {logs}.",
+  "env.remedy.copyCommand": "Copy command",
+  "env.remedy.commandNoun": "command",
+  "env.remedy.copied": "Copied",
+  "env.remedy.copyFailed": "Copy failed; select the {noun} manually.",
+  "env.remedy.copyPrompt": "Copy prompt",
+  "env.remedy.copyPromptAria": "Copy prompt",
+  "env.remedy.manualPrompt": "Copy manually",
+  "env.remedy.manualPromptAria": "Copy prompt manually",
+  "env.remedy.installing": "Installing\u2026",
+  "env.remedy.install": "Install intake skills",
+  "env.remedy.installFailed": "Installation failed: {detail}",
+  "env.remedy.installSummary": "Installed {count} skills.",
+  "env.remedy.installSummaryPartial": "Installed {installed} skills; {failed} failed: {reason}",
+  "env.remedy.unknownReason": "Unknown reason",
+  "detail.loading": "Loading ticket details\u2026",
+  "detail.back": "Back to list",
+  "detail.backHint": "Back to list (Esc)",
+  "detail.backTo": "Back to {ref}",
+  "detail.backToTitle": "Back to {ref} (Esc)",
+  "detail.blockers.title": "Blocking tickets",
+  "detail.blockers.expand": "Show blocking tickets",
+  "detail.blockers.collapse": "Hide blocking tickets",
+  "detail.blockers.unloaded": "Not loaded",
+  "detail.blockers.unloadedTitle": "This blocking ticket is outside the current list snapshot",
+  "detail.blockers.hint": "{hint}; {action}",
+  "detail.blockers.openTitle": "Open {ref}: {title}",
+  "detail.blockers.toggle": "{label}: {hint}",
+  "detail.openInBrowser": "Open {url} (Orca by default, Shift+Cmd/Ctrl for external browser)",
+  "detail.createdAt": "Created {time}",
+  "detail.updatedAt": "Updated {time}",
+  "detail.commentCount": "{n} comments",
+  "detail.loadFailed": "Failed to load ticket details.",
+  "detail.refresh": "Refresh ticket",
+  "detail.refreshing": "Refreshing ticket\u2026",
+  "detail.refreshFailed": "Refresh failed: {detail}",
+  "detail.close": "Close ticket",
+  "detail.reopen": "Reopen",
+  "detail.copyLink": "Copy link",
+  "detail.copyLinkWithUrl": "Copy link {url}",
+  "detail.copiedLinkNotice": "Link copied.",
+  "detail.linkLabel": "Ticket link",
+  "detail.labels": "Labels",
+  "detail.addLabels": "Add labels",
+  "detail.removeLabel": "Remove label {value}",
+  "detail.noLabels": "No labels",
+  "detail.searchLabels": "Search or type a label",
+  "detail.assignees": "Assignees",
+  "detail.addAssignees": "Add assignees",
+  "detail.removeAssignee": "Remove assignee {value}",
+  "detail.unassigned": "Unassigned",
+  "detail.searchAssignees": "Search or type a username",
+  "detail.assignSelf": "Assign to me",
+  "detail.unsupported": "The current backend ({backend}) does not support {actions}.",
+  "detail.unsupported.labels": "editing labels",
+  "detail.unsupported.assignees": "editing assignees",
+  "detail.unsupported.state": "closing or reopening",
+  "detail.unsupported.link": "providing a link",
+  "detail.body": "Body",
+  "detail.noBody": "This ticket has no body.",
+  "detail.comments": "Comments ({n})",
+  "detail.noComments": "No comments yet.",
+  "detail.commentBy": "{author}'s comment",
+  "detail.unnamed": "Unnamed",
+  "detail.verb.created": "created",
+  "detail.verb.commented": "commented",
+  "detail.authorBadge": "Author",
+  "detail.more": "More actions",
+  "detail.delete.menu": "Delete ticket\u2026",
+  "detail.delete.title": "Permanently delete {ref}?",
+  "detail.delete.body": "\u201C{title}\u201D and all its comments will be deleted from {backend}; this cannot be undone.",
+  "detail.delete.confirmPrefix": "Type ",
+  "detail.delete.confirmSuffix": " to confirm:",
+  "detail.delete.deleting": "Deleting\u2026",
+  "detail.delete.confirm": "Delete permanently",
+  "detail.combobox.aria": "Add {name}",
+  "detail.combobox.suggestions": "Suggestions",
+  "detail.combobox.loading": "Loading suggestions\u2026",
+  "detail.combobox.unavailable": "{reason} You can type a value and press Enter to add it.",
+  "detail.combobox.noMore": "No more suggestions.",
+  "detail.combobox.noMatch": "No matching suggestions; press Enter to add \u201C{query}\u201D.",
+  "detail.optionsFailed": "Failed to load suggestions: {detail}",
+  "avatar.role.creator": "Creator",
+  "avatar.role.commenter": "Commenter",
+  "avatar.role.assignee": "Assignee",
+  "avatar.role.candidate": "Assignable user",
+  "avatar.unnamed": "Unnamed",
+  "avatar.label": "{role}: {name}",
+  "author.title": "{name} (@{login})",
+  "skill.action.closed": "Closed",
+  "skill.action.blocked": "Blocked {n}",
+  "skill.action.wontfix": "wontfix",
+  "skill.action.readyForHuman": "Needs a human",
+  "skill.action.factoryClaimed": "Factory running",
+  "skill.action.factoryQueued": "Factory queue",
+  "skill.hint.factoryClaimed": "Carries factory-claimed: a Factory Run has this ticket. Do not start it again.",
+  "skill.hint.factoryQueued": "Carries factory and ready-for-agent: the Factory will take it. Remove factory to do it by hand.",
+  "skill.hint.closed": "The ticket is closed; no work starts.",
+  "skill.hint.blocked": "Open blockers remain; work starts after they clear.",
+  "skill.hint.wontfix": "Marked wontfix; no further work.",
+  "skill.hint.readyForHuman": "Marked ready-for-human; a person implements it.",
+  "skill.hint.needsTriage": "Carries needs-triage; classify it with the triage state machine first.",
+  "skill.hint.needsInfo": "Carries needs-info; ask for the missing information first.",
+  "skill.hint.bug": "Ready-for-agent and classified as bug; build a reproduction before locating the root cause.",
+  "skill.hint.readyForAgent": "Carries ready-for-agent; implement to spec.",
+  "skill.hint.untriaged": "No triage status label; classify it with the state machine first.",
+  "skill.badge.aria": "{label}: {hint}",
+  "skill.badge.copiedHint": "{hint}; prompt copied",
+  "worktree.reason.closed": "The ticket is closed",
+  "worktree.reason.blocked": "Open blockers remain",
+  "worktree.reason.blockedCount": "{n} open blockers remain",
+  "worktree.reason.localOnly": "Local tickets have no remote link, so they cannot back a worktree",
+  "worktree.action": "Create worktree",
+  "worktree.actionCompact": "worktree",
+  "worktree.busy": "Creating\u2026",
+  "worktree.busyHint": "Creating a worktree; please wait",
+  "worktree.hint": "Create an Orca worktree for this ticket",
+  "worktree.aria": "{action}: {hint}",
+  "worktree.notice.created": "Worktree created; Orca switched to the new workspace.",
+  "worktree.notice.existing": "This ticket already has a worktree; nothing was created.",
+  "worktree.branch": "Branch",
+  "worktree.path": "Path",
+  "worktree.reference": "Ticket",
+  "worktree.copyPath": "Copy path",
+  "worktree.copiedPath": "Path copied",
+  "worktree.copyFailed": "Copy failed; select the path manually.",
+  "worktree.openEnvCheck": "View environment check",
+  "copy.copied": "Prompt copied to the clipboard; paste it into a session.",
+  "copy.manualHint": "The text below is selected; press \u2318C to copy.",
+  "copy.manualNotice": "{reason} The text below is selected; press \u2318C to copy.",
+  "copy.clipboardUnavailable": "Copy failed: this environment does not allow writing to the clipboard.",
+  "copy.fieldAria": "Prompt, copy manually",
+  "error.gh-missing": "gh was not found. Install GitHub CLI first (https://cli.github.com).",
+  "error.gh-unauthenticated": "gh is not signed in. Run gh auth login and try again.",
+  "error.glab-missing": "glab was not found. Install GitLab CLI first (https://gitlab.com/gitlab-org/cli).",
+  "error.glab-unauthenticated": "glab is not signed in or its token expired. Run glab auth login and try again.",
+  "error.tea-missing": "tea was not found. Install Gitea CLI first (https://gitea.com/gitea/tea).",
+  "error.tea-unauthenticated": "tea is not signed in to this instance or its token expired. Run tea login add and try again.",
+  "error.markdown-read-failed": "Failed to read tickets under .scratch. Check file read permissions.",
+  "error.ticket-not-found": "This ticket was not found; it may have been deleted.",
+  "error.orca-missing": "Orca command line not found. Confirm the installation or set ORCA_CLI_COMMAND in the environment check.",
+  "error.retryLater": "{reason} (retry in {seconds}s)",
+  "error.unknownMethod": "Unknown method: {method}",
+  "error.missingParams": "Missing parameters: {params}.",
+  "error.badPatch": "Invalid patch: at least one known property is required.",
+  "error.unexpected.envCheck": "An unexpected error occurred during the environment check.",
+  "error.unexpected.readTickets": "An unexpected error occurred while reading tickets.",
+  "error.unexpected.ticket": "An unexpected error occurred while handling the ticket.",
+  "error.unexpected.worktree": "An unexpected error occurred while creating the worktree.",
+  "error.unsupported": "The current backend ({backend}) does not support {action}.",
+  "error.action.readDetail": "reading ticket details",
+  "error.action.updateTicket": "editing ticket properties",
+  "error.action.readOptions": "reading label and assignee suggestions",
+  "error.action.deleteTicket": "deleting tickets",
+  "error.action.createWorktree": "creating a worktree for a ticket",
+  "error.deleteConfirm": "Deleting a ticket requires the confirmation word {word}.",
+  "error.deleteDenied": "You do not have permission to delete this ticket ({backend}).",
+  "error.deleteDenied.github": "You do not have permission to delete this ticket: a GitHub repository admin (ADMIN) is required.",
+  "error.deleteDenied.gitlab": "You do not have permission to delete this ticket: a GitLab project Owner or instance admin is required.",
+  "error.deleteDenied.gitea": "You do not have permission to delete this ticket: a Gitea repository admin is required.",
+  "error.noTicketNumber": "The ticket has no number, so it cannot be located.",
+  "error.notLocalRef": "Local ticket not found: the reference is not a ticket path under .scratch.",
+  "error.refreshCooling": "Refresh is paused after repeated failures and will resume automatically. Showing the local cache.",
+  "error.noFullSnapshot": "The full refresh did not return a complete snapshot.",
+  "error.cacheCleared": "The cache was cleared while loading more. Reload the tickets.",
+  "error.cacheConfirm": "Clearing the local snapshot cache requires the confirmation word.",
+  "error.cacheDisabled": "The local snapshot cache is not enabled",
+  "error.cacheInTemp": "System temporary directory",
+  "error.avatarUrl": "The avatar address is not an absolute http(s) URL.",
+  "error.avatarHttp": "Failed to load the avatar: HTTP {status}",
+  "error.avatarNotImage": "The remote did not return an image.",
+  "error.avatarTooLarge": "The avatar is too large or could not be read.",
+  "error.avatarFailed": "Failed to load the avatar.",
+  "error.linkParams": "The link address and how to open it are missing.",
+  "error.linkDestination": "A link can only be opened with orca or external.",
+  "error.linkHttpOnly": "Only http(s) links can be opened.",
+  "error.linkHttpOrMailto": "Only http(s) or mailto links can be opened.",
+  "error.linkTabResult": "Orca returned a malformed result for the new browser tab.",
+  "error.linkOrcaFailed": "Failed to open the link in Orca: {detail}",
+  "error.linkExternalFailed": "Failed to open the link in the external browser: {detail}",
+  "error.workspaceUnknown": "Could not identify the current workspace.",
+  "error.workspaceNotInOrca": "Orca has no such workspace: {path}",
+  "error.workspaceAmbiguous": "Could not determine the current workspace. Click \u201CUse\u201D at the top of the panel to pick one, then retry.",
+  "error.workspaceNone": "No workspace is available. Open a repository in Orca first, then retry.",
+  "error.skillSourceMissing": "The skill source files were not found in the plugin directory",
+  "error.worktreeNoUrl": "The ticket has no remote link, so it cannot be attached to a worktree ({backend}).",
+  "error.worktreeLocalTicket": "Local tickets have no remote link, so they cannot be attached to a worktree.",
+  "error.worktreeNoNumber": "The ticket has no number, so a branch name cannot be derived.",
+  "error.worktreeNoRepo": "Could not identify the repository of the current workspace: Orca returned no repository id.",
+  "error.worktreeBadResult": "Orca returned a malformed result for the new worktree.",
+  "error.worktreeBadList": "Could not parse the worktree list from Orca.",
+  "error.worktreeBadLink": "Failed to create the worktree: Orca does not support this ticket link, so no worktree was created. Use a ticket link Orca recognizes, or retry later.",
+  "error.worktreeTimeout": "Creating the worktree timed out: {detail}",
+  "error.worktreeFailed": "Failed to create the worktree: {detail}",
+  "error.command.notFound": "Executable not found: {command}",
+  "error.command.startFailed": "{command} failed to start",
+  "error.command.timeout": "{command} timed out ({seconds}s)",
+  "error.command.killed": "{command} was terminated by a signal",
+  "error.command.exitCode": "{command} exited with code {code}",
+  "error.gitMissing": "git was not found, so the repository cannot be identified.",
+  "error.gitRemoteFailed": "Failed to read the git remotes.",
+  "error.gitRemoteFailedWith": "Failed to read the git remotes: {detail}",
+  "error.gitRemoteNoRepository": "Failed to read the git remotes, so the {backend} repository cannot be identified.",
+  "error.originNotBackend": "The origin of the current repository is not a recognizable {backend} remote.",
+  "error.remoteNoOwnerName": "Could not find owner/name in the {backend} remote address.",
+  "error.repositoryNotVisible": "The repository was not found on GitHub, or this account cannot access it.",
+  "error.readFailed": "Failed to read {backend} tickets.",
+  "error.readFailedWith": "Failed to read {backend} tickets: {detail}",
+  "error.giteaHttp": "{action} failed: Gitea returned HTTP {status}.",
+  "error.gitea.readPermission": "Reading Gitea repository permissions",
+  "error.gitea.deleteTicket": "Deleting the Gitea ticket",
+  "error.gitea.readDetail": "Reading Gitea ticket details",
+  "error.gitea.readComments": "Reading Gitea ticket comments",
+  "error.gitea.readUser": "Reading the current Gitea user",
+  "error.gitea.readLabels": "Reading Gitea labels",
+  "error.gitea.readAssignees": "Reading assignable Gitea users",
+  "error.gitea.readTickets": "Reading Gitea tickets",
+  "error.gitea.readDependencies": "Reading Gitea ticket dependencies",
+  "error.tooManyComments": "The Gitea ticket has more than {pages} pages of comments, so they cannot all be loaded.",
+  "error.commentsNoCursor": "GitHub comment paging returned no cursor; reading stopped.",
+  "error.commentsStuckCursor": "The GitHub comment paging cursor did not advance; reading stopped.",
+  "error.badSince": "The start of the incremental window is not a valid timestamp.",
+  "error.notJson": "{source} did not return valid JSON.",
+  "error.fieldNotJson": "{source} returned invalid JSON for the {field}.",
+  "error.badTickets": "Malformed ticket data: {reason}",
+  "error.badDetail": "Malformed ticket details: {reason}",
+  "error.badOptions": "Malformed suggestions: {reason}",
+  "error.badPermission": "Malformed delete permission: {reason}",
+  "error.reason.notObject": "{field} is not an object",
+  "error.reason.notArray": "{field} is not an array",
+  "error.reason.notText": "{field} is not a non-empty string",
+  "error.reason.notBoolean": "{field} is not a boolean",
+  "error.reason.notCount": "{field} is not a non-negative integer",
+  "error.reason.notPositive": "{field} is not a positive integer",
+  "error.reason.invalid": "{field} is invalid",
+  "error.reason.missing": "{field} is missing {name}",
+  "error.reason.notState": "{field} is neither {open} nor {closed}",
+  "error.reason.blockedQuery": "the blocker count query failed: {detail}",
+  "error.reason.hierarchyQuery": "the work item hierarchy query failed: {detail}",
+  "error.reason.unknownGraphql": "unknown GraphQL error",
+  "error.field.ticketAt": "ticket {n} in the list",
+  "error.field.numberAt": "number of ticket {n} in the list",
+  "error.field.ofTicket": "{field} of ticket #{n}",
+  "error.field.title": "title",
+  "error.field.state": "state",
+  "error.field.number": "number",
+  "error.field.createdAt": "creation time",
+  "error.field.updatedAt": "update time",
+  "error.field.closedAt": "close time",
+  "error.field.tickets": "ticket list",
+  "error.field.links": "ticket link list",
+  "error.field.dependencies": "ticket dependency list",
+  "error.field.detail": "ticket detail",
+  "error.field.comments": "comment list",
+  "error.field.labels": "label list",
+  "error.field.assignees": "assignable user list",
+  "error.field.repository": "repository",
+  "error.field.repositoryPermission": "repository permission",
+  "error.field.projectPermission": "project permission",
+  "error.field.currentUser": "current user",
+  "error.field.ghOutput": "gh output",
+  "error.field.blockedCounts": "blocker count response",
+  "error.field.blockedNode": "blocker count node",
+  "error.field.blockedNumber": "ticket number in the blocker counts",
+  "error.field.hierarchy": "work item hierarchy response",
+  "error.viewEnvCheck": "View environment check",
+  "error.noWorkspaceTickets": "This session has no workspace folder, so tickets cannot be read.",
+  "error.staleData": "Data may be out of date",
+  "error.bridgeUnavailable": "Orca plugin bridge unavailable",
+  "error.badResponse": "The worker returned a malformed response.",
+  "error.requestFailedUnknown": "Worker request failed: unknown error",
+  "error.requestFailed": "Worker request failed: {message}{suffix}",
+  "error.requestCodeSuffix": " ({code})",
+  "workspace.pickerTitle": "Could not identify the current workspace; click \u201CUse\u201D to pick a repository folder:",
+  "workspace.use": "Use",
+  "workspace.useAria": "Use {label}",
+  "help.back": "\u2190 Back",
+  "help.title": "Workflow help",
+  "help.intro": "Intake only files tickets. Work starts from a ticket and stops between commands, waiting for your next command.",
+  "help.tabsAria": "Scenarios",
+  "help.legend.plugin": "mattwf-dev- plugin commands",
+  "help.legend.matt": "matt skills",
+  "help.legend.stop": "The agent stops and waits for your next command",
+  // ── Manual skills ──────────────────────────────────────────────────────
+  "manualSkill.title": "Manual skills (not auto-recommended)",
+  "manualSkill.help.intro": 'The panel only recommends skills it can derive from labels or phases. The ones below depend on the question at hand; you decide when to reach for them. Pick one from the "Manual skills" menu in a row or in the ticket detail header: the gesture plus ticket reference is copied to the clipboard for you to paste into whichever session you are using.',
+  "manualSkill.research": "When the decision needs outside evidence (official docs, API behavior, a comparable implementation), research first and keep the cited findings as Markdown in the repo.",
+  "manualSkill.codebaseDesign": "When module placement, interface shape or a seam has to be settled before implementing, design it with the deep-module vocabulary first.",
+  "manualSkill.prototype": "When a state model, business logic or UI cannot be settled on paper, build a throwaway prototype for an answer you can run or see.",
+  "manualSkill.copy": "Copy to clipboard: {prompt}",
+  "manualSkill.copiedTitle": "Copied: {prompt}",
+  "manualSkill.label": "Manual skills",
+  "manualSkill.menuHint": "Pick by the question",
+  "manualSkill.triggerHint": "Not auto-recommended; pick the skill gesture to copy",
+  "flow.command.intakeBug.summary": "Write bug reports as raw tickets",
+  "flow.command.intakeFeature.summary": "Write feature requests as raw tickets",
+  "flow.command.triage.summary": "Classify raw tickets",
+  "flow.command.toSpec.summary": "Write the spec",
+  "flow.command.toTickets.summary": "Split into ready tickets",
+  "flow.command.grillWithDocs.summary": "Interview the requirement",
+  "flow.command.wayfinder.summary": "Draw the decision map",
+  "flow.command.diagnosingBugs.summary": "Diagnose hard bugs",
+  "flow.command.implement.summary": "Implement to spec",
+  "flow.command.codeReview.summary": "Review the change on two axes",
+  "flow.command.pr.summary": "Write the PR body",
+  "flow.command.intakeBug.description": "Write bug reports as raw tickets; intake only.",
+  "flow.command.intakeFeature.description": "Write feature requests as raw tickets; intake only.",
+  "intake.bug.slot1": "Symptom:",
+  "intake.bug.slot2": "Reproduction steps:",
+  "intake.bug.slot3": "Expected behavior:",
+  "intake.feature.slot1": "Feature (one line):",
+  "flow.diagram.intake-triage.title": "Intake and triage",
+  "flow.diagram.intake-triage.summary": "A raw report becomes a ticket, then triage classifies it.",
+  "flow.diagram.feature-chain.title": "Feature chain",
+  "flow.diagram.feature-chain.summary": "A feature enters intake, then goes through triage, interview or mapping as needed; then spec, split and implement.",
+  "flow.diagram.bug-chain.title": "Bug chain",
+  "flow.diagram.bug-chain.summary": "Every bug goes through triage first; hard ones are diagnosed, and a clear root cause goes straight to implementation.",
+  "flow.diagram.choose-interview.title": "Interview or map",
+  "flow.diagram.choose-interview.summary": "When a requirement needs discussion, choose by whether it fits in one session.",
+  "flow.node.defect": "Bug",
+  "flow.node.feature": "Feature",
+  "flow.node.triage": "Classify",
+  "flow.node.feature-chain.intakeFeature": "One-line feature",
+  "flow.node.feature-chain.triage": "Default",
+  "flow.node.feature-chain.toSpec": "Already clear",
+  "flow.node.feature-chain.grillWithDocs": "Still vague",
+  "flow.node.feature-chain.wayfinder": "Too big for one session",
+  "flow.node.feature-chain.toSpecAfter": "After the detour",
+  "flow.node.bug-chain.intakeBug": "Three-line prompt",
+  "flow.node.bug-chain.diagnose": "Genuinely hard",
+  "flow.node.bug-chain.implement": "Root cause clear",
+  "flow.node.bug-chain.implementAfter": "After diagnosis",
+  "flow.node.choose-interview.state": "Requirement needs discussion",
+  "flow.node.choose-interview.grill": "Fits in one session",
+  "flow.node.choose-interview.wayfinder": "Too big for one session",
+  "flow.diagram.after-implement.title": "After implementation",
+  "flow.diagram.after-implement.summary": "Review first once implementation is done; write the PR body after the review feedback is fixed, then close the ticket once merged.",
+  "flow.node.after-implement.done": "Implementation done",
+  "flow.node.after-implement.codeReview": "Two-axis review",
+  "flow.node.after-implement.reviewed": "Review feedback fixed",
+  "flow.node.after-implement.pr": "Write the PR body",
+  "flow.node.after-implement.merged": "Merged, ticket closed"
+};
+var MESSAGES = {
+  "zh-CN": ZH_CN,
+  en: EN
+};
+
+// src/protocol/message.ts
+var PLACEHOLDER = /\{([A-Za-z0-9_.-]+)\}/g;
+function formatMessage(template, params) {
+  if (params === void 0) return template;
+  return template.replace(PLACEHOLDER, (match, rawName) => {
+    if (!Object.prototype.hasOwnProperty.call(params, rawName)) return match;
+    const value = params[rawName];
+    if (value === void 0) return match;
+    if (typeof value === "number" && !Number.isFinite(value)) return match;
+    return String(value);
+  });
+}
+function renderText(text, messages) {
+  if (typeof text === "string") return text;
+  if (!("params" in text)) return messages[text.id];
+  const values = text.params;
+  const params = {};
+  for (const [name, value] of Object.entries(values)) {
+    params[name] = typeof value === "number" ? value : renderValue(value, messages);
+  }
+  return formatMessage(messages[text.id], params);
+}
+function renderValue(value, messages) {
+  return isList(value) ? value.join(messages["common.listSeparator"]) : renderText(value, messages);
+}
+function isList(value) {
+  return Array.isArray(value);
+}
+
+// src/core/tracker-error.ts
+function diagnosticText(text) {
+  return renderText(text, MESSAGES["zh-CN"]);
+}
+function errorBody(code, text) {
+  return typeof text === "string" ? { code, message: text } : { code, message: diagnosticText(text), detail: text };
+}
+var TrackerError = class extends Error {
+  code;
+  /** 可翻译的失败原因；只有原文诊断时缺省。 */
+  detail;
+  /**
+   * @param code - 客户端可据以给出操作提示的错误码。
+   * @param message - 面向用户的失败原因。
+   * @param options - 原始错误，保留调用链。
+   */
+  constructor(code, message, options) {
+    super(diagnosticText(message), options);
+    this.detail = typeof message === "string" ? void 0 : message;
+    this.name = "TrackerError";
+    this.code = code;
+  }
+};
+var NETWORK_FAILURE = /dial tcp|no such host|i\/o timeout|timeout|network is unreachable|connection refused|connection reset|TLS handshake|proxyconnect|unexpected EOF/i;
+var CommandError = class extends Error {
+  kind;
+  stderr;
+  stdout;
+  exitCode;
+  /** 可翻译的失败原因；只有原文诊断时缺省。 */
+  detail;
+  /**
+   * @param kind - 找不到可执行文件、超时或进程非零退出。
+   * @param message - 诊断信息。
+   * @param stderr - 进程的标准错误；`not-found` 时为空串。
+   * @param exitCode - 退出码；被信号终止或未启动时为 null。
+   * @param stdout - 进程的标准输出；带 `--json` 的 CLI 会把错误信封写在这里。
+   */
+  constructor(kind, message, stderr = "", exitCode = null, stdout = "") {
+    super(diagnosticText(message));
+    this.detail = typeof message === "string" ? void 0 : message;
+    this.name = "CommandError";
+    this.kind = kind;
+    this.stderr = stderr;
+    this.stdout = stdout;
+    this.exitCode = exitCode;
+  }
+};
+function isNetworkFailure(stderr) {
+  return NETWORK_FAILURE.test(stderr);
+}
+function isCommandNotFound(error) {
+  return error instanceof CommandError && error.kind === "not-found";
+}
+function commandFailureDetail(error) {
+  const text = error.stderr.trim();
+  if (text.length === 0) return error.detail ?? error.message;
+  const firstLine = text.split("\n")[0] ?? text;
+  return firstLine.length > 200 ? `${firstLine.slice(0, 200)}\u2026` : firstLine;
+}
+
 // src/adapters/fs/env-files.ts
 import { stat } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -439,7 +1977,7 @@ function createNodeSnapshotStore(deps = {}) {
   const home = resolveHome(deps);
   const fallbackRoot = join(resolveTmp(deps), `${DIRECTORY_NAME}-cache`);
   const preferredRoot = deps.root ?? (home === void 0 ? fallbackRoot : join(home, `.${DIRECTORY_NAME}`, "cache"));
-  const preferredDisplay = deps.root ?? (home === void 0 ? "\u7CFB\u7EDF\u4E34\u65F6\u76EE\u5F55" : `~/.${DIRECTORY_NAME}/cache`);
+  const preferredDisplay = deps.root ?? (home === void 0 ? { id: "error.cacheInTemp" } : `~/.${DIRECTORY_NAME}/cache`);
   let root = preferredRoot;
   let display = preferredDisplay;
   let checked = false;
@@ -452,7 +1990,7 @@ function createNodeSnapshotStore(deps = {}) {
       return root;
     }
     root = fallbackRoot;
-    display = "\u7CFB\u7EDF\u4E34\u65F6\u76EE\u5F55";
+    display = { id: "error.cacheInTemp" };
     return root;
   };
   return {
@@ -1060,54 +2598,6 @@ function chooseBackend(address, glabHosts, teaHosts = []) {
   return { kind: "markdown", source: "unsupported-remote" };
 }
 
-// src/core/tracker-error.ts
-var TrackerError = class extends Error {
-  code;
-  /**
-   * @param code - 客户端可据以给出操作提示的错误码。
-   * @param message - 面向用户的失败原因。
-   * @param options - 原始错误，保留调用链。
-   */
-  constructor(code, message, options) {
-    super(message, options);
-    this.name = "TrackerError";
-    this.code = code;
-  }
-};
-var NETWORK_FAILURE = /dial tcp|no such host|i\/o timeout|timeout|network is unreachable|connection refused|connection reset|TLS handshake|proxyconnect|unexpected EOF/i;
-var CommandError = class extends Error {
-  kind;
-  stderr;
-  stdout;
-  exitCode;
-  /**
-   * @param kind - 找不到可执行文件、超时或进程非零退出。
-   * @param message - 诊断信息。
-   * @param stderr - 进程的标准错误；`not-found` 时为空串。
-   * @param exitCode - 退出码；被信号终止或未启动时为 null。
-   * @param stdout - 进程的标准输出；带 `--json` 的 CLI 会把错误信封写在这里。
-   */
-  constructor(kind, message, stderr = "", exitCode = null, stdout = "") {
-    super(message);
-    this.name = "CommandError";
-    this.kind = kind;
-    this.stderr = stderr;
-    this.stdout = stdout;
-    this.exitCode = exitCode;
-  }
-};
-function isNetworkFailure(stderr) {
-  return NETWORK_FAILURE.test(stderr);
-}
-function isCommandNotFound(error) {
-  return error instanceof CommandError && error.kind === "not-found";
-}
-function commandFailureDetail(error) {
-  const text = error.stderr.trim() || error.message;
-  const firstLine = text.split("\n")[0] ?? text;
-  return firstLine.length > 200 ? `${firstLine.slice(0, 200)}\u2026` : firstLine;
-}
-
 // src/core/author.ts
 function readLogin(value, field) {
   if (!isRecord(value)) return null;
@@ -1161,6 +2651,20 @@ function plainExcerpt(text, limit = EXCERPT_LIMIT) {
   return `${points.slice(0, max - 1).join("")}\u2026`;
 }
 
+// src/core/malformed.ts
+function named(name) {
+  return { id: `error.field.${name}` };
+}
+function ticketField(number, field) {
+  return { id: "error.field.ofTicket", params: { n: number, field } };
+}
+function problem(kind, field) {
+  return { id: `error.reason.${kind}`, params: { field } };
+}
+function missing(field, name) {
+  return { id: "error.reason.missing", params: { field, name } };
+}
+
 // src/core/ticket-detail.ts
 function diffSets(current, target) {
   const currentSet = new Set(current);
@@ -1201,7 +2705,7 @@ function readOptionalString(value) {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 function readRequiredString(value, field) {
-  if (typeof value !== "string" || value.length === 0) throw invalidDetail(`${field}\u4E0D\u662F\u975E\u7A7A\u5B57\u7B26\u4E32`);
+  if (typeof value !== "string" || value.length === 0) throw invalidDetail(problem("notText", field));
   return value;
 }
 function readNameList(value) {
@@ -1217,12 +2721,12 @@ function readNameList(value) {
 }
 function requireTicketNumber(reference) {
   if (reference.number === null) {
-    throw new TrackerError("ticket-not-found", "\u5DE5\u5355\u7F3A\u5C11\u6570\u5B57\u7F16\u53F7\uFF0C\u65E0\u6CD5\u5B9A\u4F4D\u3002");
+    throw new TrackerError("ticket-not-found", { id: "error.noTicketNumber" });
   }
   return reference.number;
 }
-function invalidDetail(message) {
-  return new TrackerError("fetch-failed", `\u5DE5\u5355\u8BE6\u60C5\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A${message}`);
+function invalidDetail(reason) {
+  return new TrackerError("fetch-failed", { id: "error.badDetail", params: { reason } });
 }
 function sortCommentsByTime(comments) {
   return [...comments].sort(
@@ -1244,7 +2748,7 @@ function parseApiResponse(stdout, stderr) {
 }
 function parseIssuesPage(body, avatarBaseUrl2) {
   const payload = parseJson(body);
-  if (!Array.isArray(payload)) throw invalid("\u5DE5\u5355\u5217\u8868\u4E0D\u662F\u6570\u7EC4");
+  if (!Array.isArray(payload)) throw invalid(problem("notArray", named("tickets")));
   const issues = [];
   for (const [index, value] of payload.entries()) {
     if (isRecord(value) && isRecord(value.pull_request)) continue;
@@ -1254,7 +2758,7 @@ function parseIssuesPage(body, avatarBaseUrl2) {
 }
 function parseDependencies(body) {
   const payload = parseJson(body);
-  if (!Array.isArray(payload)) throw invalid("\u5DE5\u5355\u4F9D\u8D56\u4E0D\u662F\u6570\u7EC4");
+  if (!Array.isArray(payload)) throw invalid(problem("notArray", named("dependencies")));
   let open = 0;
   const refs = [];
   for (const dependency of payload) {
@@ -1279,12 +2783,12 @@ function readTotal(stderr) {
   return Number.isInteger(total) ? total : void 0;
 }
 function parseIssue(value, index, avatarBaseUrl2) {
-  if (!isRecord(value)) throw invalid(`\u7B2C ${String(index + 1)} \u5F20\u7968\u4E0D\u662F\u5BF9\u8C61`);
+  if (!isRecord(value)) throw invalid(problem("notObject", { id: "error.field.ticketAt", params: { n: index + 1 } }));
   const number = value.number;
   if (typeof number !== "number" || !Number.isInteger(number) || number <= 0) {
-    throw invalid(`\u7B2C ${String(index + 1)} \u5F20\u7968\u7684\u7F16\u53F7\u4E0D\u5408\u6CD5`);
+    throw invalid(problem("invalid", { id: "error.field.numberAt", params: { n: index + 1 } }));
   }
-  const title = readString2(value.title, `\u7B2C ${String(number)} \u5F20\u7968\u7684\u6807\u9898`);
+  const title = readString2(value.title, ticketField(number, named("title")));
   const state = readState2(value.state, number);
   const closedAt = readClosedAt(value.closed_at, number);
   const url = readOptionalString(value.html_url);
@@ -1301,8 +2805,8 @@ function parseIssue(value, index, avatarBaseUrl2) {
       labels: readLabels(value.labels),
       author: readAuthor2(value.user, GITEA_AUTHOR_FIELDS, avatarBaseUrl2),
       assignees: readAuthors(value.assignees, GITEA_AUTHOR_FIELDS, avatarBaseUrl2),
-      createdAt: readString2(value.created_at, `\u7B2C ${String(number)} \u5F20\u7968\u7684\u521B\u5EFA\u65F6\u95F4`),
-      updatedAt: readString2(value.updated_at, `\u7B2C ${String(number)} \u5F20\u7968\u7684\u66F4\u65B0\u65F6\u95F4`),
+      createdAt: readString2(value.created_at, ticketField(number, named("createdAt"))),
+      updatedAt: readString2(value.updated_at, ticketField(number, named("updatedAt"))),
       openBlockers: 0,
       blockedBy: [],
       ...closedAt === void 0 ? {} : { closedAt },
@@ -1333,7 +2837,7 @@ function readParent(body, number) {
 function readState2(value, number) {
   if (value === "open") return "open";
   if (value === "closed") return "closed";
-  throw invalid(`\u7B2C ${String(number)} \u5F20\u7968\u7684\u72B6\u6001\u4E0D\u5408\u6CD5`);
+  throw invalid(problem("invalid", ticketField(number, named("state"))));
 }
 function readLabels(value) {
   if (!Array.isArray(value)) return [];
@@ -1347,14 +2851,14 @@ function readLabels(value) {
 }
 function readString2(value, field) {
   if (typeof value !== "string" || value.length === 0) {
-    throw invalid(`${field} \u4E0D\u662F\u975E\u7A7A\u5B57\u7B26\u4E32`);
+    throw invalid(problem("notText", field));
   }
   return value;
 }
 function readClosedAt(value, number) {
   if (value === void 0 || value === null) return void 0;
   if (typeof value !== "string" || value.length === 0) {
-    throw invalid(`\u7B2C ${String(number)} \u5F20\u7968\u7684\u5173\u95ED\u65F6\u95F4\u4E0D\u5408\u6CD5`);
+    throw invalid(problem("invalid", ticketField(number, named("closedAt"))));
   }
   return value;
 }
@@ -1362,7 +2866,7 @@ function parseJson(body) {
   try {
     return JSON.parse(body);
   } catch (error) {
-    throw new TrackerError("fetch-failed", "Gitea \u8FD4\u56DE\u7684\u4E0D\u662F\u6709\u6548 JSON\u3002", { cause: error });
+    throw new TrackerError("fetch-failed", { id: "error.notJson", params: { source: "Gitea" } }, { cause: error });
   }
 }
 function parseCurrentLogin(body) {
@@ -1374,14 +2878,14 @@ function parseCurrentLogin(body) {
   }
   return readLogin(payload, "login");
 }
-function invalid(message) {
-  return new TrackerError("fetch-failed", `\u5DE5\u5355\u6570\u636E\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A${message}`);
+function invalid(reason) {
+  return new TrackerError("fetch-failed", { id: "error.badTickets", params: { reason } });
 }
 
 // src/adapters/gitea/env.ts
 var NOT_FOUND = /HTTP 404|404 Not Found|Not Found|repository not found/i;
 var FORBIDDEN = /HTTP 403|403 Forbidden|Forbidden|permission denied/i;
-var TEA_MISSING = "\u672A\u627E\u5230 tea \u53EF\u6267\u884C\u6587\u4EF6";
+var TEA_MISSING = { id: "env.detail.commandMissing", params: { command: "tea" } };
 var AUTH_FAILURE = /tea login add|not logged in|no token|token.*(?:expired|invalid)|authentication failed|bad credentials|HTTP 401|Unauthorized/i;
 function createGiteaEnvProbe(deps) {
   return {
@@ -1399,7 +2903,7 @@ function createGiteaEnvProbe(deps) {
     },
     async auth(workspaceRoot, remote) {
       if (remote === void 0) {
-        return { status: "fail", detail: "\u6CA1\u6709\u53EF\u6838\u5BF9\u7684 Gitea \u8FDC\u7AEF", reason: "cli-unauthenticated" };
+        return { status: "fail", detail: { id: "env.detail.noRemote", params: { backend: "Gitea" } }, reason: "cli-unauthenticated" };
       }
       const host = normalizeHost(remote.host);
       let output;
@@ -1412,19 +2916,19 @@ function createGiteaEnvProbe(deps) {
         if (isCommandNotFound(error)) {
           return { status: "fail", detail: TEA_MISSING, reason: "cli-missing" };
         }
-        return { status: "fail", detail: `\u672A\u767B\u5F55 ${host}`, reason: "cli-unauthenticated" };
+        return { status: "fail", detail: { id: "env.detail.notLoggedInHost", params: { host } }, reason: "cli-unauthenticated" };
       }
       if (!parseTeaLoginHosts(output).includes(host)) {
-        return { status: "fail", detail: `\u672A\u767B\u5F55 ${host}`, reason: "cli-unauthenticated" };
+        return { status: "fail", detail: { id: "env.detail.notLoggedInHost", params: { host } }, reason: "cli-unauthenticated" };
       }
-      return { status: "pass", detail: `\u5DF2\u767B\u5F55 ${host}` };
+      return { status: "pass", detail: { id: "env.detail.loggedInHost", params: { host } } };
     },
     async repository(workspaceRoot, remote) {
       const repository = repositorySlug(remote);
       if (repository === void 0) {
         return {
           status: "fail",
-          detail: "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F Gitea \u4ED3\u5E93\uFF08\u9700\u8981 owner/repo \u4E24\u6BB5\u8DEF\u5F84\uFF09",
+          detail: { id: "env.detail.notGitea" },
           reason: "repository-forbidden"
         };
       }
@@ -1440,19 +2944,19 @@ function createGiteaEnvProbe(deps) {
   };
 }
 function repositoryResponse(response, repository) {
-  if (response.status < 400) return { status: "pass", detail: `\u53EF\u8BBF\u95EE ${repository}` };
+  if (response.status < 400) return { status: "pass", detail: { id: "env.detail.repositoryAccessible", params: { repository } } };
   if (response.status === 401) {
-    return { status: "fail", detail: "\u4EE4\u724C\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55", reason: "cli-unauthenticated" };
+    return { status: "fail", detail: { id: "env.detail.tokenInvalid" }, reason: "cli-unauthenticated" };
   }
   if (response.status === 403) {
-    return { status: "fail", detail: `\u65E0\u6743\u8BBF\u95EE ${repository}`, reason: "repository-forbidden" };
+    return { status: "fail", detail: { id: "env.detail.repositoryDenied", params: { repository } }, reason: "repository-forbidden" };
   }
   if (response.status === 404) {
-    return { status: "fail", detail: `\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF1A${repository}`, reason: "repository-not-found" };
+    return { status: "fail", detail: { id: "env.detail.repositoryMissing", params: { repository } }, reason: "repository-not-found" };
   }
   return {
     status: "fail",
-    detail: `Gitea \u8FD4\u56DE HTTP ${String(response.status)}`,
+    detail: { id: "env.detail.giteaHttp", params: { status: response.status } },
     reason: "repository-forbidden"
   };
 }
@@ -1462,23 +2966,23 @@ function repositoryFailure(error) {
   }
   if (error instanceof CommandError) {
     if (isNetworkFailure(error.stderr)) {
-      return { status: "fail", detail: "\u7F51\u7EDC\u4E0D\u53EF\u8FBE\u6216\u8BF7\u6C42\u8D85\u65F6", reason: "repository-network" };
+      return { status: "fail", detail: { id: "env.detail.network" }, reason: "repository-network" };
     }
     if (AUTH_FAILURE.test(error.stderr)) {
-      return { status: "fail", detail: "\u4EE4\u724C\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55", reason: "cli-unauthenticated" };
+      return { status: "fail", detail: { id: "env.detail.tokenInvalid" }, reason: "cli-unauthenticated" };
     }
     if (NOT_FOUND.test(error.stderr)) {
       return {
         status: "fail",
-        detail: "\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u65E0\u6743\u8BBF\u95EE",
+        detail: { id: "env.detail.repositoryNotFound" },
         reason: "repository-not-found"
       };
     }
     if (FORBIDDEN.test(error.stderr)) {
-      return { status: "fail", detail: "\u6CA1\u6709\u8BBF\u95EE\u6743\u9650", reason: "repository-forbidden" };
+      return { status: "fail", detail: { id: "env.detail.forbidden" }, reason: "repository-forbidden" };
     }
   }
-  return { status: "fail", detail: "\u6CA1\u6709\u8BBF\u95EE\u6743\u9650\u6216\u4ED3\u5E93\u4E0D\u5B58\u5728", reason: "repository-forbidden" };
+  return { status: "fail", detail: { id: "env.detail.forbiddenOrMissing" }, reason: "repository-forbidden" };
 }
 
 // src/adapters/github/env.ts
@@ -1493,7 +2997,7 @@ function createGithubEnvProbe(deps) {
         return { status: "pass", detail: output.executable ?? "gh" };
       } catch (error) {
         if (isCommandNotFound(error)) {
-          return { status: "fail", detail: "\u672A\u627E\u5230 gh \u53EF\u6267\u884C\u6587\u4EF6", reason: "cli-missing" };
+          return { status: "fail", detail: { id: "env.detail.commandMissing", params: { command: "gh" } }, reason: "cli-missing" };
         }
         return { status: "pass", detail: "gh" };
       }
@@ -1505,19 +3009,19 @@ function createGithubEnvProbe(deps) {
         const hosts = parseLoggedInHosts(`${output.stdout}
 ${output.stderr}`);
         if (hosts.length === 0 || hosts.includes(host)) {
-          return { status: "pass", detail: "\u5DF2\u767B\u5F55" };
+          return { status: "pass", detail: { id: "env.detail.loggedIn" } };
         }
-        return { status: "fail", detail: `\u672A\u767B\u5F55 ${host}`, reason: "cli-unauthenticated" };
+        return { status: "fail", detail: { id: "env.detail.notLoggedInHost", params: { host } }, reason: "cli-unauthenticated" };
       } catch (error) {
         if (isCommandNotFound(error)) {
-          return { status: "fail", detail: "\u672A\u627E\u5230 gh \u53EF\u6267\u884C\u6587\u4EF6", reason: "cli-missing" };
+          return { status: "fail", detail: { id: "env.detail.commandMissing", params: { command: "gh" } }, reason: "cli-missing" };
         }
         const hosts = error instanceof CommandError ? parseLoggedInHosts(error.stderr) : [];
-        if (hosts.includes(host)) return { status: "pass", detail: "\u5DF2\u767B\u5F55" };
+        if (hosts.includes(host)) return { status: "pass", detail: { id: "env.detail.loggedIn" } };
         if (error instanceof CommandError && AUTH_FAILURE2.test(error.stderr)) {
-          return { status: "fail", detail: "\u672A\u767B\u5F55\u6216\u4EE4\u724C\u5DF2\u5931\u6548", reason: "cli-unauthenticated" };
+          return { status: "fail", detail: { id: "env.detail.loginInvalid" }, reason: "cli-unauthenticated" };
         }
-        return { status: "fail", detail: "\u65E0\u6CD5\u786E\u8BA4\u767B\u5F55\u72B6\u6001", reason: "cli-unauthenticated" };
+        return { status: "fail", detail: { id: "env.detail.loginUnknown" }, reason: "cli-unauthenticated" };
       }
     },
     async repository(workspaceRoot, remote) {
@@ -1525,13 +3029,13 @@ ${output.stderr}`);
       if (repository === void 0) {
         return {
           status: "fail",
-          detail: "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F GitHub \u4ED3\u5E93",
+          detail: { id: "env.detail.notGithub" },
           reason: "repository-forbidden"
         };
       }
       try {
         await deps.run("gh", ["api", `repos/${repository}`], { cwd: workspaceRoot });
-        return { status: "pass", detail: `\u53EF\u8BBF\u95EE ${repository}` };
+        return { status: "pass", detail: { id: "env.detail.repositoryAccessible", params: { repository } } };
       } catch (error) {
         return repositoryFailure2(error);
       }
@@ -1540,24 +3044,24 @@ ${output.stderr}`);
 }
 function repositoryFailure2(error) {
   if (isCommandNotFound(error)) {
-    return { status: "fail", detail: "\u672A\u627E\u5230 gh \u53EF\u6267\u884C\u6587\u4EF6", reason: "cli-missing" };
+    return { status: "fail", detail: { id: "env.detail.commandMissing", params: { command: "gh" } }, reason: "cli-missing" };
   }
   if (error instanceof CommandError) {
     if (isNetworkFailure(error.stderr)) {
-      return { status: "fail", detail: "\u7F51\u7EDC\u4E0D\u53EF\u8FBE\u6216\u8BF7\u6C42\u8D85\u65F6", reason: "repository-network" };
+      return { status: "fail", detail: { id: "env.detail.network" }, reason: "repository-network" };
     }
     if (NOT_FOUND2.test(error.stderr)) {
       return {
         status: "fail",
-        detail: "\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u65E0\u6743\u8BBF\u95EE",
+        detail: { id: "env.detail.repositoryNotFound" },
         reason: "repository-not-found"
       };
     }
     if (AUTH_FAILURE2.test(error.stderr)) {
-      return { status: "fail", detail: "\u4EE4\u724C\u5DF2\u5931\u6548", reason: "cli-unauthenticated" };
+      return { status: "fail", detail: { id: "env.detail.tokenInvalid" }, reason: "cli-unauthenticated" };
     }
   }
-  return { status: "fail", detail: "\u6CA1\u6709\u8BBF\u95EE\u6743\u9650\u6216\u4ED3\u5E93\u4E0D\u5B58\u5728", reason: "repository-forbidden" };
+  return { status: "fail", detail: { id: "env.detail.forbiddenOrMissing" }, reason: "repository-forbidden" };
 }
 
 // src/adapters/gitlab/parse.ts
@@ -1568,12 +3072,12 @@ var GITLAB_AUTHOR_FIELDS = {
 };
 function parseIssuesPage2(output) {
   const payload = parseJson2(output);
-  if (!Array.isArray(payload)) throw invalid2("\u5DE5\u5355\u5217\u8868\u4E0D\u662F\u6570\u7EC4");
+  if (!Array.isArray(payload)) throw invalid2(problem("notArray", named("tickets")));
   return payload.map((value, index) => parseIssue2(value, index));
 }
 function hasNativeBlockingLinks(output) {
   const payload = parseJson2(output);
-  if (!Array.isArray(payload)) throw invalid2("\u5DE5\u5355\u94FE\u63A5\u4E0D\u662F\u6570\u7EC4");
+  if (!Array.isArray(payload)) throw invalid2(problem("notArray", named("links")));
   return payload.some(
     (link) => isRecord(link) && typeof link.link_type === "string" && (link.link_type === "is_blocked_by" || link.link_type === "blocks")
   );
@@ -1581,7 +3085,7 @@ function hasNativeBlockingLinks(output) {
 function parseNativeBlockers(output) {
   const payload = parseJson2(output);
   const links = Array.isArray(payload) ? payload : readLinksField(payload);
-  if (links === void 0) throw invalid2("\u5DE5\u5355\u94FE\u63A5\u4E0D\u662F\u6570\u7EC4");
+  if (links === void 0) throw invalid2(problem("notArray", named("links")));
   let open = 0;
   const refs = [];
   for (const link of links) {
@@ -1596,29 +3100,29 @@ function parseNativeBlockers(output) {
 }
 function parseBlockedByCounts(output) {
   const payload = parseJson2(output);
-  if (!isRecord(payload)) throw invalid2("\u963B\u585E\u8BA1\u6570\u54CD\u5E94\u4E0D\u662F\u5BF9\u8C61");
+  if (!isRecord(payload)) throw invalid2(problem("notObject", named("blockedCounts")));
   const errors = payload.errors;
   if (Array.isArray(errors) && errors.length > 0) {
     const first = errors[0];
-    const message = isRecord(first) && typeof first.message === "string" ? first.message : "\u672A\u77E5 GraphQL \u9519\u8BEF";
-    throw invalid2(`\u963B\u585E\u8BA1\u6570\u67E5\u8BE2\u5931\u8D25\uFF1A${message}`);
+    const message = isRecord(first) && typeof first.message === "string" ? first.message : { id: "error.reason.unknownGraphql" };
+    throw invalid2({ id: "error.reason.blockedQuery", params: { detail: message } });
   }
   const data = payload.data;
-  if (!isRecord(data)) throw invalid2("\u963B\u585E\u8BA1\u6570\u54CD\u5E94\u7F3A\u5C11 data");
+  if (!isRecord(data)) throw invalid2(missing(named("blockedCounts"), "data"));
   const project = data.project;
-  if (!isRecord(project)) throw invalid2("\u963B\u585E\u8BA1\u6570\u54CD\u5E94\u7F3A\u5C11 project");
+  if (!isRecord(project)) throw invalid2(missing(named("blockedCounts"), "project"));
   const issues = project.issues;
-  if (!isRecord(issues)) throw invalid2("\u963B\u585E\u8BA1\u6570\u54CD\u5E94\u7F3A\u5C11 project.issues");
+  if (!isRecord(issues)) throw invalid2(missing(named("blockedCounts"), "project.issues"));
   const nodes = issues.nodes;
-  if (!Array.isArray(nodes)) throw invalid2("\u963B\u585E\u8BA1\u6570\u54CD\u5E94\u7684 nodes \u4E0D\u662F\u6570\u7EC4");
+  if (!Array.isArray(nodes)) throw invalid2(problem("notArray", "project.issues.nodes"));
   const counts = /* @__PURE__ */ new Map();
   for (const node of nodes) {
-    if (!isRecord(node)) throw invalid2("\u963B\u585E\u8BA1\u6570\u8282\u70B9\u4E0D\u662F\u5BF9\u8C61");
+    if (!isRecord(node)) throw invalid2(problem("notObject", named("blockedNode")));
     const iid = readIid(node.iid);
     const count = node.blockedByCount;
     if (count === void 0 || count === null) continue;
     if (typeof count !== "number" || !Number.isInteger(count) || count < 0) {
-      throw invalid2(`\u7B2C ${String(iid)} \u5F20\u7968\u7684 blockedByCount \u4E0D\u662F\u975E\u8D1F\u6574\u6570`);
+      throw invalid2(problem("notCount", ticketField(iid, "blockedByCount")));
     }
     counts.set(iid, count);
   }
@@ -1626,21 +3130,21 @@ function parseBlockedByCounts(output) {
 }
 function parseWorkItemHierarchy(output) {
   const payload = parseJson2(output);
-  if (!isRecord(payload)) throw invalid2("\u5DE5\u4F5C\u9879\u5C42\u7EA7\u54CD\u5E94\u4E0D\u662F\u5BF9\u8C61");
+  if (!isRecord(payload)) throw invalid2(problem("notObject", named("hierarchy")));
   const errors = payload.errors;
   if (Array.isArray(errors) && errors.length > 0) {
     const first = errors[0];
-    const message = isRecord(first) && typeof first.message === "string" ? first.message : "\u672A\u77E5 GraphQL \u9519\u8BEF";
-    throw invalid2(`\u5DE5\u4F5C\u9879\u5C42\u7EA7\u67E5\u8BE2\u5931\u8D25\uFF1A${message}`);
+    const message = isRecord(first) && typeof first.message === "string" ? first.message : { id: "error.reason.unknownGraphql" };
+    throw invalid2({ id: "error.reason.hierarchyQuery", params: { detail: message } });
   }
   const data = payload.data;
-  if (!isRecord(data)) throw invalid2("\u5DE5\u4F5C\u9879\u5C42\u7EA7\u54CD\u5E94\u7F3A\u5C11 data");
+  if (!isRecord(data)) throw invalid2(missing(named("hierarchy"), "data"));
   const project = data.project;
-  if (!isRecord(project)) throw invalid2("\u5DE5\u4F5C\u9879\u5C42\u7EA7\u54CD\u5E94\u7F3A\u5C11 project");
+  if (!isRecord(project)) throw invalid2(missing(named("hierarchy"), "project"));
   const workItems = project.workItems;
-  if (!isRecord(workItems)) throw invalid2("\u5DE5\u4F5C\u9879\u5C42\u7EA7\u54CD\u5E94\u7F3A\u5C11 project.workItems");
+  if (!isRecord(workItems)) throw invalid2(missing(named("hierarchy"), "project.workItems"));
   const nodes = workItems.nodes;
-  if (!Array.isArray(nodes)) throw invalid2("\u5DE5\u4F5C\u9879\u5C42\u7EA7\u54CD\u5E94\u7684 nodes \u4E0D\u662F\u6570\u7EC4");
+  if (!Array.isArray(nodes)) throw invalid2(problem("notArray", "project.workItems.nodes"));
   const parents = /* @__PURE__ */ new Map();
   for (const node of nodes) {
     if (!isRecord(node)) continue;
@@ -1681,12 +3185,12 @@ function encodeProjectPath(path) {
   return encodeURIComponent(path);
 }
 function parseIssue2(value, index) {
-  if (!isRecord(value)) throw invalid2(`\u7B2C ${String(index + 1)} \u5F20\u7968\u4E0D\u662F\u5BF9\u8C61`);
+  if (!isRecord(value)) throw invalid2(problem("notObject", { id: "error.field.ticketAt", params: { n: index + 1 } }));
   const iid = value.iid;
   if (typeof iid !== "number" || !Number.isInteger(iid) || iid <= 0) {
-    throw invalid2(`\u7B2C ${String(index + 1)} \u5F20\u7968\u7684\u7F16\u53F7\u4E0D\u5408\u6CD5`);
+    throw invalid2(problem("invalid", { id: "error.field.numberAt", params: { n: index + 1 } }));
   }
-  const title = readString3(value.title, `\u7B2C ${String(iid)} \u5F20\u7968\u7684\u6807\u9898`);
+  const title = readString3(value.title, ticketField(iid, named("title")));
   const state = readState3(value.state, iid);
   const closedAt = readClosedAt2(value.closed_at, iid);
   const url = readOptionalString(value.web_url);
@@ -1702,8 +3206,8 @@ function parseIssue2(value, index) {
       labels: readLabels2(value.labels),
       author: readAuthor2(value.author, GITLAB_AUTHOR_FIELDS),
       assignees: readAuthors(value.assignees, GITLAB_AUTHOR_FIELDS),
-      createdAt: readString3(value.created_at, `\u7B2C ${String(iid)} \u5F20\u7968\u7684\u521B\u5EFA\u65F6\u95F4`),
-      updatedAt: readString3(value.updated_at, `\u7B2C ${String(iid)} \u5F20\u7968\u7684\u66F4\u65B0\u65F6\u95F4`),
+      createdAt: readString3(value.created_at, ticketField(iid, named("createdAt"))),
+      updatedAt: readString3(value.updated_at, ticketField(iid, named("updatedAt"))),
       openBlockers: 0,
       blockedBy: [],
       ...closedAt === void 0 ? {} : { closedAt },
@@ -1725,7 +3229,7 @@ function stripLeadingBlockedBy(text) {
 function readState3(value, iid) {
   if (value === "opened") return "open";
   if (value === "closed") return "closed";
-  throw invalid2(`\u7B2C ${String(iid)} \u5F20\u7968\u7684\u72B6\u6001\u4E0D\u5408\u6CD5`);
+  throw invalid2(problem("invalid", ticketField(iid, named("state"))));
 }
 function readLabels2(value) {
   if (!Array.isArray(value)) return [];
@@ -1743,18 +3247,18 @@ function readIid(value) {
     const iid = Number.parseInt(value, 10);
     if (Number.isInteger(iid) && iid > 0) return iid;
   }
-  throw invalid2("\u963B\u585E\u8BA1\u6570\u91CC\u7684\u5DE5\u5355\u7F16\u53F7\u4E0D\u5408\u6CD5");
+  throw invalid2(problem("invalid", named("blockedNumber")));
 }
 function readString3(value, field) {
   if (typeof value !== "string" || value.length === 0) {
-    throw invalid2(`${field} \u4E0D\u662F\u975E\u7A7A\u5B57\u7B26\u4E32`);
+    throw invalid2(problem("notText", field));
   }
   return value;
 }
 function readClosedAt2(value, iid) {
   if (value === void 0 || value === null) return void 0;
   if (typeof value !== "string" || value.length === 0) {
-    throw invalid2(`\u7B2C ${String(iid)} \u5F20\u7968\u7684\u5173\u95ED\u65F6\u95F4\u4E0D\u5408\u6CD5`);
+    throw invalid2(problem("invalid", ticketField(iid, named("closedAt"))));
   }
   return value;
 }
@@ -1762,7 +3266,7 @@ function parseJson2(output) {
   try {
     return JSON.parse(output);
   } catch (error) {
-    throw new TrackerError("fetch-failed", "GitLab \u8FD4\u56DE\u7684\u4E0D\u662F\u6709\u6548 JSON\u3002", { cause: error });
+    throw new TrackerError("fetch-failed", { id: "error.notJson", params: { source: "GitLab" } }, { cause: error });
   }
 }
 function parseCurrentUsername(output) {
@@ -1778,8 +3282,8 @@ function readLinksField(payload) {
   if (!isRecord(payload)) return void 0;
   return Array.isArray(payload.links) ? payload.links : void 0;
 }
-function invalid2(message) {
-  return new TrackerError("fetch-failed", `\u5DE5\u5355\u6570\u636E\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A${message}`);
+function invalid2(reason) {
+  return new TrackerError("fetch-failed", { id: "error.badTickets", params: { reason } });
 }
 
 // src/adapters/gitlab/env.ts
@@ -1794,14 +3298,14 @@ function createGitlabEnvProbe(deps) {
         return { status: "pass", detail: output.executable ?? "glab" };
       } catch (error) {
         if (isCommandNotFound(error)) {
-          return { status: "fail", detail: "\u672A\u627E\u5230 glab \u53EF\u6267\u884C\u6587\u4EF6", reason: "cli-missing" };
+          return { status: "fail", detail: { id: "env.detail.commandMissing", params: { command: "glab" } }, reason: "cli-missing" };
         }
         return { status: "pass", detail: "glab" };
       }
     },
     async auth(workspaceRoot, remote) {
       if (remote === void 0) {
-        return { status: "fail", detail: "\u6CA1\u6709\u53EF\u6838\u5BF9\u7684 GitLab \u8FDC\u7AEF", reason: "cli-unauthenticated" };
+        return { status: "fail", detail: { id: "env.detail.noRemote", params: { backend: "GitLab" } }, reason: "cli-unauthenticated" };
       }
       const host = normalizeHost(remote.host);
       let output;
@@ -1811,28 +3315,28 @@ function createGitlabEnvProbe(deps) {
 ${result.stderr}`;
       } catch (error) {
         if (isCommandNotFound(error)) {
-          return { status: "fail", detail: "\u672A\u627E\u5230 glab \u53EF\u6267\u884C\u6587\u4EF6", reason: "cli-missing" };
+          return { status: "fail", detail: { id: "env.detail.commandMissing", params: { command: "glab" } }, reason: "cli-missing" };
         }
         output = error instanceof CommandError ? error.stderr : "";
       }
       const hosts = parseLoggedInHosts(output);
       if (!hosts.includes(host)) {
-        return { status: "fail", detail: `\u672A\u767B\u5F55 ${host}`, reason: "cli-unauthenticated" };
+        return { status: "fail", detail: { id: "env.detail.notLoggedInHost", params: { host } }, reason: "cli-unauthenticated" };
       }
-      return { status: "pass", detail: `\u5DF2\u767B\u5F55 ${host}` };
+      return { status: "pass", detail: { id: "env.detail.loggedInHost", params: { host } } };
     },
     async repository(workspaceRoot, remote) {
       if (remote === void 0) {
         return {
           status: "fail",
-          detail: "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F GitLab \u9879\u76EE",
+          detail: { id: "env.detail.notGitlab" },
           reason: "repository-forbidden"
         };
       }
       try {
         const endpoint = `projects/${encodeProjectPath(remote.path)}`;
         await deps.run("glab", ["api", endpoint], { cwd: workspaceRoot });
-        return { status: "pass", detail: `\u53EF\u8BBF\u95EE ${remote.path}` };
+        return { status: "pass", detail: { id: "env.detail.repositoryAccessible", params: { repository: remote.path } } };
       } catch (error) {
         return repositoryFailure3(error);
       }
@@ -1841,24 +3345,24 @@ ${result.stderr}`;
 }
 function repositoryFailure3(error) {
   if (isCommandNotFound(error)) {
-    return { status: "fail", detail: "\u672A\u627E\u5230 glab \u53EF\u6267\u884C\u6587\u4EF6", reason: "cli-missing" };
+    return { status: "fail", detail: { id: "env.detail.commandMissing", params: { command: "glab" } }, reason: "cli-missing" };
   }
   if (error instanceof CommandError) {
     if (isNetworkFailure(error.stderr)) {
-      return { status: "fail", detail: "\u7F51\u7EDC\u4E0D\u53EF\u8FBE\u6216\u8BF7\u6C42\u8D85\u65F6", reason: "repository-network" };
+      return { status: "fail", detail: { id: "env.detail.network" }, reason: "repository-network" };
     }
     if (NOT_FOUND3.test(error.stderr)) {
       return {
         status: "fail",
-        detail: "\u9879\u76EE\u4E0D\u5B58\u5728\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u65E0\u6743\u8BBF\u95EE",
+        detail: { id: "env.detail.projectNotFound" },
         reason: "repository-not-found"
       };
     }
     if (AUTH_FAILURE3.test(error.stderr)) {
-      return { status: "fail", detail: "\u4EE4\u724C\u5DF2\u5931\u6548", reason: "cli-unauthenticated" };
+      return { status: "fail", detail: { id: "env.detail.tokenInvalid" }, reason: "cli-unauthenticated" };
     }
   }
-  return { status: "fail", detail: "\u6CA1\u6709\u8BBF\u95EE\u6743\u9650\u6216\u4ED3\u5E93\u4E0D\u5B58\u5728", reason: "repository-forbidden" };
+  return { status: "fail", detail: { id: "env.detail.forbiddenOrMissing" }, reason: "repository-forbidden" };
 }
 
 // src/core/markdown.ts
@@ -2535,7 +4039,7 @@ function createAvatarService(deps = {}) {
     async read(params, signal) {
       const url = readAvatarUrl(params);
       if (url === null) {
-        return failure(ERROR_CODES.invalidParams, "\u5934\u50CF\u5730\u5740\u4E0D\u662F http(s) \u7EDD\u5BF9\u5730\u5740\u3002");
+        return failure(ERROR_CODES.invalidParams, { id: "error.avatarUrl" });
       }
       return await loadAvatar(fetchImpl, url, timeoutMs, maxBytes, signal);
     }
@@ -2566,17 +4070,17 @@ async function loadAvatar(fetchImpl, url, timeoutMs, maxBytes, signal) {
       redirect: "follow",
       headers: { accept: "image/*" }
     });
-    if (!response.ok) return failure(ERROR_CODES.fetchFailed, `\u8BFB\u53D6\u5934\u50CF\u5931\u8D25\uFF1AHTTP ${response.status}`);
+    if (!response.ok) return failure(ERROR_CODES.fetchFailed, { id: "error.avatarHttp", params: { status: response.status } });
     const mime = readImageMime(response.headers.get("content-type"));
-    if (mime === null) return failure(ERROR_CODES.fetchFailed, "\u8FDC\u7AEF\u8FD4\u56DE\u7684\u4E0D\u662F\u56FE\u7247\u3002");
+    if (mime === null) return failure(ERROR_CODES.fetchFailed, { id: "error.avatarNotImage" });
     const bytes = await readBody(response, maxBytes);
-    if (bytes === null) return failure(ERROR_CODES.fetchFailed, "\u5934\u50CF\u6587\u4EF6\u8FC7\u5927\u6216\u8BFB\u53D6\u5931\u8D25\u3002");
+    if (bytes === null) return failure(ERROR_CODES.fetchFailed, { id: "error.avatarTooLarge" });
     return {
       ok: true,
       result: { dataUrl: `data:${mime};base64,${bytes.toString("base64")}` }
     };
   } catch {
-    return failure(ERROR_CODES.fetchFailed, "\u8BFB\u53D6\u5934\u50CF\u5931\u8D25\u3002");
+    return failure(ERROR_CODES.fetchFailed, { id: "error.avatarFailed" });
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", abort);
@@ -2613,7 +4117,7 @@ async function readBody(response, maxBytes) {
   return Buffer.concat(chunks);
 }
 function failure(code, message) {
-  return { ok: false, error: { code, message } };
+  return { ok: false, error: errorBody(code, message) };
 }
 
 // src/core/blocked-by.ts
@@ -2694,7 +4198,7 @@ async function mapWithConcurrency(items, limit, worker) {
   if (failure7 !== void 0) throw failure7;
   return items.map((_, index) => {
     const result = results.get(index);
-    if (result === void 0) throw new Error("\u5E76\u53D1\u6620\u5C04\u6CA1\u6709\u8FD4\u56DE\u7ED3\u679C");
+    if (result === void 0) throw new Error("Concurrent mapping returned no result");
     return result;
   });
 }
@@ -2707,23 +4211,23 @@ async function readRepository(run, workspaceRoot) {
   try {
     output = (await run("git", ["remote", "-v"], { cwd: workspaceRoot })).stdout;
   } catch (error) {
-    throw new TrackerError("fetch-failed", "\u8BFB\u53D6 git \u8FDC\u7AEF\u5931\u8D25\uFF0C\u65E0\u6CD5\u8BC6\u522B Gitea \u4ED3\u5E93\u3002", {
+    throw new TrackerError("fetch-failed", { id: "error.gitRemoteNoRepository", params: { backend: "Gitea" } }, {
       cause: error
     });
   }
   const remotes = parseRemotes(output);
   const address = pickRemoteAddress(remotes);
   if (address === void 0) {
-    throw new TrackerError("fetch-failed", "\u5F53\u524D\u4ED3\u5E93\u7684 origin \u4E0D\u662F\u53EF\u8BC6\u522B\u7684 Gitea \u8FDC\u7AEF\u3002");
+    throw new TrackerError("fetch-failed", { id: "error.originNotBackend", params: { backend: "Gitea" } });
   }
   const segments = address.path.split("/");
   const owner = segments[0];
   const name = segments[1];
   if (segments.length !== 2 || owner === void 0 || name === void 0) {
-    throw new TrackerError("fetch-failed", "Gitea \u8FDC\u7AEF\u5730\u5740\u65E0\u6CD5\u8BC6\u522B owner/name\u3002");
+    throw new TrackerError("fetch-failed", { id: "error.remoteNoOwnerName", params: { backend: "Gitea" } });
   }
   if (!SEGMENT.test(owner) || !SEGMENT.test(name)) {
-    throw new TrackerError("fetch-failed", "Gitea \u8FDC\u7AEF\u5730\u5740\u65E0\u6CD5\u8BC6\u522B owner/name\u3002");
+    throw new TrackerError("fetch-failed", { id: "error.remoteNoOwnerName", params: { backend: "Gitea" } });
   }
   return {
     owner,
@@ -2755,12 +4259,12 @@ function ensureSuccess(response, action) {
   if (response.status === 401 || response.status === 403) {
     throw new TrackerError(
       "tea-unauthenticated",
-      "tea \u672A\u767B\u5F55\u8BE5\u5B9E\u4F8B\u6216\u4EE4\u724C\u5DF2\u5931\u6548\uFF0C\u8BF7\u8FD0\u884C tea login add\u3002"
+      { id: "error.tea-unauthenticated" }
     );
   }
   throw new TrackerError(
     "fetch-failed",
-    `${action}\u5931\u8D25\uFF1AGitea \u8FD4\u56DE HTTP ${String(response.status)}\u3002`
+    { id: "error.giteaHttp", params: { action, status: response.status } }
   );
 }
 async function callTea(run, workspaceRoot, args) {
@@ -2775,22 +4279,22 @@ function mapTeaError(error) {
     if (error.kind === "not-found") {
       return new TrackerError(
         "tea-missing",
-        "\u672A\u627E\u5230 tea \u547D\u4EE4\uFF0C\u8BF7\u5148\u5B89\u88C5 Gitea CLI\uFF08https://gitea.com/gitea/tea\uFF09\u3002",
+        { id: "error.tea-missing" },
         { cause: error }
       );
     }
     if (AUTH_FAILURE4.test(error.stderr)) {
       return new TrackerError(
         "tea-unauthenticated",
-        "tea \u672A\u767B\u5F55\u8BE5\u5B9E\u4F8B\u6216\u4EE4\u724C\u5DF2\u5931\u6548\uFF0C\u8BF7\u8FD0\u884C tea login add\u3002",
+        { id: "error.tea-unauthenticated" },
         { cause: error }
       );
     }
-    return new TrackerError("fetch-failed", `\u8BFB\u53D6 Gitea \u5DE5\u5355\u5931\u8D25\uFF1A${commandFailureDetail(error)}`, {
+    return new TrackerError("fetch-failed", { id: "error.readFailedWith", params: { backend: "Gitea", detail: commandFailureDetail(error) } }, {
       cause: error
     });
   }
-  return new TrackerError("fetch-failed", "\u8BFB\u53D6 Gitea \u5DE5\u5355\u5931\u8D25\u3002", { cause: error });
+  return new TrackerError("fetch-failed", { id: "error.readFailed", params: { backend: "Gitea" } }, { cause: error });
 }
 
 // src/adapters/gitea/delete.ts
@@ -2801,9 +4305,9 @@ async function readGiteaDeletePermission(deps, workspaceRoot) {
     workspaceRoot,
     `/repos/${repository.owner}/${repository.name}`
   );
-  ensureSuccess(response, "\u8BFB\u53D6 Gitea \u4ED3\u5E93\u6743\u9650");
-  const payload = parseJson3(response.body, "\u4ED3\u5E93\u6743\u9650");
-  if (!isRecord(payload)) throw invalidPermission("\u4ED3\u5E93\u6743\u9650\u4E0D\u662F\u5BF9\u8C61");
+  ensureSuccess(response, { id: "error.gitea.readPermission" });
+  const payload = parseJson3(response.body, named("repositoryPermission"));
+  if (!isRecord(payload)) throw invalidPermission(problem("notObject", named("repositoryPermission")));
   return isRecord(payload.permissions) && payload.permissions.admin === true;
 }
 async function deleteGiteaTicket(deps, workspaceRoot, reference) {
@@ -2817,24 +4321,24 @@ async function deleteGiteaTicket(deps, workspaceRoot, reference) {
   );
   if (response.status >= 200 && response.status < 300) return;
   if (response.status === 404) {
-    throw new TrackerError("ticket-not-found", "\u627E\u4E0D\u5230\u8FD9\u5F20\u5DE5\u5355\uFF0C\u5B83\u53EF\u80FD\u5DF2\u88AB\u5220\u9664\u3002");
+    throw new TrackerError("ticket-not-found", { id: "error.ticket-not-found" });
   }
   if (response.status === 403) {
-    throw new TrackerError("fetch-failed", "\u6CA1\u6709\u5220\u9664\u8FD9\u5F20\u5DE5\u5355\u7684\u6743\u9650\uFF1A\u9700\u8981 Gitea \u4ED3\u5E93\u7BA1\u7406\u5458\u3002");
+    throw new TrackerError("fetch-failed", { id: "error.deleteDenied.gitea" });
   }
-  ensureSuccess(response, "\u5220\u9664 Gitea \u5DE5\u5355");
+  ensureSuccess(response, { id: "error.gitea.deleteTicket" });
 }
 function parseJson3(body, field) {
   try {
     return JSON.parse(body);
   } catch (error) {
-    throw new TrackerError("fetch-failed", `Gitea \u8FD4\u56DE\u7684${field}\u4E0D\u662F\u6709\u6548 JSON\u3002`, {
+    throw new TrackerError("fetch-failed", { id: "error.fieldNotJson", params: { source: "Gitea", field } }, {
       cause: error
     });
   }
 }
-function invalidPermission(message) {
-  return new TrackerError("fetch-failed", `\u5220\u9664\u6743\u9650\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A${message}`);
+function invalidPermission(reason) {
+  return new TrackerError("fetch-failed", { id: "error.badPermission", params: { reason } });
 }
 
 // src/adapters/gitea/detail.ts
@@ -2912,7 +4416,7 @@ async function readIssue(deps, workspaceRoot, repository, number) {
     workspaceRoot,
     `/repos/${repository.owner}/${repository.name}/issues/${String(number)}`
   );
-  ensureDetailSuccess(response, "\u8BFB\u53D6 Gitea \u5DE5\u5355\u8BE6\u60C5");
+  ensureDetailSuccess(response, { id: "error.gitea.readDetail" });
   return parseIssue3(response.body, repository.avatarBaseUrl);
 }
 async function readComments(deps, workspaceRoot, repository, number) {
@@ -2923,7 +4427,7 @@ async function readComments(deps, workspaceRoot, repository, number) {
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const endpoint = `/repos/${repository.owner}/${repository.name}/issues/${String(number)}/comments?page=${String(page)}&limit=${String(deps.pageSize)}`;
     const response = await callGiteaApi(deps.run, workspaceRoot, endpoint);
-    ensureDetailSuccess(response, "\u8BFB\u53D6 Gitea \u5DE5\u5355\u8BC4\u8BBA");
+    ensureDetailSuccess(response, { id: "error.gitea.readComments" });
     total ??= response.total;
     const parsed = parseCommentsPage(response.body, repository.avatarBaseUrl);
     let added = 0;
@@ -2949,42 +4453,42 @@ async function readComments(deps, workspaceRoot, repository, number) {
   if (!complete) {
     throw new TrackerError(
       "fetch-failed",
-      `Gitea \u5DE5\u5355\u8BC4\u8BBA\u8D85\u8FC7 ${String(MAX_PAGES)} \u9875\uFF0C\u65E0\u6CD5\u53D6\u5168\u3002`
+      { id: "error.tooManyComments", params: { pages: MAX_PAGES } }
     );
   }
   return sortCommentsByTime(comments);
 }
 async function readCurrentLogin(run, workspaceRoot) {
   const response = await callGiteaApi(run, workspaceRoot, "/user");
-  ensureDetailSuccess(response, "\u8BFB\u53D6 Gitea \u5F53\u524D\u7528\u6237");
+  ensureDetailSuccess(response, { id: "error.gitea.readUser" });
   const login = parseCurrentLogin(response.body);
-  if (login === null) throw invalidDetail("\u5F53\u524D\u7528\u6237\u7F3A\u5C11 login");
+  if (login === null) throw invalidDetail(missing(named("currentUser"), "login"));
   return login;
 }
 function ensureDetailSuccess(response, action) {
   if (response.status === 404) {
-    throw new TrackerError("ticket-not-found", "\u627E\u4E0D\u5230\u8FD9\u5F20\u5DE5\u5355\uFF0C\u5B83\u53EF\u80FD\u5DF2\u88AB\u5220\u9664\u3002");
+    throw new TrackerError("ticket-not-found", { id: "error.ticket-not-found" });
   }
   ensureSuccess(response, action);
 }
 function parseIssue3(body, avatarBaseUrl2) {
   const payload = parseJson4(body);
-  if (!isRecord(payload)) throw invalidDetail("\u5DE5\u5355\u8BE6\u60C5\u4E0D\u662F\u5BF9\u8C61");
+  if (!isRecord(payload)) throw invalidDetail(problem("notObject", named("detail")));
   return {
-    title: readRequiredString(payload.title, "\u6807\u9898"),
+    title: readRequiredString(payload.title, named("title")),
     state: readState4(payload.state),
     author: readAuthor2(payload.user, GITEA_AUTHOR_FIELDS, avatarBaseUrl2),
     body: typeof payload.body === "string" ? payload.body : "",
     labels: readNameList(payload.labels),
     assignees: readAuthors(payload.assignees, GITEA_AUTHOR_FIELDS, avatarBaseUrl2),
     url: readOptionalString(payload.html_url),
-    createdAt: readRequiredString(payload.created_at, "\u521B\u5EFA\u65F6\u95F4"),
-    updatedAt: readRequiredString(payload.updated_at, "\u66F4\u65B0\u65F6\u95F4")
+    createdAt: readRequiredString(payload.created_at, named("createdAt")),
+    updatedAt: readRequiredString(payload.updated_at, named("updatedAt"))
   };
 }
 function parseCommentsPage(body, avatarBaseUrl2) {
   const payload = parseJson4(body);
-  if (!Array.isArray(payload)) throw invalidDetail("\u8BC4\u8BBA\u5217\u8868\u4E0D\u662F\u6570\u7EC4");
+  if (!Array.isArray(payload)) throw invalidDetail(problem("notArray", named("comments")));
   const comments = [];
   for (const entry of payload) {
     if (!isRecord(entry)) continue;
@@ -3008,13 +4512,13 @@ function commentKey(id, comment) {
 function readState4(value) {
   if (value === "open") return "open";
   if (value === "closed") return "closed";
-  throw invalidDetail("\u72B6\u6001\u4E0D\u662F open \u6216 closed");
+  throw invalidDetail({ id: "error.reason.notState", params: { field: named("state"), open: "open", closed: "closed" } });
 }
 function parseJson4(body) {
   try {
     return JSON.parse(body);
   } catch (error) {
-    throw new TrackerError("fetch-failed", "Gitea \u8FD4\u56DE\u7684\u4E0D\u662F\u6709\u6548 JSON\u3002", { cause: error });
+    throw new TrackerError("fetch-failed", { id: "error.notJson", params: { source: "Gitea" } }, { cause: error });
   }
 }
 
@@ -3034,7 +4538,7 @@ async function readLabels3(deps, workspaceRoot, repository) {
   for (let page = 1; page <= MAX_PAGES2; page += 1) {
     const endpoint = `/repos/${repository.owner}/${repository.name}/labels?limit=${String(LABEL_PAGE_SIZE)}&page=${String(page)}`;
     const response = await callGiteaApi(deps.run, workspaceRoot, endpoint);
-    ensureSuccess(response, "\u8BFB\u53D6 Gitea \u6807\u7B7E");
+    ensureSuccess(response, { id: "error.gitea.readLabels" });
     const parsed = parseLabels(response.body);
     labels.push(...parsed);
     total ??= response.total;
@@ -3053,9 +4557,9 @@ async function readAssignees(deps, workspaceRoot, repository) {
     workspaceRoot,
     `/repos/${repository.owner}/${repository.name}/assignees`
   );
-  ensureSuccess(response, "\u8BFB\u53D6 Gitea \u53EF\u5206\u914D\u7528\u6237");
-  const payload = parseJson5(response.body, "\u53EF\u5206\u914D\u7528\u6237");
-  if (!Array.isArray(payload)) throw invalidOptions("\u53EF\u5206\u914D\u7528\u6237\u5217\u8868\u4E0D\u662F\u6570\u7EC4");
+  ensureSuccess(response, { id: "error.gitea.readAssignees" });
+  const payload = parseJson5(response.body, named("assignees"));
+  if (!Array.isArray(payload)) throw invalidOptions(problem("notArray", named("assignees")));
   const assignees = [];
   for (const entry of payload) {
     if (!isRecord(entry)) continue;
@@ -3066,8 +4570,8 @@ async function readAssignees(deps, workspaceRoot, repository) {
   return dedupeBy(assignees, (assignee) => assignee.username);
 }
 function parseLabels(body) {
-  const payload = parseJson5(body, "\u6807\u7B7E");
-  if (!Array.isArray(payload)) throw invalidOptions("\u6807\u7B7E\u5217\u8868\u4E0D\u662F\u6570\u7EC4");
+  const payload = parseJson5(body, named("labels"));
+  if (!Array.isArray(payload)) throw invalidOptions(problem("notArray", named("labels")));
   const labels = [];
   for (const entry of payload) {
     if (!isRecord(entry)) continue;
@@ -3085,13 +4589,13 @@ function parseJson5(body, field) {
   try {
     return JSON.parse(body);
   } catch (error) {
-    throw new TrackerError("fetch-failed", `Gitea \u8FD4\u56DE\u7684${field}\u4E0D\u662F\u6709\u6548 JSON\u3002`, {
+    throw new TrackerError("fetch-failed", { id: "error.fieldNotJson", params: { source: "Gitea", field } }, {
       cause: error
     });
   }
 }
-function invalidOptions(message) {
-  return new TrackerError("fetch-failed", `\u8865\u5168\u5019\u9009\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A${message}`);
+function invalidOptions(reason) {
+  return new TrackerError("fetch-failed", { id: "error.badOptions", params: { reason } });
 }
 
 // src/adapters/gitea/tracker.ts
@@ -3185,7 +4689,7 @@ function createGiteaTracker(deps) {
 }
 async function readGiteaChanges(deps, workspaceRoot, pageSize, since) {
   if (!Number.isFinite(since)) {
-    throw new TrackerError("fetch-failed", "\u589E\u91CF\u7A97\u53E3\u7684\u8D77\u70B9\u4E0D\u662F\u6709\u6548\u65F6\u95F4\u6233\u3002");
+    throw new TrackerError("fetch-failed", { id: "error.badSince" });
   }
   const repository = await readRepository(deps.run, workspaceRoot);
   const viewer = readCurrentViewer(deps, workspaceRoot);
@@ -3275,7 +4779,7 @@ async function readIssues(deps, workspaceRoot, repository, pageSize, since) {
       workspaceRoot,
       issuesEndpoint(repository, pageSize, page, since)
     );
-    ensureSuccess(response, "\u8BFB\u53D6 Gitea \u5DE5\u5355");
+    ensureSuccess(response, { id: "error.gitea.readTickets" });
     const parsed = parseIssuesPage(response.body, repository.avatarBaseUrl);
     items.push(...parsed);
     total ??= response.total;
@@ -3307,7 +4811,7 @@ async function readDependencies(deps, workspaceRoot, repository, index, pageSize
       dependenciesEndpoint(repository, index, pageSize, page)
     );
     if (response.status === 404) throw new DependenciesUnavailable();
-    ensureSuccess(response, "\u8BFB\u53D6 Gitea \u5DE5\u5355\u4F9D\u8D56");
+    ensureSuccess(response, { id: "error.gitea.readDependencies" });
     const parsed = parseDependencies(response.body);
     open += parsed.open;
     received += parsed.received;
@@ -3346,16 +4850,16 @@ async function readRepository2(run, workspaceRoot) {
   }
   const address = pickRemoteAddress(parseRemotes(output));
   if (address?.host !== GITHUB_HOST) {
-    throw new TrackerError("fetch-failed", "\u5F53\u524D\u4ED3\u5E93\u7684 origin \u4E0D\u662F GitHub \u8FDC\u7AEF\u3002");
+    throw new TrackerError("fetch-failed", { id: "error.originNotBackend", params: { backend: "GitHub" } });
   }
   const segments = address.path.split("/");
   const owner = segments[0];
   const name = segments[1];
   if (segments.length !== 2 || owner === void 0 || name === void 0) {
-    throw new TrackerError("fetch-failed", "GitHub \u8FDC\u7AEF\u5730\u5740\u65E0\u6CD5\u8BC6\u522B owner/name\u3002");
+    throw new TrackerError("fetch-failed", { id: "error.remoteNoOwnerName", params: { backend: "GitHub" } });
   }
   if (!SEGMENT2.test(owner) || !SEGMENT2.test(name)) {
-    throw new TrackerError("fetch-failed", "GitHub \u8FDC\u7AEF\u5730\u5740\u65E0\u6CD5\u8BC6\u522B owner/name\u3002");
+    throw new TrackerError("fetch-failed", { id: "error.remoteNoOwnerName", params: { backend: "GitHub" } });
   }
   return { owner, name };
 }
@@ -3372,33 +4876,33 @@ function repositoryLabel(repository) {
 function mapGitError(error) {
   if (error instanceof CommandError) {
     if (error.kind === "not-found") {
-      return new TrackerError("fetch-failed", "\u672A\u627E\u5230 git \u547D\u4EE4\uFF0C\u65E0\u6CD5\u8BC6\u522B\u4ED3\u5E93\u3002", { cause: error });
+      return new TrackerError("fetch-failed", { id: "error.gitMissing" }, { cause: error });
     }
-    return new TrackerError("fetch-failed", `\u8BFB\u53D6 git \u8FDC\u7AEF\u5931\u8D25\uFF1A${commandFailureDetail(error)}`, {
+    return new TrackerError("fetch-failed", { id: "error.gitRemoteFailedWith", params: { detail: commandFailureDetail(error) } }, {
       cause: error
     });
   }
-  return new TrackerError("fetch-failed", "\u8BFB\u53D6 git \u8FDC\u7AEF\u5931\u8D25\u3002", { cause: error });
+  return new TrackerError("fetch-failed", { id: "error.gitRemoteFailed" }, { cause: error });
 }
 function mapGhError(error) {
   if (error instanceof CommandError) {
     if (error.kind === "not-found") {
       return new TrackerError(
         "gh-missing",
-        "\u672A\u627E\u5230 gh \u547D\u4EE4\uFF0C\u8BF7\u5148\u5B89\u88C5 GitHub CLI\uFF08https://cli.github.com\uFF09\u3002",
+        { id: "error.gh-missing" },
         { cause: error }
       );
     }
     if (isAuthenticationFailure(error.stderr)) {
-      return new TrackerError("gh-unauthenticated", "gh \u672A\u767B\u5F55\uFF0C\u8BF7\u8FD0\u884C gh auth login\u3002", {
+      return new TrackerError("gh-unauthenticated", { id: "error.gh-unauthenticated" }, {
         cause: error
       });
     }
-    return new TrackerError("fetch-failed", `\u8BFB\u53D6\u5DE5\u5355\u5931\u8D25\uFF1A${commandFailureDetail(error)}`, {
+    return new TrackerError("fetch-failed", { id: "error.readFailedWith", params: { backend: "GitHub", detail: commandFailureDetail(error) } }, {
       cause: error
     });
   }
-  return new TrackerError("fetch-failed", "\u8BFB\u53D6\u5DE5\u5355\u5931\u8D25\u3002", { cause: error });
+  return new TrackerError("fetch-failed", { id: "error.readFailed", params: { backend: "GitHub" } }, { cause: error });
 }
 function isAuthenticationFailure(stderr) {
   return /gh auth login|not logged in|authentication failed|bad credentials|HTTP 401|requires authentication/i.test(
@@ -3422,11 +4926,11 @@ async function readGithubDeletePermission(deps, workspaceRoot) {
   try {
     payload = JSON.parse(output);
   } catch (error) {
-    throw new TrackerError("fetch-failed", "GitHub \u8FD4\u56DE\u7684\u4ED3\u5E93\u6743\u9650\u4E0D\u662F\u6709\u6548 JSON\u3002", {
+    throw new TrackerError("fetch-failed", { id: "error.fieldNotJson", params: { source: "GitHub", field: named("repositoryPermission") } }, {
       cause: error
     });
   }
-  if (!isRecord(payload)) throw new TrackerError("fetch-failed", "\u4ED3\u5E93\u6743\u9650\u4E0D\u662F\u5BF9\u8C61\u3002");
+  if (!isRecord(payload)) throw new TrackerError("fetch-failed", { id: "error.badPermission", params: { reason: problem("notObject", named("repositoryPermission")) } });
   return payload.viewerPermission === "ADMIN";
 }
 async function deleteGithubTicket(deps, workspaceRoot, reference) {
@@ -3448,14 +4952,14 @@ async function deleteGithubTicket(deps, workspaceRoot, reference) {
 function mapDeleteError(error) {
   const stderr = commandStderr(error);
   if (NOT_FOUND4.test(stderr)) {
-    return new TrackerError("ticket-not-found", "\u627E\u4E0D\u5230\u8FD9\u5F20\u5DE5\u5355\uFF0C\u5B83\u53EF\u80FD\u5DF2\u88AB\u5220\u9664\u3002", {
+    return new TrackerError("ticket-not-found", { id: "error.ticket-not-found" }, {
       cause: error
     });
   }
   if (NO_PERMISSION.test(stderr)) {
     return new TrackerError(
       "fetch-failed",
-      "\u6CA1\u6709\u5220\u9664\u8FD9\u5F20\u5DE5\u5355\u7684\u6743\u9650\uFF1A\u9700\u8981 GitHub \u4ED3\u5E93\u7BA1\u7406\u5458\uFF08ADMIN\uFF09\u3002",
+      { id: "error.deleteDenied.github" },
       { cause: error }
     );
   }
@@ -3473,16 +4977,16 @@ var AUTHOR_FIELDS = {
   avatarUrl: "avatarUrl"
 };
 function parseIssueGraphql(output) {
-  const payload = parseJson6(output, "gh \u8FD4\u56DE\u7684\u4E0D\u662F\u6709\u6548 JSON");
+  const payload = parseJson6(output, { id: "error.notJson", params: { source: "gh" } });
   const repository = readRepository3(payload);
   const repositoryName = readRepositoryName(repository);
   const issues = readIssues2(repository);
   const nodes = issues.nodes;
-  if (!Array.isArray(nodes)) throw invalid3("\u4ED3\u5E93\u7684 issues.nodes \u4E0D\u662F\u6570\u7EC4");
+  if (!Array.isArray(nodes)) throw invalid3(problem("notArray", "issues.nodes"));
   const tickets = nodes.map((node, index) => parseIssueNode(node, index, repositoryName));
   const total = issues.totalCount;
   if (typeof total !== "number" || !Number.isInteger(total) || total < 0) {
-    throw invalid3("\u4ED3\u5E93\u7684 issues.totalCount \u4E0D\u662F\u975E\u8D1F\u6574\u6570");
+    throw invalid3(problem("notCount", "issues.totalCount"));
   }
   const nextCursor = readNextCursor(issues);
   const viewer = readViewer(payload);
@@ -3490,12 +4994,12 @@ function parseIssueGraphql(output) {
   return nextCursor === void 0 ? { total, tickets, viewer, revision } : { total, tickets, viewer, revision, nextCursor };
 }
 function parseIssueChangesGraphql(output) {
-  const payload = parseJson6(output, "gh \u8FD4\u56DE\u7684\u4E0D\u662F\u6709\u6548 JSON");
+  const payload = parseJson6(output, { id: "error.notJson", params: { source: "gh" } });
   const repository = readRepository3(payload);
   const repositoryName = readRepositoryName(repository);
   const issues = readIssues2(repository);
   const nodes = issues.nodes;
-  if (!Array.isArray(nodes)) throw invalid3("\u4ED3\u5E93\u7684 issues.nodes \u4E0D\u662F\u6570\u7EC4");
+  if (!Array.isArray(nodes)) throw invalid3(problem("notArray", "issues.nodes"));
   const tickets = nodes.map((node, index) => parseIssueNode(node, index, repositoryName));
   const total = readRepositoryTotal(repository);
   return {
@@ -3525,15 +5029,15 @@ function revisionOf(total, nodes) {
 }
 function readNextCursor(issues) {
   const pageInfo = issues.pageInfo;
-  if (!isRecord(pageInfo)) throw invalid3("\u4ED3\u5E93\u7684 issues.pageInfo \u7F3A\u5931");
+  if (!isRecord(pageInfo)) throw invalid3(missing(named("repository"), "issues.pageInfo"));
   const hasNextPage = pageInfo.hasNextPage;
   if (typeof hasNextPage !== "boolean") {
-    throw invalid3("\u4ED3\u5E93\u7684 issues.pageInfo.hasNextPage \u4E0D\u662F\u5E03\u5C14\u503C");
+    throw invalid3(problem("notBoolean", "issues.pageInfo.hasNextPage"));
   }
   if (!hasNextPage) return void 0;
   const endCursor = pageInfo.endCursor;
   if (typeof endCursor !== "string" || endCursor.length === 0) {
-    throw invalid3("\u4ED3\u5E93\u8FD8\u6709\u4E0B\u4E00\u9875\uFF0C\u4F46 issues.pageInfo.endCursor \u4E0D\u662F\u975E\u7A7A\u5B57\u7B26\u4E32");
+    throw invalid3(problem("notText", "issues.pageInfo.endCursor"));
   }
   return endCursor;
 }
@@ -3542,7 +5046,7 @@ function readHasNextPage(issues) {
   if (!isRecord(pageInfo)) return true;
   const hasNextPage = pageInfo.hasNextPage;
   if (typeof hasNextPage !== "boolean") {
-    throw invalid3("\u4ED3\u5E93\u7684 issues.pageInfo.hasNextPage \u4E0D\u662F\u5E03\u5C14\u503C");
+    throw invalid3(problem("notBoolean", "issues.pageInfo.hasNextPage"));
   }
   return hasNextPage;
 }
@@ -3554,12 +5058,12 @@ function readRepositoryTotal(repository) {
   return total;
 }
 function parseIssueNode(value, index, repository) {
-  if (!isRecord(value)) throw invalid3(`\u7B2C ${String(index + 1)} \u5F20\u7968\u4E0D\u662F\u5BF9\u8C61`);
+  if (!isRecord(value)) throw invalid3(problem("notObject", { id: "error.field.ticketAt", params: { n: index + 1 } }));
   const number = value.number;
   if (typeof number !== "number" || !Number.isInteger(number) || number <= 0) {
-    throw invalid3(`\u7B2C ${String(index + 1)} \u5F20\u7968\u7684\u7F16\u53F7\u4E0D\u5408\u6CD5`);
+    throw invalid3(problem("invalid", { id: "error.field.numberAt", params: { n: index + 1 } }));
   }
-  const title = readString4(value.title, `\u7B2C ${String(number)} \u5F20\u7968\u7684\u6807\u9898`);
+  const title = readString4(value.title, ticketField(number, named("title")));
   const state = readState5(value.state, number);
   const closedAt = readClosedAt3(value.closedAt, number);
   const parent = readParent2(value.parent, repository);
@@ -3575,8 +5079,8 @@ function parseIssueNode(value, index, repository) {
     labels: readLabels4(value.labels),
     author: readAuthor2(value.author, AUTHOR_FIELDS),
     assignees: readUserNodes(value.assignees),
-    createdAt: readString4(value.createdAt, `\u7B2C ${String(number)} \u5F20\u7968\u7684\u521B\u5EFA\u65F6\u95F4`),
-    updatedAt: readString4(value.updatedAt, `\u7B2C ${String(number)} \u5F20\u7968\u7684\u66F4\u65B0\u65F6\u95F4`),
+    createdAt: readString4(value.createdAt, ticketField(number, named("createdAt"))),
+    updatedAt: readString4(value.updatedAt, ticketField(number, named("updatedAt"))),
     openBlockers: readOpenBlockers(value.issueDependenciesSummary),
     ...closedAt === void 0 ? {} : { closedAt },
     ...parent === void 0 ? {} : { parent },
@@ -3600,12 +5104,12 @@ function readParent2(value, repository) {
   return nameWithOwner === repository ? `#${String(number)}` : `${nameWithOwner}#${String(number)}`;
 }
 function readRepository3(payload) {
-  if (!isRecord(payload)) throw invalid3("gh \u8F93\u51FA\u7684\u9876\u5C42\u4E0D\u662F\u5BF9\u8C61");
+  if (!isRecord(payload)) throw invalid3(problem("notObject", named("ghOutput")));
   const data = payload.data;
-  if (!isRecord(data)) throw invalid3("gh \u8F93\u51FA\u7F3A\u5C11 data");
+  if (!isRecord(data)) throw invalid3(missing(named("ghOutput"), "data"));
   const repository = data.repository;
   if (!isRecord(repository)) {
-    throw new TrackerError("fetch-failed", "GitHub \u4E0A\u627E\u4E0D\u5230\u8FD9\u4E2A\u4ED3\u5E93\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u6CA1\u6709\u8BBF\u95EE\u6743\u9650\u3002");
+    throw new TrackerError("fetch-failed", { id: "error.repositoryNotVisible" });
   }
   return repository;
 }
@@ -3617,14 +5121,14 @@ function readViewer(payload) {
 }
 function readIssues2(repository) {
   const issues = repository.issues;
-  if (!isRecord(issues)) throw invalid3("\u4ED3\u5E93\u7F3A\u5C11 issues \u5B57\u6BB5");
+  if (!isRecord(issues)) throw invalid3(missing(named("repository"), "issues"));
   return issues;
 }
 function readState5(value, number) {
   const normalized = typeof value === "string" ? value.toLowerCase() : value;
   if (normalized === "open") return "open";
   if (normalized === "closed") return "closed";
-  throw invalid3(`\u7B2C ${String(number)} \u5F20\u7968\u7684\u72B6\u6001\u4E0D\u5408\u6CD5`);
+  throw invalid3(problem("invalid", ticketField(number, named("state"))));
 }
 function readLabels4(value) {
   if (!isRecord(value)) return [];
@@ -3640,11 +5144,11 @@ function readLabels4(value) {
 }
 function readOpenBlockers(value) {
   if (value === void 0 || value === null) return 0;
-  if (!isRecord(value)) throw invalid3("issueDependenciesSummary \u4E0D\u662F\u5BF9\u8C61");
+  if (!isRecord(value)) throw invalid3(problem("notObject", "issueDependenciesSummary"));
   const blockedBy = value.blockedBy;
   if (blockedBy === void 0 || blockedBy === null) return 0;
   if (typeof blockedBy !== "number" || !Number.isFinite(blockedBy) || blockedBy < 0) {
-    throw invalid3("issueDependenciesSummary.blockedBy \u4E0D\u662F\u975E\u8D1F\u6570");
+    throw invalid3(problem("notCount", "issueDependenciesSummary.blockedBy"));
   }
   return blockedBy;
 }
@@ -3656,14 +5160,14 @@ function readCommentTotal(value) {
 }
 function readString4(value, field) {
   if (typeof value !== "string" || value.length === 0) {
-    throw invalid3(`${field} \u4E0D\u662F\u975E\u7A7A\u5B57\u7B26\u4E32`);
+    throw invalid3(problem("notText", field));
   }
   return value;
 }
 function readClosedAt3(value, number) {
   if (value === void 0 || value === null) return void 0;
   if (typeof value !== "string" || value.length === 0) {
-    throw invalid3(`\u7B2C ${String(number)} \u5F20\u7968\u7684\u5173\u95ED\u65F6\u95F4\u4E0D\u5408\u6CD5`);
+    throw invalid3(problem("invalid", ticketField(number, named("closedAt"))));
   }
   return value;
 }
@@ -3674,14 +5178,14 @@ function parseJson6(output, message) {
     throw new TrackerError("fetch-failed", message, { cause: error });
   }
 }
-function invalid3(message) {
-  return new TrackerError("fetch-failed", `\u5DE5\u5355\u6570\u636E\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A${message}`);
+function invalid3(reason) {
+  return new TrackerError("fetch-failed", { id: "error.badTickets", params: { reason } });
 }
 function parseIssueCore(output) {
-  return readIssueCore(readIssuePayload(parseJson6(output, "gh \u8FD4\u56DE\u7684\u4E0D\u662F\u6709\u6548 JSON")));
+  return readIssueCore(readIssuePayload(parseJson6(output, { id: "error.notJson", params: { source: "gh" } })));
 }
 function parseIssueDetailPage(output) {
-  const issue = readIssuePayload(parseJson6(output, "gh \u8FD4\u56DE\u7684\u4E0D\u662F\u6709\u6548 JSON"));
+  const issue = readIssuePayload(parseJson6(output, { id: "error.notJson", params: { source: "gh" } }));
   const pageInfo = readCommentPageInfo(issue.comments);
   return {
     ...readIssueCore(issue),
@@ -3691,33 +5195,33 @@ function parseIssueDetailPage(output) {
   };
 }
 function readIssuePayload(payload) {
-  if (!isRecord(payload)) throw invalidDetail("gh \u8F93\u51FA\u7684\u9876\u5C42\u4E0D\u662F\u5BF9\u8C61");
+  if (!isRecord(payload)) throw invalidDetail(problem("notObject", named("ghOutput")));
   const data = payload.data;
-  if (!isRecord(data)) throw invalidDetail("gh \u8F93\u51FA\u7F3A\u5C11 data");
+  if (!isRecord(data)) throw invalidDetail(missing(named("ghOutput"), "data"));
   const repository = data.repository;
   if (!isRecord(repository)) {
-    throw new TrackerError("fetch-failed", "GitHub \u4E0A\u627E\u4E0D\u5230\u8FD9\u4E2A\u4ED3\u5E93\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u6CA1\u6709\u8BBF\u95EE\u6743\u9650\u3002");
+    throw new TrackerError("fetch-failed", { id: "error.repositoryNotVisible" });
   }
   const issue = repository.issue;
   if (issue === null || issue === void 0) {
-    throw new TrackerError("ticket-not-found", "\u627E\u4E0D\u5230\u8FD9\u5F20\u5DE5\u5355\uFF0C\u5B83\u53EF\u80FD\u5DF2\u88AB\u5220\u9664\u3002");
+    throw new TrackerError("ticket-not-found", { id: "error.ticket-not-found" });
   }
-  if (!isRecord(issue)) throw invalidDetail("issue \u4E0D\u662F\u5BF9\u8C61");
+  if (!isRecord(issue)) throw invalidDetail(problem("notObject", named("detail")));
   return issue;
 }
 function readIssueCore(issue) {
   const number = readPositiveInteger(issue.number);
   return {
     number,
-    title: readRequiredString(issue.title, "\u6807\u9898"),
+    title: readRequiredString(issue.title, named("title")),
     body: typeof issue.body === "string" ? issue.body : "",
     state: readState5(issue.state, number),
     labels: readLabels4(issue.labels),
     author: readAuthor2(issue.author, AUTHOR_FIELDS),
     assignees: readUserNodes(issue.assignees),
     url: readOptionalString(issue.url),
-    createdAt: readRequiredString(issue.createdAt, "\u521B\u5EFA\u65F6\u95F4"),
-    updatedAt: readRequiredString(issue.updatedAt, "\u66F4\u65B0\u65F6\u95F4")
+    createdAt: readRequiredString(issue.createdAt, named("createdAt")),
+    updatedAt: readRequiredString(issue.updatedAt, named("updatedAt"))
   };
 }
 function readUserNodes(value) {
@@ -3740,18 +5244,18 @@ function readCommentNodes(value) {
   return sortCommentsByTime(comments);
 }
 function readCommentPageInfo(value) {
-  if (!isRecord(value)) throw invalidDetail("\u7F3A\u5C11\u8BC4\u8BBA\u8FDE\u63A5");
+  if (!isRecord(value)) throw invalidDetail(missing(named("detail"), "comments"));
   const pageInfo = value.pageInfo;
-  if (!isRecord(pageInfo)) throw invalidDetail("\u8BC4\u8BBA\u7F3A\u5C11 pageInfo");
+  if (!isRecord(pageInfo)) throw invalidDetail(missing(named("comments"), "pageInfo"));
   const hasNextPage = pageInfo.hasNextPage;
   if (typeof hasNextPage !== "boolean") {
-    throw invalidDetail("\u8BC4\u8BBA\u7684 pageInfo.hasNextPage \u4E0D\u662F\u5E03\u5C14\u503C");
+    throw invalidDetail(problem("notBoolean", "comments.pageInfo.hasNextPage"));
   }
   return { hasNextPage, endCursor: readOptionalString(pageInfo.endCursor) };
 }
 function readPositiveInteger(value) {
   if (typeof value !== "number" || !Number.isInteger(value) || value <= 0) {
-    throw invalidDetail("\u7F16\u53F7\u4E0D\u662F\u6B63\u6574\u6570");
+    throw invalidDetail(problem("notPositive", named("number")));
   }
   return value;
 }
@@ -3801,14 +5305,14 @@ async function readDetailWithRepository(deps, workspaceRoot, repository, referen
   let hasNextPage = first.hasNextPage;
   while (hasNextPage) {
     if (cursor === null) {
-      throw new TrackerError("fetch-failed", "GitHub \u8BC4\u8BBA\u5206\u9875\u7F3A\u5C11\u6E38\u6807\uFF0C\u5DF2\u505C\u6B62\u8BFB\u53D6\u3002");
+      throw new TrackerError("fetch-failed", { id: "error.commentsNoCursor" });
     }
     const next = parseIssueDetailPage(
       await callGhDetail(deps.run, workspaceRoot, detailArgs(repository, number, cursor))
     );
     comments.push(...next.comments);
     if (next.hasNextPage && next.endCursor === cursor) {
-      throw new TrackerError("fetch-failed", "GitHub \u8BC4\u8BBA\u5206\u9875\u6E38\u6807\u6CA1\u6709\u524D\u8FDB\uFF0C\u5DF2\u505C\u6B62\u8BFB\u53D6\u3002");
+      throw new TrackerError("fetch-failed", { id: "error.commentsStuckCursor" });
     }
     cursor = next.endCursor;
     hasNextPage = next.hasNextPage;
@@ -3906,7 +5410,7 @@ async function callGhDetail(run, workspaceRoot, args) {
     return await callGh(run, workspaceRoot, args);
   } catch (error) {
     if (error instanceof TrackerError && error.cause instanceof CommandError && NOT_FOUND5.test(error.cause.stderr)) {
-      throw new TrackerError("ticket-not-found", "\u627E\u4E0D\u5230\u8FD9\u5F20\u5DE5\u5355\uFF0C\u5B83\u53EF\u80FD\u5DF2\u88AB\u5220\u9664\u3002", {
+      throw new TrackerError("ticket-not-found", { id: "error.ticket-not-found" }, {
         cause: error
       });
     }
@@ -3937,8 +5441,8 @@ async function readGithubOptions(deps, workspaceRoot) {
   };
 }
 function parseLabels2(output) {
-  const payload = parseJson7(output, "\u6807\u7B7E");
-  if (!Array.isArray(payload)) throw invalidOptions2("\u6807\u7B7E\u5217\u8868\u4E0D\u662F\u6570\u7EC4");
+  const payload = parseJson7(output, named("labels"));
+  if (!Array.isArray(payload)) throw invalidOptions2(problem("notArray", named("labels")));
   const labels = [];
   for (const entry of payload) {
     if (!isRecord(entry)) continue;
@@ -3953,8 +5457,8 @@ function parseLabels2(output) {
   return dedupeBy(labels, (label) => label.name);
 }
 function parseAssignees(output) {
-  const payload = parseJson7(output, "\u53EF\u5206\u914D\u7528\u6237");
-  if (!Array.isArray(payload)) throw invalidOptions2("\u53EF\u5206\u914D\u7528\u6237\u5217\u8868\u4E0D\u662F\u6570\u7EC4");
+  const payload = parseJson7(output, named("assignees"));
+  if (!Array.isArray(payload)) throw invalidOptions2(problem("notArray", named("assignees")));
   const users = payload.flatMap(
     (page) => Array.isArray(page) ? page : []
   );
@@ -3971,13 +5475,13 @@ function parseJson7(output, field) {
   try {
     return JSON.parse(output);
   } catch (error) {
-    throw new TrackerError("fetch-failed", `GitHub \u8FD4\u56DE\u7684${field}\u4E0D\u662F\u6709\u6548 JSON\u3002`, {
+    throw new TrackerError("fetch-failed", { id: "error.fieldNotJson", params: { source: "GitHub", field } }, {
       cause: error
     });
   }
 }
-function invalidOptions2(message) {
-  return new TrackerError("fetch-failed", `\u8865\u5168\u5019\u9009\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A${message}`);
+function invalidOptions2(reason) {
+  return new TrackerError("fetch-failed", { id: "error.badOptions", params: { reason } });
 }
 
 // src/adapters/github/tracker.ts
@@ -4086,7 +5590,7 @@ async function readTickets(deps, workspaceRoot, repository, limit, cursor) {
 }
 async function readChanges(deps, workspaceRoot, repository, limit, since) {
   if (!Number.isFinite(since)) {
-    throw new TrackerError("fetch-failed", "\u589E\u91CF\u7A97\u53E3\u7684\u8D77\u70B9\u4E0D\u662F\u6709\u6548\u65F6\u95F4\u6233\u3002");
+    throw new TrackerError("fetch-failed", { id: "error.badSince" });
   }
   const args = [
     "api",
@@ -4115,13 +5619,13 @@ async function readProjectAddress(run, workspaceRoot) {
   try {
     output = (await run("git", ["remote", "-v"], { cwd: workspaceRoot })).stdout;
   } catch (error) {
-    throw new TrackerError("fetch-failed", "\u8BFB\u53D6 git \u8FDC\u7AEF\u5931\u8D25\uFF0C\u65E0\u6CD5\u8BC6\u522B GitLab \u9879\u76EE\u3002", {
+    throw new TrackerError("fetch-failed", { id: "error.gitRemoteNoRepository", params: { backend: "GitLab" } }, {
       cause: error
     });
   }
   const address = pickRemoteAddress(parseRemotes(output));
   if (address === void 0) {
-    throw new TrackerError("fetch-failed", "\u5F53\u524D\u4ED3\u5E93\u7684 origin \u4E0D\u662F\u53EF\u8BC6\u522B\u7684 GitLab \u8FDC\u7AEF\u3002");
+    throw new TrackerError("fetch-failed", { id: "error.originNotBackend", params: { backend: "GitLab" } });
   }
   return { path: address.path, host: address.host };
 }
@@ -4146,26 +5650,26 @@ function mapGlabError(error) {
     if (error.kind === "not-found") {
       return new TrackerError(
         "glab-missing",
-        "\u672A\u627E\u5230 glab \u547D\u4EE4\uFF0C\u8BF7\u5148\u5B89\u88C5 GitLab CLI\uFF08https://gitlab.com/gitlab-org/cli\uFF09\u3002",
+        { id: "error.glab-missing" },
         { cause: error }
       );
     }
     if (isAuthenticationFailure2(error.stderr)) {
       return new TrackerError(
         "glab-unauthenticated",
-        "glab \u672A\u767B\u5F55\u6216\u4EE4\u724C\u5DF2\u5931\u6548\uFF0C\u8BF7\u8FD0\u884C glab auth login\u3002",
+        { id: "error.glab-unauthenticated" },
         { cause: error }
       );
     }
     return new TrackerError(
       "fetch-failed",
-      `\u8BFB\u53D6 GitLab \u5DE5\u5355\u5931\u8D25\uFF1A${commandFailureDetail(error)}`,
+      { id: "error.readFailedWith", params: { backend: "GitLab", detail: commandFailureDetail(error) } },
       {
         cause: error
       }
     );
   }
-  return new TrackerError("fetch-failed", "\u8BFB\u53D6 GitLab \u5DE5\u5355\u5931\u8D25\u3002", { cause: error });
+  return new TrackerError("fetch-failed", { id: "error.readFailed", params: { backend: "GitLab" } }, { cause: error });
 }
 function isAuthenticationFailure2(stderr) {
   return /glab auth login|not logged in|no token|token.*(?:expired|invalid)|authentication failed|bad credentials|HTTP 401|Unauthorized/i.test(
@@ -4181,12 +5685,12 @@ async function readGitlabDeletePermission(deps, workspaceRoot) {
   const project = await readProjectPath(deps.run, workspaceRoot);
   const payload = parseJson8(
     await callGlabApi(deps.run, workspaceRoot, projectEndpoint(project)),
-    "\u9879\u76EE\u6743\u9650"
+    named("projectPermission")
   );
-  if (!isRecord(payload)) throw invalidPermission2("\u9879\u76EE\u6743\u9650\u4E0D\u662F\u5BF9\u8C61");
+  if (!isRecord(payload)) throw invalidPermission2(problem("notObject", named("projectPermission")));
   const highest = highestAccessLevel(payload.permissions);
   if (highest !== null && highest >= OWNER_ACCESS_LEVEL) return true;
-  const user = parseJson8(await callGlabApi(deps.run, workspaceRoot, "user"), "\u5F53\u524D\u7528\u6237");
+  const user = parseJson8(await callGlabApi(deps.run, workspaceRoot, "user"), named("currentUser"));
   return isRecord(user) && user.is_admin === true;
 }
 async function deleteGitlabTicket(deps, workspaceRoot, reference) {
@@ -4215,14 +5719,14 @@ function accessLevel(value) {
 function mapDeleteError2(error) {
   const stderr = commandStderr2(error);
   if (NOT_FOUND6.test(stderr)) {
-    return new TrackerError("ticket-not-found", "\u627E\u4E0D\u5230\u8FD9\u5F20\u5DE5\u5355\uFF0C\u5B83\u53EF\u80FD\u5DF2\u88AB\u5220\u9664\u3002", {
+    return new TrackerError("ticket-not-found", { id: "error.ticket-not-found" }, {
       cause: error
     });
   }
   if (NO_PERMISSION2.test(stderr)) {
     return new TrackerError(
       "fetch-failed",
-      "\u6CA1\u6709\u5220\u9664\u8FD9\u5F20\u5DE5\u5355\u7684\u6743\u9650\uFF1A\u9700\u8981 GitLab \u9879\u76EE Owner \u6216\u5B9E\u4F8B\u7BA1\u7406\u5458\u3002",
+      { id: "error.deleteDenied.gitlab" },
       { cause: error }
     );
   }
@@ -4235,13 +5739,13 @@ function parseJson8(body, field) {
   try {
     return JSON.parse(body);
   } catch (error) {
-    throw new TrackerError("fetch-failed", `GitLab \u8FD4\u56DE\u7684${field}\u4E0D\u662F\u6709\u6548 JSON\u3002`, {
+    throw new TrackerError("fetch-failed", { id: "error.fieldNotJson", params: { source: "GitLab", field } }, {
       cause: error
     });
   }
 }
-function invalidPermission2(message) {
-  return new TrackerError("fetch-failed", `\u5220\u9664\u6743\u9650\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A${message}`);
+function invalidPermission2(reason) {
+  return new TrackerError("fetch-failed", { id: "error.badPermission", params: { reason } });
 }
 
 // src/adapters/gitlab/uploads.ts
@@ -4494,7 +5998,7 @@ async function readNotes(deps, workspaceRoot, project, iid) {
 }
 async function readCurrentUsername(run, workspaceRoot) {
   const username = parseCurrentUsername(await callGlabApi(run, workspaceRoot, "user"));
-  if (username === null) throw invalidDetail("\u5F53\u524D\u7528\u6237\u7F3A\u5C11 username");
+  if (username === null) throw invalidDetail(missing(named("currentUser"), "username"));
   return username;
 }
 async function callGlabForDetail(run, workspaceRoot, endpoint) {
@@ -4502,7 +6006,7 @@ async function callGlabForDetail(run, workspaceRoot, endpoint) {
     return await callGlabApi(run, workspaceRoot, endpoint);
   } catch (error) {
     if (error instanceof TrackerError && error.cause instanceof CommandError && NOT_FOUND7.test(error.cause.stderr)) {
-      throw new TrackerError("ticket-not-found", "\u627E\u4E0D\u5230\u8FD9\u5F20\u5DE5\u5355\uFF0C\u5B83\u53EF\u80FD\u5DF2\u88AB\u5220\u9664\u3002", {
+      throw new TrackerError("ticket-not-found", { id: "error.ticket-not-found" }, {
         cause: error
       });
     }
@@ -4511,22 +6015,22 @@ async function callGlabForDetail(run, workspaceRoot, endpoint) {
 }
 function parseIssue4(output) {
   const payload = parseJson9(output);
-  if (!isRecord(payload)) throw invalidDetail("\u5DE5\u5355\u8BE6\u60C5\u4E0D\u662F\u5BF9\u8C61");
+  if (!isRecord(payload)) throw invalidDetail(problem("notObject", named("detail")));
   return {
-    title: readRequiredString(payload.title, "\u6807\u9898"),
+    title: readRequiredString(payload.title, named("title")),
     state: readState6(payload.state),
     author: readAuthor2(payload.author, GITLAB_AUTHOR_FIELDS),
     body: typeof payload.description === "string" ? payload.description : "",
     labels: readNameList(payload.labels),
     assignees: readAuthors(payload.assignees, GITLAB_AUTHOR_FIELDS),
     url: readOptionalString(payload.web_url),
-    createdAt: readRequiredString(payload.created_at, "\u521B\u5EFA\u65F6\u95F4"),
-    updatedAt: readRequiredString(payload.updated_at, "\u66F4\u65B0\u65F6\u95F4")
+    createdAt: readRequiredString(payload.created_at, named("createdAt")),
+    updatedAt: readRequiredString(payload.updated_at, named("updatedAt"))
   };
 }
 function parseNotesPage(output) {
   const payload = parseJson9(output);
-  if (!Array.isArray(payload)) throw invalidDetail("\u8BC4\u8BBA\u5217\u8868\u4E0D\u662F\u6570\u7EC4");
+  if (!Array.isArray(payload)) throw invalidDetail(problem("notArray", named("comments")));
   const comments = [];
   for (const note of payload) {
     if (!isRecord(note)) continue;
@@ -4544,13 +6048,13 @@ function parseNotesPage(output) {
 function readState6(value) {
   if (value === "opened") return "open";
   if (value === "closed") return "closed";
-  throw invalidDetail("\u72B6\u6001\u4E0D\u662F opened \u6216 closed");
+  throw invalidDetail({ id: "error.reason.notState", params: { field: named("state"), open: "opened", closed: "closed" } });
 }
 function parseJson9(output) {
   try {
     return JSON.parse(output);
   } catch (error) {
-    throw new TrackerError("fetch-failed", "GitLab \u8FD4\u56DE\u7684\u4E0D\u662F\u6709\u6548 JSON\u3002", { cause: error });
+    throw new TrackerError("fetch-failed", { id: "error.notJson", params: { source: "GitLab" } }, { cause: error });
   }
 }
 
@@ -4573,8 +6077,8 @@ async function readPages(deps, workspaceRoot, endpoint, parse) {
   }
 }
 function parseLabels3(body) {
-  const payload = parseJson10(body, "\u6807\u7B7E");
-  if (!Array.isArray(payload)) throw invalidOptions3("\u6807\u7B7E\u5217\u8868\u4E0D\u662F\u6570\u7EC4");
+  const payload = parseJson10(body, named("labels"));
+  if (!Array.isArray(payload)) throw invalidOptions3(problem("notArray", named("labels")));
   const labels = [];
   for (const entry of payload) {
     if (!isRecord(entry)) continue;
@@ -4589,8 +6093,8 @@ function parseLabels3(body) {
   return { items: dedupeBy(labels, (label) => label.name), received: payload.length };
 }
 function parseMembers(body) {
-  const payload = parseJson10(body, "\u53EF\u5206\u914D\u7528\u6237");
-  if (!Array.isArray(payload)) throw invalidOptions3("\u53EF\u5206\u914D\u7528\u6237\u5217\u8868\u4E0D\u662F\u6570\u7EC4");
+  const payload = parseJson10(body, named("assignees"));
+  if (!Array.isArray(payload)) throw invalidOptions3(problem("notArray", named("assignees")));
   const assignees = [];
   for (const entry of payload) {
     if (!isRecord(entry)) continue;
@@ -4605,13 +6109,13 @@ function parseJson10(body, field) {
   try {
     return JSON.parse(body);
   } catch (error) {
-    throw new TrackerError("fetch-failed", `GitLab \u8FD4\u56DE\u7684${field}\u4E0D\u662F\u6709\u6548 JSON\u3002`, {
+    throw new TrackerError("fetch-failed", { id: "error.fieldNotJson", params: { source: "GitLab", field } }, {
       cause: error
     });
   }
 }
-function invalidOptions3(message) {
-  return new TrackerError("fetch-failed", `\u8865\u5168\u5019\u9009\u683C\u5F0F\u4E0D\u6B63\u786E\uFF1A${message}`);
+function invalidOptions3(reason) {
+  return new TrackerError("fetch-failed", { id: "error.badOptions", params: { reason } });
 }
 
 // src/adapters/gitlab/tracker.ts
@@ -4665,7 +6169,7 @@ function createGitlabTracker(deps) {
     },
     async fetchChanges(workspaceRoot, since) {
       if (!Number.isFinite(since)) {
-        throw new TrackerError("fetch-failed", "\u589E\u91CF\u7A97\u53E3\u7684\u8D77\u70B9\u4E0D\u662F\u6709\u6548\u65F6\u95F4\u6233\u3002");
+        throw new TrackerError("fetch-failed", { id: "error.badSince" });
       }
       const project = await readProjectAddress(deps.run, workspaceRoot);
       const revision = await readGitlabRevision(deps, workspaceRoot, project.path);
@@ -4945,7 +6449,7 @@ async function readMarkdownDetail(deps, workspaceRoot, reference) {
   if (!isLocalRef(relative)) {
     throw new TrackerError(
       "ticket-not-found",
-      "\u627E\u4E0D\u5230\u8FD9\u5F20\u672C\u5730\u5DE5\u5355\uFF1A\u5F15\u7528\u4E0D\u662F .scratch \u4E0B\u7684\u5DE5\u5355\u8DEF\u5F84\u3002"
+      { id: "error.notLocalRef" }
     );
   }
   const path = joinPath(workspaceRoot, relative);
@@ -4980,11 +6484,11 @@ async function readTicketFile3(files, path) {
     return { content, timestamps };
   } catch (error) {
     if (isMissingFile(error)) {
-      throw new TrackerError("ticket-not-found", "\u627E\u4E0D\u5230\u8FD9\u5F20\u672C\u5730\u5DE5\u5355\uFF0C\u5B83\u53EF\u80FD\u5DF2\u88AB\u5220\u9664\u3002", {
+      throw new TrackerError("ticket-not-found", { id: "error.ticket-not-found" }, {
         cause: error
       });
     }
-    throw new TrackerError("markdown-read-failed", "\u8BFB\u53D6\u672C\u5730\u5DE5\u5355\u6587\u4EF6\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u6587\u4EF6\u8BFB\u53D6\u6743\u9650\u3002", {
+    throw new TrackerError("markdown-read-failed", { id: "error.markdown-read-failed" }, {
       cause: error
     });
   }
@@ -5000,7 +6504,7 @@ function createMarkdownTracker(deps) {
       } catch (error) {
         throw new TrackerError(
           "markdown-read-failed",
-          "\u8BFB\u53D6 .scratch \u91CC\u7684\u5DE5\u5355\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u6587\u4EF6\u8BFB\u53D6\u6743\u9650\u3002",
+          { id: "error.markdown-read-failed" },
           { cause: error }
         );
       }
@@ -5026,7 +6530,7 @@ function createMarkdownTracker(deps) {
       } catch (error) {
         throw new TrackerError(
           "markdown-read-failed",
-          "\u8BFB\u53D6 .scratch \u91CC\u7684\u5DE5\u5355\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u6587\u4EF6\u8BFB\u53D6\u6743\u9650\u3002",
+          { id: "error.markdown-read-failed" },
           { cause: error }
         );
       }
@@ -5076,7 +6580,7 @@ async function resolveBackend(deps, files, blockerCapability, workspaceRoot) {
     if (glab !== void 0 && !glab.installed && address.host === GITLAB_HOST) {
       throw new TrackerError(
         "glab-missing",
-        "\u672A\u627E\u5230 glab \u547D\u4EE4\uFF0C\u8BF7\u5148\u5B89\u88C5 GitLab CLI\uFF08https://gitlab.com/gitlab-org/cli\uFF09\u3002"
+        { id: "error.glab-missing" }
       );
     }
     const glabHosts = glab?.hosts ?? [];
@@ -5109,11 +6613,11 @@ function giteaCandidate(host, tea) {
   return tea.installed ? {
     kind: "gitea",
     reason: "cli-unauthenticated",
-    detail: `tea \u672A\u767B\u5F55 ${host}`
+    detail: { id: "env.detail.teaNotLoggedIn", params: { host } }
   } : {
     kind: "gitea",
     reason: "cli-missing",
-    detail: `\u672A\u627E\u5230 tea\uFF0C\u8FDC\u7AEF ${host} \u9700\u8981 tea \u624D\u80FD\u8BC6\u522B\u4E3A Gitea`
+    detail: { id: "env.detail.teaRequired", params: { host } }
   };
 }
 function createTracker(kind, deps, files, blockerCapability) {
@@ -5215,33 +6719,37 @@ function localIssuesOutcome(fact) {
     case "found":
       return {
         status: "pass",
-        detail: `\u627E\u5230 ${String(fact.files.length)} \u5F20\u672C\u5730\u5DE5\u5355\uFF1A${pathList(fact.files)}`
+        detail: foundDetail(fact.files)
       };
     case "no-scratch":
       return {
         status: "fail",
-        detail: "\u5DE5\u4F5C\u533A\u91CC\u6CA1\u6709 .scratch \u76EE\u5F55",
+        detail: { id: "env.detail.localNoScratch" },
         reason: "local-issues-missing"
       };
     case "no-files":
       return {
         status: "fail",
-        detail: ".scratch \u4E0B\u6CA1\u6709\u5DE5\u5355\u6587\u4EF6\uFF0C\u5DE5\u5355\u5E94\u653E\u5728 .scratch/<feature>/issues/ \u4E0B",
+        detail: { id: "env.detail.localNoFiles" },
         reason: "local-issues-empty"
       };
     case "unparsable":
       return {
         status: "fail",
-        detail: `\u5DE5\u5355\u6587\u4EF6\u7F3A\u5C11\u53EF\u89E3\u6790\u7684 Status: \u884C\uFF1A${pathList(fact.files)}`,
+        detail: unparsableDetail(fact.files),
         reason: "local-issues-invalid"
       };
     case "probe-failed":
-      return { status: "fail", detail: "\u672C\u5730\u5DE5\u5355\u76EE\u5F55\u63A2\u6D4B\u5931\u8D25", reason: "probe-failed" };
+      return { status: "fail", detail: { id: "env.detail.localFailed" }, reason: "probe-failed" };
   }
 }
-function pathList(files) {
-  const shown = files.slice(0, LISTED_PATHS).join("\u3001");
-  return files.length > LISTED_PATHS ? `${shown} \u7B49 ${String(files.length)} \u4E2A` : shown;
+function foundDetail(files) {
+  const params = { n: files.length, files: files.slice(0, LISTED_PATHS) };
+  return files.length > LISTED_PATHS ? { id: "env.detail.localFoundMore", params } : { id: "env.detail.localFound", params };
+}
+function unparsableDetail(files) {
+  const shown = files.slice(0, LISTED_PATHS);
+  return files.length > LISTED_PATHS ? { id: "env.detail.localUnparsableMore", params: { n: files.length, files: shown } } : { id: "env.detail.localUnparsable", params: { files: shown } };
 }
 function placeItem(id, subject, outcome, prereq, remedyFacts) {
   const self = { id, subject };
@@ -5251,7 +6759,7 @@ function placeItem(id, subject, outcome, prereq, remedyFacts) {
       item: {
         ...self,
         status: "skipped",
-        detail: "\u672A\u6267\u884C\u68C0\u67E5",
+        detail: { id: "env.detail.skipped" },
         remedy: null,
         blockedBy
       },
@@ -5263,7 +6771,7 @@ function placeItem(id, subject, outcome, prereq, remedyFacts) {
       item: {
         ...self,
         status: "fail",
-        detail: "\u63A2\u6D4B\u6CA1\u6709\u8FD4\u56DE\u7ED3\u679C",
+        detail: { id: "env.detail.noResult" },
         remedy: { code: "check-logs", subject: null },
         blockedBy: null
       },
@@ -5434,7 +6942,7 @@ async function resolveExecutable(command) {
     const resolved2 = await lookup(candidate);
     if (resolved2 !== void 0) return resolved2;
   }
-  throw new CommandError("not-found", `\u627E\u4E0D\u5230\u53EF\u6267\u884C\u6587\u4EF6\uFF1A${command}`, "", null);
+  throw new CommandError("not-found", { id: "error.command.notFound", params: { command } }, "", null);
 }
 function candidatesOf(command) {
   if (isCommandPath(command)) return [command];
@@ -5490,10 +6998,10 @@ function runCommand(executable, command, args, cwd, timeoutMs) {
     child.on("error", (error) => {
       clearTimeout(timeout);
       if (error.code === "ENOENT") {
-        reject(new CommandError("not-found", `\u627E\u4E0D\u5230\u53EF\u6267\u884C\u6587\u4EF6\uFF1A${command}`, "", null));
+        reject(new CommandError("not-found", { id: "error.command.notFound", params: { command } }, "", null));
         return;
       }
-      reject(new CommandError("failed", `${command} \u542F\u52A8\u5931\u8D25`, error.message, null));
+      reject(new CommandError("failed", { id: "error.command.startFailed", params: { command } }, error.message, null));
     });
     child.on("close", (code) => {
       clearTimeout(timeout);
@@ -5506,7 +7014,7 @@ function runCommand(executable, command, args, cwd, timeoutMs) {
         reject(
           new CommandError(
             "timeout",
-            `${command} \u8D85\u65F6\uFF08${String(Math.round(timeoutMs / 1e3))} \u79D2\uFF09`,
+            { id: "error.command.timeout", params: { command, seconds: Math.round(timeoutMs / 1e3) } },
             collected.stderr,
             collected.exitCode,
             collected.stdout.toString("utf8")
@@ -5515,11 +7023,10 @@ function runCommand(executable, command, args, cwd, timeoutMs) {
         return;
       }
       if (collected.exitCode !== 0) {
-        const label = collected.exitCode === null ? "\u88AB\u4FE1\u53F7\u7EC8\u6B62" : `\u9000\u51FA\u7801 ${String(collected.exitCode)}`;
         reject(
           new CommandError(
             "failed",
-            `${command} ${label}`,
+            collected.exitCode === null ? { id: "error.command.killed", params: { command } } : { id: "error.command.exitCode", params: { command, code: collected.exitCode } },
             collected.stderr,
             collected.exitCode,
             collected.stdout.toString("utf8")
@@ -5926,12 +7433,12 @@ function createEnvCheckService(deps) {
   return {
     handle(method, params) {
       if (method !== RPC_METHODS.envCheck) {
-        return Promise.resolve(failure2(ERROR_CODES.unknownMethod, `\u672A\u77E5\u65B9\u6CD5\uFF1A${method}`));
+        return Promise.resolve(failure2(ERROR_CODES.unknownMethod, { id: "error.unknownMethod", params: { method } }));
       }
       const workspaceRoot = readWorkspaceRoot(params);
       if (workspaceRoot === void 0) {
         return Promise.resolve(
-          failure2(ERROR_CODES.invalidParams, "\u7F3A\u5C11\u975E\u7A7A\u7684 workspaceRoot \u53C2\u6570\u3002")
+          failure2(ERROR_CODES.invalidParams, { id: "error.missingParams", params: { params: "workspaceRoot" } })
         );
       }
       const force = readForce(params);
@@ -5986,7 +7493,7 @@ async function cachedOrRunCheck(deps, workspaceRoot, force, cached, failures) {
 }
 function blockedFailure(blocked2, now) {
   const seconds = Math.max(1, Math.ceil((blocked2.nextAt - now) / 1e3));
-  return failure2(blocked2.error.code, `${blocked2.error.message}\uFF08${String(seconds)} \u79D2\u540E\u53EF\u91CD\u8BD5\uFF09`);
+  return failure2(blocked2.error.code, { id: "error.retryLater", params: { reason: blocked2.error.detail ?? blocked2.error.message, seconds } });
 }
 function reportPassed(report) {
   return report.items.every((item) => item.status === "pass");
@@ -6019,12 +7526,12 @@ async function runCheck(deps, workspaceRoot) {
       result: "error",
       durationMs: Math.max(0, deps.now() - startedAt)
     });
-    return failure2(ERROR_CODES.internal, "\u73AF\u5883\u68C0\u67E5\u65F6\u53D1\u751F\u672A\u9884\u671F\u7684\u9519\u8BEF\u3002");
+    return failure2(ERROR_CODES.internal, { id: "error.unexpected.envCheck" });
   }
 }
 async function collectFacts(deps, workspaceRoot) {
   const home = deps.files.homeDirectory();
-  const homeOutcome = home === void 0 ? { status: "fail", detail: "\u65E0\u6CD5\u89E3\u6790\u7528\u6237\u4E3B\u76EE\u5F55", reason: "home-unresolved" } : { status: "pass", detail: home };
+  const homeOutcome = home === void 0 ? { status: "fail", detail: { id: "env.detail.homeUnresolved" }, reason: "home-unresolved" } : { status: "pass", detail: home };
   const [backend, workspace, plugin, tools, orca] = await Promise.all([
     probeBackend(deps, workspaceRoot),
     probeWorkspace(deps.files, workspaceRoot),
@@ -6066,14 +7573,14 @@ async function probeOrcaCli(deps) {
   try {
     const result = await deps.deadline(resolveOrcaCli(deps.run));
     if (!result.ok) {
-      return { status: "fail", detail: "Orca \u547D\u4EE4\u884C\u63A2\u6D4B\u8D85\u65F6", reason: "timeout" };
+      return { status: "fail", detail: { id: "env.detail.orcaTimeout" }, reason: "timeout" };
     }
     if (result.value === void 0) {
-      return { status: "fail", detail: "\u672A\u627E\u5230 Orca \u547D\u4EE4\u884C", reason: "orca-cli-missing" };
+      return { status: "fail", detail: { id: "env.detail.orcaMissing" }, reason: "orca-cli-missing" };
     }
     return { status: "pass", detail: result.value.executable ?? result.value.command };
   } catch {
-    return { status: "fail", detail: "Orca \u547D\u4EE4\u884C\u63A2\u6D4B\u5931\u8D25", reason: "probe-failed" };
+    return { status: "fail", detail: { id: "env.detail.orcaFailed" }, reason: "probe-failed" };
   }
 }
 async function probeLocalIssues(deps, workspaceRoot) {
@@ -6084,12 +7591,20 @@ async function probeLocalIssues(deps, workspaceRoot) {
     return { status: "probe-failed" };
   }
 }
+var ERROR_DETAILS = {
+  [ERROR_CODES.ghMissing]: { id: "error.gh-missing" },
+  [ERROR_CODES.ghUnauthenticated]: { id: "error.gh-unauthenticated" },
+  [ERROR_CODES.glabMissing]: { id: "error.glab-missing" },
+  [ERROR_CODES.glabUnauthenticated]: { id: "error.glab-unauthenticated" },
+  [ERROR_CODES.teaMissing]: { id: "error.tea-missing" },
+  [ERROR_CODES.teaUnauthenticated]: { id: "error.tea-unauthenticated" }
+};
 async function probeBackend(deps, workspaceRoot) {
   try {
     const result = await deps.deadline(deps.resolve(workspaceRoot));
     if (!result.ok) {
       return {
-        outcome: { status: "fail", detail: "\u540E\u7AEF\u5224\u5B9A\u8D85\u65F6", reason: "timeout" },
+        outcome: { status: "fail", detail: { id: "env.detail.backendTimeout" }, reason: "timeout" },
         remote: void 0
       };
     }
@@ -6116,11 +7631,12 @@ async function probeBackend(deps, workspaceRoot) {
   } catch (error) {
     if (error instanceof TrackerError) {
       const backend = ERROR_BACKENDS[error.code];
-      if (backend !== void 0) {
+      const detail = ERROR_DETAILS[error.code];
+      if (backend !== void 0 && detail !== void 0) {
         return {
           outcome: {
             status: "fail",
-            detail: error.message,
+            detail,
             reason: error.code.endsWith("-unauthenticated") ? "cli-unauthenticated" : "cli-missing",
             backend
           },
@@ -6129,18 +7645,18 @@ async function probeBackend(deps, workspaceRoot) {
       }
     }
     return {
-      outcome: { status: "fail", detail: "\u65E0\u6CD5\u5224\u5B9A\u5DE5\u5355\u540E\u7AEF", reason: "backend-unavailable" },
+      outcome: { status: "fail", detail: { id: "env.detail.backendUnavailable" }, reason: "backend-unavailable" },
       remote: void 0
     };
   }
 }
 function backendDetail(choice, address) {
   const basis = `${choice.source}:${choice.kind}`;
-  return address === void 0 ? basis : `${basis}\uFF08${address.host}\uFF09`;
+  return address === void 0 ? basis : { id: "env.detail.backendWithHost", params: { basis, host: address.host } };
 }
 async function probeWorkspace(files, workspaceRoot) {
   const exists = await files.isFile(join5(workspaceRoot, TRACKER_DOC));
-  return exists ? { status: "pass", detail: `${TRACKER_DOC} \u5B58\u5728` } : { status: "fail", detail: `\u672A\u627E\u5230 ${TRACKER_DOC}`, reason: "workspace-uninitialized" };
+  return exists ? { status: "pass", detail: { id: "env.detail.fileExists", params: { path: TRACKER_DOC } } } : { status: "fail", detail: { id: "env.detail.fileMissing", params: { path: TRACKER_DOC } }, reason: "workspace-uninitialized" };
 }
 async function probeCommands(deps, workspaceRoot, backend) {
   const none = { cli: void 0, auth: void 0, repository: void 0 };
@@ -6149,11 +7665,11 @@ async function probeCommands(deps, workspaceRoot, backend) {
   if (outcome.choice.kind === "markdown") return none;
   const probe = probeFor(deps, outcome.choice.kind);
   const remote = backend.remote;
-  const cli = await guarded(deps, probe.cli(workspaceRoot), "\u547D\u4EE4\u884C\u68C0\u67E5\u5931\u8D25");
+  const cli = await guarded(deps, probe.cli(workspaceRoot), { id: "env.detail.cliFailed" });
   if (cli.status !== "pass") return { cli, auth: void 0, repository: void 0 };
-  const auth = await guarded(deps, probe.auth(workspaceRoot, remote), "\u767B\u5F55\u68C0\u67E5\u5931\u8D25");
+  const auth = await guarded(deps, probe.auth(workspaceRoot, remote), { id: "env.detail.authFailed" });
   if (auth.status !== "pass") return { cli, auth, repository: void 0 };
-  const repository = await guarded(deps, probe.repository(workspaceRoot, remote), "\u4ED3\u5E93\u68C0\u67E5\u5931\u8D25");
+  const repository = await guarded(deps, probe.repository(workspaceRoot, remote), { id: "env.detail.repositoryFailed" });
   return { cli, auth, repository };
 }
 function probeFor(deps, kind) {
@@ -6169,7 +7685,7 @@ function probeFor(deps, kind) {
 async function guarded(deps, task, failureDetail) {
   try {
     const result = await deps.deadline(task);
-    return result.ok ? result.value : { status: "fail", detail: "\u63A2\u6D4B\u8D85\u65F6", reason: "timeout" };
+    return result.ok ? result.value : { status: "fail", detail: { id: "env.detail.timeout" }, reason: "timeout" };
   } catch {
     return { status: "fail", detail: failureDetail, reason: "probe-failed" };
   }
@@ -6183,21 +7699,21 @@ async function probePlugin(deps, workspaceRoot) {
         async (name) => provided.has(name) || await deps.skills.locate(workspaceRoot, name) !== void 0
       )
     );
-    const missing = REQUIRED_SKILLS.filter((_name, index) => located[index] !== true);
-    const installs = plugins.map((plugin) => `${AGENT_LABELS[plugin.agent]} ${plugin.version}`).join("\u3001");
-    if (missing.length === 0) {
+    const missing2 = REQUIRED_SKILLS.filter((_name, index) => located[index] !== true);
+    const installs = plugins.map((plugin) => `${AGENT_LABELS[plugin.agent]} ${plugin.version}`);
+    if (missing2.length === 0) {
       return {
         status: "pass",
-        detail: plugins.length === 0 ? "\u672A\u88C5\u63D2\u4EF6\uFF1B\u6280\u80FD\u76EE\u5F55\u91CC\u5DF2\u6709\u5168\u90E8\u5FC5\u9700\u6280\u80FD" : installs
+        detail: plugins.length === 0 ? { id: "env.detail.pluginFromSkills" } : { id: "env.detail.pluginVersions", params: { installs } }
       };
     }
     return {
       status: "fail",
-      detail: plugins.length === 0 ? "Claude Code \u4E0E Codex \u91CC\u90FD\u6CA1\u6709\u542F\u7528\u8FD9\u4E2A\u63D2\u4EF6" : `${installs} \u7684\u63D2\u4EF6\u7F3A\u5C11\u6280\u80FD\uFF1A${missing.join("\u3001")}`,
+      detail: plugins.length === 0 ? { id: "env.detail.pluginNotEnabled" } : { id: "env.detail.pluginMissingSkills", params: { installs, skills: missing2 } },
       reason: "plugin-missing"
     };
   } catch {
-    return { status: "fail", detail: "\u63D2\u4EF6\u63A2\u6D4B\u5931\u8D25", reason: "probe-failed" };
+    return { status: "fail", detail: { id: "env.detail.pluginFailed" }, reason: "probe-failed" };
   }
 }
 async function probeTools(deps) {
@@ -6308,7 +7824,7 @@ function readForce(params) {
   return typeof params === "object" && params !== null && "force" in params && params.force === true;
 }
 function failure2(code, message) {
-  return { ok: false, error: { code, message } };
+  return { ok: false, error: errorBody(code, message) };
 }
 
 // src/worker/link-open-service.ts
@@ -6323,17 +7839,17 @@ function createLinkOpenService(deps) {
 }
 async function openLink(deps, input) {
   if (!isRecord(input)) {
-    return failure3(ERROR_CODES.invalidParams, "\u7F3A\u5C11\u94FE\u63A5\u5730\u5740\u4E0E\u6253\u5F00\u65B9\u5F0F\u3002");
+    return failure3(ERROR_CODES.invalidParams, { id: "error.linkParams" });
   }
   const destination = input["destination"];
   if (destination !== "orca" && destination !== "external") {
-    return failure3(ERROR_CODES.invalidParams, "\u6253\u5F00\u65B9\u5F0F\u53EA\u80FD\u662F orca \u6216 external\u3002");
+    return failure3(ERROR_CODES.invalidParams, { id: "error.linkDestination" });
   }
   const url = normalizeUrl(input["url"], destination);
   if (url === void 0) {
     return failure3(
       ERROR_CODES.invalidParams,
-      destination === "orca" ? "\u53EA\u80FD\u6253\u5F00 http(s) \u94FE\u63A5\u3002" : "\u53EA\u80FD\u6253\u5F00 http(s) \u6216 mailto \u94FE\u63A5\u3002"
+      destination === "orca" ? { id: "error.linkHttpOnly" } : { id: "error.linkHttpOrMailto" }
     );
   }
   return destination === "orca" ? await openInOrca(deps, url) : await openExternal(deps, url);
@@ -6361,7 +7877,7 @@ async function openInOrca(deps, url) {
   if (cli === void 0) {
     return failure3(
       ERROR_CODES.orcaMissing,
-      "\u672A\u627E\u5230 Orca \u547D\u4EE4\u884C\uFF0C\u8BF7\u5148\u5B89\u88C5 Orca \u6216\u5728\u73AF\u5883\u68C0\u67E5\u91CC\u8BBE\u7F6E ORCA_CLI_COMMAND\u3002"
+      { id: "error.orca-missing" }
     );
   }
   const args = [
@@ -6379,11 +7895,11 @@ async function openInOrca(deps, url) {
       timeoutMs: LINK_OPEN_TIMEOUT_MS
     });
     if (!tabCreated(output.stdout)) {
-      return failure3(ERROR_CODES.internal, "Orca \u8FD4\u56DE\u7684\u6D4F\u89C8\u5668\u6807\u7B7E\u9875\u521B\u5EFA\u7ED3\u679C\u683C\u5F0F\u4E0D\u6B63\u786E\u3002");
+      return failure3(ERROR_CODES.internal, { id: "error.linkTabResult" });
     }
     return { ok: true, result: { opened: true, destination: "orca" } };
   } catch (error) {
-    return failure3(ERROR_CODES.internal, `\u5728 Orca \u4E2D\u6253\u5F00\u94FE\u63A5\u5931\u8D25\uFF1A${cliFailureDetail(error)}`);
+    return failure3(ERROR_CODES.internal, { id: "error.linkOrcaFailed", params: { detail: cliFailureDetail(error) } });
   }
 }
 async function openExternal(deps, url) {
@@ -6393,7 +7909,7 @@ async function openExternal(deps, url) {
     await deps.run(command, args, { timeoutMs: LINK_OPEN_TIMEOUT_MS });
     return { ok: true, result: { opened: true, destination: "external" } };
   } catch (error) {
-    return failure3(ERROR_CODES.internal, `\u5728\u5916\u90E8\u6D4F\u89C8\u5668\u4E2D\u6253\u5F00\u94FE\u63A5\u5931\u8D25\uFF1A${cliFailureDetail(error)}`);
+    return failure3(ERROR_CODES.internal, { id: "error.linkExternalFailed", params: { detail: cliFailureDetail(error) } });
   }
 }
 function externalOpenCommand(url, platform) {
@@ -6432,7 +7948,7 @@ function parseErrorEnvelope(stdout) {
   }
 }
 function failure3(code, message) {
-  return { ok: false, error: { code, message } };
+  return { ok: false, error: errorBody(code, message) };
 }
 
 // src/worker/log.ts
@@ -6441,7 +7957,7 @@ function createLog(orca) {
     try {
       orca.log(`[mattwf] ${level} ${event} ${JSON.stringify(fields)}`);
     } catch {
-      console.error("[mattwf] \u65E5\u5FD7\u5199\u5165\u5931\u8D25", event);
+      console.error("[mattwf] failed to write a log entry", event);
     }
   };
 }
@@ -6553,7 +8069,7 @@ async function installPoolSkills(options = {}) {
   if (source === void 0) {
     for (const directory of targets) {
       for (const skill of POOL_SKILL_NAMES) {
-        failed.push({ skill, directory, reason: "\u63D2\u4EF6\u76EE\u5F55\u91CC\u627E\u4E0D\u5230 skills \u6E90\u6587\u4EF6" });
+        failed.push({ skill, directory, reason: { id: "error.skillSourceMissing" } });
       }
     }
     return { targets, installed, failed };
@@ -6646,10 +8162,10 @@ function registerRpcHandlers(orca, deps) {
     if (target === void 0) {
       return {
         ok: false,
-        error: {
-          code: ERROR_CODES.invalidParams,
-          message: path === void 0 ? "\u8BA4\u4E0D\u5230\u5F53\u524D\u5DE5\u4F5C\u533A\u3002" : `Orca \u91CC\u6CA1\u6709\u8FD9\u4E2A\u5DE5\u4F5C\u533A\uFF1A${path}`
-        }
+        error: errorBody(
+          ERROR_CODES.invalidParams,
+          path === void 0 ? { id: "error.workspaceUnknown" } : { id: "error.workspaceNotInOrca", params: { path } }
+        )
       };
     }
     await orca.host.call("workspace.open", { workspaceId: target.id });
@@ -6735,10 +8251,7 @@ async function prepareParams(deps, orca, method, input) {
     ok: false,
     result: {
       ok: false,
-      error: {
-        code: ERROR_CODES.invalidParams,
-        message: workspaceFailureMessage(resolution)
-      }
+      error: errorBody(ERROR_CODES.invalidParams, workspaceFailureMessage(resolution))
     }
   };
 }
@@ -6756,9 +8269,9 @@ function reportWorkspaceFailure(orca, resolution, log) {
 }
 function workspaceFailureMessage(resolution) {
   if (resolution.candidates.length > 0) {
-    return "\u65E0\u6CD5\u786E\u5B9A\u5F53\u524D\u5DE5\u4F5C\u533A\u3002\u8BF7\u5728\u9762\u677F\u9876\u90E8\u70B9\u300C\u4F7F\u7528\u300D\u9009\u62E9\u4E00\u4E2A\u5DE5\u4F5C\u533A\u540E\u91CD\u8BD5\u3002";
+    return { id: "error.workspaceAmbiguous" };
   }
-  return "\u6CA1\u6709\u53EF\u7528\u7684\u5DE5\u4F5C\u533A\u3002\u8BF7\u5148\u5728 Orca \u91CC\u6253\u5F00\u4E00\u4E2A\u4ED3\u5E93\u540E\u91CD\u8BD5\u3002";
+  return { id: "error.workspaceNone" };
 }
 function panelCandidates(candidates) {
   return candidates.map((candidate) => ({
@@ -7461,7 +8974,7 @@ async function cacheInfo(deps, cache, params) {
   if (store === void 0) {
     return {
       ok: true,
-      result: { location: "\u672A\u542F\u7528\u672C\u5730\u5FEB\u7167\u5E93", entries: 0, lastWrittenAt: null, cleared: 0 }
+      result: { location: { id: "error.cacheDisabled" }, entries: 0, lastWrittenAt: null, cleared: 0 }
     };
   }
   if (!isClearRequest(params)) {
@@ -7479,7 +8992,7 @@ async function cacheInfo(deps, cache, params) {
   if (readConfirm(params) !== SNAPSHOT_CLEAR_CONFIRMATION) {
     return {
       ok: false,
-      error: { code: ERROR_CODES.invalidParams, message: "\u6E05\u7A7A\u672C\u5730\u5FEB\u7167\u5E93\u9700\u8981\u786E\u8BA4\u8BCD\u3002" }
+      error: errorBody(ERROR_CODES.invalidParams, { id: "error.cacheConfirm" })
     };
   }
   const cleared = await store.clear();
@@ -7542,11 +9055,11 @@ function createSnapshotService(deps) {
   return {
     async handle(method, params) {
       if (!isSnapshotMethod(method)) {
-        return failure4(ERROR_CODES.unknownMethod, `\u672A\u77E5\u65B9\u6CD5\uFF1A${method}`);
+        return failure4(ERROR_CODES.unknownMethod, { id: "error.unknownMethod", params: { method } });
       }
       const workspaceRoot = readWorkspaceRoot2(params);
       if (workspaceRoot === void 0) {
-        return failure4(ERROR_CODES.invalidParams, "\u7F3A\u5C11\u975E\u7A7A\u7684 workspaceRoot \u53C2\u6570\u3002");
+        return failure4(ERROR_CODES.invalidParams, { id: "error.missingParams", params: { params: "workspaceRoot" } });
       }
       const target = { scopeRoot: await scopeOf(deps, workspaceRoot), workspaceRoot };
       if (method === RPC_METHODS.snapshotGet) {
@@ -7574,7 +9087,7 @@ function createSnapshotService(deps) {
       if (readWorkspaceRoot2(params) === void 0) {
         return Promise.resolve({
           ok: false,
-          error: { code: ERROR_CODES.invalidParams, message: "\u7F3A\u5C11\u975E\u7A7A\u7684 workspaceRoot \u53C2\u6570\u3002" }
+          error: errorBody(ERROR_CODES.invalidParams, { id: "error.missingParams", params: { params: "workspaceRoot" } })
         });
       }
       return cacheInfo(deps, cache, params);
@@ -7655,7 +9168,7 @@ async function serveStored(deps, cache, target, hit) {
     const mapped = mapError(error);
     const snapshot2 = buildStoredSnapshot(deps, stored, {
       stale: true,
-      refreshError: { code: mapped.code, message: mapped.message }
+      refreshError: mapped
     });
     cache.set(hit.key, storedEntry(stored, null, snapshot2));
     return { ok: true, result: snapshot2 };
@@ -7748,10 +9261,7 @@ function coolingReject(deps, cache, target, guard, startedAt) {
     deps,
     cache,
     target,
-    {
-      code: ERROR_CODES.fetchFailed,
-      message: "\u5237\u65B0\u5DF2\u6682\u505C\uFF1A\u8FDE\u7EED\u5931\u8D25\u540E\u6B63\u5728\u9000\u907F\uFF0C\u7A0D\u540E\u4F1A\u81EA\u52A8\u6062\u590D\uFF0C\u663E\u793A\u7684\u662F\u672C\u5730\u7F13\u5B58\u3002"
-    },
+    errorBody(ERROR_CODES.fetchFailed, { id: "error.refreshCooling" }),
     startedAt
   ).then(asFull);
 }
@@ -7988,7 +9498,7 @@ async function appendPage(deps, cache, loading, target, guard) {
     );
     if (!refreshed.ok) return refreshed;
     if (refreshed.result.kind !== "snapshot") {
-      return failure4(ERROR_CODES.internal, "\u5168\u91CF\u5237\u65B0\u6CA1\u6709\u8FD4\u56DE\u6574\u4EFD\u5FEB\u7167\u3002");
+      return failure4(ERROR_CODES.internal, { id: "error.noFullSnapshot" });
     }
     return { ok: true, result: refreshed.result.snapshot };
   }
@@ -8002,7 +9512,7 @@ async function appendPage(deps, cache, loading, target, guard) {
   if (cache.get(key) !== entry) {
     const current = cache.get(key);
     if (current === void 0) {
-      return failure4(ERROR_CODES.internal, "\u52A0\u8F7D\u66F4\u591A\u65F6\u7F13\u5B58\u88AB\u6E05\u7A7A\uFF0C\u8BF7\u91CD\u65B0\u8BFB\u53D6\u5DE5\u5355\u3002");
+      return failure4(ERROR_CODES.internal, { id: "error.cacheCleared" });
     }
     return { ok: true, result: current.snapshot };
   }
@@ -8045,7 +9555,7 @@ async function fetchAndCache(deps, cache, target) {
       code: mapped.code,
       durationMs: Math.max(0, deps.now() - startedAt)
     });
-    return failure4(mapped.code, mapped.message);
+    return { ok: false, error: mapped };
   }
 }
 async function publish(deps, cache, target, resolved2, raw, startedAt, mode, blockerTargets, options) {
@@ -8103,7 +9613,7 @@ async function publish(deps, cache, target, resolved2, raw, startedAt, mode, blo
   return { ok: true, result: snapshot };
 }
 async function keepOldSnapshot(deps, cache, target, mapped, startedAt) {
-  const refreshError = { code: mapped.code, message: mapped.message };
+  const refreshError = mapped;
   const cached = cachedWorkspace(cache, target);
   if (cached !== void 0) {
     const snapshot2 = { ...cached.snapshot, stale: true, refreshError };
@@ -8118,7 +9628,7 @@ async function keepOldSnapshot(deps, cache, target, mapped, startedAt) {
     return { ok: true, result: snapshot2 };
   }
   const hit = await readStoredFor(deps, target.scopeRoot, target.workspaceRoot);
-  if (hit === void 0) return failure4(mapped.code, mapped.message);
+  if (hit === void 0) return { ok: false, error: mapped };
   const snapshot = buildStoredSnapshot(deps, hit.entry, { stale: true, refreshError });
   cache.set(hit.key, storedEntry(hit.entry, null, snapshot));
   deps.log("warn", LOG_EVENTS.snapshot, {
@@ -8220,21 +9730,23 @@ function buildSnapshot(kind, repositoryHost, raw, tickets, blockersFinalized, me
 }
 function mapError(error) {
   if (error instanceof TrackerError) {
-    return { code: error.code, message: error.message };
+    return errorBody(error.code, error.detail ?? error.message);
   }
-  return { code: ERROR_CODES.internal, message: "\u8BFB\u53D6\u5DE5\u5355\u65F6\u53D1\u751F\u672A\u9884\u671F\u7684\u9519\u8BEF\u3002" };
+  return errorBody(ERROR_CODES.internal, { id: "error.unexpected.readTickets" });
 }
 function failure4(code, message) {
-  return { ok: false, error: { code, message } };
+  return { ok: false, error: errorBody(code, message) };
 }
 
 // src/protocol/backend.ts
 var BACKEND_LABELS = {
   github: "GitHub",
   gitlab: "GitLab",
-  gitea: "Gitea",
-  markdown: "\u672C\u5730"
+  gitea: "Gitea"
 };
+function backendName(backend) {
+  return backend === "markdown" ? { id: "backend.markdown" } : BACKEND_LABELS[backend];
+}
 
 // src/worker/ticket-service.ts
 var PATCH_KEYS = {
@@ -8250,14 +9762,14 @@ function createTicketService(deps) {
       if (method === RPC_METHODS.ticketUpdate) return update(deps, params);
       if (method === RPC_METHODS.ticketOptions) return readOptions(deps, params);
       if (method === RPC_METHODS.ticketDelete) return remove(deps, params);
-      return Promise.resolve(failure5(ERROR_CODES.unknownMethod, `\u672A\u77E5\u65B9\u6CD5\uFF1A${method}`));
+      return Promise.resolve(failure5(ERROR_CODES.unknownMethod, { id: "error.unknownMethod", params: { method } }));
     }
   };
 }
 async function getDetail(deps, params) {
   const target = readTicketParams(params);
   if (target === void 0) {
-    return failure5(ERROR_CODES.invalidParams, "\u7F3A\u5C11 workspaceRoot\u3001ref \u6216 number \u53C2\u6570\u3002");
+    return failure5(ERROR_CODES.invalidParams, { id: "error.missingParams", params: { params: ["workspaceRoot", "ref", "number"] } });
   }
   const startedAt = deps.now();
   let kind;
@@ -8266,7 +9778,7 @@ async function getDetail(deps, params) {
     kind = resolved2.kind;
     const fetchDetail = resolved2.tracker.fetchDetail;
     if (fetchDetail === void 0) {
-      return unsupported(kind, "\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5");
+      return unsupported(kind, { id: "error.action.readDetail" });
     }
     const [detail, canDelete] = await Promise.all([
       fetchDetail(target.workspaceRoot, referenceOf(target)),
@@ -8277,17 +9789,17 @@ async function getDetail(deps, params) {
   } catch (error) {
     const mapped = mapError2(error);
     logResult(deps, "warn", kind, "get", startedAt, mapped.code);
-    return failure5(mapped.code, mapped.message);
+    return { ok: false, error: mapped };
   }
 }
 async function update(deps, params) {
   const target = readTicketParams(params);
   if (target === void 0) {
-    return failure5(ERROR_CODES.invalidParams, "\u7F3A\u5C11 workspaceRoot\u3001ref \u6216 number \u53C2\u6570\u3002");
+    return failure5(ERROR_CODES.invalidParams, { id: "error.missingParams", params: { params: ["workspaceRoot", "ref", "number"] } });
   }
   const patch = readPatch(readField(params, "patch"));
   if (patch === void 0) {
-    return failure5(ERROR_CODES.invalidParams, "patch \u5F62\u72B6\u4E0D\u6B63\u786E\uFF1A\u9700\u8981\u81F3\u5C11\u4E00\u9879\u5DF2\u77E5\u5C5E\u6027\u3002");
+    return failure5(ERROR_CODES.invalidParams, { id: "error.badPatch" });
   }
   const startedAt = deps.now();
   let kind;
@@ -8296,7 +9808,7 @@ async function update(deps, params) {
     kind = resolved2.kind;
     const updateTicket = resolved2.tracker.updateTicket;
     if (updateTicket === void 0) {
-      return unsupported(kind, "\u4FEE\u6539\u5DE5\u5355\u5C5E\u6027");
+      return unsupported(kind, { id: "error.action.updateTicket" });
     }
     const storeKey = await cacheKeyOf(deps, target.workspaceRoot, resolved2.kind);
     await updateTicket(target.workspaceRoot, referenceOf(target), patch);
@@ -8306,13 +9818,13 @@ async function update(deps, params) {
   } catch (error) {
     const mapped = mapError2(error);
     logResult(deps, "warn", kind, "update", startedAt, mapped.code);
-    return failure5(mapped.code, mapped.message);
+    return { ok: false, error: mapped };
   }
 }
 async function readOptions(deps, params) {
   const workspaceRoot = readWorkspaceRoot2(params);
   if (workspaceRoot === void 0) {
-    return failure5(ERROR_CODES.invalidParams, "\u7F3A\u5C11 workspaceRoot \u53C2\u6570\u3002");
+    return failure5(ERROR_CODES.invalidParams, { id: "error.missingParams", params: { params: "workspaceRoot" } });
   }
   const startedAt = deps.now();
   let kind;
@@ -8321,7 +9833,7 @@ async function readOptions(deps, params) {
     kind = resolved2.kind;
     const fetchOptions = resolved2.tracker.fetchOptions;
     if (fetchOptions === void 0) {
-      return unsupported(kind, "\u8BFB\u53D6\u6807\u7B7E\u4E0E\u5206\u914D\u4EBA\u5019\u9009");
+      return unsupported(kind, { id: "error.action.readOptions" });
     }
     const result = await fetchOptions(workspaceRoot);
     logResult(deps, "info", kind, "options", startedAt);
@@ -8329,16 +9841,16 @@ async function readOptions(deps, params) {
   } catch (error) {
     const mapped = mapError2(error);
     logResult(deps, "warn", kind, "options", startedAt, mapped.code);
-    return failure5(mapped.code, mapped.message);
+    return { ok: false, error: mapped };
   }
 }
 async function remove(deps, params) {
   const target = readTicketParams(params);
   if (target === void 0) {
-    return failure5(ERROR_CODES.invalidParams, "\u7F3A\u5C11 workspaceRoot\u3001ref \u6216 number \u53C2\u6570\u3002");
+    return failure5(ERROR_CODES.invalidParams, { id: "error.missingParams", params: { params: ["workspaceRoot", "ref", "number"] } });
   }
   if (readField(params, "confirm") !== TICKET_DELETE_CONFIRMATION) {
-    return failure5(ERROR_CODES.invalidParams, `\u5220\u9664\u5DE5\u5355\u9700\u8981\u786E\u8BA4\u8BCD ${TICKET_DELETE_CONFIRMATION}\u3002`);
+    return failure5(ERROR_CODES.invalidParams, { id: "error.deleteConfirm", params: { word: TICKET_DELETE_CONFIRMATION } });
   }
   const startedAt = deps.now();
   let kind;
@@ -8347,12 +9859,12 @@ async function remove(deps, params) {
     kind = resolved2.kind;
     const deleteTicket = resolved2.tracker.deleteTicket;
     if (deleteTicket === void 0) {
-      return unsupported(kind, "\u5220\u9664\u5DE5\u5355");
+      return unsupported(kind, { id: "error.action.deleteTicket" });
     }
     if (!await readCanDelete(resolved2.tracker, target.workspaceRoot)) {
       const code = ERROR_CODES.fetchFailed;
       logResult(deps, "warn", kind, "delete", startedAt, code);
-      return failure5(code, `\u6CA1\u6709\u5220\u9664\u8FD9\u5F20\u5DE5\u5355\u7684\u6743\u9650\uFF08${BACKEND_LABELS[kind]}\uFF09\u3002`);
+      return failure5(code, { id: "error.deleteDenied", params: { backend: backendName(kind) } });
     }
     const storeKey = await cacheKeyOf(deps, target.workspaceRoot, resolved2.kind);
     await deleteTicket(target.workspaceRoot, referenceOf(target));
@@ -8362,7 +9874,7 @@ async function remove(deps, params) {
   } catch (error) {
     const mapped = mapError2(error);
     logResult(deps, "warn", kind, "delete", startedAt, mapped.code);
-    return failure5(mapped.code, mapped.message);
+    return { ok: false, error: mapped };
   }
 }
 async function cacheKeyOf(deps, workspaceRoot, kind) {
@@ -8453,14 +9965,14 @@ function referenceOf(target) {
 function unsupported(kind, action) {
   return failure5(
     ERROR_CODES.capabilityUnsupported,
-    `\u5F53\u524D\u540E\u7AEF\uFF08${BACKEND_LABELS[kind]}\uFF09\u4E0D\u652F\u6301${action}\u3002`
+    { id: "error.unsupported", params: { backend: backendName(kind), action } }
   );
 }
 function mapError2(error) {
   if (error instanceof TrackerError) {
-    return { code: error.code, message: error.message };
+    return errorBody(error.code, error.detail ?? error.message);
   }
-  return { code: ERROR_CODES.internal, message: "\u5904\u7406\u5DE5\u5355\u65F6\u53D1\u751F\u672A\u9884\u671F\u7684\u9519\u8BEF\u3002" };
+  return errorBody(ERROR_CODES.internal, { id: "error.unexpected.ticket" });
 }
 function logResult(deps, level, kind, action, startedAt, code) {
   deps.log(level, LOG_EVENTS.ticket, {
@@ -8472,7 +9984,7 @@ function logResult(deps, level, kind, action, startedAt, code) {
   });
 }
 function failure5(code, message) {
-  return { ok: false, error: { code, message } };
+  return { ok: false, error: errorBody(code, message) };
 }
 
 // src/core/worktree.ts
@@ -8653,7 +10165,7 @@ function createTicketWorktreeService(deps) {
   return {
     handle(method, params) {
       if (method !== RPC_METHODS.ticketWorktree) {
-        return Promise.resolve(failure6(ERROR_CODES.unknownMethod, `\u672A\u77E5\u65B9\u6CD5\uFF1A${method}`));
+        return Promise.resolve(failure6(ERROR_CODES.unknownMethod, { id: "error.unknownMethod", params: { method } }));
       }
       return createWorktree(deps, params);
     }
@@ -8662,7 +10174,7 @@ function createTicketWorktreeService(deps) {
 async function createWorktree(deps, params) {
   const target = readTicketParams(params);
   if (target === void 0) {
-    return failure6(ERROR_CODES.invalidParams, "\u7F3A\u5C11 workspaceRoot\u3001ref \u6216 number \u53C2\u6570\u3002");
+    return failure6(ERROR_CODES.invalidParams, { id: "error.missingParams", params: { params: ["workspaceRoot", "ref", "number"] } });
   }
   const startedAt = deps.now();
   let kind;
@@ -8671,17 +10183,17 @@ async function createWorktree(deps, params) {
     kind = resolved2.kind;
     const fetchDetail = resolved2.tracker.fetchDetail;
     if (kind === "markdown" || fetchDetail === void 0) {
-      return unsupported2(kind, "\u4E3A\u5DE5\u5355\u521B\u5EFA worktree");
+      return unsupported2(kind, { id: "error.action.createWorktree" });
     }
     const detail = await fetchDetail(target.workspaceRoot, referenceOf2(target));
     if (detail.url === null) {
       return failure6(
         ERROR_CODES.capabilityUnsupported,
-        `\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\uFF08${BACKEND_LABELS[kind]}\uFF09\u3002`
+        { id: "error.worktreeNoUrl", params: { backend: backendName(kind) } }
       );
     }
     if (detail.number === null) {
-      return failure6(ERROR_CODES.capabilityUnsupported, "\u5DE5\u5355\u6CA1\u6709\u7F16\u53F7\uFF0C\u65E0\u6CD5\u63A8\u5BFC\u5206\u652F\u540D\u3002");
+      return failure6(ERROR_CODES.capabilityUnsupported, { id: "error.worktreeNoNumber" });
     }
     const cli = await resolveOrcaCli(deps.run, {
       ...deps.candidates === void 0 ? {} : { candidates: deps.candidates() },
@@ -8692,7 +10204,7 @@ async function createWorktree(deps, params) {
       logResult2(deps, "warn", kind, "worktree", startedAt, code);
       return failure6(
         code,
-        "\u672A\u627E\u5230 Orca \u547D\u4EE4\u884C\uFF0C\u8BF7\u5148\u5B89\u88C5 Orca \u6216\u5728\u73AF\u5883\u68C0\u67E5\u91CC\u8BBE\u7F6E ORCA_CLI_COMMAND\u3002"
+        { id: "error.orca-missing" }
       );
     }
     const plan = planWorktree({
@@ -8706,7 +10218,7 @@ async function createWorktree(deps, params) {
     if (current === void 0) {
       const code = ERROR_CODES.worktreeCreateFailed;
       logResult2(deps, "warn", kind, "worktree", startedAt, code);
-      return failure6(code, "\u65E0\u6CD5\u8BC6\u522B\u5F53\u524D\u5DE5\u4F5C\u533A\u6240\u5C5E\u7684\u4ED3\u5E93\uFF0COrca \u6CA1\u6709\u8FD4\u56DE\u4ED3\u5E93 id\u3002");
+      return failure6(code, { id: "error.worktreeNoRepo" });
     }
     const existing = await listExisting(deps, cli, target.workspaceRoot, current.repoId, plan.branch);
     if (existing !== void 0) {
@@ -8721,14 +10233,14 @@ async function createWorktree(deps, params) {
     if (created === void 0) {
       const code = ERROR_CODES.worktreeCreateFailed;
       logResult2(deps, "warn", kind, "worktree", startedAt, code);
-      return failure6(code, "Orca \u8FD4\u56DE\u7684 worktree \u521B\u5EFA\u7ED3\u679C\u683C\u5F0F\u4E0D\u6B63\u786E\u3002");
+      return failure6(code, { id: "error.worktreeBadResult" });
     }
     logResult2(deps, "info", kind, "worktree", startedAt);
     return { ok: true, result: worktreeResultOf(created, detail.url, plan.name, true) };
   } catch (error) {
     const mapped = mapError3(error);
     logResult2(deps, "warn", kind, "worktree", startedAt, mapped.code);
-    return failure6(mapped.code, mapped.message);
+    return { ok: false, error: mapped };
   }
 }
 async function readCurrentWorktree(deps, cli, workspaceRoot) {
@@ -8745,7 +10257,7 @@ async function listExisting(deps, cli, workspaceRoot, repoId, branch) {
   });
   const records = parseWorktreeListOutput(output.stdout);
   if (records === void 0) {
-    throw new OrcaOutputError("\u65E0\u6CD5\u89E3\u6790 Orca \u7684 worktree \u5217\u8868\u8F93\u51FA\u3002");
+    throw new OrcaOutputError({ id: "error.worktreeBadList" });
   }
   return findWorktreeByBranch(records, branch);
 }
@@ -8780,8 +10292,10 @@ function parseErrorEnvelope2(stdout) {
   }
 }
 var OrcaOutputError = class extends Error {
-  constructor(message) {
-    super(message);
+  detail;
+  constructor(detail) {
+    super(diagnosticText(detail));
+    this.detail = detail;
     this.name = "OrcaOutputError";
   }
 };
@@ -8792,42 +10306,35 @@ function unsupported2(kind, action) {
   if (kind === "markdown") {
     return failure6(
       ERROR_CODES.capabilityUnsupported,
-      "\u672C\u5730\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\u3002"
+      { id: "error.worktreeLocalTicket" }
     );
   }
   return failure6(
     ERROR_CODES.capabilityUnsupported,
-    `\u5F53\u524D\u540E\u7AEF\uFF08${BACKEND_LABELS[kind]}\uFF09\u4E0D\u652F\u6301${action}\u3002`
+    { id: "error.unsupported", params: { backend: backendName(kind), action } }
   );
 }
 function mapError3(error) {
   if (error instanceof TrackerError) {
-    return { code: error.code, message: error.message };
+    return errorBody(error.code, error.detail ?? error.message);
   }
   if (error instanceof CommandError) {
     if (error.kind === "not-found") {
-      return {
-        code: ERROR_CODES.orcaMissing,
-        message: "\u672A\u627E\u5230 Orca \u547D\u4EE4\u884C\uFF0C\u8BF7\u5148\u5B89\u88C5 Orca \u6216\u5728\u73AF\u5883\u68C0\u67E5\u91CC\u8BBE\u7F6E ORCA_CLI_COMMAND\u3002"
-      };
+      return errorBody(ERROR_CODES.orcaMissing, { id: "error.orca-missing" });
     }
     const detail = commandDiagnostic(error);
-    const prefix = error.kind === "timeout" ? "\u521B\u5EFA worktree \u8D85\u65F6" : "\u521B\u5EFA worktree \u5931\u8D25";
-    if (error.kind !== "timeout" && UNSUPPORTED_REFERENCE.test(detail)) {
-      return {
-        code: ERROR_CODES.worktreeCreateFailed,
-        message: "\u521B\u5EFA worktree \u5931\u8D25\uFF1A\u8BE5\u5DE5\u5355\u94FE\u63A5\u4E0D\u53D7 Orca \u652F\u6301\uFF0Cworktree \u672A\u521B\u5EFA\u3002\u8BF7\u6362\u7528 Orca \u80FD\u8BC6\u522B\u7684\u5DE5\u5355\u94FE\u63A5\uFF0C\u6216\u7A0D\u540E\u91CD\u8BD5\u3002"
-      };
+    if (error.kind !== "timeout" && UNSUPPORTED_REFERENCE.test(diagnosticText(detail))) {
+      return errorBody(ERROR_CODES.worktreeCreateFailed, { id: "error.worktreeBadLink" });
     }
-    return {
-      code: ERROR_CODES.worktreeCreateFailed,
-      message: detail.length === 0 ? `${prefix}\u3002` : `${prefix}\uFF1A${detail}`
-    };
+    return errorBody(ERROR_CODES.worktreeCreateFailed, {
+      id: error.kind === "timeout" ? "error.worktreeTimeout" : "error.worktreeFailed",
+      params: { detail }
+    });
   }
   if (error instanceof OrcaOutputError) {
-    return { code: ERROR_CODES.worktreeCreateFailed, message: error.message };
+    return errorBody(ERROR_CODES.worktreeCreateFailed, error.detail);
   }
-  return { code: ERROR_CODES.internal, message: "\u521B\u5EFA worktree \u65F6\u53D1\u751F\u672A\u9884\u671F\u7684\u9519\u8BEF\u3002" };
+  return errorBody(ERROR_CODES.internal, { id: "error.unexpected.worktree" });
 }
 function logResult2(deps, level, kind, action, startedAt, code) {
   deps.log(level, LOG_EVENTS.ticket, {
@@ -8839,7 +10346,7 @@ function logResult2(deps, level, kind, action, startedAt, code) {
   });
 }
 function failure6(code, message) {
-  return { ok: false, error: { code, message } };
+  return { ok: false, error: errorBody(code, message) };
 }
 
 // src/worker/timer.ts
@@ -9187,10 +10694,10 @@ function activate(orca) {
     const resolution = await workspace.resolve();
     if (resolution.status !== "resolved") {
       reportWorkspaceFailure(orca, resolution, log);
-      return "\u8BA4\u4E0D\u5230\u5F53\u524D\u5DE5\u4F5C\u533A\uFF0C\u8BF7\u5728\u9762\u677F\u9876\u90E8\u9009\u4E00\u4E2A\u3002";
+      return "Could not identify the current workspace. Pick one at the top of the panel.";
     }
     await orca.host.call("workspace.open", { workspaceId: resolution.candidate.id });
-    return `\u5DF2\u5728 Orca \u91CC\u6253\u5F00 ${resolution.candidate.path}`;
+    return `Opened ${resolution.candidate.path} in Orca`;
   });
   orca.events.on("workspace.changed", () => {
     workspace.invalidate();
@@ -9202,10 +10709,7 @@ async function refreshWorkspace(orca, deps) {
     reportWorkspaceFailure(orca, resolution, deps.log);
     return {
       ok: false,
-      error: {
-        code: ERROR_CODES.invalidParams,
-        message: workspaceFailureMessage(resolution)
-      }
+      error: errorBody(ERROR_CODES.invalidParams, workspaceFailureMessage(resolution))
     };
   }
   return await deps.snapshot.handle(RPC_METHODS.snapshotRefresh, {

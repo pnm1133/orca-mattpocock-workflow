@@ -5,6 +5,7 @@
  */
 import type { BackendKind } from './backend.ts'
 import type { InjectableSkillAction } from './labels.ts'
+import type { DisplayText } from './message.ts'
 
 /** 检查项的稳定 id。标题文案由界面按 id、后端和 subject 渲染。 */
 export const ENV_CHECK_IDS = {
@@ -92,8 +93,8 @@ export interface EnvCheckRef {
 /** 一项检查的结果。 */
 export interface EnvCheckItem extends EnvCheckRef {
   readonly status: EnvCheckStatus
-  /** 判定依据：主目录路径、可执行文件路径、来源等。 */
-  readonly detail: string
+  /** 判定依据：主目录路径、可执行文件路径、来源等；文案由界面翻译。 */
+  readonly detail: DisplayText
   /** 失败时的解决方式；通过项与跳过项为 null。 */
   readonly remedy: EnvRemedy | null
   /** 跳过时挡住它的根因项；其余情况为 null。 */

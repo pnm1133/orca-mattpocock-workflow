@@ -7,9 +7,11 @@
 import { readAuthor, readAuthors, readLogin, type AuthorFields } from '../../core/author.ts'
 import { plainExcerpt } from '../../core/excerpt.ts'
 import { isRecord } from '../../core/json.ts'
+import { named, problem, ticketField } from '../../core/malformed.ts'
 import { readOptionalString } from '../../core/ticket-detail.ts'
 import type { Ticket, TicketState } from '../../core/ticket.ts'
 import { TrackerError } from '../../core/tracker-error.ts'
+import type { MessageRef } from '../../protocol/message.ts'
 
 /** Gitea issue 的 user 字段名。详情与评论共用同一份。 */
 export const GITEA_AUTHOR_FIELDS: AuthorFields = {
@@ -61,7 +63,7 @@ export function parseApiResponse(stdout: string, stderr: string): ApiResponse {
  */
 export function parseIssuesPage(body: string, avatarBaseUrl?: string): ParsedIssue[] {
   const payload = parseJson(body)
-  if (!Array.isArray(payload)) throw invalid('工单列表不是数组')
+  if (!Array.isArray(payload)) throw invalid(problem('notArray', named('tickets')))
 
   const issues: ParsedIssue[] = []
   for (const [index, value] of payload.entries()) {
@@ -90,7 +92,7 @@ export interface DependencyPage {
  */
 export function parseDependencies(body: string): DependencyPage {
   const payload = parseJson(body)
-  if (!Array.isArray(payload)) throw invalid('工单依赖不是数组')
+  if (!Array.isArray(payload)) throw invalid(problem('notArray', named('dependencies')))
 
   let open = 0
   const refs: number[] = []
@@ -120,14 +122,14 @@ function readTotal(stderr: string): number | undefined {
 }
 
 function parseIssue(value: unknown, index: number, avatarBaseUrl?: string): ParsedIssue {
-  if (!isRecord(value)) throw invalid(`第 ${String(index + 1)} 张票不是对象`)
+  if (!isRecord(value)) throw invalid(problem('notObject', { id: 'error.field.ticketAt', params: { n: index + 1 } }))
 
   const number = value.number
   if (typeof number !== 'number' || !Number.isInteger(number) || number <= 0) {
-    throw invalid(`第 ${String(index + 1)} 张票的编号不合法`)
+    throw invalid(problem('invalid', { id: 'error.field.numberAt', params: { n: index + 1 } }))
   }
 
-  const title = readString(value.title, `第 ${String(number)} 张票的标题`)
+  const title = readString(value.title, ticketField(number, named('title')))
   const state = readState(value.state, number)
   const closedAt = readClosedAt(value.closed_at, number)
   const url = readOptionalString(value.html_url)
@@ -145,8 +147,8 @@ function parseIssue(value: unknown, index: number, avatarBaseUrl?: string): Pars
       labels: readLabels(value.labels),
       author: readAuthor(value.user, GITEA_AUTHOR_FIELDS, avatarBaseUrl),
       assignees: readAuthors(value.assignees, GITEA_AUTHOR_FIELDS, avatarBaseUrl),
-      createdAt: readString(value.created_at, `第 ${String(number)} 张票的创建时间`),
-      updatedAt: readString(value.updated_at, `第 ${String(number)} 张票的更新时间`),
+      createdAt: readString(value.created_at, ticketField(number, named('createdAt'))),
+      updatedAt: readString(value.updated_at, ticketField(number, named('updatedAt'))),
       openBlockers: 0,
       blockedBy: [],
       ...(closedAt === undefined ? {} : { closedAt }),
@@ -193,7 +195,7 @@ function readParent(body: string, number: number): string | undefined {
 function readState(value: unknown, number: number): TicketState {
   if (value === 'open') return 'open'
   if (value === 'closed') return 'closed'
-  throw invalid(`第 ${String(number)} 张票的状态不合法`)
+  throw invalid(problem('invalid', ticketField(number, named('state'))))
 }
 
 function readLabels(value: unknown): readonly string[] {
@@ -207,9 +209,9 @@ function readLabels(value: unknown): readonly string[] {
   })
 }
 
-function readString(value: unknown, field: string): string {
+function readString(value: unknown, field: MessageRef): string {
   if (typeof value !== 'string' || value.length === 0) {
-    throw invalid(`${field} 不是非空字符串`)
+    throw invalid(problem('notText', field))
   }
   return value
 }
@@ -223,7 +225,7 @@ function readString(value: unknown, field: string): string {
 function readClosedAt(value: unknown, number: number): string | undefined {
   if (value === undefined || value === null) return undefined
   if (typeof value !== 'string' || value.length === 0) {
-    throw invalid(`第 ${String(number)} 张票的关闭时间不合法`)
+    throw invalid(problem('invalid', ticketField(number, named('closedAt'))))
   }
   return value
 }
@@ -232,7 +234,7 @@ function parseJson(body: string): unknown {
   try {
     return JSON.parse(body)
   } catch (error) {
-    throw new TrackerError('fetch-failed', 'Gitea 返回的不是有效 JSON。', { cause: error })
+    throw new TrackerError('fetch-failed', { id: 'error.notJson', params: { source: 'Gitea' } }, { cause: error })
   }
 }
 
@@ -253,6 +255,6 @@ export function parseCurrentLogin(body: string): string | null {
   return readLogin(payload, 'login')
 }
 
-function invalid(message: string): TrackerError {
-  return new TrackerError('fetch-failed', `工单数据格式不正确：${message}`)
+function invalid(reason: MessageRef): TrackerError {
+  return new TrackerError('fetch-failed', { id: 'error.badTickets', params: { reason } })
 }

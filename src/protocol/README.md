@@ -69,8 +69,12 @@ Detail-related error codes are `ticket-not-found` (the number does not exist or 
 candidates, write / delete capability or remote link). Worktree has two more error codes:
 `orca-missing` (the Orca CLI cannot be found; an environment problem) and `worktree-create-failed`
 (creation failed; the message carries CLI diagnostics, and Orca rejecting the ticket link is
-translated into a Chinese explanation). Deleting without permission returns `fetch-failed` with the
+given its own explanation). Deleting without permission returns `fetch-failed` with the
 required role in the message. The UI maps error codes to one set of copy.
+
+An error body carries `detail`, a message id with parameters, next to `message`. The worker does not
+know the panel's language, so the UI translates `detail` and falls back to `message`, a
+fixed-language diagnostic for logs and CLI callers. The types are in `message.ts`.
 
 Creators, comment authors and assignees in details are `TicketAuthor` (login / display name / avatar
 URL), the same shape as the list snapshot's creator; local Markdown has null creators and comment

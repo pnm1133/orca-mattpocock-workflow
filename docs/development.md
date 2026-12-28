@@ -100,7 +100,9 @@ Chinese, `en*` to English, and everything else to Chinese. The same setting is a
 Settings → Plugins; the panel subscribes to setting changes, so no reload is needed.
 
 Messages are maintained only in the two catalogs in `src/protocol/i18n.ts`; a Chinese literal under
-`src/panel/*` is caught by `src/panel/i18n-guard.test.ts`. Skill bodies always use the `zh-CN`
+`src/` outside those catalogs and the tracker labels is caught by `src/panel/i18n-guard.test.ts`. The worker
+does not know the panel's language, so errors and environment check details are sent as message
+ids with parameters (`src/protocol/message.ts`) and translated in the panel. Skill bodies always use the `zh-CN`
 catalog; content under `skills/` does not follow the UI language.
 
 ## Calling the worker

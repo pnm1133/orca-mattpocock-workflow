@@ -11,6 +11,7 @@ import { normalizeHost, repositorySlug } from '../../core/remote.ts'
 import type { CommandRunner } from '../../core/ticket.ts'
 import { CommandError, isCommandNotFound, isNetworkFailure } from '../../core/tracker-error.ts'
 import { parseApiResponse, type ApiResponse } from './parse.ts'
+import type { DisplayText } from '../../protocol/message.ts'
 
 /** 仓库不存在（Gitea 对无权限的私有仓库也返回 404）。 */
 const NOT_FOUND = /HTTP 404|404 Not Found|Not Found|repository not found/i
@@ -19,7 +20,7 @@ const NOT_FOUND = /HTTP 404|404 Not Found|Not Found|repository not found/i
 const FORBIDDEN = /HTTP 403|403 Forbidden|Forbidden|permission denied/i
 
 /** 三条探测共用的未安装结论。 */
-const TEA_MISSING = '未找到 tea 可执行文件'
+const TEA_MISSING: DisplayText = { id: 'env.detail.commandMissing', params: { command: 'tea' } }
 
 /** 未登录或令牌失效。 */
 const AUTH_FAILURE =
@@ -52,7 +53,7 @@ export function createGiteaEnvProbe(deps: GiteaEnvProbeDeps): EnvCommandProbe {
     },
     async auth(workspaceRoot, remote) {
       if (remote === undefined) {
-        return { status: 'fail', detail: '没有可核对的 Gitea 远端', reason: 'cli-unauthenticated' }
+        return { status: 'fail', detail: { id: 'env.detail.noRemote', params: { backend: 'Gitea' } }, reason: 'cli-unauthenticated' }
       }
 
       const host = normalizeHost(remote.host)
@@ -67,20 +68,20 @@ export function createGiteaEnvProbe(deps: GiteaEnvProbeDeps): EnvCommandProbe {
           return { status: 'fail', detail: TEA_MISSING, reason: 'cli-missing' }
         }
         // 配置读不出来时按未登录处理：重新登录是可执行的下一步。
-        return { status: 'fail', detail: `未登录 ${host}`, reason: 'cli-unauthenticated' }
+        return { status: 'fail', detail: { id: 'env.detail.notLoggedInHost', params: { host } }, reason: 'cli-unauthenticated' }
       }
 
       if (!parseTeaLoginHosts(output).includes(host)) {
-        return { status: 'fail', detail: `未登录 ${host}`, reason: 'cli-unauthenticated' }
+        return { status: 'fail', detail: { id: 'env.detail.notLoggedInHost', params: { host } }, reason: 'cli-unauthenticated' }
       }
-      return { status: 'pass', detail: `已登录 ${host}` }
+      return { status: 'pass', detail: { id: 'env.detail.loggedInHost', params: { host } } }
     },
     async repository(workspaceRoot, remote) {
       const repository = repositorySlug(remote)
       if (repository === undefined) {
         return {
           status: 'fail',
-          detail: '当前远端不是 Gitea 仓库（需要 owner/repo 两段路径）',
+          detail: { id: 'env.detail.notGitea' },
           reason: 'repository-forbidden',
         }
       }
@@ -98,19 +99,19 @@ export function createGiteaEnvProbe(deps: GiteaEnvProbeDeps): EnvCommandProbe {
 }
 
 function repositoryResponse(response: ApiResponse, repository: string): ProbeOutcome {
-  if (response.status < 400) return { status: 'pass', detail: `可访问 ${repository}` }
+  if (response.status < 400) return { status: 'pass', detail: { id: 'env.detail.repositoryAccessible', params: { repository } } }
   if (response.status === 401) {
-    return { status: 'fail', detail: '令牌已失效，请重新登录', reason: 'cli-unauthenticated' }
+    return { status: 'fail', detail: { id: 'env.detail.tokenInvalid' }, reason: 'cli-unauthenticated' }
   }
   if (response.status === 403) {
-    return { status: 'fail', detail: `无权访问 ${repository}`, reason: 'repository-forbidden' }
+    return { status: 'fail', detail: { id: 'env.detail.repositoryDenied', params: { repository } }, reason: 'repository-forbidden' }
   }
   if (response.status === 404) {
-    return { status: 'fail', detail: `仓库不存在：${repository}`, reason: 'repository-not-found' }
+    return { status: 'fail', detail: { id: 'env.detail.repositoryMissing', params: { repository } }, reason: 'repository-not-found' }
   }
   return {
     status: 'fail',
-    detail: `Gitea 返回 HTTP ${String(response.status)}`,
+    detail: { id: 'env.detail.giteaHttp', params: { status: response.status } },
     reason: 'repository-forbidden',
   }
 }
@@ -121,21 +122,21 @@ function repositoryFailure(error: unknown): ProbeOutcome {
   }
   if (error instanceof CommandError) {
     if (isNetworkFailure(error.stderr)) {
-      return { status: 'fail', detail: '网络不可达或请求超时', reason: 'repository-network' }
+      return { status: 'fail', detail: { id: 'env.detail.network' }, reason: 'repository-network' }
     }
     if (AUTH_FAILURE.test(error.stderr)) {
-      return { status: 'fail', detail: '令牌已失效，请重新登录', reason: 'cli-unauthenticated' }
+      return { status: 'fail', detail: { id: 'env.detail.tokenInvalid' }, reason: 'cli-unauthenticated' }
     }
     if (NOT_FOUND.test(error.stderr)) {
       return {
         status: 'fail',
-        detail: '仓库不存在，或当前账号无权访问',
+        detail: { id: 'env.detail.repositoryNotFound' },
         reason: 'repository-not-found',
       }
     }
     if (FORBIDDEN.test(error.stderr)) {
-      return { status: 'fail', detail: '没有访问权限', reason: 'repository-forbidden' }
+      return { status: 'fail', detail: { id: 'env.detail.forbidden' }, reason: 'repository-forbidden' }
     }
   }
-  return { status: 'fail', detail: '没有访问权限或仓库不存在', reason: 'repository-forbidden' }
+  return { status: 'fail', detail: { id: 'env.detail.forbiddenOrMissing' }, reason: 'repository-forbidden' }
 }

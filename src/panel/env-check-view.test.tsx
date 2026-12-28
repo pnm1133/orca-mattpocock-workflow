@@ -5,6 +5,7 @@ import type { EnvCheckReport } from '../protocol/env-check.ts'
 import type { RpcResult, SnapshotCacheInfo } from '../protocol/tracker.ts'
 import { find, render, setupDom, teardownDom } from './dom-test-support.ts'
 import { EnvCheckView } from './env-check-view.tsx'
+import { createTranslator } from './i18n.ts'
 import type { PromptCopy } from './injection.ts'
 import { ok } from './ticket-detail-test-support.ts'
 import type { PanelClient } from './transport.ts'
@@ -95,5 +96,28 @@ describe('入池技能的安装入口', () => {
   it('都装好时不显示', async () => {
     await show('present')
     expect(find('env-install-pool-skills')).toBeNull()
+  })
+})
+
+describe('检查依据的语言', () => {
+  const zh = createTranslator('zh-CN')
+  const en = createTranslator('en')
+
+  it('同一条依据按界面语言显示', () => {
+    expect(zh.text({ id: 'env.detail.loggedIn' })).toBe('已登录')
+    expect(en.text({ id: 'env.detail.loggedIn' })).toBe('Signed in')
+  })
+
+  it('列表参数按界面语言的分隔符拼接', () => {
+    const detail = {
+      id: 'env.detail.pluginVersions',
+      params: { installs: ['Claude Code 1.3.2', 'Codex 1.3.2'] },
+    } as const
+    expect(zh.text(detail)).toBe('Claude Code 1.3.2、Codex 1.3.2')
+    expect(en.text(detail)).toBe('Claude Code 1.3.2, Codex 1.3.2')
+  })
+
+  it('路径等不分语言的内容原样显示', () => {
+    expect(en.text('/opt/homebrew/bin/gh')).toBe('/opt/homebrew/bin/gh')
   })
 })

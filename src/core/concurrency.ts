@@ -44,7 +44,7 @@ export async function mapWithConcurrency<T, R>(
 
   return items.map((_, index) => {
     const result = results.get(index)
-    if (result === undefined) throw new Error('并发映射没有返回结果')
+    if (result === undefined) throw new Error('Concurrent mapping returned no result')
     return result
   })
 }

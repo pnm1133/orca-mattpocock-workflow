@@ -5,6 +5,7 @@
  * `{ ok: false, error: { code, message } }`。宿主在每张票上附带判定结果，
  * 界面只做展示层的统计、过滤和排序。
  */
+import type { DisplayText, MessageRef } from './message.ts'
 import type { BackendKind } from './backend.ts'
 import type { EnvCheckParams } from './env-check.ts'
 import type { TicketActionReason, TicketSkillAction } from './labels.ts'
@@ -398,7 +399,7 @@ export interface SnapshotCacheParams {
 /** 本地快照库的信息。 */
 export interface SnapshotCacheInfo {
   /** 缓存目录的位置，用符号形式给出，不含机器上的绝对路径。 */
-  readonly location: string
+  readonly location: DisplayText
   /** 当前缓存条目数：按仓库计，同一仓库的多个 worktree 只算一份。 */
   readonly entries: number
   /** 最近一次写入时间；没有条目时为 null。 */
@@ -635,7 +636,10 @@ export const ENV_ISSUE_ERROR_CODES: readonly ErrorCode[] = [
 /** 失败的响应体。 */
 export interface RpcErrorBody {
   readonly code: ErrorCode
+  /** 固定语言的诊断，给日志与命令行调用方看。 */
   readonly message: string
+  /** 可翻译的失败原因；界面优先显示它。 */
+  readonly detail?: MessageRef
 }
 
 /** RPC 响应：成功带 `result`，失败带 `error`。 */

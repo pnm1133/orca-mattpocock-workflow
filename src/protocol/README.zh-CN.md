@@ -50,8 +50,11 @@ RPC 方法（面板用 `orca.plugin.request(方法名, 参数)` 调用，worker 
 错误码里与详情相关的是 `ticket-not-found`（编号不存在或已被删除）与
 `capability-unsupported`（当前后端不提供所请求的详情、补全候选、写 / 删除能力或远端链接）。
 worktree 另有两个错误码：`orca-missing`（找不到 Orca 命令行，属于环境问题）与
-`worktree-create-failed`（创建失败，消息里带命令行的诊断；Orca 拒绝工单链接时换成中文说明）。
+`worktree-create-failed`（创建失败，消息里带命令行的诊断；Orca 拒绝工单链接时换成单独的说明）。
 删除时没有权限用 `fetch-failed`，消息里写明需要哪种角色。界面按错误码给出统一文案。
+
+失败响应体除 `message` 外还带 `detail`（消息 id 与参数）：worker 不知道面板的语言，界面翻译 `detail`，
+没有时才显示 `message`；`message` 是给日志与命令行调用方看的固定语言诊断。类型见 `message.ts`。
 
 详情里的创建人、评论作者与分配人都是 `TicketAuthor`（登录名 / 展示名 / 头像地址），
 与列表快照的创建人同一形状；本地 Markdown 的创建人与评论作者为 null、分配人为空数组。

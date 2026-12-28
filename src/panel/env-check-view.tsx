@@ -34,6 +34,7 @@ import {
   CAPABILITY_ROW_STYLE,
 } from './env-check-styles.ts'
 import { capabilityText, envBackendLabel, envCheckTitle } from './env-check-text.ts'
+import { errorText } from './error-text.ts'
 import { useMessages, type Translate } from './i18n.ts'
 import { InstallPoolSkillsAction, RemedySection, type RemedyHandlers } from './env-remedy-view.tsx'
 import type { PromptCopy } from './injection.ts'
@@ -257,7 +258,7 @@ function CacheSection(props: { readonly state: CacheState }): React.ReactElement
     <section data-testid="env-cache" style={ENV_CACHE_SECTION_STYLE}>
       <div style={ENV_TITLE_STYLE}>{t('env.cache.title')}</div>
       <div data-testid="env-cache-location" style={ENV_DETAIL_STYLE}>
-        {info === null ? t('env.cache.loading') : info.location}
+        {info === null ? t('env.cache.loading') : t.text(info.location)}
       </div>
       <div data-testid="env-cache-entries" style={ENV_DETAIL_STYLE}>
         {info === null
@@ -290,7 +291,7 @@ function CacheSection(props: { readonly state: CacheState }): React.ReactElement
       )}
       {props.state.error === null ? null : (
         <div role="alert" data-testid="env-cache-error" style={ENV_CACHE_ERROR_STYLE}>
-          {props.state.error.message}
+          {errorText(props.state.error, t)}
         </div>
       )}
     </section>
@@ -418,7 +419,7 @@ function ErrorAlert(props: {
   const t = useMessages()
   return (
     <div role="alert" data-testid="env-error" style={ERROR_STYLE}>
-      <div>{props.error.message}</div>
+      <div>{errorText(props.error, t)}</div>
       {props.canRetry ? (
         <button
           type="button"
@@ -510,7 +511,7 @@ function ItemCard(props: {
           {envCheckTitle(item, t)}
         </div>
         <div data-testid="env-item-detail" style={ENV_DETAIL_STYLE}>
-          {item.detail}
+          {t.text(item.detail)}
         </div>
         {item.status === 'fail' ? (
           <RemedySection item={item} report={props.report} handlers={props.handlers} />

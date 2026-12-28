@@ -109,7 +109,11 @@ describe('外链打开服务', () => {
 
     expect(result).toEqual({
       ok: false,
-      error: { code: ERROR_CODES.orcaMissing, message: expect.stringContaining('Orca 命令行') },
+      error: {
+        code: ERROR_CODES.orcaMissing,
+        message: expect.stringContaining('Orca 命令行'),
+        detail: { id: 'error.orca-missing' },
+      },
     })
   })
 
@@ -132,6 +136,10 @@ describe('外链打开服务', () => {
       error: {
         code: ERROR_CODES.internal,
         message: '在 Orca 中打开链接失败：invalid_argument: 未知工作区',
+        detail: {
+          id: 'error.linkOrcaFailed',
+          params: { detail: 'invalid_argument: 未知工作区' },
+        },
       },
     })
   })

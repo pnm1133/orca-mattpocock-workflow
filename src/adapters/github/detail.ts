@@ -110,14 +110,14 @@ async function readDetailWithRepository(
   while (hasNextPage) {
     // 分页游标不前进时停下：再请求一次也只会拿到同一页。
     if (cursor === null) {
-      throw new TrackerError('fetch-failed', 'GitHub 评论分页缺少游标，已停止读取。')
+      throw new TrackerError('fetch-failed', { id: 'error.commentsNoCursor' })
     }
     const next = parseIssueDetailPage(
       await callGhDetail(deps.run, workspaceRoot, detailArgs(repository, number, cursor)),
     )
     comments.push(...next.comments)
     if (next.hasNextPage && next.endCursor === cursor) {
-      throw new TrackerError('fetch-failed', 'GitHub 评论分页游标没有前进，已停止读取。')
+      throw new TrackerError('fetch-failed', { id: 'error.commentsStuckCursor' })
     }
     cursor = next.endCursor
     hasNextPage = next.hasNextPage
@@ -263,7 +263,7 @@ async function callGhDetail(
       error.cause instanceof CommandError &&
       NOT_FOUND.test(error.cause.stderr)
     ) {
-      throw new TrackerError('ticket-not-found', '找不到这张工单，它可能已被删除。', {
+      throw new TrackerError('ticket-not-found', { id: 'error.ticket-not-found' }, {
         cause: error,
       })
     }

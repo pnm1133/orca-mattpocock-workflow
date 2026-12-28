@@ -13,7 +13,9 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 
 import type { LinkOpenDestination } from '../protocol/link-open.ts'
+import { errorText } from './error-text.ts'
 import { readFrame } from './host.ts'
+import { activeTranslate } from './i18n.ts'
 import { COLORS } from './task-panel-styles.ts'
 import { requestOpenLink } from './transport.ts'
 
@@ -101,7 +103,7 @@ export function ExternalLink(
     void requestOpenLink(href, destination)
       .then((result) => {
         if (!result.ok) {
-          setFailure({ message: result.error.message, x: point.x, y: point.y })
+          setFailure({ message: errorText(result.error, activeTranslate()), x: point.x, y: point.y })
         }
       })
       .finally(() => {

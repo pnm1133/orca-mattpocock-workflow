@@ -17,8 +17,8 @@ import type {
   TicketReference,
   Tracker,
 } from '../core/ticket.ts'
-import { TrackerError } from '../core/tracker-error.ts'
-import { BACKEND_LABELS, type BackendKind } from '../protocol/backend.ts'
+import { TrackerError, errorBody } from '../core/tracker-error.ts'
+import { backendName, type BackendKind } from '../protocol/backend.ts'
 import { LOG_EVENTS, TICKET_ACTIONS } from '../protocol/log-events.ts'
 import {
   ERROR_CODES,
@@ -30,11 +30,13 @@ import {
   type TicketDeleteResult,
   type TicketDetail as ProtocolTicketDetail,
   type TicketUpdateResult,
+  type RpcErrorBody,
 } from '../protocol/tracker.ts'
 import type { BackendResolver } from './backend-resolver.ts'
 import type { LogSink } from './log.ts'
 import type { RepositoryScopeResolver } from './repository-scope.ts'
 import { readTicketParams, readWorkspaceRoot, type TicketParams } from './rpc-params.ts'
+import type { DisplayText, MessageRef } from '../protocol/message.ts'
 
 /** 工单服务依赖。 */
 export interface TicketServiceDeps {
@@ -81,7 +83,7 @@ export function createTicketService(deps: TicketServiceDeps): TicketService {
       if (method === RPC_METHODS.ticketUpdate) return update(deps, params)
       if (method === RPC_METHODS.ticketOptions) return readOptions(deps, params)
       if (method === RPC_METHODS.ticketDelete) return remove(deps, params)
-      return Promise.resolve(failure(ERROR_CODES.unknownMethod, `未知方法：${method}`))
+      return Promise.resolve(failure(ERROR_CODES.unknownMethod, { id: 'error.unknownMethod', params: { method } }))
     },
   }
 }
@@ -92,7 +94,7 @@ async function getDetail(
 ): Promise<RpcResult<ProtocolTicketDetail>> {
   const target = readTicketParams(params)
   if (target === undefined) {
-    return failure(ERROR_CODES.invalidParams, '缺少 workspaceRoot、ref 或 number 参数。')
+    return failure(ERROR_CODES.invalidParams, { id: 'error.missingParams', params: { params: ['workspaceRoot', 'ref', 'number'] } })
   }
 
   const startedAt = deps.now()
@@ -102,7 +104,7 @@ async function getDetail(
     kind = resolved.kind
     const fetchDetail = resolved.tracker.fetchDetail
     if (fetchDetail === undefined) {
-      return unsupported(kind, '读取工单详情')
+      return unsupported(kind, { id: 'error.action.readDetail' })
     }
 
     // 权限查询与详情并行；查询失败只让删除能力为 false，不影响详情本身。
@@ -115,7 +117,7 @@ async function getDetail(
   } catch (error) {
     const mapped = mapError(error)
     logResult(deps, 'warn', kind, 'get', startedAt, mapped.code)
-    return failure(mapped.code, mapped.message)
+    return { ok: false, error: mapped }
   }
 }
 
@@ -125,12 +127,12 @@ async function update(
 ): Promise<RpcResult<TicketUpdateResult>> {
   const target = readTicketParams(params)
   if (target === undefined) {
-    return failure(ERROR_CODES.invalidParams, '缺少 workspaceRoot、ref 或 number 参数。')
+    return failure(ERROR_CODES.invalidParams, { id: 'error.missingParams', params: { params: ['workspaceRoot', 'ref', 'number'] } })
   }
 
   const patch = readPatch(readField(params, 'patch'))
   if (patch === undefined) {
-    return failure(ERROR_CODES.invalidParams, 'patch 形状不正确：需要至少一项已知属性。')
+    return failure(ERROR_CODES.invalidParams, { id: 'error.badPatch' })
   }
 
   const startedAt = deps.now()
@@ -140,7 +142,7 @@ async function update(
     kind = resolved.kind
     const updateTicket = resolved.tracker.updateTicket
     if (updateTicket === undefined) {
-      return unsupported(kind, '修改工单属性')
+      return unsupported(kind, { id: 'error.action.updateTicket' })
     }
 
     // 先定位缓存键：作用域解析失败时不动远端，避免「改了却没记进缓存」。
@@ -152,7 +154,7 @@ async function update(
   } catch (error) {
     const mapped = mapError(error)
     logResult(deps, 'warn', kind, 'update', startedAt, mapped.code)
-    return failure(mapped.code, mapped.message)
+    return { ok: false, error: mapped }
   }
 }
 
@@ -162,7 +164,7 @@ async function readOptions(
 ): Promise<RpcResult<TicketOptions>> {
   const workspaceRoot = readWorkspaceRoot(params)
   if (workspaceRoot === undefined) {
-    return failure(ERROR_CODES.invalidParams, '缺少 workspaceRoot 参数。')
+    return failure(ERROR_CODES.invalidParams, { id: 'error.missingParams', params: { params: 'workspaceRoot' } })
   }
 
   const startedAt = deps.now()
@@ -172,7 +174,7 @@ async function readOptions(
     kind = resolved.kind
     const fetchOptions = resolved.tracker.fetchOptions
     if (fetchOptions === undefined) {
-      return unsupported(kind, '读取标签与分配人候选')
+      return unsupported(kind, { id: 'error.action.readOptions' })
     }
 
     const result = await fetchOptions(workspaceRoot)
@@ -181,7 +183,7 @@ async function readOptions(
   } catch (error) {
     const mapped = mapError(error)
     logResult(deps, 'warn', kind, 'options', startedAt, mapped.code)
-    return failure(mapped.code, mapped.message)
+    return { ok: false, error: mapped }
   }
 }
 
@@ -191,10 +193,10 @@ async function remove(
 ): Promise<RpcResult<TicketDeleteResult>> {
   const target = readTicketParams(params)
   if (target === undefined) {
-    return failure(ERROR_CODES.invalidParams, '缺少 workspaceRoot、ref 或 number 参数。')
+    return failure(ERROR_CODES.invalidParams, { id: 'error.missingParams', params: { params: ['workspaceRoot', 'ref', 'number'] } })
   }
   if (readField(params, 'confirm') !== TICKET_DELETE_CONFIRMATION) {
-    return failure(ERROR_CODES.invalidParams, `删除工单需要确认词 ${TICKET_DELETE_CONFIRMATION}。`)
+    return failure(ERROR_CODES.invalidParams, { id: 'error.deleteConfirm', params: { word: TICKET_DELETE_CONFIRMATION } })
   }
 
   const startedAt = deps.now()
@@ -204,14 +206,14 @@ async function remove(
     kind = resolved.kind
     const deleteTicket = resolved.tracker.deleteTicket
     if (deleteTicket === undefined) {
-      return unsupported(kind, '删除工单')
+      return unsupported(kind, { id: 'error.action.deleteTicket' })
     }
 
     // 删除不可撤销：调用前再查一次权限，查询失败或没有权限都不发删除命令。
     if (!(await readCanDelete(resolved.tracker, target.workspaceRoot))) {
       const code = ERROR_CODES.fetchFailed
       logResult(deps, 'warn', kind, 'delete', startedAt, code)
-      return failure(code, `没有删除这张工单的权限（${BACKEND_LABELS[kind]}）。`)
+      return failure(code, { id: 'error.deleteDenied', params: { backend: backendName(kind) } })
     }
 
     const storeKey = await cacheKeyOf(deps, target.workspaceRoot, resolved.kind)
@@ -222,7 +224,7 @@ async function remove(
   } catch (error) {
     const mapped = mapError(error)
     logResult(deps, 'warn', kind, 'delete', startedAt, mapped.code)
-    return failure(mapped.code, mapped.message)
+    return { ok: false, error: mapped }
   }
 }
 
@@ -377,18 +379,18 @@ function referenceOf(target: TicketParams): TicketReference {
   return { ref: target.ref, number: target.number }
 }
 
-function unsupported<T>(kind: BackendKind, action: string): RpcResult<T> {
+function unsupported<T>(kind: BackendKind, action: MessageRef): RpcResult<T> {
   return failure(
     ERROR_CODES.capabilityUnsupported,
-    `当前后端（${BACKEND_LABELS[kind]}）不支持${action}。`,
+    { id: 'error.unsupported', params: { backend: backendName(kind), action } },
   )
 }
 
-function mapError(error: unknown): { readonly code: ErrorCode; readonly message: string } {
+function mapError(error: unknown): RpcErrorBody {
   if (error instanceof TrackerError) {
-    return { code: error.code, message: error.message }
+    return errorBody(error.code, error.detail ?? error.message)
   }
-  return { code: ERROR_CODES.internal, message: '处理工单时发生未预期的错误。' }
+  return errorBody(ERROR_CODES.internal, { id: 'error.unexpected.ticket' })
 }
 
 function logResult(
@@ -408,6 +410,6 @@ function logResult(
   })
 }
 
-function failure<T>(code: ErrorCode, message: string): RpcResult<T> {
-  return { ok: false, error: { code, message } }
+function failure<T>(code: ErrorCode, message: DisplayText): RpcResult<T> {
+  return { ok: false, error: errorBody(code, message) }
 }

@@ -19,6 +19,7 @@ import type {
   SnapshotRefreshResult,
   WorkspaceSnapshot,
 } from '../protocol/tracker.ts'
+import { errorText } from './error-text.ts'
 import { useMessages, type Translate } from './i18n.ts'
 import type { PanelClient } from './transport.ts'
 
@@ -75,9 +76,9 @@ export function snapshotRefreshNotice(
   refreshError: RpcErrorBody | null,
   t: Translate,
 ): string | null {
-  if (refreshError !== null) return refreshError.message
-  const hostMessage = snapshot?.refreshError?.message
-  if (hostMessage !== undefined) return hostMessage
+  if (refreshError !== null) return errorText(refreshError, t)
+  const hostError = snapshot?.refreshError ?? null
+  if (hostError !== null) return errorText(hostError, t)
   if (snapshot?.stale === true) return t('error.staleData')
   return null
 }

@@ -123,14 +123,14 @@ describe('ExternalLink', () => {
   it('worker 打开失败时显示错误提示，点击别处收起', async () => {
     stubRequest(() => ({
       ok: false,
-      error: { code: 'orca-missing', message: '未找到 Orca 命令行' },
+      error: { code: 'orca-missing', message: 'raw' },
     }))
     await render(<ExternalLink href="https://example.com/issues/18">工单 18</ExternalLink>)
 
     await dispatch(anchor('https://example.com/issues/18'), 'click', { clientX: 40, clientY: 50 })
 
     const alert = document.querySelector('[data-testid="link-open-error"]')
-    expect(alert?.textContent).toBe('未找到 Orca 命令行')
+    expect(alert?.textContent).toContain('未找到 Orca 命令行')
 
     await dispatch(document, 'pointerdown')
     expect(document.querySelector('[data-testid="link-open-error"]')).toBeNull()
