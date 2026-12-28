@@ -1,0 +1,16 @@
+{
+  "harness-boundary-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "o=$(perl -e 'defined($p = fork) or exit 1; if (!$p) { setpgrp; exec @ARGV; exit 127 } $SIG{ALRM} = sub { kill -9, $p; exit 1 }; alarm 20; waitpid $p, 0; exit($? == 42 << 8 ? 0 : 1)' node \"$(git rev-parse --show-toplevel)/scripts/harness-eval/boundary-guard.mjs\" --hook agy-pre-tool --confirm-decision) && [ -n \"$o\" ] && printf '%s' \"$o\" || printf '%s' '{\"decision\":\"deny\",\"reason\":\"boundary-guard could not run, so this call is blocked\"}'",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

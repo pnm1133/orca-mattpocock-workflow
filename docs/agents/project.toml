@@ -1,0 +1,45 @@
+# Project profile: everything the shared harness core needs to know about this repo.
+# Core files name these values by key, for example `commands.check`.
+# Tunable limits (caps, retries) live in harness.toml, not here.
+
+[repo]
+# Names the run folder: ~/.cache/<slug>/runs/ and ~/.cache/<slug>/notes/.
+slug = "orca-mattpocock-workflow"
+# The branch that work starts from, is reviewed against, and is merged into.
+base_branch = "origin/main"
+# Files the reviewer checks code against.
+standards = ["AGENTS.md", "docs/development.md", "src/panel/README.md"]
+
+[commands]
+# Must pass before any branch is done or merged.
+check = "node scripts/harness-eval/verify.mjs && pnpm typecheck && pnpm test"
+# Verifies immutable eval paths, manifest hashes, diff integrity, and Builder != Verifier separation.
+integrity_check = "node scripts/harness-eval/integrity-check.mjs"
+# Fast UI check with no bundle build. Empty when the repo has no UI.
+ui_quick_check = "pnpm typecheck && pnpm test src/panel"
+# Full UI check, including the bundle build. Empty when the repo has no UI.
+ui_check = "pnpm typecheck && pnpm test && pnpm build"
+
+[paths]
+# Folders that `fe-dev` owns. Work here goes to `fe-dev` instead of `builder`.
+ui = ["src/panel/"]
+# Large build folders to delete together with a finished child worktree.
+build_output = []
+
+[docs]
+# Tech stack, folder layout and UI rules that `fe-dev` follows. Empty when the repo has no UI.
+frontend = "src/panel/README.md"
+# Extra rules for splitting tickets and merging in this repo. Empty when there are none.
+landing = ""
+
+[skills]
+# Where the harness skills and the Matt Pocock skills come from. "plugin": the plugins pinned to this harness version.
+# "machine": the personal skill folders, filled by a tool such as CC Switch (docs/agents/plugin-skills.md).
+source = "plugin"
+
+[addons]
+# Optional parts. An empty value turns the add-on off and the core skips its steps.
+light_mem = ""
+submodules = ""
+run_eval = ""
+factory = ""

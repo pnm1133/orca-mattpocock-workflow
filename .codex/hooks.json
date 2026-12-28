@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "r=$(git rev-parse --show-toplevel); g=scripts/harness-eval/boundary-guard.mjs; [ -f \"$r/$g\" ] || r=$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\"); [ -s \"$r/$g\" ] && perl -e 'defined($p = fork) or exit 1; if (!$p) { setpgrp; exec @ARGV; exit 127 } $SIG{ALRM} = sub { kill -9, $p; exit 1 }; alarm 20; waitpid $p, 0; exit($? == 42 << 8 ? 0 : 1)' node \"$r/$g\" --hook codex-pre-tool --confirm-decision || { echo 'boundary-guard could not run, so this call is blocked' >&2; exit 2; }",
+            "timeout": 30,
+            "statusMessage": "Checking harness boundaries"
+          }
+        ]
+      }
+    ]
+  }
+}

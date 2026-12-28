@@ -15,7 +15,7 @@
     "prepare": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --exclude 'scripts/harness-eval/tests/**' --exclude 'scripts/factory/tests/**'"
   },
   "dependencies": {
     "react": "19.3.1",
