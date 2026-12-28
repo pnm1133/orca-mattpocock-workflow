@@ -22,6 +22,23 @@ For example, if S has children A and B and A blocks B, starting at B shows S as 
 and A as blocker of B. Include dependencies across branches. Ignore plain mentions. Visit each
 ticket once and keep cycle edges. Preserve status, readiness and metrics.
 
+### Reading and navigating relationships
+
+Label the starting ticket. Show each loaded ticket’s ref, title and status. Describe links
+from that ticket’s perspective using localized labels such as Parent, Children, Blocks and
+Blocked by. If A blocks B, A shows “Blocks B” and B shows “Blocked by A”. Mark missing refs
+as unavailable and give them no action.
+
+At every sidebar width, wrap long titles and translated labels without horizontal scrolling.
+Use the panel’s `--mwf-*` tokens. Check the prototype and final view in both themes for at
+least 4.5:1 text contrast and visible keyboard focus. Respect reduced-motion preferences.
+
+Focus the Relationships heading on entry. Escape goes Back unless a nested control consumes
+it. On return, restore the invoking control’s focus and the previous scroll position when
+possible. On refresh, keep focus on the same ticket by ref. If the focused ticket disappears,
+move focus to the heading. Announce coverage changes through a polite live region without
+moving focus.
+
 ### Panel architecture
 
 Keep the implementation in React and TypeScript under `src/panel/` with existing dependencies.
@@ -53,5 +70,5 @@ counts. Connections visible only through those dependencies may be absent. If th
 GitHub blocker identities, revisit the data source and fetch cost before implementation.
 
 The prototype gate will determine whether a narrow sidebar makes siblings and blocking direction
-clear in a branching workflow with a cycle and a missing reference. Final layout and keyboard
-interaction remain open.
+clear in a branching workflow with a cycle and a missing reference. Final layout and per-ticket
+keyboard controls remain open.
