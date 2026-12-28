@@ -5,6 +5,9 @@
  * 一次都没记住过就用默认写法。任何一步失败都只降级、不报错——面板拿不到写法时
  * 仍要能复制提示词。
  */
+import { access } from 'node:fs/promises'
+import { join } from 'node:path'
+
 import {
   resolveSkillCommand,
   styleForAgents,
@@ -12,6 +15,7 @@ import {
   type AgentKindState,
 } from '../core/skill-command.ts'
 import {
+  HARNESS_MARKER_FILE,
   SKILL_COMMAND_SETTING_KEY,
   type SkillCommandResolution,
   type SkillCommandStyle,
@@ -30,12 +34,24 @@ export interface SkillCommandHost {
   readonly readRemembered: () => Promise<string | null>
   /** 记住探测到的写法。 */
   readonly writeRemembered: (style: SkillCommandStyle) => Promise<void>
+  /** Whether the workspace uses agent-harness. */
+  readonly hasHarness: (workspaceRoot: string) => Promise<boolean>
+}
+
+/** Checks a workspace for the agent-harness marker file. */
+export async function hasHarnessMarker(workspaceRoot: string): Promise<boolean> {
+  try {
+    await access(join(workspaceRoot, HARNESS_MARKER_FILE))
+    return true
+  } catch {
+    return false
+  }
 }
 
 /** 技能命令写法的解析服务。 */
 export interface SkillCommandService {
   /** 解析当前生效的写法；探测成功时顺手记住它。 */
-  resolve(): Promise<SkillCommandResolution>
+  resolve(workspaceRoot?: string): Promise<SkillCommandResolution>
 }
 
 /**
@@ -45,7 +61,7 @@ export interface SkillCommandService {
  */
 export function createSkillCommandService(host: SkillCommandHost): SkillCommandService {
   return {
-    async resolve(): Promise<SkillCommandResolution> {
+    async resolve(workspaceRoot?: string): Promise<SkillCommandResolution> {
       const setting = await readOrNull(() => host.getSetting(SKILL_COMMAND_SETTING_KEY))
       const detected = await detect(host)
       const remembered = toSkillCommandStyle(await readOrNull(() => host.readRemembered()))
@@ -53,7 +69,10 @@ export function createSkillCommandService(host: SkillCommandHost): SkillCommandS
       if (resolution.source === 'detected') {
         await write(() => host.writeRemembered(resolution.style))
       }
-      return resolution
+      const harness =
+        workspaceRoot !== undefined &&
+        (await readOrNull(() => host.hasHarness(workspaceRoot))) === true
+      return harness ? { ...resolution, harness } : resolution
     },
   }
 }

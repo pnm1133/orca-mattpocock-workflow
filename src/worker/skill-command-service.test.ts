@@ -1,8 +1,13 @@
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import type { AgentKindState } from '../core/skill-command.ts'
 import {
   createSkillCommandService,
+  hasHarnessMarker,
   type SkillCommandHost,
 } from './skill-command-service.ts'
 
@@ -13,10 +18,12 @@ function fakeHost(overrides: {
   readonly remembered?: string | null
   readonly failSetting?: boolean
   readonly failAgents?: boolean
+  readonly harnessRoots?: readonly string[]
 }): SkillCommandHost & { readonly stored: string[] } {
   const stored: string[] = []
   return {
     stored,
+    hasHarness: async (root) => overrides.harnessRoots?.includes(root) ?? false,
     getSetting: async () => {
       if (overrides.failSetting === true) throw new Error('没有 settings:own')
       return overrides.setting ?? null
@@ -62,5 +69,30 @@ describe('技能命令写法解析', () => {
   it('设置与探测都失败时不抛错', async () => {
     const service = createSkillCommandService(fakeHost({ failSetting: true, failAgents: true }))
     await expect(service.resolve()).resolves.toMatchObject({ style: 'claude' })
+  })
+})
+
+describe('harness repo detection', () => {
+  it('marks the resolution when the workspace uses the harness', async () => {
+    const service = createSkillCommandService(fakeHost({ harnessRoots: ['/repo'] }))
+    await expect(service.resolve('/repo')).resolves.toMatchObject({ harness: true })
+  })
+
+  it('does not mark other workspaces or a missing workspace', async () => {
+    const service = createSkillCommandService(fakeHost({ harnessRoots: ['/repo'] }))
+    await expect(service.resolve('/other')).resolves.not.toHaveProperty('harness')
+    await expect(service.resolve()).resolves.not.toHaveProperty('harness')
+  })
+
+  it('looks for docs/agents/harness.toml on disk', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'mattwf-harness-'))
+    try {
+      await expect(hasHarnessMarker(root)).resolves.toBe(false)
+      await mkdir(join(root, 'docs', 'agents'), { recursive: true })
+      await writeFile(join(root, 'docs', 'agents', 'harness.toml'), '')
+      await expect(hasHarnessMarker(root)).resolves.toBe(true)
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
   })
 })

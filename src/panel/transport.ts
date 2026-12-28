@@ -138,7 +138,7 @@ export interface PanelClient {
    * 读取当前生效的技能命令写法。复制手势前问一次，
    * 复制出去的命令要和用户当前客户端一致（`/技能名`、`/skill:技能名` 或 `$技能名`）。
    */
-  skillCommand(): Promise<RpcResult<SkillCommandResolution>>
+  skillCommand(workspaceRoot?: string): Promise<RpcResult<SkillCommandResolution>>
 }
 
 /** worker 当前认领的工作区；认领不到时带上候选。 */
@@ -250,7 +250,13 @@ export function createPanelClient(request: RequestLike = defaultRequest): PanelC
       const params: AvatarReadParams = { url }
       return call(request, AVATAR_READ_METHOD, params, isAvatarReadResult)
     },
-    skillCommand: () => call(request, SKILL_COMMAND_METHOD, {}, isSkillCommandResolutionResult),
+    skillCommand: (workspaceRoot) =>
+      call(
+        request,
+        SKILL_COMMAND_METHOD,
+        workspaceRoot === undefined ? {} : { workspaceRoot },
+        isSkillCommandResolutionResult,
+      ),
   }
 }
 
@@ -735,7 +741,8 @@ function isSkillCommandResolution(value: unknown): value is SkillCommandResoluti
   return (
     isObject(value) &&
     isSkillCommandStyle(value['style']) &&
-    isSkillCommandSource(value['source'])
+    isSkillCommandSource(value['source']) &&
+    (value['harness'] === undefined || typeof value['harness'] === 'boolean')
   )
 }
 

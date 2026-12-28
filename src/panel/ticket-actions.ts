@@ -18,7 +18,7 @@ import {
   type PromptCopy,
 } from './injection.ts'
 import { manualSkillPrompt, ticketPrompt } from './prompts.ts'
-import { resolveSkillCommandStyle } from './skill-command.ts'
+import { resolveSkillCommandContext } from './skill-command.ts'
 import type { PanelClient } from './transport.ts'
 
 /** 列表与详情视图需要的动作状态与回调。 */
@@ -39,7 +39,9 @@ export interface TicketActionsState {
    * 按当前生效的写法复制一段提示词。
    * 写法在点击时解析：用户刚开起别的客户端时，复制到手势也跟着变。
    */
-  readonly copyPrompt: (build: (style: SkillCommandStyle) => string) => Promise<void>
+  readonly copyPrompt: (
+    build: (style: SkillCommandStyle, harness: boolean) => string,
+  ) => Promise<void>
 }
 
 /**
@@ -61,15 +63,17 @@ export function useTicketActions(
     setCopied(null)
   }, [workspaceRoot])
 
-  const copyPrompt = async (build: (style: SkillCommandStyle) => string): Promise<void> => {
-    const style = await resolveSkillCommandStyle(client)
-    await copy(build(style))
+  const copyPrompt = async (
+    build: (style: SkillCommandStyle, harness: boolean) => string,
+  ): Promise<void> => {
+    const { style, harness } = await resolveSkillCommandContext(client, workspaceRoot)
+    await copy(build(style, harness))
   }
 
   const onSkillAction = (ticket: TicketSnapshot): void => {
     void (async () => {
-      const style = await resolveSkillCommandStyle(client)
-      const prompt = ticketPrompt(ticket, style)
+      const { style, harness } = await resolveSkillCommandContext(client, workspaceRoot)
+      const prompt = ticketPrompt(ticket, style, harness)
       if (prompt === null) return
       const result = await copy(prompt)
       setCopied(result.outcome === 'copied' ? ticket.ref : null)
@@ -80,7 +84,7 @@ export function useTicketActions(
     ticket: TicketSnapshot,
     skill: ManualSkillId,
   ): Promise<CopyResult> => {
-    const style = await resolveSkillCommandStyle(client)
+    const { style } = await resolveSkillCommandContext(client, workspaceRoot)
     return copy(manualSkillPrompt(ticket.ref, MANUAL_SKILLS[skill].name, style))
   }
 

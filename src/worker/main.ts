@@ -31,7 +31,7 @@ import {
 } from './rpc-bridge.ts'
 import { createSkillCatalog } from './skill-catalog.ts'
 import {
-  createSkillCommandService,
+  createSkillCommandService, hasHarnessMarker,
   SKILL_COMMAND_STORAGE_KEY,
 } from './skill-command-service.ts'
 import { createSnapshotService, type SnapshotService } from './snapshot-service.ts'
@@ -108,6 +108,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   // 技能命令写法：手动设置优先，其次探测宿主里在跑的 agent，最后用记住的写法。
   // 探测要 agent:read 能力，没授权时只降级，不影响复制提示词。
   const skillCommand = createSkillCommandService({
+    hasHarness: hasHarnessMarker,
     getSetting: async (key) => {
       const result = await orca.host.call('settings.get')
       const settings = isRecord(result) ? result['settings'] : undefined

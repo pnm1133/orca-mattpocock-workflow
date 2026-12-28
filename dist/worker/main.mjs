@@ -6309,6 +6309,7 @@ var SKILL_COMMAND_STYLES = ["claude", "omp", "codex"];
 var DEFAULT_SKILL_COMMAND_STYLE = "claude";
 var SKILL_COMMAND_SETTING_KEY = "skillCommand";
 var SKILL_COMMAND_SETTING_VALUES = ["auto", ...SKILL_COMMAND_STYLES];
+var HARNESS_MARKER_FILE = "docs/agents/harness.toml";
 var SKILL_COMMAND_METHOD = "skill.command";
 
 // src/worker/rpc-params.ts
@@ -6543,9 +6544,9 @@ function registerRpcHandlers(orca, deps) {
     AVATAR_READ_METHOD,
     (input, context) => deps.avatar.read(input, context.signal)
   );
-  orca.panels.handle(SKILL_COMMAND_METHOD, async () => {
+  orca.panels.handle(SKILL_COMMAND_METHOD, async (input) => {
     try {
-      return { ok: true, result: await deps.skillCommand.resolve() };
+      return { ok: true, result: await deps.skillCommand.resolve(readWorkspaceRoot2(input)) };
     } catch (error) {
       return {
         ok: false,
@@ -6662,6 +6663,10 @@ async function resolveWorkspaceTarget(orca, deps, path) {
   return { id: resolution.candidate.id, path: resolution.root };
 }
 
+// src/worker/skill-command-service.ts
+import { access as access3 } from "node:fs/promises";
+import { join as join6 } from "node:path";
+
 // src/core/skill-command.ts
 var AGENT_KIND_STYLE = {
   claude: "claude",
@@ -6698,9 +6703,17 @@ function toSkillCommandStyle(value) {
 
 // src/worker/skill-command-service.ts
 var SKILL_COMMAND_STORAGE_KEY = "skillCommand.style";
+async function hasHarnessMarker(workspaceRoot) {
+  try {
+    await access3(join6(workspaceRoot, HARNESS_MARKER_FILE));
+    return true;
+  } catch {
+    return false;
+  }
+}
 function createSkillCommandService(host) {
   return {
-    async resolve() {
+    async resolve(workspaceRoot) {
       const setting = await readOrNull(() => host.getSetting(SKILL_COMMAND_SETTING_KEY));
       const detected = await detect(host);
       const remembered = toSkillCommandStyle(await readOrNull(() => host.readRemembered()));
@@ -6708,7 +6721,8 @@ function createSkillCommandService(host) {
       if (resolution.source === "detected") {
         await write(() => host.writeRemembered(resolution.style));
       }
-      return resolution;
+      const harness = workspaceRoot !== void 0 && await readOrNull(() => host.hasHarness(workspaceRoot)) === true;
+      return harness ? { ...resolution, harness } : resolution;
     }
   };
 }
@@ -8966,6 +8980,7 @@ function activate(orca) {
     }
   });
   const skillCommand = createSkillCommandService({
+    hasHarness: hasHarnessMarker,
     getSetting: async (key) => {
       const result = await orca.host.call("settings.get");
       const settings = isRecord(result) ? result["settings"] : void 0;

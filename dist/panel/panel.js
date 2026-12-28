@@ -25239,6 +25239,10 @@
   var DEFAULT_SKILL_COMMAND_STYLE = "claude";
   var SKILL_COMMAND_SETTING_VALUES = ["auto", ...SKILL_COMMAND_STYLES];
   var SKILL_COMMAND_SOURCES = ["setting", "detected", "remembered", "default"];
+  var HARNESS_SKILLS = {
+    implement: "supervise-implement",
+    grill: "supervise-grill"
+  };
   var SKILL_COMMAND_METHOD = "skill.command";
 
   // src/protocol/labels.ts
@@ -25392,7 +25396,12 @@
         const params = { url };
         return call(request, AVATAR_READ_METHOD, params, isAvatarReadResult);
       },
-      skillCommand: () => call(request, SKILL_COMMAND_METHOD, {}, isSkillCommandResolutionResult)
+      skillCommand: (workspaceRoot) => call(
+        request,
+        SKILL_COMMAND_METHOD,
+        workspaceRoot === void 0 ? {} : { workspaceRoot },
+        isSkillCommandResolutionResult
+      )
     };
   }
   function installSkills(request = defaultRequest) {
@@ -25723,7 +25732,7 @@
     return isRpcResult(value, isSkillCommandResolution);
   }
   function isSkillCommandResolution(value) {
-    return isObject(value) && isSkillCommandStyle(value["style"]) && isSkillCommandSource(value["source"]);
+    return isObject(value) && isSkillCommandStyle(value["style"]) && isSkillCommandSource(value["source"]) && (value["harness"] === void 0 || typeof value["harness"] === "boolean");
   }
   function isSkillCommandStyle(value) {
     return SKILL_COMMAND_STYLES.some((style) => style === value);
@@ -33342,34 +33351,39 @@ ${String(target.number)}`;
   var React27 = __toESM(require_react(), 1);
 
   // src/panel/prompts.ts
-  function ticketPrompt(ticket, style) {
+  function ticketPrompt(ticket, style, harness = false) {
     if (ticket.skillAction === "none") return null;
-    return manualSkillPrompt(ticket.ref, SKILL_ACTION_SKILLS[ticket.skillAction], style);
+    const skill = harness && ticket.skillAction !== "triage" ? HARNESS_SKILLS.implement : SKILL_ACTION_SKILLS[ticket.skillAction];
+    return manualSkillPrompt(ticket.ref, skill, style);
   }
   function manualSkillPrompt(ref, command, style) {
     return `${SKILL_COMMAND_PREFIX[style]}${command} ${ref}`;
   }
-  function newFeaturePrompt(t, style) {
-    return intakePrompt(INTAKE_COMMANDS.feature, t, style);
+  function newFeaturePrompt(t, style, harness = false) {
+    const { command, slots } = INTAKE_COMMANDS.feature;
+    const skill = harness ? HARNESS_SKILLS.grill : FLOW_COMMANDS[command].name;
+    return intakePrompt(skill, slots, t, style);
   }
   function newBugPrompt(t, style) {
-    return intakePrompt(INTAKE_COMMANDS.bug, t, style);
+    const { command, slots } = INTAKE_COMMANDS.bug;
+    return intakePrompt(FLOW_COMMANDS[command].name, slots, t, style);
   }
-  function intakePrompt(intake, t, style) {
-    const command = `${SKILL_COMMAND_PREFIX[style]}${FLOW_COMMANDS[intake.command].name}`;
-    const slots = intake.slots.map((slot) => t(slot));
+  function intakePrompt(skill, slotIds, t, style) {
+    const command = `${SKILL_COMMAND_PREFIX[style]}${skill}`;
+    const slots = slotIds.map((slot) => t(slot));
     if (style === "omp") return [command + " ", ...slots].join("\n");
     return [command, "", ...slots].join("\n");
   }
 
   // src/panel/skill-command.ts
-  async function resolveSkillCommandStyle(client2) {
+  async function resolveSkillCommandContext(client2, workspaceRoot) {
+    const fallback = { style: DEFAULT_SKILL_COMMAND_STYLE, harness: false };
     try {
-      const result = await client2.skillCommand();
-      if (!result.ok) return DEFAULT_SKILL_COMMAND_STYLE;
-      return result.result.style;
+      const result = await client2.skillCommand(workspaceRoot);
+      if (!result.ok) return fallback;
+      return { style: result.result.style, harness: result.result.harness === true };
     } catch {
-      return DEFAULT_SKILL_COMMAND_STYLE;
+      return fallback;
     }
   }
 
@@ -33381,20 +33395,20 @@ ${String(target.number)}`;
       setCopied(null);
     }, [workspaceRoot]);
     const copyPrompt = async (build) => {
-      const style = await resolveSkillCommandStyle(client2);
-      await copy(build(style));
+      const { style, harness } = await resolveSkillCommandContext(client2, workspaceRoot);
+      await copy(build(style, harness));
     };
     const onSkillAction = (ticket) => {
       void (async () => {
-        const style = await resolveSkillCommandStyle(client2);
-        const prompt = ticketPrompt(ticket, style);
+        const { style, harness } = await resolveSkillCommandContext(client2, workspaceRoot);
+        const prompt = ticketPrompt(ticket, style, harness);
         if (prompt === null) return;
         const result = await copy(prompt);
         setCopied(result.outcome === "copied" ? ticket.ref : null);
       })();
     };
     const onManualSkill = async (ticket, skill) => {
-      const style = await resolveSkillCommandStyle(client2);
+      const { style } = await resolveSkillCommandContext(client2, workspaceRoot);
       return copy(manualSkillPrompt(ticket.ref, MANUAL_SKILLS[skill].name, style));
     };
     return {
@@ -35622,7 +35636,7 @@ ${String(target.number)}`;
       });
     };
     const newFeature = () => {
-      void actions.copyPrompt((style) => newFeaturePrompt(t, style));
+      void actions.copyPrompt((style, harness) => newFeaturePrompt(t, style, harness));
     };
     const newBug = () => {
       void actions.copyPrompt((style) => newBugPrompt(t, style));

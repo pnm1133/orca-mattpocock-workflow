@@ -49,4 +49,23 @@ describe('面板提示词', () => {
   it('Codex 的入池提示词用 $ 提及', () => {
     expect(newBugPrompt(t, 'codex').split('\n')[0]).toBe('$mattwf-bug')
   })
+
+  it.each([
+    ['implement', '/supervise-implement #40'],
+    ['diagnose', '/supervise-implement #40'],
+    ['triage', '/triage #40'],
+  ] as const)('harness repo: %s copies %s', (skillAction, expected) => {
+    expect(ticketPrompt({ ref: '#40', skillAction }, 'claude', true)).toBe(expected)
+  })
+
+  it('harness repo: a new feature starts supervise-grill', () => {
+    expect(newFeaturePrompt(t, 'claude', true).split('\n')[0]).toBe('/supervise-grill')
+    expect(newFeaturePrompt(t, 'omp', true).startsWith('/skill:supervise-grill ')).toBe(true)
+  })
+
+  it('harness repo: keeps the client prefix', () => {
+    expect(ticketPrompt({ ref: '#40', skillAction: 'implement' }, 'codex', true)).toBe(
+      '$supervise-implement #40',
+    )
+  })
 })

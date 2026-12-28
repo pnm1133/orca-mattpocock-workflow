@@ -18,7 +18,7 @@
 import { SKILL_ACTION_SKILLS } from '../protocol/env-check.ts'
 import { FLOW_COMMANDS, INTAKE_COMMANDS, type IntakeCommandDefinition } from '../protocol/flow.ts'
 import type { TicketSkillAction } from '../protocol/labels.ts'
-import { SKILL_COMMAND_PREFIX, type SkillCommandStyle } from '../protocol/skill-command.ts'
+import { HARNESS_SKILLS, SKILL_COMMAND_PREFIX, type SkillCommandStyle } from '../protocol/skill-command.ts'
 import type { Translate } from './i18n.ts'
 
 /** 生成某张票的提示词所需的最小信息。 */
@@ -38,14 +38,20 @@ export interface TicketPromptTarget {
  * `diagnosing-bugs` 先建反馈回路，`triage` 按状态机评估并在缺信息时追问。
  * @param ticket - 工单引用与技能动作。
  * @param style - 当前客户端认的技能命令写法。
+ * @param harness - the workspace uses agent-harness: implement and diagnose go to its supervisor.
  * @returns 可复制的提示词；不可开工的票返回 null。
  */
 export function ticketPrompt(
   ticket: TicketPromptTarget,
   style: SkillCommandStyle,
+  harness = false,
 ): string | null {
   if (ticket.skillAction === 'none') return null
-  return manualSkillPrompt(ticket.ref, SKILL_ACTION_SKILLS[ticket.skillAction], style)
+  const skill =
+    harness && ticket.skillAction !== 'triage'
+      ? HARNESS_SKILLS.implement
+      : SKILL_ACTION_SKILLS[ticket.skillAction]
+  return manualSkillPrompt(ticket.ref, skill, style)
 }
 
 /**
@@ -70,10 +76,17 @@ export function manualSkillPrompt(
  * 「+ 新建需求」的开场提示词：进入需求入池。
  * @param t - 当前语言的翻译函数。
  * @param style - 当前客户端认的技能命令写法。
+ * @param harness - the workspace uses agent-harness: start its grill instead of filing a ticket.
  * @returns 以 mattwf-feature 手势开头、后面是槽位的提示词。
  */
-export function newFeaturePrompt(t: Translate, style: SkillCommandStyle): string {
-  return intakePrompt(INTAKE_COMMANDS.feature, t, style)
+export function newFeaturePrompt(
+  t: Translate,
+  style: SkillCommandStyle,
+  harness = false,
+): string {
+  const { command, slots } = INTAKE_COMMANDS.feature
+  const skill = harness ? HARNESS_SKILLS.grill : FLOW_COMMANDS[command].name
+  return intakePrompt(skill, slots, t, style)
 }
 
 /**
@@ -83,16 +96,18 @@ export function newFeaturePrompt(t: Translate, style: SkillCommandStyle): string
  * @returns 以 mattwf-bug 手势开头、后面是槽位的提示词。
  */
 export function newBugPrompt(t: Translate, style: SkillCommandStyle): string {
-  return intakePrompt(INTAKE_COMMANDS.bug, t, style)
+  const { command, slots } = INTAKE_COMMANDS.bug
+  return intakePrompt(FLOW_COMMANDS[command].name, slots, t, style)
 }
 
 function intakePrompt(
-  intake: IntakeCommandDefinition,
+  skill: string,
+  slotIds: IntakeCommandDefinition['slots'],
   t: Translate,
   style: SkillCommandStyle,
 ): string {
-  const command = `${SKILL_COMMAND_PREFIX[style]}${FLOW_COMMANDS[intake.command].name}`
-  const slots = intake.slots.map((slot) => t(slot))
+  const command = `${SKILL_COMMAND_PREFIX[style]}${skill}`
+  const slots = slotIds.map((slot) => t(slot))
   // omp 只展开消息开头、命令名后紧跟一个空格的那一条：`/skill:名字 <参数>`。
   // 空格必须紧贴命令名，槽位在它之后换行展开。
   if (style === 'omp') return [command + ' ', ...slots].join('\n')

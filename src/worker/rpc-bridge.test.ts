@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { LINK_OPEN_METHOD } from '../protocol/link-open.ts'
+import { SKILL_COMMAND_METHOD } from '../protocol/skill-command.ts'
 import { RPC_METHODS, type RpcResult } from '../protocol/tracker.ts'
 import type { AvatarService } from './avatar-service.ts'
 import type { EnvCheckService } from './env-check-service.ts'
@@ -172,6 +173,33 @@ describe('面板 RPC 桥', () => {
       method: LINK_OPEN_METHOD,
       params: { url: 'https://example.com', destination: 'orca' },
     })
+  })
+
+  it('skill.command passes the panel workspace to the service', async () => {
+    const { orca, handlers } = fakeOrca()
+    const services = recordingServices()
+    const asked: (string | undefined)[] = []
+
+    registerRpcHandlers(orca, {
+      snapshot: services.snapshot,
+      ticket: services.ticket,
+      worktree: services.worktree,
+      envCheck: services.envCheck,
+      avatar: services.avatar,
+      linkOpen: services.linkOpen,
+      skillCommand: {
+        resolve: (workspaceRoot) => {
+          asked.push(workspaceRoot)
+          return services.skillCommand.resolve()
+        },
+      },
+      workspace: createWorkspaceResolver(orca.host),
+      log,
+    })
+
+    await handlers.get(SKILL_COMMAND_METHOD)?.({ workspaceRoot: '/repo' }, panelContext)
+
+    expect(asked).toEqual(['/repo'])
   })
 
   it('入池技能安装是独立的一个处理器', () => {

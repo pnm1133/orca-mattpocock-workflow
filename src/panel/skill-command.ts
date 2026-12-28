@@ -8,17 +8,28 @@
 import { DEFAULT_SKILL_COMMAND_STYLE, type SkillCommandStyle } from '../protocol/skill-command.ts'
 import type { PanelClient } from './transport.ts'
 
+/** What the panel needs to know to build a command. */
+export interface SkillCommandContext {
+  readonly style: SkillCommandStyle
+  readonly harness: boolean
+}
+
 /**
  * 读取当前生效的技能命令写法。
  * @param client - 面板客户端。
+ * @param workspaceRoot - the open workspace, checked for agent-harness.
  * @returns 生效的写法；读不到时是默认写法。
  */
-export async function resolveSkillCommandStyle(client: PanelClient): Promise<SkillCommandStyle> {
+export async function resolveSkillCommandContext(
+  client: PanelClient,
+  workspaceRoot: string | undefined,
+): Promise<SkillCommandContext> {
+  const fallback = { style: DEFAULT_SKILL_COMMAND_STYLE, harness: false }
   try {
-    const result = await client.skillCommand()
-    if (!result.ok) return DEFAULT_SKILL_COMMAND_STYLE
-    return result.result.style
+    const result = await client.skillCommand(workspaceRoot)
+    if (!result.ok) return fallback
+    return { style: result.result.style, harness: result.result.harness === true }
   } catch {
-    return DEFAULT_SKILL_COMMAND_STYLE
+    return fallback
   }
 }

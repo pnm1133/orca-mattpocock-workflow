@@ -131,9 +131,9 @@ export function registerRpcHandlers(orca: OrcaWorkerApi, deps: RpcBridgeDeps): v
   )
 
   // 技能命令写法：面板复制手势前问一次，拿到的写法要和用户当前客户端一致。
-  orca.panels.handle(SKILL_COMMAND_METHOD, async () => {
+  orca.panels.handle(SKILL_COMMAND_METHOD, async (input) => {
     try {
-      return { ok: true, result: await deps.skillCommand.resolve() }
+      return { ok: true, result: await deps.skillCommand.resolve(readWorkspaceRoot(input)) }
     } catch (error) {
       return {
         ok: false,

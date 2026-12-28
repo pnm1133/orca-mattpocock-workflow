@@ -41,7 +41,18 @@ export type SkillCommandSource = (typeof SKILL_COMMAND_SOURCES)[number]
 export interface SkillCommandResolution {
   readonly style: SkillCommandStyle
   readonly source: SkillCommandSource
+  /** Present when the asked workspace uses agent-harness. */
+  readonly harness?: boolean
 }
+
+/** A workspace with this file uses agent-harness (docs/adr/0002). */
+export const HARNESS_MARKER_FILE = 'docs/agents/harness.toml'
+
+/** The harness skills the panel copies instead of the matt skills. */
+export const HARNESS_SKILLS = {
+  implement: 'supervise-implement',
+  grill: 'supervise-grill',
+} as const
 
 /**
  * 面板请求名：读取当前生效的技能命令写法。
