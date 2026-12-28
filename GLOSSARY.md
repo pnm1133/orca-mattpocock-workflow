@@ -191,7 +191,7 @@ and blocking dependencies produce no parent-child relation.
 ## Parent-child relation
 
 The organizational relation of one ticket hanging under another; see **Hierarchy capability** for
-sources. Used for list layout and the proposed relationship overview (#3): there is no status roll-up, a parent does not become ready
+sources. Used for list layout and the relationship overview (#3): there is no status roll-up, a parent does not become ready
 because all its children are done, and a child is not judged blocked because its parent is blocked.
 
 ## Parent ticket / child ticket
@@ -222,10 +222,11 @@ not establish either one. A **ticket link** is the URL of a ticket.
 
 ## Relationship overview
 
-The proposed **Relationships** view (#3) shows the workflow around a **starting ticket**, which
-can be any issue or spec represented by a ticket. It follows ticket relationships in either
-direction through the loaded workspace snapshot and displays their original direction. A reference
-outside that snapshot marks where traversal stops. See [ADR 0003](docs/adr/0003-ticket-relationships.md).
+The **Relationships** diagram (#3) starts at any issue or spec represented by a ticket.
+It follows both relationship types in either direction and draws each link in its original
+direction. GitHub supplies accessible issues in the same repository on demand, including
+issues outside the loaded list. Other trackers use the workspace snapshot. Unavailable or
+external references mark boundaries. See [ADR 0003](docs/adr/0003-ticket-relationships.md).
 
 ## Ticket link
 
