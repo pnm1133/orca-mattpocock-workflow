@@ -25,8 +25,6 @@ export interface TicketSearchProps {
   readonly keyword: string
   /** 输入变化；清除按钮也走这里。 */
   readonly onKeyword: (keyword: string) => void
-  /** 当前工作区；切换后收起搜索模式。 */
-  readonly workspaceRoot: string | undefined
   /** 是否处于搜索模式；打开时列表头控件组整体换成输入壳。 */
   readonly open: boolean
   readonly onOpenChange: (open: boolean) => void
@@ -68,16 +66,12 @@ export function TicketSearch(props: TicketSearchProps): React.ReactElement {
     trigger.current?.focus()
   }, [props.open])
 
-  // 换工作区时退出搜索模式；关键词由列表视图清空。
-  React.useEffect(() => {
-    props.onOpenChange(false)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.workspaceRoot])
-
   // 搜索模式没有遮罩：点输入壳外收起，Esc 收起并把焦点还给放大镜。
   React.useEffect(() => {
     if (!props.open) return undefined
     const onPointerDown = (event: PointerEvent): void => {
+      if (event.target instanceof Element && event.target.closest('[data-testid="ticket-row"]'))
+        return
       if (wrapper.current?.contains(event.target as Node) === true) return
       close()
     }

@@ -112,3 +112,20 @@ describe('快照响应校验', () => {
     expect(response).toMatchObject({ ok: false, error: { code: 'fetch-failed' } })
   })
 })
+
+it('requests a scoped diagram and rejects malformed edges', async () => {
+  const graph = {
+    startRef: '#1',
+    nodes: [ticket()],
+    edges: [] as unknown[],
+    unresolvedRefs: [],
+    coverage: { status: 'complete', reasons: [] },
+  }
+  const client = createPanelClient(async (method, params) => {
+    expect([method, params]).toEqual(['ticket.relationships', { workspaceRoot: '/ws', ref: '#1' }])
+    return { ok: true, result: graph }
+  })
+  expect(await client.getRelationships('/ws', '#1')).toEqual({ ok: true, result: graph })
+  graph.edges.push({ kind: 'mention', from: '#1', to: '#2' })
+  expect((await client.getRelationships('/ws', '#1')).ok).toBe(false)
+})

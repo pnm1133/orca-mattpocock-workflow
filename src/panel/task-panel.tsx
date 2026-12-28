@@ -33,6 +33,7 @@ import {
   VIEW_TAB_STYLE,
   VIEW_TABS_STYLE,
 } from './task-panel-styles.ts'
+import { TicketRelationshipsView } from './ticket-relationships-view.tsx'
 import { TicketDetailView } from './ticket-detail-view.tsx'
 import { findSnapshotTicket } from './ticket-ref.ts'
 import { TicketsView } from './tickets-view.tsx'
@@ -63,6 +64,7 @@ export function TaskPanel(props: TaskPanelProps): React.ReactElement {
   const [view, setView] = React.useState<View>('tickets')
   const [focusBackend, setFocusBackend] = React.useState<FocusBackend>(null)
   // 详情目标与返回栈：列表打开清栈，详情里打开阻塞项压栈，返回弹栈或回列表。
+  const t = useMessages()
   const navigation = useDetailNavigation(props.workspaceRoot)
   // 从概览跳进列表时要定位的票；列表消费后清空。
   const [focusTicket, setFocusTicket] = React.useState<string | null>(null)
@@ -104,7 +106,8 @@ export function TaskPanel(props: TaskPanelProps): React.ReactElement {
         request={request}
         view={view}
         open={open}
-        backRef={navigation.backRef}
+        navigation={navigation}
+        backRef={navigation.fromDiagram ? t('relationships.title') : navigation.backRef}
         focusBackend={focusBackend}
         focusTicket={focusTicket}
         clientCapabilities={clientCapabilities}
@@ -144,6 +147,7 @@ function PanelContent(props: {
   readonly panel: TaskPanelProps
   readonly request: SnapshotRequestState
   readonly view: View
+  readonly navigation: ReturnType<typeof useDetailNavigation>
   readonly open: DetailTargetState | null
   /** 详情返回栈顶的引用；栈空时为 null。 */
   readonly backRef: string | null
@@ -168,6 +172,7 @@ function PanelContent(props: {
         workspaceRoot={panel.workspaceRoot}
         copy={panel.copy}
         now={panel.now}
+        navigation={props.navigation}
         open={props.open}
         backRef={props.backRef}
         focusTicket={props.focusTicket}
@@ -245,6 +250,7 @@ function TicketsPane(props: {
   /** 面板的提示词复制端口。 */
   readonly copy: PromptCopy
   readonly now: (() => number) | undefined
+  readonly navigation: ReturnType<typeof useDetailNavigation>
   readonly open: DetailTargetState | null
   /** 详情返回栈顶的引用；栈空时为 null。 */
   readonly backRef: string | null
@@ -255,42 +261,63 @@ function TicketsPane(props: {
   readonly onFocusHandled: () => void
   readonly onBackDetail: () => void
 }): React.ReactElement {
+  let detail: React.ReactElement | null = null
   if (props.workspaceRoot !== undefined && props.open !== null) {
     const open = props.open
     const snapshot = props.request.snapshot
     // 详情头部用当前快照里的同一行：刷新落地后，技能徽标与阻塞项自动跟上；
     // 快照里没有这张票时退回打开详情时保存的那一行（按引用打开时没有这一行）。
-    const current = findSnapshotTicket(snapshot?.tickets, open.target.ref) ?? open.target.ticket
-    return (
-      <TicketDetailView
-        key={open.target.ref}
-        client={props.client}
-        workspaceRoot={props.workspaceRoot}
-        target={{ ...open.target, ticket: current }}
-        snapshotTickets={snapshot?.tickets ?? []}
-        copy={props.copy}
-        backRef={props.backRef}
-        onBack={props.onBackDetail}
-        onOpenBlocker={props.onOpenBlocker}
-        onSnapshot={props.request.applyRefresh}
-        baseline={snapshotBaselineOf(snapshot)}
-        onOpenEnvCheck={props.onOpenEnvCheck}
-      />
-    )
+    if (open.diagram && snapshot) {
+      detail = (
+        <TicketRelationshipsView
+          client={props.client}
+          workspaceRoot={props.workspaceRoot}
+          snapshot={snapshot}
+          start={open.target.ref}
+          frame={open.diagram}
+          onOpen={(ref, frame) => props.navigation.openBlocker(ref, snapshot, frame)}
+          onBack={props.navigation.back}
+          onList={props.navigation.close}
+        />
+      )
+    } else {
+      const current = findSnapshotTicket(snapshot?.tickets, open.target.ref) ?? open.target.ticket
+      detail = (
+        <TicketDetailView
+          key={open.target.ref}
+          onRelationships={props.navigation.showDiagram}
+          restoreScroll={open.restoreScroll}
+          client={props.client}
+          workspaceRoot={props.workspaceRoot}
+          target={{ ...open.target, ticket: current }}
+          snapshotTickets={snapshot?.tickets ?? []}
+          copy={props.copy}
+          backRef={props.backRef}
+          onBack={props.onBackDetail}
+          onOpenBlocker={props.onOpenBlocker}
+          onSnapshot={props.request.applyRefresh}
+          baseline={snapshotBaselineOf(snapshot)}
+          onOpenEnvCheck={props.onOpenEnvCheck}
+        />
+      )
+    }
   }
-
   return (
-    <TicketsView
-      client={props.client}
-      request={props.request}
-      workspaceRoot={props.workspaceRoot}
-      copy={props.copy}
-      now={props.now}
-      focusRef={props.focusTicket}
-      onFocusHandled={props.onFocusHandled}
-      onOpenEnvCheck={props.onOpenEnvCheck}
-      onOpenTicket={props.onOpenTicket}
-    />
+    <>
+      <TicketsView
+        suspended={detail !== null}
+        client={props.client}
+        request={props.request}
+        workspaceRoot={props.workspaceRoot}
+        copy={props.copy}
+        now={props.now}
+        focusRef={props.focusTicket}
+        onFocusHandled={props.onFocusHandled}
+        onOpenEnvCheck={props.onOpenEnvCheck}
+        onOpenTicket={props.onOpenTicket}
+      />
+      {detail}
+    </>
   )
 }
 

@@ -57,3 +57,9 @@ body {
   border-radius: 4px;
   background: color-mix(in srgb, var(--mwf-text) 20%, transparent);
 }
+
+[data-testid="diagram"] button[data-ref]:focus-visible,
+button[data-testid="relationships"]:focus-visible {
+  outline: 2px solid var(--mwf-text);
+  outline-offset: 2px;
+}

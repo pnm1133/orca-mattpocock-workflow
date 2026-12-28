@@ -191,7 +191,7 @@ and blocking dependencies produce no parent-child relation.
 ## Parent-child relation
 
 The organizational relation of one ticket hanging under another; see **Hierarchy capability** for
-sources. Used only for list layout: there is no status roll-up, a parent does not become ready
+sources. Used for list layout and the relationship overview (#3): there is no status roll-up, a parent does not become ready
 because all its children are done, and a child is not judged blocked because its parent is blocked.
 
 ## Parent ticket / child ticket
@@ -213,6 +213,20 @@ Code: the `parent` field in `src/core/ticket.ts` / `src/protocol/tracker.ts`. In
 
 _Avoid_: calling a parent reference a "parent object" or "parent snapshot" — it is only a reference;
 parent information is still looked up from the current list.
+
+## Ticket relationship
+
+A directed connection between two ticket references. A parent points to its child and a blocker
+points to the ticket it blocks. The same pair can have both relationships. A plain mention does
+not establish either one. A **ticket link** is the URL of a ticket.
+
+## Relationship overview
+
+The **Relationships** diagram (#3) starts at any issue or spec represented by a ticket.
+It follows both relationship types in either direction and draws each link in its original
+direction. GitHub supplies accessible issues in the same repository on demand, including
+issues outside the loaded list. Other trackers use the workspace snapshot. Unavailable or
+external references mark boundaries. See [ADR 0003](docs/adr/0003-ticket-relationships.md).
 
 ## Ticket link
 

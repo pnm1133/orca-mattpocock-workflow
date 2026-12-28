@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { createGithubTracker } from '../adapters/github/tracker.ts'
 import type { SnapshotStore } from '../adapters/fs/snapshot-store.ts'
 import type { BackendChoice } from '../core/backend.ts'
 import { storeKeyOf } from '../core/repository-scope.ts'
@@ -145,10 +146,11 @@ function service(
   store: SnapshotStore,
   scope: (workspaceRoot: string) => string,
   calls: string[],
+  backend = tracker(calls),
 ) {
   const resolved: ResolvedBackend = {
     kind: 'github',
-    tracker: tracker(calls),
+    tracker: backend,
     choice: CHOICE,
     address: { host: 'github.com', path: 'cnzgray/repo' },
   }
@@ -207,4 +209,46 @@ describe('写操作落到共享缓存', () => {
     expect(calls).toEqual(['delete #1'])
     expect(store.entries.has(ATTACHED)).toBe(false)
   })
+})
+
+it('validates local relationship refs before resolving the workspace', async () => {
+  const store = memoryStore([storedEntry()])
+  const tickets = service(store, () => MAIN, [])
+  for (const ref of ['#0', '#01', 'x/y#1', '#-1', '#2147483648', undefined]) {
+    expect(await tickets.handle('ticket.relationships', { workspaceRoot: MAIN, ref }))
+      .toMatchObject({ ok: false, error: { code: 'invalid-params' } })
+  }
+  expect(await tickets.handle('ticket.relationships', { ref: '#1' }))
+    .toMatchObject({ ok: false, error: { code: 'invalid-params' } })
+  expect(await tickets.handle('ticket.relationships', { workspaceRoot: MAIN, ref: '#1' }))
+    .toMatchObject({ ok: false, error: { code: 'capability-unsupported' } })
+})
+
+it('reads a transient GitHub workflow and maps a missing start to an RPC error', async () => {
+  const entry = storedEntry()
+  const store = memoryStore([entry])
+  const calls: string[] = []
+  const empty = { nodes: [], pageInfo: { hasNextPage: false } }
+  const tracker = createGithubTracker({
+    now: Date.now,
+    run: async (command, args, options) => {
+      calls.push(command + ' ' + options?.cwd)
+      if (command === 'git') return { stdout: 'origin\tgit@github.com:a/b.git (fetch)', stderr: '' }
+      const issue = args.includes('number=7') ? {
+        number: 7, title: 'Outside list', state: 'CLOSED', repository: { nameWithOwner: 'a/b' },
+        parent: null, subIssues: empty, blockedBy: empty, blocking: empty,
+      } : null
+      return { stdout: JSON.stringify({ data: { repository: { issue } } }), stderr: '' }
+    },
+  })
+  const tickets = service(store, () => MAIN, calls, tracker)
+  const read = (ref: string) => tickets.handle('ticket.relationships', { workspaceRoot: ATTACHED, ref })
+  expect(await read('x/y#7')).toMatchObject({ ok: false, error: { code: 'invalid-params' } })
+  expect(calls).toEqual([])
+  expect(await read('#7')).toMatchObject({
+    ok: true, result: { startRef: '#7', nodes: [{ ref: '#7', state: 'closed' }] },
+  })
+  expect(await read('#8')).toMatchObject({ ok: false, error: { code: 'ticket-not-found' } })
+  expect(calls).toEqual(['git ' + ATTACHED, 'gh ' + ATTACHED, 'git ' + ATTACHED, 'gh ' + ATTACHED])
+  expect([...store.entries.values()]).toEqual([entry])
 })

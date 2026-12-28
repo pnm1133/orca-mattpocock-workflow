@@ -418,3 +418,19 @@ describe('面板 RPC 桥', () => {
     })
   })
 })
+
+it('routes relationship requests to the ticket service without a detail number', async () => {
+  const { orca, handlers } = fakeOrca()
+  const services = recordingServices()
+  const ticket = recordingServices()
+  registerRpcHandlers(orca, {
+    ...services, ticket: ticket.ticket, workspace: createWorkspaceResolver(orca.host), log,
+  })
+  const params = { workspaceRoot: '/repo', ref: '#4' }
+  await handlers.get('ticket.relationships')?.(params, {
+    panel: { id: 'p', surface: 'panel', contributionId: 'tickets' },
+    signal: new AbortController().signal,
+  })
+  expect(ticket.seen).toEqual([{ method: 'ticket.relationships', params }])
+  expect(services.seen).toEqual([])
+})

@@ -22,6 +22,7 @@ import {
   type ParsedChanges,
   type ParsedIssues,
 } from './graphql.ts'
+import { readRelationships } from './relationships.ts'
 import { readGithubOptions } from './options.ts'
 import { callGh, readRepository, repositoryLabel, type GithubRepository } from './shared.ts'
 
@@ -143,6 +144,7 @@ export function createGithubTracker(deps: GithubTrackerDeps): Tracker {
     },
 
     fetchDetail: (workspaceRoot, reference) => readGithubDetail(deps, workspaceRoot, reference),
+    fetchRelationships: (root, number) => readRelationships(deps.run, root, number),
 
     updateTicket: (workspaceRoot, reference, patch) =>
       applyGithubChanges(deps, workspaceRoot, reference, patch),
