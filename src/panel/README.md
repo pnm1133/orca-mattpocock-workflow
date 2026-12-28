@@ -20,7 +20,7 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
 - `skill-command.ts`: reads the skill command style in effect right before a gesture is copied, so
   the copied text matches the client the user pastes into. An unreachable worker falls back to the
   Claude Code style instead of blocking the copy. The tickets view also asks on open and after a
-  refresh, and shows a warning beside New feature when `mattwf-feature` is not installed. The
+  refresh, and shows a warning beside the intake buttons when `mattwf-feature` or `mattwf-bug` is not installed. The
   warning opens the environment check and never blocks the copy.
 - `prompts.ts`: the prompt texts the panel copies. `ticketPrompt` and the intake prompts take the
   style and prefix the gesture with it: Claude Code reads `/name`, omp only expands

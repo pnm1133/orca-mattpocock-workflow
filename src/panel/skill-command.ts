@@ -14,7 +14,7 @@ import type { PanelClient } from './transport.ts'
 export interface SkillCommandContext {
   readonly style: SkillCommandStyle
   readonly harness: boolean
-  readonly featureSkillMissing: boolean
+  readonly missingIntakeSkills: readonly string[]
 }
 
 /**
@@ -27,41 +27,47 @@ export async function resolveSkillCommandContext(
   client: PanelClient,
   workspaceRoot: string | undefined,
 ): Promise<SkillCommandContext> {
-  const fallback = { style: DEFAULT_SKILL_COMMAND_STYLE, harness: false, featureSkillMissing: false }
+  const fallback = { style: DEFAULT_SKILL_COMMAND_STYLE, harness: false, missingIntakeSkills: [] }
   try {
     const result = await client.skillCommand(workspaceRoot)
     if (!result.ok) return fallback
     return {
       style: result.result.style,
       harness: result.result.harness === true,
-      featureSkillMissing: result.result.featureSkillMissing === true,
+      missingIntakeSkills: result.result.missingIntakeSkills ?? [],
     }
   } catch {
     return fallback
   }
 }
 
+const NONE_MISSING: readonly string[] = []
+
 /**
- * Whether New feature would copy a command whose skill is not installed.
+ * Intake skills that the two intake buttons would copy but are not installed.
  * @param client - panel client.
  * @param workspaceRoot - the open workspace.
  * @param refreshKey - ask again when this changes, so a refresh clears the warning after an install.
- * @returns false until the worker says the skill is missing.
+ * @returns empty until the worker names a missing skill.
  */
-export function useFeatureSkillMissing(
+export function useMissingIntakeSkills(
   client: PanelClient,
   workspaceRoot: string | undefined,
   refreshKey: unknown,
-): boolean {
-  const [missingRoot, setMissingRoot] = React.useState<string | null>(null)
+): readonly string[] {
+  const [answer, setAnswer] = React.useState<{
+    readonly root: string | undefined
+    readonly skills: readonly string[]
+  }>({ root: undefined, skills: NONE_MISSING })
   React.useEffect(() => {
     let active = true
     void resolveSkillCommandContext(client, workspaceRoot).then((context) => {
-      if (active) setMissingRoot(context.featureSkillMissing ? (workspaceRoot ?? null) : null)
+      if (active) setAnswer({ root: workspaceRoot, skills: context.missingIntakeSkills })
     })
     return () => {
       active = false
     }
   }, [client, workspaceRoot, refreshKey])
-  return missingRoot !== null && missingRoot === workspaceRoot
+  // An answer for the previous workspace must not show on this one.
+  return answer.root === workspaceRoot ? answer.skills : NONE_MISSING
 }

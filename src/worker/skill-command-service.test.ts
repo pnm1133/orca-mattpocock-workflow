@@ -28,7 +28,7 @@ function fakeHost(overrides: {
     hasHarness: async (root) => overrides.harnessRoots?.includes(root) ?? false,
     hasSkill: async (_root, name) => {
       if (overrides.failSkills === true) throw new Error('unreadable')
-      return (overrides.skills ?? ['mattwf-feature']).includes(name)
+      return (overrides.skills ?? ['mattwf-feature', 'mattwf-bug']).includes(name)
     },
     getSetting: async () => {
       if (overrides.failSetting === true) throw new Error('没有 settings:own')
@@ -103,28 +103,34 @@ describe('harness repo detection', () => {
   })
 })
 
-describe('feature intake skill detection', () => {
-  it('marks the resolution when mattwf-feature is not installed', async () => {
-    const service = createSkillCommandService(fakeHost({ skills: [] }))
-    await expect(service.resolve('/repo')).resolves.toMatchObject({ featureSkillMissing: true })
+describe('intake skill detection', () => {
+  const resolve = (overrides: Parameters<typeof fakeHost>[0], root: string | undefined = '/repo') =>
+    createSkillCommandService(fakeHost(overrides)).resolve(root)
+
+  it('names every intake skill that is not installed', async () => {
+    await expect(resolve({ skills: [] })).resolves.toMatchObject({
+      missingIntakeSkills: ['mattwf-feature', 'mattwf-bug'],
+    })
+    await expect(resolve({ skills: ['mattwf-feature'] })).resolves.toMatchObject({
+      missingIntakeSkills: ['mattwf-bug'],
+    })
   })
 
-  it('does not mark an installed skill', async () => {
-    const service = createSkillCommandService(fakeHost({}))
-    await expect(service.resolve('/repo')).resolves.not.toHaveProperty('featureSkillMissing')
+  it('adds nothing when both are installed', async () => {
+    await expect(resolve({})).resolves.not.toHaveProperty('missingIntakeSkills')
   })
 
-  it('does not mark a harness workspace, which copies another command', async () => {
-    const service = createSkillCommandService(fakeHost({ skills: [], harnessRoots: ['/repo'] }))
-    await expect(service.resolve('/repo')).resolves.not.toHaveProperty('featureSkillMissing')
+  it('checks only the bug skill in a harness workspace, where New feature copies another command', async () => {
+    await expect(resolve({ skills: [], harnessRoots: ['/repo'] })).resolves.toMatchObject({
+      harness: true,
+      missingIntakeSkills: ['mattwf-bug'],
+    })
   })
 
   it('does not warn without a workspace or when the check fails', async () => {
-    await expect(createSkillCommandService(fakeHost({ skills: [] })).resolve()).resolves.not.toHaveProperty(
-      'featureSkillMissing',
-    )
     await expect(
-      createSkillCommandService(fakeHost({ failSkills: true })).resolve('/repo'),
-    ).resolves.not.toHaveProperty('featureSkillMissing')
+      createSkillCommandService(fakeHost({ skills: [] })).resolve(),
+    ).resolves.not.toHaveProperty('missingIntakeSkills')
+    await expect(resolve({ failSkills: true })).resolves.not.toHaveProperty('missingIntakeSkills')
   })
 })

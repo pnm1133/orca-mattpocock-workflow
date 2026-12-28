@@ -17,7 +17,7 @@ Orca 右侧栏里的 MattWorkflow 面板（`ui: "html"`，独立 frame 里跑的
   三个额外处理器。
 - `skill-command.ts`：复制手势前读一次当前生效的技能命令写法，复制出去的文本才和用户要粘贴
   进去的客户端对得上。worker 读不到时回落到 Claude Code 写法，不挡着复制。工单视图打开时和刷新后也会问一次：
-  `mattwf-feature` 没安装时在「新建需求」旁显示警告，点击打开环境检查；警告不挡复制。
+  `mattwf-feature` 或 `mattwf-bug` 没安装时在入池按钮旁显示警告，点击打开环境检查；警告不挡复制。
 - `prompts.ts`：面板复制出去的提示词文本。工单手势与入池提示词都按写法加前缀：Claude Code 认
   `/名字`，omp 只展开 `/skill:名字 <参数>`（名字后必须紧跟一个空格，参数在它之后），Codex 认 `$名字`。
 - `clipboard.ts`：剪贴板写入的两级路径（剪贴板 API → 隐藏 textarea + `execCommand('copy')`），

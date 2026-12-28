@@ -23,7 +23,7 @@ import type { PromptCopy } from './injection.ts'
 import { LayoutToggle } from './layout-toggle.tsx'
 import { SegmentedGroup } from './segmented-control.tsx'
 import { newBugPrompt, newFeaturePrompt } from './prompts.ts'
-import { useFeatureSkillMissing } from './skill-command.ts'
+import { useMissingIntakeSkills } from './skill-command.ts'
 import { PromptCopyArea } from './prompt-copy.tsx'
 import { formatRelativeTime } from './relative-time.ts'
 import type { PanelClient } from './transport.ts'
@@ -141,16 +141,15 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement {
     useViewPreference(props.workspaceRoot, snapshot)
   const nowValue = useNow(clock)
   const actions = useTicketActions(props.workspaceRoot, props.copy, props.client)
-  const featureSkillMissing = useFeatureSkillMissing(
+  const missingSkills = useMissingIntakeSkills(
     props.client,
     props.workspaceRoot,
     snapshot?.fetchedAt,
   )
-  const fixFeatureSkill = featureSkillMissing
-    ? (): void => {
-        props.onOpenEnvCheck()
-      }
-    : undefined
+  const skillWarning: SkillWarning | undefined =
+    missingSkills.length > 0
+      ? { skills: missingSkills, onOpen: () => props.onOpenEnvCheck() }
+      : undefined
   // 关键词是会话内状态：只过滤已加载窗口，不进视图偏好。
   const [keyword, setKeyword] = React.useState('')
 
@@ -238,7 +237,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement {
         onSort={toggleSort}
         onNewFeature={newFeature}
         onNewBug={newBug}
-        onFixFeatureSkill={fixFeatureSkill}
+        skillWarning={skillWarning}
       />
       {error !== null ? <ErrorBanner error={error} onOpenEnvCheck={props.onOpenEnvCheck} /> : null}
       {snapshot !== null ? (
@@ -272,7 +271,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement {
             onLoadMore={loadMore}
             onNewFeature={newFeature}
             onNewBug={newBug}
-            onFixFeatureSkill={fixFeatureSkill}
+            skillWarning={skillWarning}
             onToggleRowField={toggleRowField}
             onPick={props.onOpenTicket}
             onSkillAction={actions.onSkillAction}
@@ -350,7 +349,7 @@ function TicketRows(props: {
   readonly onLoadMore: () => void
   readonly onNewFeature: () => void
   readonly onNewBug: () => void
-  readonly onFixFeatureSkill: (() => void) | undefined
+  readonly skillWarning: SkillWarning | undefined
   readonly onToggleRowField: (field: RowField) => void
   readonly onPick: (ticket: TicketSnapshot) => void
   readonly onSkillAction: (ticket: TicketSnapshot) => void
@@ -383,7 +382,7 @@ function TicketRows(props: {
               compact
               onNewFeature={props.onNewFeature}
               onNewBug={props.onNewBug}
-              onFixFeatureSkill={props.onFixFeatureSkill}
+              skillWarning={props.skillWarning}
             />
           )}
           <TicketSearch
@@ -574,29 +573,35 @@ function IntakeAction(props: {
   )
 }
 
+/** What the warning beside the intake buttons names and opens. */
+interface SkillWarning {
+  readonly skills: readonly string[]
+  readonly onOpen: () => void
+}
+
 /** 新建需求与 bug：无快照时留在工具栏，有快照时进列表头，两处共用一组按钮。 */
 function IntakeActions(props: {
   readonly onNewFeature: () => void
   readonly onNewBug: () => void
   /** 列表头里与布局开关同高，不把「已加载」行撑高。 */
   readonly compact?: boolean
-  /** Set when the New feature skill is not installed: shows the warning, which calls this. */
-  readonly onFixFeatureSkill: (() => void) | undefined
+  /** Set when an intake skill is not installed: shows the warning beside the two buttons. */
+  readonly skillWarning: SkillWarning | undefined
 }): React.ReactElement {
   const t = useMessages()
   const compact = props.compact === true
   return (
     <div style={INTAKE_ACTIONS_STYLE}>
-      {props.onFixFeatureSkill === undefined ? null : (
+      {props.skillWarning === undefined ? null : (
         <button
           type="button"
-          data-testid="feature-skill-missing"
+          data-testid="intake-skill-missing"
           data-hover="soft"
-          title={t('tickets.featureSkillMissingHint')}
-          onClick={props.onFixFeatureSkill}
+          title={t('tickets.skillMissingHint', { skills: props.skillWarning.skills.join(', ') })}
+          onClick={props.skillWarning.onOpen}
           style={SKILL_WARNING_STYLE}
         >
-          ⚠ {t('tickets.featureSkillMissing')}
+          ⚠ {t('tickets.skillMissing')}
         </button>
       )}
       <IntakeAction
@@ -653,7 +658,7 @@ function Toolbar(props: {
   readonly onSort: (key: TicketSortKey) => void
   readonly onNewFeature: () => void
   readonly onNewBug: () => void
-  readonly onFixFeatureSkill: (() => void) | undefined
+  readonly skillWarning: SkillWarning | undefined
 }): React.ReactElement {
   const t = useMessages()
   const ascending = props.direction === 'asc'
@@ -687,7 +692,7 @@ function Toolbar(props: {
           <IntakeActions
             onNewFeature={props.onNewFeature}
             onNewBug={props.onNewBug}
-            onFixFeatureSkill={props.onFixFeatureSkill}
+            skillWarning={props.skillWarning}
           />
         </div>
       ) : (

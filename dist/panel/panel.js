@@ -24027,8 +24027,8 @@
     "tickets.newFeature": "\u65B0\u5EFA\u9700\u6C42",
     "tickets.newFeatureHint": "\u628A\u9700\u6C42\u5165\u6C60\u63D0\u793A\u8BCD\u590D\u5236\u5230\u526A\u8D34\u677F",
     "tickets.newFeatureLabel": "\u65B0\u5EFA\u9700\u6C42\uFF1A\u590D\u5236\u63D0\u793A\u8BCD",
-    "tickets.featureSkillMissing": "\u672A\u5B89\u88C5\u6280\u80FD",
-    "tickets.featureSkillMissingHint": "\u672A\u5B89\u88C5 mattwf-feature \u6280\u80FD\uFF0C\u590D\u5236\u7684\u547D\u4EE4\u4E0D\u4F1A\u8FD0\u884C\u3002\u70B9\u51FB\u6253\u5F00\u73AF\u5883\u68C0\u67E5\u67E5\u770B\u5B89\u88C5\u65B9\u6CD5\u3002",
+    "tickets.skillMissing": "\u672A\u5B89\u88C5\u6280\u80FD",
+    "tickets.skillMissingHint": "\u672A\u5B89\u88C5\u6280\u80FD\uFF1A{skills}\u3002\u590D\u5236\u51FA\u53BB\u7684\u5BF9\u5E94\u547D\u4EE4\u4E0D\u4F1A\u8FD0\u884C\u3002\u70B9\u51FB\u6253\u5F00\u73AF\u5883\u68C0\u67E5\u67E5\u770B\u5B89\u88C5\u65B9\u6CD5\u3002",
     "tickets.newBug": "bug",
     "tickets.newBugHint": "\u628A\u7F3A\u9677\u5165\u6C60\u63D0\u793A\u8BCD\u590D\u5236\u5230\u526A\u8D34\u677F",
     "tickets.newBugLabel": "bug\uFF1A\u590D\u5236\u63D0\u793A\u8BCD",
@@ -24578,8 +24578,8 @@
     "tickets.newFeature": "New feature",
     "tickets.newFeatureHint": "Copy the feature intake prompt to the clipboard",
     "tickets.newFeatureLabel": "New feature: copy prompt",
-    "tickets.featureSkillMissing": "Skill missing",
-    "tickets.featureSkillMissingHint": "The mattwf-feature skill is not installed, so the copied command will not run. Open the environment check to see how to install it.",
+    "tickets.skillMissing": "Skill missing",
+    "tickets.skillMissingHint": "Not installed: {skills}. The command copied for it will not run. Open the environment check to see how to install it.",
     "tickets.newBug": "bug",
     "tickets.newBugHint": "Copy the bug intake prompt to the clipboard",
     "tickets.newBugLabel": "bug: copy prompt",
@@ -25746,7 +25746,7 @@
     return isRpcResult(value, isSkillCommandResolution);
   }
   function isSkillCommandResolution(value) {
-    return isObject(value) && isSkillCommandStyle(value["style"]) && isSkillCommandSource(value["source"]) && (value["harness"] === void 0 || typeof value["harness"] === "boolean") && (value["featureSkillMissing"] === void 0 || typeof value["featureSkillMissing"] === "boolean");
+    return isObject(value) && isSkillCommandStyle(value["style"]) && isSkillCommandSource(value["source"]) && (value["harness"] === void 0 || typeof value["harness"] === "boolean") && (value["missingIntakeSkills"] === void 0 || Array.isArray(value["missingIntakeSkills"]) && value["missingIntakeSkills"].every((name) => typeof name === "string"));
   }
   function isSkillCommandStyle(value) {
     return SKILL_COMMAND_STYLES.some((style) => style === value);
@@ -33402,31 +33402,32 @@ ${String(target.number)}`;
   // src/panel/skill-command.ts
   var React27 = __toESM(require_react(), 1);
   async function resolveSkillCommandContext(client2, workspaceRoot) {
-    const fallback = { style: DEFAULT_SKILL_COMMAND_STYLE, harness: false, featureSkillMissing: false };
+    const fallback = { style: DEFAULT_SKILL_COMMAND_STYLE, harness: false, missingIntakeSkills: [] };
     try {
       const result = await client2.skillCommand(workspaceRoot);
       if (!result.ok) return fallback;
       return {
         style: result.result.style,
         harness: result.result.harness === true,
-        featureSkillMissing: result.result.featureSkillMissing === true
+        missingIntakeSkills: result.result.missingIntakeSkills ?? []
       };
     } catch {
       return fallback;
     }
   }
-  function useFeatureSkillMissing(client2, workspaceRoot, refreshKey) {
-    const [missingRoot, setMissingRoot] = React27.useState(null);
+  var NONE_MISSING = [];
+  function useMissingIntakeSkills(client2, workspaceRoot, refreshKey) {
+    const [answer, setAnswer] = React27.useState({ root: void 0, skills: NONE_MISSING });
     React27.useEffect(() => {
       let active = true;
       void resolveSkillCommandContext(client2, workspaceRoot).then((context) => {
-        if (active) setMissingRoot(context.featureSkillMissing ? workspaceRoot ?? null : null);
+        if (active) setAnswer({ root: workspaceRoot, skills: context.missingIntakeSkills });
       });
       return () => {
         active = false;
       };
     }, [client2, workspaceRoot, refreshKey]);
-    return missingRoot !== null && missingRoot === workspaceRoot;
+    return answer.root === workspaceRoot ? answer.skills : NONE_MISSING;
   }
 
   // src/panel/ticket-actions.ts
@@ -35635,14 +35636,12 @@ ${String(target.number)}`;
     const { preference, setFilter, toggleSort, togglePerson, clearPeople, setLayout, toggleRowField } = useViewPreference(props.workspaceRoot, snapshot);
     const nowValue = useNow(clock);
     const actions = useTicketActions(props.workspaceRoot, props.copy, props.client);
-    const featureSkillMissing = useFeatureSkillMissing(
+    const missingSkills = useMissingIntakeSkills(
       props.client,
       props.workspaceRoot,
       snapshot?.fetchedAt
     );
-    const fixFeatureSkill = featureSkillMissing ? () => {
-      props.onOpenEnvCheck();
-    } : void 0;
+    const skillWarning = missingSkills.length > 0 ? { skills: missingSkills, onOpen: () => props.onOpenEnvCheck() } : void 0;
     const [keyword, setKeyword] = React39.useState("");
     const tickets = snapshot?.tickets ?? [];
     const chipCounts = countByFilter(countTickets(tickets));
@@ -35720,7 +35719,7 @@ ${String(target.number)}`;
               onSort: toggleSort,
               onNewFeature: newFeature,
               onNewBug: newBug,
-              onFixFeatureSkill: fixFeatureSkill
+              skillWarning
             }
           ),
           error !== null ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(ErrorBanner, { error, onOpenEnvCheck: props.onOpenEnvCheck }) : null,
@@ -35758,7 +35757,7 @@ ${String(target.number)}`;
                 onLoadMore: loadMore,
                 onNewFeature: newFeature,
                 onNewBug: newBug,
-                onFixFeatureSkill: fixFeatureSkill,
+                skillWarning,
                 onToggleRowField: toggleRowField,
                 onPick: props.onOpenTicket,
                 onSkillAction: actions.onSkillAction,
@@ -35808,7 +35807,7 @@ ${String(target.number)}`;
               compact: true,
               onNewFeature: props.onNewFeature,
               onNewBug: props.onNewBug,
-              onFixFeatureSkill: props.onFixFeatureSkill
+              skillWarning: props.skillWarning
             }
           ),
           /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
@@ -35971,18 +35970,18 @@ ${String(target.number)}`;
     const t = useMessages();
     const compact = props.compact === true;
     return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { style: INTAKE_ACTIONS_STYLE, children: [
-      props.onFixFeatureSkill === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(
+      props.skillWarning === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(
         "button",
         {
           type: "button",
-          "data-testid": "feature-skill-missing",
+          "data-testid": "intake-skill-missing",
           "data-hover": "soft",
-          title: t("tickets.featureSkillMissingHint"),
-          onClick: props.onFixFeatureSkill,
+          title: t("tickets.skillMissingHint", { skills: props.skillWarning.skills.join(", ") }),
+          onClick: props.skillWarning.onOpen,
           style: SKILL_WARNING_STYLE,
           children: [
             "\u26A0 ",
-            t("tickets.featureSkillMissing")
+            t("tickets.skillMissing")
           ]
         }
       ),
@@ -36063,7 +36062,7 @@ ${String(target.number)}`;
         {
           onNewFeature: props.onNewFeature,
           onNewBug: props.onNewBug,
-          onFixFeatureSkill: props.onFixFeatureSkill
+          skillWarning: props.skillWarning
         }
       ) }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { role: "group", "aria-label": t("tickets.sortGroup"), style: SORT_GROUP_STYLE, children: [
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(

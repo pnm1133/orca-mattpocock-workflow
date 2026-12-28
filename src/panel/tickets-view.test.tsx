@@ -500,7 +500,7 @@ describe('关键词搜索', () => {
   })
 })
 
-describe('New feature skill warning', () => {
+describe('intake skill warning', () => {
   beforeEach(() => {
     setupDom()
   })
@@ -515,23 +515,25 @@ describe('New feature skill warning', () => {
     result: { style: 'claude', source: 'default', ...extra },
   })
 
-  it('warns next to the button and opens the environment check', async () => {
+  it('names the missing skills and opens the environment check', async () => {
     const onOpenEnvCheck = vi.fn()
-    await mount(view({ request: resolution({ featureSkillMissing: true }), onOpenEnvCheck }))
+    await mount(view({ request: resolution({ missingIntakeSkills: ['mattwf-feature', 'mattwf-bug'] }), onOpenEnvCheck }))
     await flush()
 
-    const warning = button('feature-skill-missing')
-    expect(warning.textContent).toContain(ZH['tickets.featureSkillMissing'])
-    expect(warning.title).toBe(ZH['tickets.featureSkillMissingHint'])
+    const warning = button('intake-skill-missing')
+    expect(warning.textContent).toContain(ZH['tickets.skillMissing'])
+    expect(warning.title).toBe(
+      ZH['tickets.skillMissingHint'].replace('{skills}', 'mattwf-feature, mattwf-bug'),
+    )
     await click(warning)
     expect(onOpenEnvCheck).toHaveBeenCalledOnce()
   })
 
-  it('stays quiet when the skill is installed', async () => {
+  it('stays quiet when the skills are installed', async () => {
     await mount(view({ request: resolution({}) }))
     await flush()
 
     expect(find('new-feature')).not.toBeNull()
-    expect(find('feature-skill-missing')).toBeNull()
+    expect(find('intake-skill-missing')).toBeNull()
   })
 })

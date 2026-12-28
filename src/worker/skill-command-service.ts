@@ -75,13 +75,19 @@ export function createSkillCommandService(host: SkillCommandHost): SkillCommandS
       const harness =
         workspaceRoot !== undefined &&
         (await readOrNull(() => host.hasHarness(workspaceRoot))) === true
-      if (harness) return { ...resolution, harness }
-      // Only a definite "not installed" warns; a failed check stays quiet.
-      const featureSkillMissing =
-        workspaceRoot !== undefined &&
-        (await readOrNull(() => host.hasSkill(workspaceRoot, FLOW_COMMANDS.intakeFeature.name))) ===
-          false
-      return featureSkillMissing ? { ...resolution, featureSkillMissing } : resolution
+      const base = harness ? { ...resolution, harness } : resolution
+      if (workspaceRoot === undefined) return base
+      // In a harness workspace New feature copies a harness command, so only + bug needs its skill.
+      const commands = harness ? (['intakeBug'] as const) : (['intakeFeature', 'intakeBug'] as const)
+      const missingIntakeSkills: string[] = []
+      for (const command of commands) {
+        const name = FLOW_COMMANDS[command].name
+        // Only a definite "not installed" warns; a failed check stays quiet.
+        if ((await readOrNull(() => host.hasSkill(workspaceRoot, name))) === false) {
+          missingIntakeSkills.push(name)
+        }
+      }
+      return missingIntakeSkills.length > 0 ? { ...base, missingIntakeSkills } : base
     },
   }
 }

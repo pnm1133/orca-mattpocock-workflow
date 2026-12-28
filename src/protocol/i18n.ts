@@ -97,8 +97,8 @@ const ZH_CN = {
   'tickets.newFeature': '新建需求',
   'tickets.newFeatureHint': '把需求入池提示词复制到剪贴板',
   'tickets.newFeatureLabel': '新建需求：复制提示词',
-  'tickets.featureSkillMissing': '未安装技能',
-  'tickets.featureSkillMissingHint': '未安装 mattwf-feature 技能，复制的命令不会运行。点击打开环境检查查看安装方法。',
+  'tickets.skillMissing': '未安装技能',
+  'tickets.skillMissingHint': '未安装技能：{skills}。复制出去的对应命令不会运行。点击打开环境检查查看安装方法。',
   'tickets.newBug': 'bug',
   'tickets.newBugHint': '把缺陷入池提示词复制到剪贴板',
   'tickets.newBugLabel': 'bug：复制提示词',
@@ -696,9 +696,9 @@ const EN = {
   'tickets.newFeature': 'New feature',
   'tickets.newFeatureHint': 'Copy the feature intake prompt to the clipboard',
   'tickets.newFeatureLabel': 'New feature: copy prompt',
-  'tickets.featureSkillMissing': 'Skill missing',
-  'tickets.featureSkillMissingHint':
-    'The mattwf-feature skill is not installed, so the copied command will not run. Open the environment check to see how to install it.',
+  'tickets.skillMissing': 'Skill missing',
+  'tickets.skillMissingHint':
+    'Not installed: {skills}. The command copied for it will not run. Open the environment check to see how to install it.',
   'tickets.newBug': 'bug',
   'tickets.newBugHint': 'Copy the bug intake prompt to the clipboard',
   'tickets.newBugLabel': 'bug: copy prompt',
@@ -1245,6 +1245,7 @@ export const MESSAGES = {
  * 由面板的插值函数按这张表填充。没有列在这里的消息不接收参数。
  */
 export interface MessageParams {
+  readonly 'tickets.skillMissingHint': { readonly skills: string }
   'language.effective': { readonly language: string }
   'language.autoEffective': { readonly language: string }
   'tickets.loadedTotal': { readonly loaded: number; readonly total: number }

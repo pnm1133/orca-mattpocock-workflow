@@ -6726,9 +6726,17 @@ function createSkillCommandService(host) {
         await write(() => host.writeRemembered(resolution.style));
       }
       const harness = workspaceRoot !== void 0 && await readOrNull(() => host.hasHarness(workspaceRoot)) === true;
-      if (harness) return { ...resolution, harness };
-      const featureSkillMissing = workspaceRoot !== void 0 && await readOrNull(() => host.hasSkill(workspaceRoot, FLOW_COMMANDS.intakeFeature.name)) === false;
-      return featureSkillMissing ? { ...resolution, featureSkillMissing } : resolution;
+      const base = harness ? { ...resolution, harness } : resolution;
+      if (workspaceRoot === void 0) return base;
+      const commands = harness ? ["intakeBug"] : ["intakeFeature", "intakeBug"];
+      const missingIntakeSkills = [];
+      for (const command of commands) {
+        const name = FLOW_COMMANDS[command].name;
+        if (await readOrNull(() => host.hasSkill(workspaceRoot, name)) === false) {
+          missingIntakeSkills.push(name);
+        }
+      }
+      return missingIntakeSkills.length > 0 ? { ...base, missingIntakeSkills } : base;
     }
   };
 }
