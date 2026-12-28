@@ -1,7 +1,7 @@
 # Ticket backend: GitHub
 
-This repository's issues and specs both live in GitHub Issues: `cnzgray/orca-mattpocock-workflow` (private).
-Every operation goes through the `gh` CLI; inside a clone, `gh` infers the repository automatically.
+This repository's issues and specs both live in GitHub Issues: `pnm1133/orca-mattpocock-workflow`, a fork. Never read or write tickets in the `upstream` remote (`cnzgray/orca-mattpocock-workflow`).
+Every operation goes through the `gh` CLI; this clone pins it with `gh repo set-default pnm1133/orca-mattpocock-workflow`.
 
 ## Conventions
 
@@ -15,9 +15,9 @@ Every operation goes through the `gh` CLI; inside a clone, `gh` infers the repos
 - **Add / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`.
 - **Close**: state the reason with `gh issue comment <number> --body "..."` first, then `gh issue close <number>`. Running `gh issue close --comment` on an already-closed ticket **drops** the comment yet still exits 0, so always use two steps.
 
-The repository is inferred from `git remote -v`; inside a clone `gh` does it automatically.
+With an `upstream` remote, `gh` may pick the upstream repository instead of `origin`. On a new clone, run `gh repo set-default pnm1133/orca-mattpocock-workflow` once.
 
-Only create tickets in the user's own repositories. **Never** create tickets in `mattpocock/skills` (the upstream of these skills) unless the user owns it. `gh` may default to another repository, so before the session's first `gh issue create`, confirm the target is `cnzgray/orca-mattpocock-workflow` with `gh repo view --json nameWithOwner`; if it differs, ask the user.
+Only create tickets in the user's own repositories. **Never** create tickets in `mattpocock/skills` (the upstream of these skills) unless the user owns it. `gh` may default to another repository, so before the session's first `gh issue create`, confirm the target is `pnm1133/orca-mattpocock-workflow` with `gh repo view --json nameWithOwner`; if it differs, ask the user.
 
 ## Publishing to the ticket backend
 
