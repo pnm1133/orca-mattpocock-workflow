@@ -223,6 +223,9 @@ export interface TicketOptions {
 
 /** 工单后端。GitHub / GitLab / Gitea / 本地 Markdown 都实现同一契约。 */
 export interface Tracker {
+  fetchRelationships?: (workspaceRoot: string, number: number) =>
+    Promise<import('../protocol/tracker.ts').TicketRelationships>
+
   /**
    * 读取一个工作区的工单快照；业务失败抛 {@link TrackerError}。
    *

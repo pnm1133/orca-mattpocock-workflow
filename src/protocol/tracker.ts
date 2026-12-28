@@ -29,6 +29,7 @@ export const RPC_METHODS = {
   envCheck: 'env.check',
   /** 读取单张工单详情；只在打开详情时请求，不进入列表快照。 */
   ticketGet: 'ticket.get',
+  ticketRelationships: 'ticket.relationships',
   /** 应用一次工单变更；成功后界面重新读取详情并刷新列表快照。 */
   ticketUpdate: 'ticket.update',
   /** 读取仓库的标签与可分配用户，供详情里添加标签、分配人时补全。 */
@@ -60,6 +61,36 @@ export interface AvatarReadResult {
 
 /** 工单的开闭状态。 */
 export type TicketState = 'open' | 'closed'
+
+export interface TicketRelationshipsParams {
+  readonly workspaceRoot: string
+  readonly ref: string
+}
+
+export interface RelationshipNode {
+  readonly ref: string
+  readonly title: string
+  readonly state: TicketState
+}
+
+export interface RelationshipEdge {
+  readonly kind: 'parent' | 'blocks'
+  readonly from: string
+  readonly to: string
+}
+
+export type RelationshipReason = 'external' | 'unavailable' | 'denied' | 'truncated' | 'rate-limited'
+
+export interface TicketRelationships {
+  readonly startRef: string
+  readonly nodes: readonly RelationshipNode[]
+  readonly edges: readonly RelationshipEdge[]
+  readonly unresolvedRefs: readonly string[]
+  readonly coverage: {
+    readonly status: 'complete' | 'partial'
+    readonly reasons: readonly RelationshipReason[]
+  }
+}
 
 /**
  * 父子关系的来源：原生、约定或没有。与 core 的同名类型形状一致；
@@ -564,6 +595,7 @@ export interface RpcParamsMap {
   'snapshot.cache': SnapshotCacheParams
   'env.check': EnvCheckParams
   'ticket.get': TicketDetailParams
+  'ticket.relationships': TicketRelationshipsParams
   'ticket.update': TicketUpdateParams
   'ticket.options': SnapshotParams
   'ticket.delete': TicketDeleteParams

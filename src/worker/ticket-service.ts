@@ -28,6 +28,7 @@ import {
   type ErrorCode,
   type RpcResult,
   type TicketDeleteResult,
+  type TicketRelationships,
   type TicketDetail as ProtocolTicketDetail,
   type TicketUpdateResult,
   type RpcErrorBody,
@@ -57,7 +58,7 @@ export interface TicketServiceDeps {
 export interface TicketService {
   /**
    * 处理一个工单方法。
-   * @param method - `ticket.get`、`ticket.update`、`ticket.options` 或 `ticket.delete`。
+   * @param method - `ticket.get`、`ticket.relationships`、`ticket.update`、`ticket.options` 或 `ticket.delete`。
    * @param params - 工作区与工单定位参数；变更还带补丁，删除还带确认词。
    * @returns 详情、补全候选、变更 / 删除回执或带错误码的失败。
    */
@@ -80,11 +81,28 @@ export function createTicketService(deps: TicketServiceDeps): TicketService {
   return {
     handle(method, params) {
       if (method === RPC_METHODS.ticketGet) return getDetail(deps, params)
+      if (method === RPC_METHODS.ticketRelationships) return relationships(deps, params)
       if (method === RPC_METHODS.ticketUpdate) return update(deps, params)
       if (method === RPC_METHODS.ticketOptions) return readOptions(deps, params)
       if (method === RPC_METHODS.ticketDelete) return remove(deps, params)
       return Promise.resolve(failure(ERROR_CODES.unknownMethod, { id: 'error.unknownMethod', params: { method } }))
     },
+  }
+}
+
+async function relationships(deps: TicketServiceDeps, params: unknown): Promise<RpcResult<TicketRelationships>> {
+  const root = readWorkspaceRoot(params)
+  const ref = isRecord(params) ? params.ref : undefined
+  const number = typeof ref === 'string' && /^#[1-9]\d*$/.test(ref) ? Number(ref.slice(1)) : 0
+  if (!root?.trim() || !number || number > 2147483647) {
+    return failure(ERROR_CODES.invalidParams, { id: 'error.missingParams', params: { params: ['workspaceRoot', 'ref'] } })
+  }
+  try {
+    const { kind, tracker } = await deps.resolve(root)
+    if (!tracker.fetchRelationships) return unsupported(kind, { id: 'error.action.readDetail' })
+    return { ok: true, result: await tracker.fetchRelationships(root, number) }
+  } catch (error) {
+    return { ok: false, error: mapError(error) }
   }
 }
 

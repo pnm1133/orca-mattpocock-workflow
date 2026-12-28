@@ -179,6 +179,7 @@ function dispatch(deps: RpcBridgeDeps, method: string, params: unknown): Promise
   if (method === RPC_METHODS.ticketWorktree) return deps.worktree.handle(method, params)
   if (
     method === RPC_METHODS.ticketGet ||
+    method === RPC_METHODS.ticketRelationships ||
     method === RPC_METHODS.ticketUpdate ||
     method === RPC_METHODS.ticketOptions ||
     method === RPC_METHODS.ticketDelete
