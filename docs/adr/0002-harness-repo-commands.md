@@ -20,4 +20,18 @@ format changes.
 | New feature | `/mattwf-feature` | `/supervise-grill` |
 | triage badge, + bug, Manual skills | unchanged | unchanged |
 
-Badge labels stay the same; only the copied text changes. The `factory` labels are out of scope.
+Badge labels stay the same; only the copied text changes.
+
+## Factory labels
+
+A ticket the Factory holds or will take shows a reason badge instead of a skill button, so the Owner
+does not start the same work twice (`docs/agents/addons/factory-flow.md` in `agent-harness`).
+
+| Ticket | Badge |
+|---|---|
+| `factory-claimed`, open | Factory running |
+| `factory` and `ready-for-agent`, unblocked | Factory queue |
+
+`factory` without `ready-for-agent` keeps the normal action, because the Factory does not pick it.
+The label names are fixed by the harness and apply in every repository; the harness marker file is
+not checked here. To do a queued ticket by hand, remove `factory` first.

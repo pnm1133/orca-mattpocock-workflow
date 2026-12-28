@@ -24388,6 +24388,10 @@
     "skill.action.blocked": "\u963B\u585E {n}",
     "skill.action.wontfix": "wontfix",
     "skill.action.readyForHuman": "\u9700\u4EBA\u5DE5\u5B9E\u73B0",
+    "skill.action.factoryClaimed": "Factory \u5904\u7406\u4E2D",
+    "skill.action.factoryQueued": "Factory \u6392\u961F",
+    "skill.hint.factoryClaimed": "\u5E26 factory-claimed\uFF1AFactory Run \u5DF2\u63A5\u624B\uFF0C\u4E0D\u8981\u91CD\u590D\u5F00\u5DE5",
+    "skill.hint.factoryQueued": "\u5E26 factory \u4E0E ready-for-agent\uFF0C\u7B49\u5F85 Factory \u63A5\u624B\uFF1B\u8981\u624B\u52A8\u505A\u5148\u79FB\u9664 factory",
     "skill.hint.closed": "\u5DE5\u5355\u5DF2\u5173\u95ED\uFF0C\u4E0D\u518D\u5F00\u5DE5",
     "skill.hint.blocked": "\u8FD8\u6709\u672A\u5173\u95ED\u7684\u963B\u585E\u5DE5\u5355\uFF0C\u4F9D\u8D56\u89E3\u5F00\u540E\u624D\u5F00\u5DE5",
     "skill.hint.wontfix": "\u5DF2\u6807\u8BB0 wontfix\uFF0C\u4E0D\u518D\u5904\u7406",
@@ -24924,6 +24928,10 @@
     "skill.action.blocked": "Blocked {n}",
     "skill.action.wontfix": "wontfix",
     "skill.action.readyForHuman": "Needs a human",
+    "skill.action.factoryClaimed": "Factory running",
+    "skill.action.factoryQueued": "Factory queue",
+    "skill.hint.factoryClaimed": "Carries factory-claimed: a Factory Run has this ticket. Do not start it again.",
+    "skill.hint.factoryQueued": "Carries factory and ready-for-agent: the Factory will take it. Remove factory to do it by hand.",
     "skill.hint.closed": "The ticket is closed; no work starts.",
     "skill.hint.blocked": "Open blockers remain; work starts after they clear.",
     "skill.hint.wontfix": "Marked wontfix; no further work.",
@@ -25275,6 +25283,8 @@
     "blocked",
     "wontfix",
     "ready-for-human",
+    "factory-claimed",
+    "factory-queued",
     "needs-triage",
     "needs-info",
     "bug",
@@ -26331,6 +26341,8 @@
     blocked: COLORS.warn,
     wontfix: COLORS.tertiary,
     "ready-for-human": COLORS.secondary,
+    "factory-claimed": COLORS.accent,
+    "factory-queued": COLORS.secondary,
     "needs-triage": COLORS.warn,
     "needs-info": COLORS.warn,
     untriaged: COLORS.warn,
@@ -26342,6 +26354,8 @@
     blocked: { ...BADGE_STYLE, color: ACTION_TONES.blocked },
     wontfix: { ...BADGE_STYLE, color: ACTION_TONES.wontfix },
     "ready-for-human": { ...BADGE_STYLE, color: ACTION_TONES["ready-for-human"] },
+    "factory-claimed": { ...BADGE_STYLE, color: ACTION_TONES["factory-claimed"] },
+    "factory-queued": { ...BADGE_STYLE, color: ACTION_TONES["factory-queued"] },
     "needs-triage": { ...BADGE_STYLE, color: ACTION_TONES["needs-triage"] },
     "needs-info": { ...BADGE_STYLE, color: ACTION_TONES["needs-info"] },
     untriaged: { ...BADGE_STYLE, color: ACTION_TONES.untriaged },
@@ -30942,6 +30956,8 @@ ${MARKDOWN_SHEET}
     blocked: "skill.hint.blocked",
     wontfix: "skill.hint.wontfix",
     "ready-for-human": "skill.hint.readyForHuman",
+    "factory-claimed": "skill.hint.factoryClaimed",
+    "factory-queued": "skill.hint.factoryQueued",
     "needs-triage": "skill.hint.needsTriage",
     "needs-info": "skill.hint.needsInfo",
     bug: "skill.hint.bug",
@@ -30958,6 +30974,10 @@ ${MARKDOWN_SHEET}
         return t("skill.action.wontfix");
       case "ready-for-human":
         return t("skill.action.readyForHuman");
+      case "factory-claimed":
+        return t("skill.action.factoryClaimed");
+      case "factory-queued":
+        return t("skill.action.factoryQueued");
       case "needs-triage":
       case "needs-info":
       case "untriaged":

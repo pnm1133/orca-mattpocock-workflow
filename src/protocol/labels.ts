@@ -21,6 +21,15 @@ export const TRACKER_LABELS = {
   enhancement: 'enhancement',
 } as const satisfies TrackerLabelNames
 
+/**
+ * agent-harness Factory labels. The names are fixed by the harness, so they are not configurable
+ * like the triage labels: `factory` is the Owner's opt-in, `factory-claimed` marks a taken ticket.
+ */
+export const FACTORY_LABELS = {
+  optIn: 'factory',
+  claimed: 'factory-claimed',
+} as const
+
 /** 标签名的形状，供需要按名查找标签的调用方约束参数。 */
 export interface TrackerLabelNames {
   readonly readyForAgent: string
@@ -62,6 +71,8 @@ export const TICKET_ACTION_REASONS = [
   'blocked',
   'wontfix',
   'ready-for-human',
+  'factory-claimed',
+  'factory-queued',
   'needs-triage',
   'needs-info',
   'bug',

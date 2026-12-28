@@ -2192,6 +2192,10 @@ var TRACKER_LABELS = {
   /** 需求分类。 */
   enhancement: "enhancement"
 };
+var FACTORY_LABELS = {
+  optIn: "factory",
+  claimed: "factory-claimed"
+};
 var TRIAGE_LABELS = [
   TRACKER_LABELS.needsTriage,
   TRACKER_LABELS.needsInfo,
@@ -6817,6 +6821,7 @@ function timestamp(value) {
 function decideSkillAction(ticket, names) {
   const status = classify(ticket, names);
   if (status === "closed") return blocked("closed");
+  if (ticket.labels.includes(FACTORY_LABELS.claimed)) return blocked("factory-claimed");
   if (status === "blocked") return blocked("blocked");
   if (ticket.labels.includes(names.wontfix)) return blocked("wontfix");
   if (ticket.labels.includes(names.readyForHuman)) return blocked("ready-for-human");
@@ -6827,6 +6832,7 @@ function decideSkillAction(ticket, names) {
     return { skillAction: "triage", skillActionReason: "needs-info" };
   }
   if (status === "ready") {
+    if (ticket.labels.includes(FACTORY_LABELS.optIn)) return blocked("factory-queued");
     return categorize(ticket.labels, names) === "bug" ? { skillAction: "diagnose", skillActionReason: "bug" } : { skillAction: "implement", skillActionReason: "ready-for-agent" };
   }
   return { skillAction: "triage", skillActionReason: "untriaged" };
