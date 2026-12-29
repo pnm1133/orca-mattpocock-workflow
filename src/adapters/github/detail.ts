@@ -25,6 +25,7 @@ import type {
 } from '../../core/ticket.ts'
 import { CommandError, TrackerError } from '../../core/tracker-error.ts'
 import {
+  GITHUB_LINKED_PULL_REQUEST_FIELDS,
   GITHUB_USER_FIELDS,
   parseIssueCore,
   parseIssueDetailPage,
@@ -60,6 +61,7 @@ const DETAIL_QUERY = `query ($owner: String!, $name: String!, $number: Int!, $co
   repository(owner: $owner, name: $name) {
     issue(number: $number) {
       ${ISSUE_CORE_FIELDS}
+      ${GITHUB_LINKED_PULL_REQUEST_FIELDS}
       comments(first: $comments, after: $cursor) {
         pageInfo { hasNextPage endCursor }
         nodes { body createdAt author { ${GITHUB_USER_FIELDS} } }
@@ -230,6 +232,9 @@ function detailOf(page: ParsedDetailPage, reference: TicketReference): TicketDet
     assignees: page.assignees,
     comments: [],
     url: page.url,
+    ...(page.linkedPullRequests === undefined
+      ? {}
+      : { linkedPullRequests: page.linkedPullRequests }),
     createdAt: page.createdAt,
     updatedAt: page.updatedAt,
   }

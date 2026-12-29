@@ -253,6 +253,23 @@ Introduced in #17.
 _Avoid_: calling the number text (`#15`) a ticket link — it is a reference and does not open
 anything; also avoid having the panel build URLs itself.
 
+## Linked pull request
+
+A pull request that GitHub's own closing references attach to a ticket: a closing keyword such as
+`Closes #9`, or a manual link. A closing keyword counts only when the pull request targets the
+repository's default branch. A pull request that only mentions the number is not linked. It is
+either **open** (a draft counts as open) or **merged**; one closed without merging is not linked.
+
+Only GitHub provides it. It is raw backend data: it travels with the list snapshot, the ticket
+detail and the local snapshot store, as `linkedPullRequests`. Linking a pull request does not change
+the ticket's update time, so an incremental refresh reads the links of the loaded tickets again
+([ADR 0005](docs/adr/0005-linked-pull-requests.md)).
+
+Code: `src/adapters/github/graphql.ts` (parsing), `src/adapters/github/tracker.ts` (queries),
+`src/panel/linked-pull-requests.tsx` (the button). Introduced in #13.
+
+_Avoid_: "related pull request" or "mentioned pull request" — both include plain mentions.
+
 ## Publish tree
 
 The set of files in the commit a version tag points at: the bytes Orca installs and the catalog sees.

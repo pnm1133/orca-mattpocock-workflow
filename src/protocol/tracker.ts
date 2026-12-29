@@ -241,6 +241,14 @@ export interface SnapshotMetrics {
   readonly attention: readonly AttentionItem[]
 }
 
+/** A draft pull request is `open`; one closed without merging is never listed. */
+export interface LinkedPullRequest {
+  readonly number: number
+  /** Page URL, verbatim from the backend. */
+  readonly url: string
+  readonly state: 'open' | 'merged'
+}
+
 /** 快照里的一张票。 */
 export interface TicketSnapshot {
   /**
@@ -292,6 +300,8 @@ export interface TicketSnapshot {
    * 列表的编号在它存在时才变成复制入口，面板不自己拼地址。
    */
   readonly url?: string
+  /** Pull requests that close this ticket (GitHub only); omitted when there is none. */
+  readonly linkedPullRequests?: readonly LinkedPullRequest[]
 }
 
 /** 整份快照与增量回包共用的元数据。 */
@@ -495,6 +505,8 @@ export interface TicketDetail {
   readonly comments: readonly TicketComment[]
   /** 后端返回的原生链接地址；本地 Markdown 为 null。 */
   readonly url: string | null
+  /** Pull requests that close this ticket (GitHub only); omitted when there is none. */
+  readonly linkedPullRequests?: readonly LinkedPullRequest[]
   readonly createdAt: string
   readonly updatedAt: string
   /** 这张详情来自哪个后端；界面用它在禁用控件旁说明原因。 */

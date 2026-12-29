@@ -16,11 +16,11 @@ describe('详情缓存决策', () => {
   it('没有缓存是 miss，时间一致是 hit，时间变化是 stale', () => {
     const hit = { detail: makeDetail(), updatedAt: '2026-11-02T00:00:00Z' }
 
-    expect(detailCacheDecision(null, '2026-11-02T00:00:00Z')).toBe('miss')
-    expect(detailCacheDecision(hit, '2026-11-02T00:00:00Z')).toBe('hit')
-    expect(detailCacheDecision(hit, '2026-11-03T00:00:00Z')).toBe('stale')
+    expect(detailCacheDecision(null, '2026-11-02T00:00:00Z', '')).toBe('miss')
+    expect(detailCacheDecision(hit, '2026-11-02T00:00:00Z', '')).toBe('hit')
+    expect(detailCacheDecision(hit, '2026-11-03T00:00:00Z', '')).toBe('stale')
     // 列表里没有这张票的时间时不能当成没变。
-    expect(detailCacheDecision(hit, undefined)).toBe('stale')
+    expect(detailCacheDecision(hit, undefined, '')).toBe('stale')
   })
 })
 

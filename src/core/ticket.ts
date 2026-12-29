@@ -31,6 +31,17 @@ export interface TicketAuthor {
   readonly avatarUrl: string | null
 }
 
+/** A draft pull request is `open`; one closed without merging is never listed. */
+export type LinkedPullRequestState = 'open' | 'merged'
+
+/** A pull request the backend says closes a ticket: a closing keyword or a manual link. */
+export interface LinkedPullRequest {
+  readonly number: number
+  /** Page URL, verbatim from the backend. */
+  readonly url: string
+  readonly state: LinkedPullRequestState
+}
+
 /** 一张工单的原始数据（判定之前）。 */
 export interface Ticket {
   /** 唯一引用：远端后端是 `#15`，本地 Markdown 是相对工作区的文件路径。 */
@@ -77,6 +88,8 @@ export interface Ticket {
    * 本地 Markdown 与旧缓存没有这个字段；省略表示这张票没有可复制的远端链接。
    */
   readonly url?: string
+  /** Omitted when there is none, or when the backend has no such data (only GitHub does). */
+  readonly linkedPullRequests?: readonly LinkedPullRequest[]
 }
 
 /**
@@ -148,6 +161,12 @@ export interface TrackerChanges {
    * 退回全量重拉，避免把一棵缺边的树当成完整结果。
    */
   readonly hierarchy: TicketHierarchy
+  /**
+   * The current linked pull requests of loaded tickets, by `ref`; an empty list means none.
+   * Needed because linking one does not change `updatedAt`, so `tickets` misses it.
+   * A ticket absent from the map keeps what it had.
+   */
+  readonly linkedPullRequests?: ReadonlyMap<string, readonly LinkedPullRequest[]>
 }
 
 /**
@@ -181,6 +200,8 @@ export interface TicketDetail {
   readonly comments: readonly TicketComment[]
   /** 后端返回的原生链接；本地 Markdown 没有链接地址，为 null。 */
   readonly url: string | null
+  /** Omitted when there is none, or when the backend has no such data. */
+  readonly linkedPullRequests?: readonly LinkedPullRequest[]
   readonly createdAt: string
   readonly updatedAt: string
 }
@@ -247,8 +268,10 @@ export interface Tracker {
    * @param workspaceRoot - 工作区根目录。
    * @param since - 毫秒时间戳；后端按「更新时间在此刻之后」过滤。
    * @returns 变更过的工单与是否被上限截断。
+   * @param loaded - How many tickets the host holds, for
+   *   {@link TrackerChanges.linkedPullRequests}; other backends ignore it.
    */
-  fetchChanges?: (workspaceRoot: string, since: number) => Promise<TrackerChanges>
+  fetchChanges?: (workspaceRoot: string, since: number, loaded?: number) => Promise<TrackerChanges>
   /**
    * 可选能力：读取开放票的未关闭原生阻塞数与阻塞引用。
    *

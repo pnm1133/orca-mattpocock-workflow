@@ -7,7 +7,7 @@
  * 不做窗口裁剪：已经翻过的页不能因为一次增量刷新被裁掉，否则游标已经越过
  * 被裁掉的票，它们再也取不回来。窗口边界由 `nextCursor` 与已加载数表达。
  */
-import type { Ticket } from './ticket.ts'
+import type { LinkedPullRequest, Ticket } from './ticket.ts'
 
 /**
  * 合并缓存里的票与增量返回的票。
@@ -41,6 +41,25 @@ export function mergeTickets(base: readonly Ticket[], changes: readonly Ticket[]
   }
 
   return merged
+}
+
+/**
+ * Replaces the linked pull requests of the tickets the backend re-read; an empty list removes the
+ * field, so the result equals what a full fetch would give.
+ * @param tickets - Tickets after {@link mergeTickets}.
+ * @param links - By `ref`; omitted when the backend has no such data.
+ */
+export function withLinkedPullRequests(
+  tickets: readonly Ticket[],
+  links: ReadonlyMap<string, readonly LinkedPullRequest[]> | undefined,
+): readonly Ticket[] {
+  if (links === undefined) return tickets
+  return tickets.map((ticket) => {
+    const current = links.get(ticket.ref)
+    if (current === undefined) return ticket
+    const { linkedPullRequests: _previous, ...rest } = ticket
+    return current.length === 0 ? rest : { ...rest, linkedPullRequests: current }
+  })
 }
 
 /**
