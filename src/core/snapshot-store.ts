@@ -23,6 +23,7 @@ import type {
 } from '../protocol/tracker.ts'
 import { isRecord } from './json.ts'
 import type {
+  LinkedPullRequest,
   SourceRevision,
   Ticket,
   TicketAuthor,
@@ -506,6 +507,7 @@ function readTicket(value: unknown): Ticket | undefined {
     value.commentCount >= 0
       ? value.commentCount
       : undefined
+  const linkedPullRequests = readLinkedPullRequests(value.linkedPullRequests)
 
   const base: Ticket = {
     ref,
@@ -523,6 +525,7 @@ function readTicket(value: unknown): Ticket | undefined {
     ...(url === undefined ? {} : { url }),
     ...(excerpt === undefined ? {} : { excerpt }),
     ...(commentCount === undefined ? {} : { commentCount }),
+    ...(linkedPullRequests === undefined ? {} : { linkedPullRequests }),
   }
 
   const blockedBy = value.blockedBy
@@ -531,6 +534,26 @@ function readTicket(value: unknown): Ticket | undefined {
   const refs = readStringArray(blockedBy)
   if (refs === undefined) return undefined
   return { ...base, blockedBy: refs }
+}
+
+/**
+ * Older snapshots have no linked pull requests. A damaged list drops only this field: the next
+ * refresh reads it again.
+ */
+function readLinkedPullRequests(value: unknown): readonly LinkedPullRequest[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const pullRequests: LinkedPullRequest[] = []
+  for (const item of value) {
+    if (!isRecord(item)) return undefined
+    const number = readCount(item.number)
+    const url = readString(item.url)
+    const state = item.state
+    if (number === undefined || url === undefined || (state !== 'open' && state !== 'merged')) {
+      return undefined
+    }
+    pullRequests.push({ number, url, state })
+  }
+  return pullRequests.length === 0 ? undefined : pullRequests
 }
 
 /** 校验创建人；本地 Markdown 没有创建人，整体为 null。 */

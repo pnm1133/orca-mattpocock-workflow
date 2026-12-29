@@ -5,7 +5,7 @@
  * 不一致时先显示缓存、后台静默拉新。改票成功后写入的新详情自然成为新基准。
  * 缓存在内存里，宿主重启即清空——冷启动至多一次取数，与列表的本地快照库分工不同。
  */
-import type { TicketDetail } from '../protocol/tracker.ts'
+import type { LinkedPullRequest, TicketDetail } from '../protocol/tracker.ts'
 
 /** 每个工作区最多缓存多少张票的详情。 */
 const DETAIL_CACHE_PER_WORKSPACE = 100
@@ -20,12 +20,26 @@ export interface CachedDetail {
   readonly updatedAt: string
 }
 
-/** 缓存决策：命中且列表时间未变是 'hit'；有缓存但已变是 'stale'；没有是 'miss'。 */
+/** Linked pull requests as one comparable string. */
+export function linkSignature(links: readonly LinkedPullRequest[] | undefined): string {
+  return (links ?? []).map((link) => `${link.state} ${link.url}`).join('\n')
+}
+
+/**
+ * 缓存决策：命中且列表时间未变是 'hit'；有缓存但已变是 'stale'；没有是 'miss'。
+ * Linking a pull request leaves `updatedAt` alone, so the row's links are compared as well.
+ */
 export function detailCacheDecision(
   hit: CachedDetail | null,
   currentUpdatedAt: string | undefined,
+  currentLinks: string,
 ): 'hit' | 'stale' | 'miss' {
-  if (hit !== null && currentUpdatedAt !== undefined && hit.updatedAt === currentUpdatedAt) {
+  if (
+    hit !== null &&
+    currentUpdatedAt !== undefined &&
+    hit.updatedAt === currentUpdatedAt &&
+    linkSignature(hit.detail.linkedPullRequests) === currentLinks
+  ) {
     return 'hit'
   }
   return hit !== null ? 'stale' : 'miss'

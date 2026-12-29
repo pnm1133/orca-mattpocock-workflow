@@ -25,12 +25,19 @@
   --mwf-success: #1a7f37;
   --mwf-warn: #9a6700;
   --mwf-error: var(--orca-destructive, #cf222e);
+  /* Linked pull request buttons: blue while open, purple once merged. */
+  --mwf-pr-open: #0969da;
+  --mwf-pr-merged: #8250df;
+  --mwf-pr-foreground: #ffffff;
 }
 
 .dark {
   --mwf-accent-foreground: var(--orca-primary-foreground, #171717);
   --mwf-success: #3fb950;
   --mwf-warn: #d29922;
+  --mwf-pr-open: #58a6ff;
+  --mwf-pr-merged: #a371f7;
+  --mwf-pr-foreground: #0d1117;
 }
 
 html,

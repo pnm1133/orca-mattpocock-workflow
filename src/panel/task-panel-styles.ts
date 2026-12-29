@@ -30,6 +30,9 @@ export const COLORS = {
   success: 'var(--mwf-success, #1a7f37)',
   warn: 'var(--mwf-warn, #9a6700)',
   error: 'var(--mwf-error, var(--orca-destructive, #cf222e))',
+  pullRequestOpen: 'var(--mwf-pr-open, #0969da)',
+  pullRequestMerged: 'var(--mwf-pr-merged, #8250df)',
+  pullRequestForeground: 'var(--mwf-pr-foreground, #ffffff)',
 } as const
 
 export const PANEL_STYLE: CSSProperties = {

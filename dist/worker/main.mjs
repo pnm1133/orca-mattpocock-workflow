@@ -83,6 +83,13 @@ var ZH_CN = {
   "tickets.layout.fallback": "\u5F53\u524D\u5FEB\u7167\u6CA1\u6709\u7236\u5B50\u5173\u7CFB\uFF0C\u5DF2\u6309\u5E73\u94FA\u663E\u793A\uFF1B\u504F\u597D\u5DF2\u4FDD\u7559\uFF0C\u5237\u65B0\u6210\u529F\u6216\u6362\u56DE\u652F\u6301\u7684\u540E\u7AEF\u540E\u81EA\u52A8\u6062\u590D\u3002",
   "tickets.layout.coverage": "\u7236\u5B50\u5173\u7CFB\u53EA\u8986\u76D6\u5DF2\u52A0\u8F7D\u7684 {loaded} / \u5171 {total} \u5F20\u7968\uFF1B\u7EE7\u7EED\u52A0\u8F7D\u66F4\u591A\u4F1A\u8865\u9F50\u3002",
   "tickets.childCount": "{count} \u5F20\u5B50\u7968",
+  "pr.openLabel": "PR #{number} \xB7 \u5F00\u653E",
+  "pr.mergedLabel": "PR #{number} \xB7 \u5DF2\u5408\u5E76",
+  "pr.countOpenLabel": "{count} \u4E2A PR \xB7 \u5F00\u653E",
+  "pr.countMergedLabel": "{count} \u4E2A PR \xB7 \u5DF2\u5408\u5E76",
+  "pr.countMixedLabel": "{open} \u4E2A\u5F00\u653E \xB7 {merged} \u4E2A\u5DF2\u5408\u5E76",
+  "pr.openOnGitHub": "{label}\uFF0C\u5728 GitHub \u6253\u5F00",
+  "pr.choose": "{label}\uFF0C\u9009\u62E9\u4E00\u4E2A PR",
   "tickets.collapse": "\u6536\u8D77\u5B50\u7968",
   "tickets.expand": "\u5C55\u5F00\u5B50\u7968",
   "tickets.parentOutside": "\u7236\u7EA7 {parent}\uFF08\u4E0D\u5728\u5217\u8868\uFF09",
@@ -830,6 +837,13 @@ var EN = {
   "tickets.layout.fallback": "This snapshot has no parent-child relationships, so the list is flat. Your preference is kept and returns when a refresh succeeds or you switch back to a capable backend.",
   "tickets.layout.coverage": "Parent-child relationships cover only the {loaded} loaded of {total} tickets; load more to fill the rest.",
   "tickets.childCount": "{count} sub-tickets",
+  "pr.openLabel": "PR #{number} \xB7 Open",
+  "pr.mergedLabel": "PR #{number} \xB7 Merged",
+  "pr.countOpenLabel": "{count} PRs \xB7 Open",
+  "pr.countMergedLabel": "{count} PRs \xB7 Merged",
+  "pr.countMixedLabel": "{open} open \xB7 {merged} merged",
+  "pr.openOnGitHub": "{label}, open on GitHub",
+  "pr.choose": "{label}, choose a pull request",
   "tickets.collapse": "Collapse sub-tickets",
   "tickets.expand": "Expand sub-tickets",
   "tickets.parentOutside": "Parent {parent} (not in list)",
@@ -1935,6 +1949,7 @@ function readTicket(value) {
   if (url !== void 0 && (typeof url !== "string" || url.length === 0)) return void 0;
   const excerpt = typeof value.excerpt === "string" && value.excerpt.length > 0 ? value.excerpt : void 0;
   const commentCount = typeof value.commentCount === "number" && Number.isInteger(value.commentCount) && value.commentCount >= 0 ? value.commentCount : void 0;
+  const linkedPullRequests = readLinkedPullRequests(value.linkedPullRequests);
   const base = {
     ref,
     number: number ?? null,
@@ -1950,13 +1965,29 @@ function readTicket(value) {
     ...parent === void 0 ? {} : { parent },
     ...url === void 0 ? {} : { url },
     ...excerpt === void 0 ? {} : { excerpt },
-    ...commentCount === void 0 ? {} : { commentCount }
+    ...commentCount === void 0 ? {} : { commentCount },
+    ...linkedPullRequests === void 0 ? {} : { linkedPullRequests }
   };
   const blockedBy = value.blockedBy;
   if (blockedBy === void 0) return base;
   const refs = readStringArray(blockedBy);
   if (refs === void 0) return void 0;
   return { ...base, blockedBy: refs };
+}
+function readLinkedPullRequests(value) {
+  if (!Array.isArray(value)) return void 0;
+  const pullRequests = [];
+  for (const item of value) {
+    if (!isRecord(item)) return void 0;
+    const number = readCount(item.number);
+    const url = readString(item.url);
+    const state = item.state;
+    if (number === void 0 || url === void 0 || state !== "open" && state !== "merged") {
+      return void 0;
+    }
+    pullRequests.push({ number, url, state });
+  }
+  return pullRequests.length === 0 ? void 0 : pullRequests;
 }
 function readAuthor(value) {
   if (value === null || value === void 0) return null;
@@ -5201,6 +5232,7 @@ function commandStderr(error) {
 
 // src/adapters/github/graphql.ts
 var GITHUB_USER_FIELDS = "login avatarUrl ... on User { name }";
+var GITHUB_LINKED_PULL_REQUEST_FIELDS = "closedByPullRequestsReferences(first: 10) { nodes { number url state } }";
 var AUTHOR_FIELDS = {
   login: "login",
   displayName: "name",
@@ -5232,13 +5264,31 @@ function parseIssueChangesGraphql(output) {
   if (!Array.isArray(nodes)) throw invalid3(problem("notArray", "issues.nodes"));
   const tickets = nodes.map((node, index) => parseIssueNode(node, index, repositoryName));
   const total = readRepositoryTotal(repository);
+  const linked = readLinkedPage(repository.linked);
   return {
     tickets,
     truncated: readHasNextPage(issues),
     viewer: readViewer(payload),
     revision: readLatestRevision(repository),
-    ...total === void 0 ? {} : { total }
+    ...total === void 0 ? {} : { total },
+    ...linked === void 0 ? {} : { linked }
   };
+}
+function parseLinkedGraphql(output) {
+  const payload = parseJson6(output, { id: "error.notJson", params: { source: "gh" } });
+  const linked = readLinkedPage(readRepository3(payload).linked);
+  if (linked === void 0) throw invalid3(missing(named("repository"), "issues"));
+  return linked;
+}
+function readLinkedPage(value) {
+  if (!isRecord(value) || !Array.isArray(value.nodes)) return void 0;
+  const links = [];
+  for (const node of value.nodes) {
+    if (!isRecord(node) || typeof node.number !== "number") continue;
+    links.push([`#${String(node.number)}`, readLinkedPullRequests2(node.closedByPullRequestsReferences)]);
+  }
+  const nextCursor = readNextCursor(value);
+  return { links, ...nextCursor === void 0 ? {} : { nextCursor } };
 }
 function readLatestRevision(repository) {
   const latest = repository.latest;
@@ -5301,6 +5351,7 @@ function parseIssueNode(value, index, repository) {
   const bodyText = typeof value.bodyText === "string" ? value.bodyText : void 0;
   const excerpt = bodyText === void 0 ? void 0 : plainExcerpt(bodyText);
   const commentCount = readCommentTotal(value.comments);
+  const linkedPullRequests = readLinkedPullRequests2(value.closedByPullRequestsReferences);
   return {
     ref: `#${String(number)}`,
     number,
@@ -5317,8 +5368,21 @@ function parseIssueNode(value, index, repository) {
     ...parent === void 0 ? {} : { parent },
     ...url === null ? {} : { url },
     ...excerpt === void 0 ? {} : { excerpt },
-    ...commentCount === void 0 ? {} : { commentCount }
+    ...commentCount === void 0 ? {} : { commentCount },
+    ...linkedPullRequests.length === 0 ? {} : { linkedPullRequests }
   };
+}
+function readLinkedPullRequests2(value) {
+  if (!isRecord(value) || !Array.isArray(value.nodes)) return [];
+  const pullRequests = [];
+  for (const node of value.nodes) {
+    if (!isRecord(node)) continue;
+    const { number, url } = node;
+    const state = node.state === "OPEN" ? "open" : node.state === "MERGED" ? "merged" : void 0;
+    if (typeof number !== "number" || typeof url !== "string" || state === void 0) continue;
+    pullRequests.push({ number, url, state });
+  }
+  return pullRequests;
 }
 function readRepositoryName(repository) {
   const name = repository.nameWithOwner;
@@ -5418,8 +5482,10 @@ function parseIssueCore(output) {
 function parseIssueDetailPage(output) {
   const issue = readIssuePayload(parseJson6(output, { id: "error.notJson", params: { source: "gh" } }));
   const pageInfo = readCommentPageInfo(issue.comments);
+  const linkedPullRequests = readLinkedPullRequests2(issue.closedByPullRequestsReferences);
   return {
     ...readIssueCore(issue),
+    ...linkedPullRequests.length === 0 ? {} : { linkedPullRequests },
     comments: readCommentNodes(issue.comments),
     hasNextPage: pageInfo.hasNextPage,
     endCursor: pageInfo.endCursor
@@ -5508,6 +5574,7 @@ var DETAIL_QUERY = `query ($owner: String!, $name: String!, $number: Int!, $comm
   repository(owner: $owner, name: $name) {
     issue(number: $number) {
       ${ISSUE_CORE_FIELDS}
+      ${GITHUB_LINKED_PULL_REQUEST_FIELDS}
       comments(first: $comments, after: $cursor) {
         pageInfo { hasNextPage endCursor }
         nodes { body createdAt author { ${GITHUB_USER_FIELDS} } }
@@ -5622,6 +5689,7 @@ function detailOf(page, reference) {
     assignees: page.assignees,
     comments: [],
     url: page.url,
+    ...page.linkedPullRequests === void 0 ? {} : { linkedPullRequests: page.linkedPullRequests },
     createdAt: page.createdAt,
     updatedAt: page.updatedAt
   };
@@ -5882,6 +5950,7 @@ var ISSUE_NODES = `nodes {
         assignees(first: 10) { nodes { ${GITHUB_USER_FIELDS} } }
         issueDependenciesSummary { blockedBy }
         parent { number repository { nameWithOwner } }
+        ${GITHUB_LINKED_PULL_REQUEST_FIELDS}
       }`;
 var ISSUE_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $after: String) {
   viewer { login }
@@ -5898,6 +5967,15 @@ var ISSUE_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $after:
     }
   }
 }`;
+var LINKED_SELECTION = `pageInfo { hasNextPage endCursor }
+      nodes { number ${GITHUB_LINKED_PULL_REQUEST_FIELDS} }`;
+var LINKED_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $after: String!) {
+  repository(owner: $owner, name: $name) {
+    linked: issues(first: $limit, after: $after, orderBy: { field: UPDATED_AT, direction: DESC }) {
+      ${LINKED_SELECTION}
+    }
+  }
+}`;
 var CHANGES_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $since: DateTime!) {
   viewer { login }
   repository(owner: $owner, name: $name) {
@@ -5910,6 +5988,9 @@ var CHANGES_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $sinc
     issues(first: $limit, orderBy: { field: UPDATED_AT, direction: DESC }, filterBy: { since: $since }) {
       pageInfo { hasNextPage }
       ${ISSUE_NODES}
+    }
+    linked: issues(first: $limit, orderBy: { field: UPDATED_AT, direction: DESC }) {
+      ${LINKED_SELECTION}
     }
   }
 }`;
@@ -5935,10 +6016,19 @@ function createGithubTracker(deps) {
         ...nextCursor === void 0 ? {} : { nextCursor }
       };
     },
-    async fetchChanges(workspaceRoot, since) {
+    async fetchChanges(workspaceRoot, since, loaded = 0) {
       const { repository, run } = await openRepository(deps, workspaceRoot);
       const changes = await readChanges(run, workspaceRoot, repository, limit, since);
+      const linkedPullRequests = changes.linked === void 0 || changes.truncated ? void 0 : await readLinks(
+        run,
+        workspaceRoot,
+        repository,
+        limit,
+        changes.linked,
+        loaded + changes.tickets.length
+      );
       return {
+        ...linkedPullRequests === void 0 ? {} : { linkedPullRequests },
         tickets: await cleanup(run, workspaceRoot, repository, changes.tickets),
         truncated: changes.truncated,
         viewer: changes.viewer,
@@ -5990,6 +6080,31 @@ async function readChanges(run, workspaceRoot, repository, limit, since) {
     `since=${new Date(since).toISOString()}`
   ];
   return parseIssueChangesGraphql(await callGh(run, workspaceRoot, args));
+}
+async function readLinks(run, workspaceRoot, repository, limit, first, wanted) {
+  const links = new Map(first.links);
+  let cursor = first.nextCursor;
+  while (cursor !== void 0 && links.size < wanted) {
+    const page = parseLinkedGraphql(
+      await callGh(run, workspaceRoot, [
+        "api",
+        "graphql",
+        "-f",
+        `query=${LINKED_QUERY}`,
+        "-f",
+        `owner=${repository.owner}`,
+        "-f",
+        `name=${repository.name}`,
+        "-F",
+        `limit=${String(limit)}`,
+        "-f",
+        `after=${cursor}`
+      ])
+    );
+    for (const [ref, pullRequests] of page.links) links.set(ref, pullRequests);
+    cursor = page.nextCursor === cursor ? void 0 : page.nextCursor;
+  }
+  return links;
 }
 function normalizeLimit(limit) {
   if (!Number.isFinite(limit)) return DEFAULT_LIMIT;
@@ -8890,6 +9005,15 @@ function mergeTickets(base, changes) {
   }
   return merged;
 }
+function withLinkedPullRequests(tickets, links) {
+  if (links === void 0) return tickets;
+  return tickets.map((ticket) => {
+    const current = links.get(ticket.ref);
+    if (current === void 0) return ticket;
+    const { linkedPullRequests: _previous, ...rest } = ticket;
+    return current.length === 0 ? rest : { ...rest, linkedPullRequests: current };
+  });
+}
 function isNewer(candidate, current) {
   const left = timestamp(candidate.updatedAt);
   const right = timestamp(current.updatedAt);
@@ -9381,7 +9505,8 @@ function ticketSnapshotsOf(tickets) {
     ...ticket.parent === void 0 ? {} : { parent: ticket.parent },
     ...ticket.excerpt === void 0 ? {} : { excerpt: ticket.excerpt },
     ...ticket.commentCount === void 0 ? {} : { commentCount: ticket.commentCount },
-    ...ticket.url === void 0 ? {} : { url: ticket.url }
+    ...ticket.url === void 0 ? {} : { url: ticket.url },
+    ...ticket.linkedPullRequests === void 0 ? {} : { linkedPullRequests: ticket.linkedPullRequests }
   }));
 }
 function storedEntry(stored, resolved2, snapshot) {
@@ -9710,7 +9835,8 @@ async function mergeIncremental(deps, cache, target, resolved2, base, request, s
   try {
     changes = await tracker.fetchChanges(
       target.workspaceRoot,
-      base.fetchedAt - INCREMENTAL_OVERLAP_MS
+      base.fetchedAt - INCREMENTAL_OVERLAP_MS,
+      base.tickets.length
     );
   } catch (error) {
     guard.noteFailure(target.workspaceRoot, startedAt);
@@ -9737,7 +9863,10 @@ async function mergeIncremental(deps, cache, target, resolved2, base, request, s
     logIncrementalFallback(deps, resolved2.kind, "total", startedAt);
     return void 0;
   }
-  const merged = mergeTickets(base.tickets, changes.tickets);
+  const merged = withLinkedPullRequests(
+    mergeTickets(base.tickets, changes.tickets),
+    changes.linkedPullRequests
+  );
   if (merged.length > total) {
     logIncrementalFallback(deps, resolved2.kind, "drift", startedAt);
     return void 0;
