@@ -32,7 +32,7 @@ export function linkSignature(links: readonly LinkedPullRequest[] | undefined): 
 export function detailCacheDecision(
   hit: CachedDetail | null,
   currentUpdatedAt: string | undefined,
-  currentLinks = '',
+  currentLinks: string,
 ): 'hit' | 'stale' | 'miss' {
   if (
     hit !== null &&

@@ -113,7 +113,6 @@ describe('linked pull request button in the list row', () => {
   it('shows the count and opens the chosen pull request', async () => {
     const { onPick } = await renderList(ticketWith(OPEN, MERGED))
     const toggle = mustFind('linked-pr-toggle')
-    expect(toggle.textContent).toBe(ZH['pr.countOpenLabel'].replace('{count}', '2'))
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
     expect(links()).toEqual([])
 
@@ -129,6 +128,25 @@ describe('linked pull request button in the list row', () => {
 
     expect(request).toHaveBeenCalledWith(...openedIn(MERGED.url))
     expect(onPick).not.toHaveBeenCalled()
+  })
+
+  it('says both numbers, in the open color, when some are open and some merged', async () => {
+    await renderList(ticketWith(OPEN, { ...OPEN, number: 13, url: `${OPEN.url}3` }, MERGED))
+
+    const toggle = mustFind('linked-pr-toggle')
+    const summary = ZH['pr.countMixedLabel'].replace('{open}', '2').replace('{merged}', '1')
+    expect(toggle.textContent).toBe(summary)
+    expect(toggle.getAttribute('aria-label')).toContain(summary)
+    expect(toggle.getAttribute('data-state')).toBe('open')
+  })
+
+  it.each([
+    ['pr.countOpenLabel', OPEN],
+    ['pr.countMergedLabel', MERGED],
+  ] as const)('counts pull requests of one state with %s', async (id, one) => {
+    await renderList(ticketWith(one, { ...one, number: 13, url: `${one.url}3` }))
+
+    expect(mustFind('linked-pr-toggle').textContent).toBe(ZH[id].replace('{count}', '2'))
   })
 
   it('closes the choices on Escape and returns focus to the count', async () => {

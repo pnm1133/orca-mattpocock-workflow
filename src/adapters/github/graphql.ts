@@ -296,8 +296,9 @@ function parseIssueNode(value: unknown, index: number, repository: string | unde
 }
 
 /**
- * The `closedByPullRequestsReferences` connection. A node the account cannot read is null or
- * malformed; it is skipped so that it does not fail the whole list.
+ * The `closedByPullRequestsReferences` connection. A null or malformed node is skipped. That does
+ * not cover a GraphQL error such as a missing permission: `gh` then exits non-zero and the whole
+ * read fails.
  */
 function readLinkedPullRequests(value: unknown): readonly LinkedPullRequest[] {
   if (!isRecord(value) || !Array.isArray(value.nodes)) return []

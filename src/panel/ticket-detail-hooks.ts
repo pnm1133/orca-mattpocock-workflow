@@ -55,7 +55,7 @@ export function useDetailRequest(
   ref: string,
   number: number | null,
   currentUpdatedAt: string | undefined,
-  currentLinks = '',
+  currentLinks: string,
 ): DetailRequest {
   const [detail, setDetail] = React.useState<TicketDetail | null>(null)
   const [error, setError] = React.useState<RpcErrorBody | null>(null)

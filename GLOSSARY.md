@@ -256,7 +256,8 @@ anything; also avoid having the panel build URLs itself.
 ## Linked pull request
 
 A pull request that GitHub's own closing references attach to a ticket: a closing keyword such as
-`Closes #9`, or a manual link. A pull request that only mentions the number is not linked. It is
+`Closes #9`, or a manual link. A closing keyword counts only when the pull request targets the
+repository's default branch. A pull request that only mentions the number is not linked. It is
 either **open** (a draft counts as open) or **merged**; one closed without merging is not linked.
 
 Only GitHub provides it. It is raw backend data: it travels with the list snapshot, the ticket

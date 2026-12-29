@@ -24050,6 +24050,7 @@
     "pr.mergedLabel": "PR #{number} \xB7 \u5DF2\u5408\u5E76",
     "pr.countOpenLabel": "{count} \u4E2A PR \xB7 \u5F00\u653E",
     "pr.countMergedLabel": "{count} \u4E2A PR \xB7 \u5DF2\u5408\u5E76",
+    "pr.countMixedLabel": "{open} \u4E2A\u5F00\u653E \xB7 {merged} \u4E2A\u5DF2\u5408\u5E76",
     "pr.openOnGitHub": "{label}\uFF0C\u5728 GitHub \u6253\u5F00",
     "pr.choose": "{label}\uFF0C\u9009\u62E9\u4E00\u4E2A PR",
     "tickets.collapse": "\u6536\u8D77\u5B50\u7968",
@@ -24803,6 +24804,7 @@
     "pr.mergedLabel": "PR #{number} \xB7 Merged",
     "pr.countOpenLabel": "{count} PRs \xB7 Open",
     "pr.countMergedLabel": "{count} PRs \xB7 Merged",
+    "pr.countMixedLabel": "{open} open \xB7 {merged} merged",
     "pr.openOnGitHub": "{label}, open on GitHub",
     "pr.choose": "{label}, choose a pull request",
     "tickets.collapse": "Collapse sub-tickets",
@@ -31472,7 +31474,7 @@ ${MARKDOWN_SHEET}
   function linkSignature(links) {
     return (links ?? []).map((link) => `${link.state} ${link.url}`).join("\n");
   }
-  function detailCacheDecision(hit, currentUpdatedAt, currentLinks = "") {
+  function detailCacheDecision(hit, currentUpdatedAt, currentLinks) {
     if (hit !== null && currentUpdatedAt !== void 0 && hit.updatedAt === currentUpdatedAt && linkSignature(hit.detail.linkedPullRequests) === currentLinks) {
       return "hit";
     }
@@ -31503,7 +31505,7 @@ ${MARKDOWN_SHEET}
   }
 
   // src/panel/ticket-detail-hooks.ts
-  function useDetailRequest(client2, workspaceRoot, ref, number, currentUpdatedAt, currentLinks = "") {
+  function useDetailRequest(client2, workspaceRoot, ref, number, currentUpdatedAt, currentLinks) {
     const [detail, setDetail] = React18.useState(null);
     const [error, setError] = React18.useState(null);
     const [phase, setPhase] = React18.useState("loading");
@@ -32197,10 +32199,10 @@ ${String(target.number)}`;
     const first = pullRequests[0];
     if (first === void 0) return null;
     const several = pullRequests.length > 1;
-    const anyOpen = pullRequests.some((pullRequest) => pullRequest.state === "open");
-    const summary = t(anyOpen ? "pr.countOpenLabel" : "pr.countMergedLabel", {
-      count: pullRequests.length
-    });
+    const open = pullRequests.filter((pullRequest) => pullRequest.state === "open").length;
+    const merged = pullRequests.length - open;
+    const anyOpen = open > 0;
+    const summary = anyOpen && merged > 0 ? t("pr.countMixedLabel", { open, merged }) : t(anyOpen ? "pr.countOpenLabel" : "pr.countMergedLabel", { count: pullRequests.length });
     return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
       "span",
       {
