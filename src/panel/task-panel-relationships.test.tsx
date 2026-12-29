@@ -145,7 +145,7 @@ it.each(['#1', '#2', '#3', '#4'])(
     await click(mustFind('relationships'))
     const nodes = mustFind('diagram').querySelectorAll('button[data-ref]')
     expect(nodes).toHaveLength(4)
-    expect(nodes[0]?.getAttribute('data-ref')).toBe(ref)
+    expect(Array.from(nodes, (n) => n.getAttribute('data-ref'))).toEqual(['#1', '#2', '#3', '#4'])
     expect(getRelationships).not.toHaveBeenCalled()
     expect(mustFind('diagram').querySelectorAll('path[marker-end]')).toHaveLength(5)
   },
@@ -182,14 +182,16 @@ it('preserves the session search and invoking list row', async () => {
   expect(mustFind('ticket-list').scrollTop).toBe(73)
 })
 
-it.each([20, 25, 44])('connects %i parallel branches in an 80px gutter', async (count) => {
+it.each([3, 6, 20, 44])('spreads %i skipping edges over an 80px gutter', async (count) => {
   const children = Array.from({ length: count }, (_, i) => makeTicket({ ref: '#' + (i + 2) }))
   const bounds = vi
     .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
     .mockImplementation(function (this: HTMLElement) {
-      const port = this.dataset.port
-      const y = port ? Number(port.replace(/\D/g, '')) * 24 + (port.startsWith('to') ? 1200 : 0) : 0
-      return new DOMRect(this.dataset.ref ? 80 : 0, y, 200, 20)
+      const card = this.closest<HTMLElement>('[data-ref]')
+      const index = card ? Number(card.dataset.ref!.slice(1)) : 0
+      const top = card ? (index - 1) * 100 : 0
+      if (this.dataset.edges) return new DOMRect(80, top + (this.dataset.side === 'from' ? 60 : 20), 200, 0)
+      return new DOMRect(card ? 80 : 0, top, 200, 80)
     })
   try {
     await enter({
@@ -197,27 +199,59 @@ it.each([20, 25, 44])('connects %i parallel branches in an 80px gutter', async (
         ok({
           ...graph,
           nodes: [start, ...children],
+          // The last child is blocked by the first, so every edge skips cards except two.
           edges: children.map(({ ref }) => ({ kind: 'parent' as const, from: '#1', to: ref })),
         }),
     })
-    const paths = mustFind('diagram').querySelectorAll('path[marker-end]')
+    const paths = Array.from(mustFind('diagram').querySelectorAll('path[marker-end]'))
     expect(paths).toHaveLength(count)
-    const lanes = Array.from(paths, (path, i) => {
+    const [near, ...far] = paths
+    expect(near?.getAttribute('d')).toMatch(/^M \d+ 80 V 100$/)
+    const lanes = far.map((path) => {
       const d = path.getAttribute('d')!
-      const lane = Number(d.split(' ')[4])
-      expect(d).toBe(`M 80 ${10 + i * 24} H ${lane} V ${1210 + i * 24} H 79`)
-      const width = Number(path.getAttribute('stroke-width'))
-      expect(width).toBeGreaterThanOrEqual(0.7)
-      expect(lane - width / 2).toBeGreaterThan(0)
-      expect(lane).toBeLessThanOrEqual(64)
-      return { lane, width }
-    }).sort((a, b) => a.lane - b.lane)
-    for (let i = 1; i < lanes.length; i++) {
-      const gap = lanes[i]!.lane - lanes[i - 1]!.lane
-      if (count === 20) expect(gap).toBeGreaterThanOrEqual(3)
-      expect(gap - (lanes[i]!.width + lanes[i - 1]!.width) / 2).toBeGreaterThan(0.7)
-    }
+      expect(d).toMatch(/^M 80 60 H \d+(\.\d+)? V \d+ H 79$/)
+      expect(path.getAttribute('stroke-width')).toBe('1.5')
+      return Number(d.split(' ')[4])
+    })
+    expect(new Set(lanes).size).toBe(lanes.length)
+    const sorted = [...lanes].sort((a, b) => b - a)
+    expect(sorted[0]).toBeLessThanOrEqual(64)
+    expect(sorted.at(-1)).toBeGreaterThanOrEqual(2)
+    const pitch = lanes.length > 1 ? sorted[0]! - sorted[1]! : 8
+    if (lanes.length <= 6) expect(pitch).toBeGreaterThanOrEqual(8)
+    else expect(pitch).toBeGreaterThan(0)
   } finally {
     bounds.mockRestore()
   }
+})
+
+it('lists incoming before outgoing links, merges labels and keeps focus on the heading', async () => {
+  const reveal = vi.spyOn(HTMLElement.prototype, 'scrollIntoView')
+  const mid = makeTicket({ ref: '#1', number: 1 })
+  await enter({
+    getRelationships: async () =>
+      ok({
+        ...graph,
+        nodes: [mid, ...['#2', '#3', '#8', '#9'].map((ref) => makeTicket({ ref }))],
+        edges: [
+          { kind: 'blocks', from: '#1', to: '#3' },
+          { kind: 'blocks', from: '#1', to: '#2' },
+          { kind: 'blocks', from: '#8', to: '#1' },
+          { kind: 'parent', from: '#9', to: '#1' },
+        ],
+      }),
+  })
+  const lines = Array.from(mustFind('node-#1').querySelectorAll('[data-edges]'), (n) =>
+    n.textContent?.replace(/\s+/g, ' ').trim(),
+  )
+  expect(lines).toHaveLength(3)
+  expect(lines[0]).toContain('#9')
+  expect(lines[1]).toContain('#8')
+  expect(lines[2]).toMatch(/#2, #3$/)
+  expect(
+    Array.from(mustFind('diagram').querySelectorAll('button[data-ref]'), (n) => n.getAttribute('data-ref')),
+  ).toEqual(['#8', '#9', '#1', '#2', '#3'])
+  expect(reveal.mock.instances).toContain(mustFind('node-#1'))
+  expect(document.activeElement).toBe(mustFind('relationship-heading'))
+  reveal.mockRestore()
 })

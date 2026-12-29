@@ -1,6 +1,5 @@
 import * as React from 'react'
 import type {
-  RelationshipEdge,
   RpcResult,
   TicketRelationships,
   WorkspaceSnapshot,
@@ -10,7 +9,8 @@ import { useMessages } from './i18n.ts'
 import { BUTTON_STYLE } from './task-panel-styles.ts'
 import { useEscapeKey } from './ticket-detail-hooks.ts'
 import { projectRelationships } from './ticket-relationships.ts'
-import { cardStyle, diagramStyle } from './ticket-relationships-styles.ts'
+import { Diagram } from './ticket-relationships-diagram.tsx'
+import { diagramStyle } from './ticket-relationships-styles.ts'
 import { coverageText } from './ticket-relationships-text.ts'
 import type { PanelClient } from './transport.ts'
 
@@ -60,11 +60,12 @@ export function TicketRelationshipsView(props: Props) {
     [snapshot, start, local, remote],
   )
   const gone = graph
-    ? !graph.nodes[0]?.ticket
+    ? !graph.nodes.find((n) => n.ref === start)?.ticket
     : reply?.ok === false && reply.error.code === 'ticket-not-found'
   const root = React.useRef<HTMLDivElement>(null)
   const heading = React.useRef<HTMLHeadingElement>(null)
   const focus = React.useRef(frame.focus)
+  const revealed = React.useRef(false)
   const restore = React.useRef(frame.scroll)
   React.useLayoutEffect(() => {
     heading.current?.focus()
@@ -83,6 +84,14 @@ export function TicketRelationshipsView(props: Props) {
       if (restore.current === undefined) target?.scrollIntoView({ block: 'nearest' })
     }
     if (restore.current !== undefined) container.scrollTop = restore.current
+    else if (graph && !revealed.current) {
+      // First view: bring the starting card into sight and leave focus on the heading.
+      revealed.current = true
+      if (!focus.current)
+        container
+          .querySelector<HTMLElement>('[data-ref="' + CSS.escape(start) + '"]')
+          ?.scrollIntoView?.({ block: 'center' })
+    }
     restore.current = undefined
   }, [graph, reply])
   const message = gone
@@ -146,140 +155,6 @@ export function TicketRelationshipsView(props: Props) {
           }
         />
       )}
-    </div>
-  )
-}
-
-type Graph = ReturnType<typeof projectRelationships>
-
-function Diagram({
-  graph,
-  start,
-  onOpen,
-}: {
-  graph: Graph
-  start: string
-  onOpen: (ref: string) => void
-}) {
-  const t = useMessages()
-  const layout = React.useRef<HTMLDivElement>(null)
-  const id = React.useId()
-  const [paths, setPaths] = React.useState<{ d: string; width: number }[]>([])
-  React.useLayoutEffect(() => {
-    const box = layout.current!
-    function measure() {
-      const origin = box.getBoundingClientRect()
-      const anchors = new Map<string, number>()
-      for (const port of box.querySelectorAll<HTMLElement>('[data-port]')) {
-        const rect = port.getBoundingClientRect()
-        anchors.set(port.dataset.port!, rect.top + rect.height / 2 - origin.top)
-      }
-      const x = box.lastElementChild!.getBoundingClientRect().left - origin.left
-      // Reserve 16px for turns and arrowheads and 2px at the outer edge.
-      // Keep half of each lane clear even when the gutter caps its spacing.
-      const pitch = Math.min(3, Math.max(0, x - 18) / Math.max(1, graph.edges.length - 1))
-      setPaths(
-        graph.edges.map((_, i) => {
-          const lane = x - 16 - pitch * i
-          const from = anchors.get('from' + i)
-          const to = anchors.get('to' + i)
-          return { d: `M ${x} ${from} H ${lane} V ${to} H ${x - 1}`, width: pitch / 2 }
-        }),
-      )
-    }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    for (const child of box.children)
-      if (child.tagName.toLowerCase() !== 'svg') observer.observe(child)
-    return () => observer.disconnect()
-  }, [graph, t])
-  function label(edge: RelationshipEdge, out: boolean) {
-    if (edge.kind === 'parent') return out ? t('relationships.children') : t('relationships.parent')
-    return out ? t('relationships.blocks') : t('relationships.blockedBy')
-  }
-  return (
-    <div
-      ref={layout}
-      style={{
-        position: 'relative',
-        display: 'grid',
-        gap: 16,
-        paddingLeft: graph.edges.length
-          ? `min(46%, ${Math.max(32, 16 + graph.edges.length * 3)}px)`
-          : 0,
-        gridTemplateColumns: 'minmax(0,1fr)',
-      }}
-    >
-      <svg
-        aria-hidden="true"
-        width="100%"
-        height="100%"
-        style={{ position: 'absolute', pointerEvents: 'none' }}
-      >
-        <defs>
-          <marker
-            id={id}
-            viewBox="0 0 8 8"
-            refX="8"
-            refY="4"
-            markerUnits="userSpaceOnUse"
-            markerWidth="9"
-            markerHeight="9"
-            orient="auto"
-          >
-            <path d="M0 0 L8 4 L0 8 Z" fill="currentColor" />
-          </marker>
-        </defs>
-        {graph.edges.map((e, i) => (
-          <path
-            key={i}
-            d={paths[i]?.d}
-            stroke="currentColor"
-            fill="none"
-            strokeWidth={paths[i]?.width}
-            strokeDasharray={e.kind === 'blocks' ? '4 3' : undefined}
-            markerEnd={'url(#' + id + ')'}
-          />
-        ))}
-      </svg>
-      {graph.nodes.map(({ ref, ticket, ports }) => {
-        const Tag = ticket ? 'button' : 'div'
-        return (
-          <Tag
-            key={ref}
-            data-ref={ref}
-            data-testid={'node-' + ref}
-            style={{
-              ...cardStyle,
-              scrollMarginBlock: 6,
-              ...(ticket && { cursor: 'pointer' }),
-              ...(start === ref && { border: '2px solid var(--mwf-accent)' }),
-            }}
-            {...(ticket && { type: 'button' as const, onClick: () => onOpen(ref) })}
-          >
-            <strong>
-              {ref} ·{' '}
-              {ticket
-                ? t(ticket.state === 'closed' ? 'status.closed' : 'status.open')
-                : t('relationships.unavailable')}
-            </strong>
-            {ref === start && <strong> · {t('relationships.start')}</strong>}
-            <span style={{ display: 'block' }}>{ticket?.title}</span>
-            {ticket && 'openBlockers' in ticket && (
-              <span style={{ display: 'block' }}>
-                {t('relationships.count')} · {String(ticket.openBlockers)}
-              </span>
-            )}
-            {ports.map(({ edge, index: i, side }) => (
-              <span key={side + i} style={{ display: 'block', marginTop: 5 }} data-port={side + i}>
-                <span aria-hidden="true">{side === 'from' ? '→ ' : '← '}</span>
-                {label(edge, side === 'from')} {side === 'from' ? edge.to : edge.from}
-              </span>
-            ))}
-          </Tag>
-        )
-      })}
     </div>
   )
 }
