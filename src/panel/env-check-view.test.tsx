@@ -135,7 +135,7 @@ describe('环境检查视图的账号提示', () => {
           status: 'fail',
           detail: {
             id: 'env.detail.repositoryNoAccount',
-            params: { repository: 'acme/repo', accounts: ['home', 'other'] },
+            params: { repository: 'acme/repo', accounts: 'home, other' },
           },
           remedy: { code: 'login-other-account', subject: null },
           blockedBy: null,
@@ -155,8 +155,7 @@ describe('环境检查视图的账号提示', () => {
     )
 
     const text = document.body.textContent
-    expect(text).toContain('home')
-    expect(text).toContain('other')
+    expect(text).toContain('home, other')
     expect(text).toContain('gh auth login')
   })
 })

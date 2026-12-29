@@ -186,7 +186,7 @@ describe('GitHub 环境探测：多个账号', () => {
       status: 'fail',
       detail: {
         id: 'env.detail.repositoryNoAccount',
-        params: { repository: 'owner/repo', accounts: ['home', 'other'] },
+        params: { repository: 'owner/repo', accounts: 'home, other' },
       },
       reason: 'repository-no-account',
     })

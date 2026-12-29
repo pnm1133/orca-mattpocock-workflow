@@ -3243,7 +3243,7 @@ ${error.stderr}` : "");
         if (tried.length > 0 && error instanceof CommandError && isRepositoryAccessFailure(error.stderr)) {
           return {
             status: "fail",
-            detail: { id: "env.detail.repositoryNoAccount", params: { repository, accounts: tried } },
+            detail: { id: "env.detail.repositoryNoAccount", params: { repository, accounts: tried.join(", ") } },
             reason: "repository-no-account"
           };
         }
