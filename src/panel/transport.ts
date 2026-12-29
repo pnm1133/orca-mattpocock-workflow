@@ -167,6 +167,8 @@ export interface SkillsInstallResult {
   readonly targets: readonly string[]
   /** 装成功的技能。 */
   readonly installed: readonly { readonly skill: string; readonly directory: string }[]
+  /** 已有不同内容、原样保留的技能。 */
+  readonly kept: readonly { readonly skill: string; readonly directory: string }[]
   /** 装失败的技能与原因。 */
   readonly failed: readonly {
     readonly skill: string
@@ -765,6 +767,7 @@ function isSkillsInstallResultPayload(value: unknown): value is SkillsInstallRes
   if (typeof value !== 'object' || value === null) return false
   if (!('targets' in value) || !Array.isArray(value.targets)) return false
   if (!('installed' in value) || !Array.isArray(value.installed)) return false
+  if (!('kept' in value) || !Array.isArray(value.kept)) return false
   if (!('failed' in value) || !Array.isArray(value.failed)) return false
   return true
 }
