@@ -11,6 +11,7 @@ import type { ErrorCode, TicketAuthor, TicketSnapshot } from '../protocol/tracke
 import { authorName } from './author-text.ts'
 import type { HoverAnchor } from './hover-card-position.ts'
 import { useMessages } from './i18n.ts'
+import { RelationshipsIcon } from './icons.tsx'
 import { LinkedPullRequests } from './linked-pull-requests.tsx'
 import { formatRelativeTime } from './relative-time.ts'
 import { SkillActionBadge } from './skill-action-badge.tsx'
@@ -29,6 +30,7 @@ import {
   LIST_STYLE,
   NUMBER_BADGE_STYLE,
   REF_COPY_BUTTON_STYLE,
+  SKILL_BADGE_BUTTON_STYLE,
   STATUS_BADGES,
   STATUS_DOT_STYLE,
 } from './task-panel-styles.ts'
@@ -66,11 +68,15 @@ export interface ListPosition {
   readonly workspace: string | undefined
   readonly ref: string
   readonly scroll: number
+  /** 返回时把焦点还给哪个控件；缺省是标题。 */
+  readonly focus?: 'relationships'
 }
 
 /** 工单列表依赖。 */
 export interface TicketListProps {
   readonly position?: React.MutableRefObject<ListPosition | null>
+  /** 行内「关联工单」按钮：从列表直接打开关联图。 */
+  readonly onRelationships?: ((ticket: TicketSnapshot) => void) | undefined
   /** 渲染行：平铺是每票一行，父子模式带深度、折叠与父级提示。 */
   readonly rows: readonly TicketTreeRow[]
   /** 当前布局；平铺模式不显示任何父子装饰。 */
@@ -135,12 +141,15 @@ export function TicketList(props: TicketListProps): React.ReactElement {
   const [hovered, setHovered] = React.useState<HoverState | null>(null)
   const listRef = React.useRef<HTMLDivElement>(null)
   const returnRow = React.useRef<HTMLSpanElement>(null)
+  const returnButton = React.useRef<HTMLButtonElement>(null)
   const saved = props.position?.current
   React.useEffect(() => {
     if (!saved || !props.position) return
     props.position.current = null
     if (saved.workspace !== props.workspaceRoot || !listRef.current) return
-    returnRow.current?.focus({ preventScroll: true })
+    ;(saved.focus === 'relationships' ? returnButton : returnRow).current?.focus({
+      preventScroll: true,
+    })
     listRef.current.scrollTop = saved.scroll
   }, [saved, props.position, props.workspaceRoot])
   const pick = React.useCallback(
@@ -155,6 +164,20 @@ export function TicketList(props: TicketListProps): React.ReactElement {
       props.onPick(ticket)
     },
     [props.position, props.workspaceRoot, props.onPick],
+  )
+  const openRelationships = React.useCallback(
+    (ticket: TicketSnapshot) => {
+      if (props.position) {
+        props.position.current = {
+          workspace: props.workspaceRoot,
+          ref: ticket.ref,
+          scroll: listRef.current?.scrollTop ?? 0,
+          focus: 'relationships',
+        }
+      }
+      props.onRelationships?.(ticket)
+    },
+    [props.position, props.workspaceRoot, props.onRelationships],
   )
   const openTimer = React.useRef<number | null>(null)
   const closeTimer = React.useRef<number | null>(null)
@@ -293,7 +316,15 @@ export function TicketList(props: TicketListProps): React.ReactElement {
             client={props.client}
             onOpenEnvCheck={props.onOpenEnvCheck}
             onPick={pick}
-            titleRef={row.ticket.ref === saved?.ref ? returnRow : null}
+            titleRef={
+              row.ticket.ref === saved?.ref && saved.focus !== 'relationships' ? returnRow : null
+            }
+            relationshipsRef={
+              row.ticket.ref === saved?.ref && saved.focus === 'relationships'
+                ? returnButton
+                : null
+            }
+            onRelationships={props.onRelationships ? openRelationships : undefined}
             onSkillAction={props.onSkillAction}
             manualSkills={props.manualSkills}
             onToggleCollapse={props.onToggleCollapse}
@@ -322,6 +353,8 @@ const INDENT_STEP = 12
 
 const TicketRow = React.memo(function TicketRow(props: {
   readonly titleRef: React.Ref<HTMLSpanElement>
+  readonly relationshipsRef: React.Ref<HTMLButtonElement>
+  readonly onRelationships: ((ticket: TicketSnapshot) => void) | undefined
   readonly row: TicketTreeRow
   readonly layout: TicketLayout
   /** 是否在左侧留折叠槽位；列表里没有父票时为 false。 */
@@ -430,6 +463,13 @@ const TicketRow = React.memo(function TicketRow(props: {
             onClick={worktree.create}
             compact
           />
+          {props.onRelationships ? (
+            <RelationshipsButton
+              ticket={ticket}
+              buttonRef={props.relationshipsRef}
+              onOpen={props.onRelationships}
+            />
+          ) : null}
         </div>
       </div>
       <WorktreeOutcome
@@ -615,6 +655,43 @@ function CollapseControl(props: {
       {props.row.expanded ? '▾' : '▸'}
     </button>
   )
+}
+
+/** 行内「关联工单」按钮：只放图标，名字与提示里带票号；点击不冒泡到行。 */
+function RelationshipsButton(props: {
+  readonly ticket: TicketSnapshot
+  readonly buttonRef: React.Ref<HTMLButtonElement>
+  readonly onOpen: (ticket: TicketSnapshot) => void
+}): React.ReactElement {
+  const t = useMessages()
+  const label = t('tickets.relationships', { ref: props.ticket.ref })
+  return (
+    <button
+      type="button"
+      ref={props.buttonRef}
+      data-testid="ticket-relationships"
+      data-ref={props.ticket.ref}
+      data-hover="soft"
+      aria-label={label}
+      title={label}
+      style={RELATIONSHIPS_BUTTON_STYLE}
+      onClick={(event) => {
+        // 行整体可点，且悬停卡片挂在内容区：这个动作既不打开详情也不触发它们。
+        event.stopPropagation()
+        props.onOpen(props.ticket)
+      }}
+    >
+      <RelationshipsIcon />
+    </button>
+  )
+}
+
+const RELATIONSHIPS_BUTTON_STYLE: React.CSSProperties = {
+  ...SKILL_BADGE_BUTTON_STYLE,
+  color: COLORS.secondary,
+  justifyContent: 'center',
+  padding: 0,
+  width: 22,
 }
 
 /** 右列：技能动作在上，建 worktree 在下；窄面板里不挤压标题。 */

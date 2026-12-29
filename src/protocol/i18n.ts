@@ -128,6 +128,7 @@ const ZH_CN = {
   'pr.choose': '{label}，选择一个 PR',
   'tickets.collapse': '收起子票',
   'tickets.expand': '展开子票',
+  'tickets.relationships': '查看 {ref} 的关联工单',
   'tickets.parentOutside': '父级 {parent}（不在列表）',
   'tickets.parentOutsideHint':
     '父级可能被筛选掉、还没加载、在别的仓库，或是 GitLab epic；继续加载或调整筛选可能补齐。',
@@ -940,6 +941,7 @@ const EN = {
   'pr.choose': '{label}, choose a pull request',
   'tickets.collapse': 'Collapse sub-tickets',
   'tickets.expand': 'Expand sub-tickets',
+  'tickets.relationships': 'Relationships of {ref}',
   'tickets.parentOutside': 'Parent {parent} (not in list)',
   'tickets.parentOutsideHint':
     'The parent may be filtered out, not loaded yet, in another repository, or a GitLab epic; loading more or changing the filter may fill it in.',
@@ -1690,6 +1692,7 @@ export interface MessageParams {
   'tickets.emptySearch': { readonly keyword: string }
   'tickets.layout.coverage': { readonly loaded: number; readonly total: number }
   'tickets.childCount': { readonly count: number }
+  'tickets.relationships': { readonly ref: string }
   'pr.openLabel': { readonly number: number }
   'pr.mergedLabel': { readonly number: number }
   'pr.countOpenLabel': { readonly count: number }
