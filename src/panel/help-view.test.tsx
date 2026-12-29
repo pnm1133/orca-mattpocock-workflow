@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { describe, expect, it } from 'vitest'
 
+import manifest from '../../orca-plugin.json' with { type: 'json' }
 import { FLOW_COMMANDS, FLOW_DIAGRAMS, type FlowCommandId } from '../protocol/flow.ts'
 import { MANUAL_SKILL_IDS, MANUAL_SKILLS } from '../protocol/flow.ts'
 import { MESSAGES } from '../protocol/i18n.ts'
@@ -122,5 +123,11 @@ describe('流程帮助', () => {
       expect(markup).toContain(`/${MANUAL_SKILLS[id].name}`)
       expect(markup).toContain(ZH[MANUAL_HINT_KEYS[id]])
     }
+  })
+})
+
+describe('plugin version', () => {
+  it('shows the manifest version in the header', () => {
+    expect(render()).toMatch(new RegExp(`data-testid="plugin-version"[^>]*>v${escapeRegExp(manifest.version)}<`, 'u'))
   })
 })

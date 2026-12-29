@@ -7,6 +7,7 @@
  */
 import * as React from 'react'
 
+import manifest from '../../orca-plugin.json' with { type: 'json' }
 import { FLOW_COMMANDS, FLOW_DIAGRAMS, type FlowDiagram, type FlowNode } from '../protocol/flow.ts'
 import { useMessages, type Translate } from './i18n.ts'
 import { ManualSkillsHelp } from './manual-skills.tsx'
@@ -117,6 +118,10 @@ export function HelpView(props: HelpViewProps): React.ReactElement {
           {t('help.back')}
         </button>
         <span style={{ fontSize: 13, fontWeight: 600 }}>{t('help.title')}</span>
+        {/* Baked in by the build, so it names the bundle that is really running. */}
+        <span data-testid="plugin-version" style={{ marginLeft: 'auto', color: COLORS.tertiary, fontSize: 11 }}>
+          v{manifest.version}
+        </span>
       </header>
       <div
         style={{

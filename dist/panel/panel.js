@@ -28265,6 +28265,97 @@ ${MARKDOWN_SHEET}
   // src/panel/help-view.tsx
   var React10 = __toESM(require_react(), 1);
 
+  // orca-plugin.json
+  var orca_plugin_default = {
+    manifestVersion: 2,
+    id: "mattpocock-workflow-dev",
+    name: "MattWorkflow",
+    version: "0.13.0",
+    description: "Matt Pocock workflow panel: ticket triage, backlog overview, environment checks, one-click prompt copy, and Orca worktree creation.",
+    license: "MIT",
+    author: {
+      name: "pnm1133"
+    },
+    engines: {
+      orca: ">=1.4.274"
+    },
+    execution: "trusted-worker",
+    pluginApi: 1,
+    main: "dist/worker/main.mjs",
+    contributes: {
+      panels: [
+        {
+          id: "tickets",
+          title: "MattWorkflow",
+          icon: {
+            path: "M4 15V4L12 13L20 4V15M4 15a2.75 2.75 0 1 0 0 5.5a2.75 2.75 0 1 0 0-5.5ZM20 15a2.75 2.75 0 1 0 0 5.5a2.75 2.75 0 1 0 0-5.5Z",
+            mode: "stroke"
+          },
+          entry: "dist/panel/panel.html"
+        }
+      ],
+      commands: [
+        {
+          id: "mattwf-dev.refresh",
+          title: "MattWorkflow: Refresh tickets",
+          when: "workspace"
+        },
+        {
+          id: "mattwf-dev.open-workspace",
+          title: "MattWorkflow: Open current workspace in Orca",
+          when: "workspace"
+        }
+      ],
+      events: [
+        {
+          on: "workspace.changed"
+        }
+      ],
+      settings: [
+        {
+          key: "language",
+          title: "Language",
+          type: "string",
+          default: "auto"
+        },
+        {
+          key: "skillCommand",
+          title: "Skill command style",
+          description: "How copied skill commands are written. Auto detects the agent running in Orca.",
+          type: "string",
+          default: "auto",
+          enum: ["auto", "claude", "omp", "codex"],
+          enumLabels: [
+            "Auto detect",
+            "Claude Code (/name)",
+            "omp (/skill:name)",
+            "Codex ($name)"
+          ]
+        }
+      ]
+    },
+    capabilities: [
+      {
+        kind: "workspace:read"
+      },
+      {
+        kind: "workspace:write"
+      },
+      {
+        kind: "storage:own"
+      },
+      {
+        kind: "settings:own"
+      },
+      {
+        kind: "notifications:show"
+      },
+      {
+        kind: "agent:read"
+      }
+    ]
+  };
+
   // src/protocol/flow.ts
   var FLOW_COMMANDS = {
     intakeBug: {
@@ -29349,7 +29440,11 @@ ${MARKDOWN_SHEET}
               },
               children: [
                 /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", "data-testid": "help-back", onClick: props.onBack, style: BUTTON_STYLE, children: t("help.back") }),
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { style: { fontSize: 13, fontWeight: 600 }, children: t("help.title") })
+                /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { style: { fontSize: 13, fontWeight: 600 }, children: t("help.title") }),
+                /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { "data-testid": "plugin-version", style: { marginLeft: "auto", color: COLORS.tertiary, fontSize: 11 }, children: [
+                  "v",
+                  orca_plugin_default.version
+                ] })
               ]
             }
           ),
