@@ -99,6 +99,12 @@ worker 侧的 `workspace.readContext` 会带工作区 id（与 `workspace.list` 
 - `tea` 已登录的自建 Gitea 实例 → Gitea（`tea`）
 - 其余情况 → 本地 Markdown（`.scratch/<feature>/issues/*.md`）
 
+**自动清理 GitHub 标签。** 在任何项目中，刷新列表或加载新页面时，插件可能修改 GitHub 上的工单，
+包括本次查询返回的历史工单。仅当 GitHub 确认状态为 `CLOSED`、原因为 `COMPLETED` 且当前用户有权限时，
+才移除 `needs-triage`、`needs-info`、`ready-for-agent` 和 `ready-for-human`。跳过带 `wontfix` 的工单，
+保留类别和自定义标签。读取缓存不会触发写入。写入失败时保留原标签，下次拉到该工单时可重试。
+GitLab、Gitea 和 Markdown 目前无法确认完成原因，因此保持原标签。
+
 远端后端在列表快照里带每张票的分配人登录名与当前登录用户：GitHub 在同一次 GraphQL 查询里
 取 `viewer.login` 与 `assignees[].login`，GitLab / Gitea 的列表响应自带分配人、另发一次身份查询。
 本地 Markdown 没有创建人与分配人，因此不显示人员筛选行。

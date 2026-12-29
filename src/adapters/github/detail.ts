@@ -239,7 +239,7 @@ function assigneeChange(current: readonly string[], patch: TicketPatch): SetDiff
   return planSetChange(current, patch.assignees, patch.assignSelf === true ? '@me' : null)
 }
 
-async function editIssue(
+export async function editIssue(
   run: CommandRunner,
   workspaceRoot: string,
   number: number,

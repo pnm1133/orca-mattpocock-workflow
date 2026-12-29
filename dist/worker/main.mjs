@@ -5128,6 +5128,7 @@ function parseIssueNode(value, index, repository) {
     number,
     title,
     state,
+    ...state === "closed" && value.stateReason === "COMPLETED" && value.viewerCanLabel === true ? { canCleanCompletedLabels: true } : {},
     labels: readLabels4(value.labels),
     author: readAuthor2(value.author, AUTHOR_FIELDS),
     assignees: readUserNodes(value.assignees),
@@ -5691,6 +5692,8 @@ var ISSUE_NODES = `nodes {
         title
         bodyText
         state
+        stateReason
+        viewerCanLabel
         url
         createdAt
         updatedAt
@@ -5733,6 +5736,7 @@ var CHANGES_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $sinc
   }
 }`;
 function createGithubTracker(deps) {
+  const cleanup = createLabelCleanup(deps.run);
   const limit = normalizeLimit(deps.limit ?? DEFAULT_LIMIT);
   return {
     async fetchSnapshot(workspaceRoot, page) {
@@ -5744,7 +5748,7 @@ function createGithubTracker(deps) {
         fetchedAt: deps.now(),
         loaded: tickets.tickets.length,
         total: tickets.total,
-        tickets: tickets.tickets,
+        tickets: await cleanup(workspaceRoot, repository, tickets.tickets),
         viewer: tickets.viewer,
         // GitHub 的子工单是原生父子关系。
         hierarchy: "native",
@@ -5757,7 +5761,7 @@ function createGithubTracker(deps) {
       const repository = await readRepository2(deps.run, workspaceRoot);
       const changes = await readChanges(deps, workspaceRoot, repository, limit, since);
       return {
-        tickets: changes.tickets,
+        tickets: await cleanup(workspaceRoot, repository, changes.tickets),
         truncated: changes.truncated,
         viewer: changes.viewer,
         hierarchy: "native",
@@ -5812,6 +5816,45 @@ async function readChanges(deps, workspaceRoot, repository, limit, since) {
 function normalizeLimit(limit) {
   if (!Number.isFinite(limit)) return DEFAULT_LIMIT;
   return Math.max(1, Math.min(Math.trunc(limit), DEFAULT_LIMIT));
+}
+function createLabelCleanup(run) {
+  const pending = /* @__PURE__ */ new Map();
+  const active = new Set(TRIAGE_LABELS.filter((label) => label !== TRACKER_LABELS.wontfix));
+  return async (root, repository, rows) => {
+    const repo = repositoryLabel(repository);
+    const tickets = [];
+    const jobs = [];
+    for (const { canCleanCompletedLabels, ...ticket } of rows) {
+      const index = tickets.push(ticket) - 1;
+      const number = ticket.number;
+      if (!canCleanCompletedLabels || number === null || ticket.labels.includes(TRACKER_LABELS.wontfix)) continue;
+      const remove2 = ticket.labels.filter((label) => active.has(label));
+      if (remove2.length === 0) continue;
+      jobs.push(async () => {
+        const key = JSON.stringify([repo, number, ticket.updatedAt, remove2]);
+        let edit = pending.get(key);
+        if (!edit) {
+          edit = editIssue(
+            run,
+            root,
+            number,
+            ["--repo", repo],
+            remove2.flatMap((label) => ["--remove-label", label])
+          ).finally(() => pending.delete(key));
+          pending.set(key, edit);
+        }
+        try {
+          await edit;
+          tickets[index] = { ...ticket, labels: ticket.labels.filter((label) => !active.has(label)) };
+        } catch {
+        }
+      });
+    }
+    for (let i = 0; i < jobs.length; i += 4) {
+      await Promise.all(jobs.slice(i, i + 4).map((job) => job()));
+    }
+    return tickets;
+  };
 }
 
 // src/adapters/gitlab/shared.ts

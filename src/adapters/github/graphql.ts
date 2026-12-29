@@ -35,10 +35,15 @@ const AUTHOR_FIELDS: AuthorFields = {
   avatarUrl: 'avatarUrl',
 }
 
+/** Only use this permission on fresh responses, never on cached tickets. */
+export interface GithubListTicket extends Ticket {
+  readonly canCleanCompletedLabels?: true
+}
+
 /** 一次 GraphQL 解析的结果。 */
 export interface ParsedIssues {
   readonly total: number
-  readonly tickets: readonly Ticket[]
+  readonly tickets: readonly GithubListTicket[]
   /** 当前登录用户的登录名；响应里没有时为 null。 */
   readonly viewer: string | null
   /** 这份列表对应的远端版本；响应里缺少可比较字段时为 null。 */
@@ -49,7 +54,7 @@ export interface ParsedIssues {
 
 /** 一次增量 GraphQL 解析的结果。 */
 export interface ParsedChanges {
-  readonly tickets: readonly Ticket[]
+  readonly tickets: readonly GithubListTicket[]
   /**
    * 是否被单页上限截断。为 true 时这份增量不完整，
    * 宿主要退回全量重拉，不能拿它当完整结果。
@@ -207,7 +212,7 @@ function readRepositoryTotal(repository: Record<string, unknown>): number | unde
   return total
 }
 
-function parseIssueNode(value: unknown, index: number, repository: string | undefined): Ticket {
+function parseIssueNode(value: unknown, index: number, repository: string | undefined): GithubListTicket {
   if (!isRecord(value)) throw invalid(problem('notObject', { id: 'error.field.ticketAt', params: { n: index + 1 } }))
   const number = value.number
   if (typeof number !== 'number' || !Number.isInteger(number) || number <= 0) {
@@ -228,6 +233,9 @@ function parseIssueNode(value: unknown, index: number, repository: string | unde
     number,
     title,
     state,
+    ...(state === 'closed' && value.stateReason === 'COMPLETED' && value.viewerCanLabel === true
+      ? { canCleanCompletedLabels: true as const }
+      : {}),
     labels: readLabels(value.labels),
     author: readAuthor(value.author, AUTHOR_FIELDS),
     assignees: readUserNodes(value.assignees),

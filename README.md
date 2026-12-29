@@ -123,6 +123,14 @@ The backend is selected from the `origin` remote. All four share one set of tria
 - A self-hosted Gitea instance where `tea` is logged in → Gitea (`tea`)
 - Everything else → local Markdown (`.scratch/<feature>/issues/*.md`)
 
+**Automatic GitHub label cleanup.** In every project, fetching a fresh page or refreshing tickets
+can edit issues on GitHub, including older issues returned by the query. When GitHub reports
+`CLOSED` with reason `COMPLETED` and the current user can edit labels, the plugin removes
+`needs-triage`, `needs-info`, `ready-for-agent` and `ready-for-human`. It skips issues marked
+`wontfix` and preserves category and custom labels. Cached reads never trigger edits. Failed edits
+leave the original labels visible until a later fetch succeeds. GitLab, Gitea and Markdown currently
+provide no confirmed completion reason, so the plugin leaves their labels unchanged.
+
 Remote backends include each ticket's assignee logins and the signed-in user in the list snapshot:
 GitHub fetches `viewer.login` and `assignees[].login` in the same GraphQL query; GitLab / Gitea list
 responses already carry assignees, plus one separate identity lookup. Local Markdown has no creators

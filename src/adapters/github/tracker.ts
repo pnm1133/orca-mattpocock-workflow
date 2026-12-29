@@ -3,22 +3,25 @@
  * 把输出映射成 core 的工单模型。远端解析复用 core，只接受 `github.com`。
  *
  * 列表走 GraphQL 按游标取页：一次取一页，`nextCursor` 交给宿主按需追加；
- * 详情与变更在 `detail.ts`，只在打开详情或提交变更时执行。
+ * 对已确认完成且可编辑的工单，同步时清理待处理标签。
  */
 import type {
   CommandRunner,
   SnapshotPage,
+  Ticket,
   Tracker,
   TrackerChanges,
   TrackerSnapshot,
 } from '../../core/ticket.ts'
 import { TrackerError } from '../../core/tracker-error.ts'
+import { TRACKER_LABELS, TRIAGE_LABELS } from '../../protocol/labels.ts'
 import { deleteGithubTicket, readGithubDeletePermission } from './delete.ts'
-import { applyGithubChanges, readGithubDetail } from './detail.ts'
+import { applyGithubChanges, editIssue, readGithubDetail } from './detail.ts'
 import {
   GITHUB_USER_FIELDS,
   parseIssueChangesGraphql,
   parseIssueGraphql,
+  type GithubListTicket,
   type ParsedChanges,
   type ParsedIssues,
 } from './graphql.ts'
@@ -45,6 +48,8 @@ const ISSUE_NODES = `nodes {
         title
         bodyText
         state
+        stateReason
+        viewerCanLabel
         url
         createdAt
         updatedAt
@@ -103,6 +108,7 @@ const CHANGES_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $si
  * @returns 满足 core `Tracker` 契约的后端。
  */
 export function createGithubTracker(deps: GithubTrackerDeps): Tracker {
+  const cleanup = createLabelCleanup(deps.run)
   const limit = normalizeLimit(deps.limit ?? DEFAULT_LIMIT)
 
   return {
@@ -116,7 +122,7 @@ export function createGithubTracker(deps: GithubTrackerDeps): Tracker {
         fetchedAt: deps.now(),
         loaded: tickets.tickets.length,
         total: tickets.total,
-        tickets: tickets.tickets,
+        tickets: await cleanup(workspaceRoot, repository, tickets.tickets),
         viewer: tickets.viewer,
         // GitHub 的子工单是原生父子关系。
         hierarchy: 'native',
@@ -134,7 +140,7 @@ export function createGithubTracker(deps: GithubTrackerDeps): Tracker {
       const changes = await readChanges(deps, workspaceRoot, repository, limit, since)
 
       return {
-        tickets: changes.tickets,
+        tickets: await cleanup(workspaceRoot, repository, changes.tickets),
         truncated: changes.truncated,
         viewer: changes.viewer,
         hierarchy: 'native',
@@ -219,4 +225,45 @@ async function readChanges(
 function normalizeLimit(limit: number): number {
   if (!Number.isFinite(limit)) return DEFAULT_LIMIT
   return Math.max(1, Math.min(Math.trunc(limit), DEFAULT_LIMIT))
+}
+
+function createLabelCleanup(run: CommandRunner) {
+  const pending = new Map<string, Promise<void>>()
+  const active = new Set(TRIAGE_LABELS.filter(label => label !== TRACKER_LABELS.wontfix))
+
+  return async (root: string, repository: GithubRepository, rows: readonly GithubListTicket[]) => {
+    const repo = repositoryLabel(repository)
+    const tickets: Ticket[] = []
+    const jobs: Array<() => Promise<void>> = []
+    for (const { canCleanCompletedLabels, ...ticket } of rows) {
+      const index = tickets.push(ticket) - 1
+      const number = ticket.number
+      if (!canCleanCompletedLabels || number === null || ticket.labels.includes(TRACKER_LABELS.wontfix)) continue
+      const remove = ticket.labels.filter(label => active.has(label))
+      if (remove.length === 0) continue
+
+      jobs.push(async () => {
+        const key = JSON.stringify([repo, number, ticket.updatedAt, remove])
+        let edit = pending.get(key)
+        if (!edit) {
+          edit = editIssue(run, root, number, ['--repo', repo],
+            remove.flatMap(label => ['--remove-label', label]),
+          ).finally(() => pending.delete(key))
+          pending.set(key, edit)
+        }
+        try {
+          await edit
+          tickets[index] = { ...ticket, labels: ticket.labels.filter(label => !active.has(label)) }
+        } catch {
+          // Keep the remote labels visible. A later fresh response can retry the edit.
+        }
+      })
+    }
+
+    // Bound the number of concurrent gh processes when loading historical pages.
+    for (let i = 0; i < jobs.length; i += 4) {
+      await Promise.all(jobs.slice(i, i + 4).map(job => job()))
+    }
+    return tickets
+  }
 }

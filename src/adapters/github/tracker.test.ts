@@ -847,3 +847,73 @@ describeTrackerContract('GitHub', {
     blockedBy: {},
   },
 })
+
+describe('completed issue label cleanup', () => {
+  const active = ['needs-triage', 'needs-info', 'ready-for-agent', 'ready-for-human']
+  const keep = ['bug', 'enhancement', 'factory', 'factory-claimed', 'priority:high']
+  function page(overrides: Record<string, unknown> = {}) {
+    const payload = JSON.parse(GH_CHANGES_OUTPUT)
+    const issues = payload.data.repository.issues
+    issues.totalCount = 2
+    Object.assign(issues.nodes[1], {
+      stateReason: 'COMPLETED',
+      viewerCanLabel: true,
+      labels: { nodes: [...keep, ...active].map(name => ({ name })) },
+      ...overrides,
+    })
+    return JSON.stringify(payload)
+  }
+
+  it.each(['full', 'page', 'incremental'])('removes only active labels during %s sync', async mode => {
+    const { runner, calls } = recordedRunner({ gh: () => page() })
+    const tracker = createGithubTracker({ run: runner, now: () => NOW })
+    const result = mode === 'incremental'
+      ? await tracker.fetchChanges!('/workspace', SINCE)
+      : await tracker.fetchSnapshot('/workspace', mode === 'page' ? { cursor: 'next' } : undefined)
+    expect(calls[1]?.join(' ')).toContain('stateReason')
+    expect(calls[1]?.join(' ')).toContain('viewerCanLabel')
+    expect(calls.slice(2)).toEqual([[
+      'gh', 'issue', 'edit', '12', ...active.flatMap(name => ['--remove-label', name]),
+      '--repo', 'cnzgray/dsh-mattpocock-workflow',
+    ]])
+    expect(result.tickets[1]?.labels).toEqual(keep)
+    expect(result.tickets[0]?.labels).toContain('ready-for-agent')
+  })
+
+  it.each([
+    { state: 'OPEN' }, { stateReason: 'NOT_PLANNED' }, { stateReason: 'DUPLICATE' },
+    { stateReason: undefined }, { stateReason: null }, { viewerCanLabel: false },
+    { viewerCanLabel: undefined }, { labels: { nodes: [{ name: 'bug' }] } },
+    { labels: { nodes: [{ name: 'wontfix' }, { name: 'needs-info' }] } },
+  ])('skips ineligible issues %j', async overrides => {
+    const { runner, calls } = recordedRunner({ gh: () => page(overrides) })
+    await createGithubTracker({ run: runner, now: () => NOW }).fetchSnapshot('/workspace')
+    expect(calls).toHaveLength(2)
+  })
+
+  it('shares one edit across concurrent reads and drops transient permissions', async () => {
+    const { runner, calls } = recordedRunner({ gh: () => page() })
+    const tracker = createGithubTracker({ run: runner, now: () => NOW })
+    const results = await Promise.all([
+      tracker.fetchSnapshot('/workspace'),
+      tracker.fetchChanges!('/workspace', SINCE),
+    ])
+    expect(calls.filter(call => call[1] === 'issue')).toHaveLength(1)
+    for (const result of results) {
+      expect(result.tickets[1]?.labels).toEqual(keep)
+      expect(result.tickets[1]).not.toHaveProperty('canCleanCompletedLabels')
+    }
+  })
+
+  it('keeps the original labels when a write fails and retries on a fresh read', async () => {
+    let attempts = 0
+    const { runner } = recordedRunner({ gh: args => {
+      if (args[0] === 'issue' && ++attempts === 1) throw new Error('denied')
+      return page()
+    } })
+    const tracker = createGithubTracker({ run: runner, now: () => NOW })
+    expect((await tracker.fetchSnapshot('/workspace')).tickets[1]?.labels).toEqual([...keep, ...active])
+    expect((await tracker.fetchSnapshot('/workspace')).tickets[1]?.labels).toEqual(keep)
+    expect(attempts).toBe(2)
+  })
+})
