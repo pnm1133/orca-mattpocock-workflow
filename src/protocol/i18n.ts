@@ -123,6 +123,7 @@ const ZH_CN = {
   'pr.mergedLabel': 'PR #{number} · 已合并',
   'pr.countOpenLabel': '{count} 个 PR · 开放',
   'pr.countMergedLabel': '{count} 个 PR · 已合并',
+  'pr.countMixedLabel': '{open} 个开放 · {merged} 个已合并',
   'pr.openOnGitHub': '{label}，在 GitHub 打开',
   'pr.choose': '{label}，选择一个 PR',
   'tickets.collapse': '收起子票',
@@ -932,6 +933,7 @@ const EN = {
   'pr.mergedLabel': 'PR #{number} · Merged',
   'pr.countOpenLabel': '{count} PRs · Open',
   'pr.countMergedLabel': '{count} PRs · Merged',
+  'pr.countMixedLabel': '{open} open · {merged} merged',
   'pr.openOnGitHub': '{label}, open on GitHub',
   'pr.choose': '{label}, choose a pull request',
   'tickets.collapse': 'Collapse sub-tickets',
@@ -1687,6 +1689,7 @@ export interface MessageParams {
   'pr.mergedLabel': { readonly number: number }
   'pr.countOpenLabel': { readonly count: number }
   'pr.countMergedLabel': { readonly count: number }
+  'pr.countMixedLabel': { readonly open: number; readonly merged: number }
   'pr.openOnGitHub': { readonly label: string }
   'pr.choose': { readonly label: string }
   'tickets.parentOutside': { readonly parent: string }

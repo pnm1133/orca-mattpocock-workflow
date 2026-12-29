@@ -68,10 +68,13 @@ export function LinkedPullRequests(props: {
   if (first === undefined) return null
 
   const several = pullRequests.length > 1
-  const anyOpen = pullRequests.some((pullRequest) => pullRequest.state === 'open')
-  const summary = t(anyOpen ? 'pr.countOpenLabel' : 'pr.countMergedLabel', {
-    count: pullRequests.length,
-  })
+  const open = pullRequests.filter((pullRequest) => pullRequest.state === 'open').length
+  const merged = pullRequests.length - open
+  const anyOpen = open > 0
+  const summary =
+    anyOpen && merged > 0
+      ? t('pr.countMixedLabel', { open, merged })
+      : t(anyOpen ? 'pr.countOpenLabel' : 'pr.countMergedLabel', { count: pullRequests.length })
 
   return (
     <span

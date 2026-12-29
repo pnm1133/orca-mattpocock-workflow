@@ -60,8 +60,9 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
 - `linked-pull-requests.tsx`: the button for a ticket's linked pull requests, in the list row and
   the detail. One pull request is an external link (same routing as `external-link.tsx`); several are
   a count that discloses one link each, inline, so a narrow sidebar neither clips nor scrolls
-  sideways. Open (blue) and merged (purple) also differ by wording and icon. Clicks and Esc stay
-  inside it, so it never opens the ticket or leaves the detail.
+  sideways. Open (blue) and merged (purple) also differ by wording and icon. Clicks stay inside it,
+  so it never opens the ticket. Esc stays inside only while the list is open: it closes the list
+  and does not leave the detail.
 - `ticket-blockers.tsx`: the detail header's "Blocked N" disclosure and expanded blocker rows. It
   only consumes `blockedBy` from the snapshot row: deduplicated in backend order, known-closed refs
   excluded; clicking a row hands the ref to the panel without injecting a prompt.

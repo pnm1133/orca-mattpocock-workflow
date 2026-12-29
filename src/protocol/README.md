@@ -102,8 +102,9 @@ Fields of a full snapshot:
   blocking references (`blockedBy`, only when available; GitHub list queries have no dependency
   edges), assignees (`assignees`, structured users; an empty array when unassigned), the parent
   reference (`parent`, only when available; a cross-repository parent is `owner/name#number`, a
-  GitLab epic is `&iid`) and the page URL (`url`, only when the backend provides it; local Markdown
-  has no remote link);
+  GitLab epic is `&iid`), the page URL (`url`, only when the backend provides it; local Markdown
+  has no remote link) and the linked pull requests (`linkedPullRequests`, each with `number`, `url`
+  and `state` `open` / `merged`; GitHub only, omitted when there are none);
 - Snapshot level: repository identity, backend, instance host, fetch time, loaded and total counts,
   whether blockers are final, the signed-in user (`viewer`, null when it cannot be identified; the
   people filter relies on it to know who "me" is), and the hierarchy capability source (`hierarchy`:
