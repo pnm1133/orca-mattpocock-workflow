@@ -463,6 +463,7 @@ const ZH_CN = {
   'env.remedy.installFailed': '安装失败：{detail}',
   'env.remedy.installSummary': '已安装 {count} 个技能。',
   'env.remedy.installSummaryPartial': '已安装 {installed} 个技能，{failed} 个失败：{reason}',
+  'env.remedy.installKept': '保留了 {count} 个内容不同的文件：{files}。删掉文件后重新安装即可换成插件版本。',
   'env.remedy.unknownReason': '未知原因',
 
   // ── 工单详情 ────────────────────────────────────────────────────────────
@@ -1284,6 +1285,8 @@ const EN = {
   'env.remedy.installFailed': 'Installation failed: {detail}',
   'env.remedy.installSummary': 'Installed {count} skills.',
   'env.remedy.installSummaryPartial': 'Installed {installed} skills; {failed} failed: {reason}',
+  'env.remedy.installKept':
+    'Kept {count} files that differ from the plugin version: {files}. Delete a file and install again to replace it.',
   'env.remedy.unknownReason': 'Unknown reason',
   'detail.loading': 'Loading ticket details…',
   'relationships.title': 'Relationships',
@@ -1787,6 +1790,7 @@ export interface MessageParams {
   'env.remedy.copyFailed': { readonly noun: string }
   'env.remedy.installFailed': { readonly detail: string }
   'env.remedy.installSummary': { readonly count: number }
+  'env.remedy.installKept': { readonly count: number; readonly files: string }
   'env.remedy.installSummaryPartial': {
     readonly installed: number
     readonly failed: number

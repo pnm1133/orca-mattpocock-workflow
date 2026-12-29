@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { EnvCheckReport } from '../protocol/env-check.ts'
 import type { RpcResult, SnapshotCacheInfo } from '../protocol/tracker.ts'
-import { find, render, setupDom, teardownDom } from './dom-test-support.ts'
+import { click, find, mustFind, render, setupDom, teardownDom } from './dom-test-support.ts'
 import { EnvCheckView } from './env-check-view.tsx'
 import { createTranslator } from './i18n.ts'
 import type { PromptCopy } from './injection.ts'
@@ -91,6 +91,25 @@ describe('入池技能的安装入口', () => {
   it('缺入池技能时在能力诊断里给出安装按钮', async () => {
     await show('missing')
     expect(find('env-install-pool-skills')).not.toBeNull()
+  })
+
+  it('有文件被保留时说出是哪个文件', async () => {
+    const request = vi.fn(async () =>
+      ok({
+        targets: ['/home/me/.claude/skills'],
+        installed: [],
+        kept: [{ skill: 'mattwf-dev-bug', directory: '/home/me/.claude/skills' }],
+        failed: [],
+      }),
+    )
+    Object.assign(window, { orca: { plugin: { request } } })
+    await show('missing')
+
+    await click(mustFind('env-install-pool-skills'))
+
+    expect(find('env-remedy-install-result')?.textContent).toContain(
+      '/home/me/.claude/skills/mattwf-dev-bug/SKILL.md',
+    )
   })
 
   it('都装好时不显示', async () => {

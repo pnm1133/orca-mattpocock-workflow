@@ -4,7 +4,7 @@
  * Orca 插件不能注册运行时技能，只能把技能写成文件放进 agent 会扫描的目录。
  * 这是用户机器上的文件写入，因此只在用户显式触发安装动作时才执行。
  */
-import { copyFile, mkdir, stat } from 'node:fs/promises'
+import { constants, copyFile, mkdir, readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
@@ -22,8 +22,10 @@ const POOL_SKILL_NAMES = [
 export interface SkillInstallResult {
   /** 检测到的目标目录：已存在的 provider 技能目录。 */
   readonly targets: readonly string[]
-  /** 写入成功的技能与目录。 */
+  /** 写入成功，或已经是同样内容的技能与目录。 */
   readonly installed: readonly { readonly skill: string; readonly directory: string }[]
+  /** 已有内容不同的 SKILL.md、因此原样保留的技能与目录。 */
+  readonly kept: readonly { readonly skill: string; readonly directory: string }[]
   /** 写入失败的技能与目录，以及原因。 */
   readonly failed: readonly {
     readonly skill: string
@@ -41,6 +43,9 @@ export interface SkillInstallOptions {
 /**
  * 把入池技能复制进检测到的 provider 技能目录。
  *
+ * 从不覆盖内容不同的已有文件：那可能是用户改过的技能。想换回插件版本，
+ * 用户删掉该文件后重新安装。
+ *
  * 只写已经存在的目录：凭空造一个 `~/.codex/skills` 不会让任何 agent 认它，
  * 反而留下用户不认得的空目录。
  * @param options - 目标目录覆盖。
@@ -51,6 +56,7 @@ export async function installPoolSkills(options: SkillInstallOptions = {}): Prom
     options.targets === undefined ? await existingProviderDirectories() : options.targets
   const source = await locatePluginSkillsDirectory()
   const installed: { skill: string; directory: string }[] = []
+  const kept: { skill: string; directory: string }[] = []
   const failed: { skill: string; directory: string; reason: DisplayText }[] = []
 
   if (source === undefined) {
@@ -59,14 +65,14 @@ export async function installPoolSkills(options: SkillInstallOptions = {}): Prom
         failed.push({ skill, directory, reason: { id: 'error.skillSourceMissing' } })
       }
     }
-    return { targets, installed, failed }
+    return { targets, installed, kept, failed }
   }
 
   for (const directory of targets) {
     for (const skill of POOL_SKILL_NAMES) {
       try {
-        await installSkill(source, skill, directory)
-        installed.push({ skill, directory })
+        const outcome = await installSkill(source, skill, directory)
+        ;(outcome === 'kept' ? kept : installed).push({ skill, directory })
       } catch (error) {
         failed.push({
           skill,
@@ -77,15 +83,25 @@ export async function installPoolSkills(options: SkillInstallOptions = {}): Prom
     }
   }
 
-  return { targets, installed, failed }
+  return { targets, installed, kept, failed }
 }
 
-/** 把一个技能目录复制到目标目录。 */
-async function installSkill(source: string, skill: string, target: string): Promise<void> {
+/** 把一个技能复制到目标目录；已有不同内容时不动它。 */
+async function installSkill(
+  source: string,
+  skill: string,
+  target: string,
+): Promise<'installed' | 'kept'> {
   const from = join(source, skill, 'SKILL.md')
   const to = join(target, skill, 'SKILL.md')
   await mkdir(dirname(to), { recursive: true })
-  await copyFile(from, to)
+  try {
+    await copyFile(from, to, constants.COPYFILE_EXCL)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
+    return (await readFile(from)).equals(await readFile(to)) ? 'installed' : 'kept'
+  }
+  return 'installed'
 }
 
 /** 已经存在的 provider 技能目录。 */

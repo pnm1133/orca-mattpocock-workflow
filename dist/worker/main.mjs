@@ -405,6 +405,7 @@ var ZH_CN = {
   "env.remedy.installFailed": "\u5B89\u88C5\u5931\u8D25\uFF1A{detail}",
   "env.remedy.installSummary": "\u5DF2\u5B89\u88C5 {count} \u4E2A\u6280\u80FD\u3002",
   "env.remedy.installSummaryPartial": "\u5DF2\u5B89\u88C5 {installed} \u4E2A\u6280\u80FD\uFF0C{failed} \u4E2A\u5931\u8D25\uFF1A{reason}",
+  "env.remedy.installKept": "\u4FDD\u7559\u4E86 {count} \u4E2A\u5185\u5BB9\u4E0D\u540C\u7684\u6587\u4EF6\uFF1A{files}\u3002\u5220\u6389\u6587\u4EF6\u540E\u91CD\u65B0\u5B89\u88C5\u5373\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
   "env.remedy.unknownReason": "\u672A\u77E5\u539F\u56E0",
   // ── 工单详情 ────────────────────────────────────────────────────────────
   "detail.loading": "\u6B63\u5728\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5\u2026",
@@ -1151,6 +1152,7 @@ var EN = {
   "env.remedy.installFailed": "Installation failed: {detail}",
   "env.remedy.installSummary": "Installed {count} skills.",
   "env.remedy.installSummaryPartial": "Installed {installed} skills; {failed} failed: {reason}",
+  "env.remedy.installKept": "Kept {count} files that differ from the plugin version: {files}. Delete a file and install again to replace it.",
   "env.remedy.unknownReason": "Unknown reason",
   "detail.loading": "Loading ticket details\u2026",
   "relationships.title": "Relationships",
@@ -8588,7 +8590,7 @@ function readTicketParams(params) {
 }
 
 // src/worker/skill-installer.ts
-import { copyFile, mkdir as mkdir2, stat as stat8 } from "node:fs/promises";
+import { constants as constants3, copyFile, mkdir as mkdir2, readFile as readFile4, stat as stat8 } from "node:fs/promises";
 import { homedir as homedir5 } from "node:os";
 import { dirname, join as join6, resolve } from "node:path";
 var POOL_SKILL_NAMES = [
@@ -8599,6 +8601,7 @@ async function installPoolSkills(options = {}) {
   const targets = options.targets === void 0 ? await existingProviderDirectories() : options.targets;
   const source = await locatePluginSkillsDirectory();
   const installed = [];
+  const kept = [];
   const failed = [];
   if (source === void 0) {
     for (const directory of targets) {
@@ -8606,13 +8609,13 @@ async function installPoolSkills(options = {}) {
         failed.push({ skill, directory, reason: { id: "error.skillSourceMissing" } });
       }
     }
-    return { targets, installed, failed };
+    return { targets, installed, kept, failed };
   }
   for (const directory of targets) {
     for (const skill of POOL_SKILL_NAMES) {
       try {
-        await installSkill(source, skill, directory);
-        installed.push({ skill, directory });
+        const outcome = await installSkill(source, skill, directory);
+        (outcome === "kept" ? kept : installed).push({ skill, directory });
       } catch (error) {
         failed.push({
           skill,
@@ -8622,13 +8625,19 @@ async function installPoolSkills(options = {}) {
       }
     }
   }
-  return { targets, installed, failed };
+  return { targets, installed, kept, failed };
 }
 async function installSkill(source, skill, target) {
   const from = join6(source, skill, "SKILL.md");
   const to = join6(target, skill, "SKILL.md");
   await mkdir2(dirname(to), { recursive: true });
-  await copyFile(from, to);
+  try {
+    await copyFile(from, to, constants3.COPYFILE_EXCL);
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+    return (await readFile4(from)).equals(await readFile4(to)) ? "installed" : "kept";
+  }
+  return "installed";
 }
 async function existingProviderDirectories() {
   let home;

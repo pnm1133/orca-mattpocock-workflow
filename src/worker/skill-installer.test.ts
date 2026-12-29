@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -30,6 +30,29 @@ describe('入池技能安装', () => {
       const copied = await readFile(join(target, skill.name, 'SKILL.md'), 'utf8')
       expect(copied).toBe(renderSkillFile(skill))
     }
+  })
+
+  it('用户改过的 SKILL.md 保持原样，并报告为保留', async () => {
+    const edited = join(target, 'mattwf-dev-bug', 'SKILL.md')
+    await mkdir(join(target, 'mattwf-dev-bug'), { recursive: true })
+    await writeFile(edited, 'my own notes\n')
+
+    const result = await installPoolSkills({ targets: [target] })
+
+    expect(await readFile(edited, 'utf8')).toBe('my own notes\n')
+    expect(result.kept).toEqual([{ skill: 'mattwf-dev-bug', directory: target }])
+    expect(result.installed).toEqual([{ skill: 'mattwf-dev-feature', directory: target }])
+    expect(result.failed).toEqual([])
+  })
+
+  it('重复安装时，内容相同的文件仍算已安装', async () => {
+    await installPoolSkills({ targets: [target] })
+
+    const result = await installPoolSkills({ targets: [target] })
+
+    expect(result.installed).toHaveLength(2)
+    expect(result.kept).toEqual([])
+    expect(result.failed).toEqual([])
   })
 
   it('目标目录写不进去时报告失败而不是抛错', async () => {
