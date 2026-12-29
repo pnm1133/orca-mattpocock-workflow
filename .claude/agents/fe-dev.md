@@ -1,6 +1,6 @@
 ---
 name: fe-dev
-description: Frontend developer subagent (modes: ticket, design, bug, prototype, audit). Uses dedicated UI/UX skills (ui-styling, ui-ux-pro-max, design-system) with full builder and architect workflow rigor for the project's UI folders.
+description: Frontend developer subagent (modes: ticket, design, bug, diagnose, prototype, audit). Uses dedicated UI/UX skills (ui-styling, ui-ux-pro-max, design-system) with full builder and architect workflow rigor for the project's UI folders.
 isolation: worktree
 maxTurns: 100
 skills:

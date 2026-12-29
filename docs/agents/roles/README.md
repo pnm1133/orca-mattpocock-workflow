@@ -5,10 +5,10 @@ Five role files, one per job boundary. Any agent can play a role: an Antigravity
 | Role | File | Modes / Axes | Matt skills | Workspace | Writes |
 | --- | --- | --- | --- | --- | --- |
 | Architect | `architect.md` | `grill`, `explore`, `audit` | `grilling`, `domain-modeling`, `codebase-design`, `improve-codebase-architecture`, `research` (`explore` only) | supervisor's worktree | `GLOSSARY.md`, `docs/adr/`, notes folder outside repo |
-| Builder | `builder.md` | `ticket`, `bug`, `prototype`, `merge-conflict` | `implement`, `tdd`, `codebase-design`, `diagnosing-bugs`, `prototype` | own child worktree (`merge-conflict`: supervisor's worktree) | own branch (or integration branch in `merge-conflict`; never `boundaries.protected_eval_paths`) |
-| FE Dev | `fe-dev.md` | `ticket`, `design`, `bug`, `prototype`, `audit` | `ui-styling`, `ui-ux-pro-max`, `design-system`, `tdd`, `codebase-design`, `grilling`, `diagnosing-bugs`, `prototype`, `orca-cli` | own child worktree (`design`, `audit`: supervisor's worktree) | own branch (`design`: `docs/adr/` + `GLOSSARY.md`; `audit`: read-only; never `boundaries.protected_eval_paths`) |
+| Builder | `builder.md` | `ticket`, `bug`, `diagnose`, `prototype`, `merge-conflict` | `implement`, `tdd`, `codebase-design`, `diagnosing-bugs`, `prototype` | own child worktree (`merge-conflict`: supervisor's worktree) | own branch (or integration branch in `merge-conflict`; never `boundaries.protected_eval_paths`) |
+| FE Dev | `fe-dev.md` | `ticket`, `design`, `bug`, `diagnose`, `prototype`, `audit` | `ui-styling`, `ui-ux-pro-max`, `design-system`, `tdd`, `codebase-design`, `grilling`, `diagnosing-bugs`, `prototype`, `orca-cli` | own child worktree (`design`, `audit`: supervisor's worktree) | own branch (`design`: `docs/adr/` + `GLOSSARY.md`; `audit`: read-only; never `boundaries.protected_eval_paths`) |
 | Reviewer | `reviewer.md` | `plan`, `spec`, `standards`, `architecture`, `fix-delta` | `code-review`, `codebase-design` | supervisor's worktree | nothing (read-only) |
-| PM | `pm.md` | `status`, `release`, `triage` | `orca-cli`, `research` | supervisor's worktree | nothing (read-only) |
+| PM | `pm.md` | `status`, `release`, `triage`, `classify` | `orca-cli`, `research`, `triage` | supervisor's worktree | nothing (read-only) |
 
 ## Rules for every role
 

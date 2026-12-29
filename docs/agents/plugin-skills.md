@@ -4,7 +4,7 @@ The skills this harness uses come from two plugins, not from files in this repo.
 
 | Plugin | Skills | Pin |
 | --- | --- | --- |
-| `agent-harness` | `supervise-auto`, `supervise-grill`, `supervise-implement`, `check-plan`, `zoom-out`, `ai-feature-gate`, `git-review-gate`, `push-code`, `plain-docs`, `map-flow`, `diagram-design-system`, `jira-ticket-analysis`, `china-market-radar`, `unknown-knowledge-handler` | The release tag with the same version as the harness docs in this repo |
+| `agent-harness` | `supervise-intake`, `supervise-feature`, `supervise-interview`, `supervise-bug`, `check-plan`, `zoom-out`, `ai-feature-gate`, `git-review-gate`, `push-code`, `plain-docs`, `map-flow`, `diagram-design-system`, `unknown-knowledge-handler` | The release tag with the same version as the harness docs in this repo |
 | `mattpocock-skills` | The Matt Pocock skills, such as `tdd` and `grilling` | One upstream commit |
 
 `.agents/skills/` and `.claude/skills/` hold only skills about this project.
@@ -51,15 +51,13 @@ Harness docs name a skill by its bare name, such as `tdd`. Load it with the skil
 
 In agy, `/skills` shows the exact names.
 
-Some skills are user-invoked, such as `ask-matt`, `to-spec`, `to-tickets`, `retro`, `check-plan` and `supervise-auto`, so your skill tool does not offer them. Find `<name>/SKILL.md` under `<plugin root>/skills/` and follow it. The plugin root is:
+Some skills are user-invoked, such as `ask-matt`, `to-spec`, `to-tickets`, `retro`, and `check-plan`, so your skill tool does not offer them. Find `<name>/SKILL.md` under `<plugin root>/skills/` and follow it. The plugin root is:
 
 - **Claude**: `installPath` of `<plugin>@<marketplace>` in `claude plugin list --json`.
 - **agy**: `~/.gemini/config/plugins/<plugin>`.
 - **Codex**: `plugins/cache/<marketplace>/<plugin>/<version>` under `CODEX_HOME` (`~/.codex` by default).
 
-Finding `supervise-auto` this way is for reading its shared parts, such as Pin. Only the Owner starts a run with it, by typing its command.
-
-These settings in the skill folder keep `supervise-auto` from being offered to the model:
+These settings in a skill folder keep a user-invoked skill from being offered to the model:
 
 | CLI | Setting |
 | --- | --- |

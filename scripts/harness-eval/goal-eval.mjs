@@ -12,7 +12,6 @@ import { DEFAULT_ENDPOINT, assertSafePayload, resolveEvalDefaults } from './phoe
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const RUBRIC = fs.readFileSync(path.join(DIR, 'goal-rubric.md'), 'utf8');
 const JUDGE_TIMEOUT_MS = 180_000;
-const DEFAULT_CASES = 'benchmarks/goal-drift/cases.mjs';
 const CASES_AT_ONCE = 4;
 const HTTP_TIMEOUT_MS = 5_000;
 const VERDICTS = ['kept', 'changed', 'no_goal'];
@@ -213,7 +212,7 @@ async function calibrate(opts) {
 
 const USAGE = `Usage:
   goal-eval.mjs run --run-dir <folder> [--model <m>] [--votes <n>] [--harness-version <v>] [--dry-run]
-  goal-eval.mjs calibrate [--model <m>] [--votes <n>] [--cases <file.mjs>]
+  goal-eval.mjs calibrate --cases <file.mjs> [--model <m>] [--votes <n>]
   goal-eval.mjs owner --run-dir <folder> --verdict <kept|changed|no_goal>`;
 
 async function main() {
@@ -221,13 +220,13 @@ async function main() {
     allowPositionals: true,
     options: {
       'run-dir': { type: 'string' }, model: { type: 'string', default: 'sonnet' }, votes: { type: 'string', default: '3' },
-      'harness-version': { type: 'string' }, verdict: { type: 'string' }, cases: { type: 'string', default: DEFAULT_CASES }, 'dry-run': { type: 'boolean', default: false },
+      'harness-version': { type: 'string' }, verdict: { type: 'string' }, cases: { type: 'string' }, 'dry-run': { type: 'boolean', default: false },
     },
   });
   const votes = Number(values.votes);
   if (!Number.isInteger(votes) || votes < 1 || votes % 2 === 0) throw new Error('--votes must be an odd number');
   const opts = { model: values.model, votes, harnessVersion: values['harness-version'], dryRun: values['dry-run'], cases: values.cases };
-  if (command === 'calibrate') return calibrate(opts);
+  if (command === 'calibrate' && values.cases) return calibrate(opts);
   if (command === 'run' && values['run-dir']) return evalRun(values['run-dir'], opts);
   if (command === 'owner' && values['run-dir'] && VERDICTS.includes(values.verdict)) {
     const { span_id: spanId, verdict } = JSON.parse(fs.readFileSync(path.join(values['run-dir'], 'goal-eval.json'), 'utf8'));

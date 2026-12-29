@@ -22,7 +22,7 @@ const CONSUMER_OWNED_DOCS = [
   'docs/agents/issue-tracker.md',
   'docs/agents/triage-labels.md',
 ];
-const PLUGIN_SKILLS = ['supervise-auto', 'supervise-grill', 'supervise-implement', 'check-plan', 'zoom-out', 'ai-feature-gate', 'ask-matt', 'code-review', 'to-spec', 'to-tickets'];
+const PLUGIN_SKILLS = ['supervise-intake', 'supervise-feature', 'supervise-interview', 'supervise-bug', 'check-plan', 'zoom-out', 'ai-feature-gate', 'ask-matt', 'code-review', 'to-spec', 'to-tickets'];
 
 function walkMd(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
@@ -150,9 +150,12 @@ describe('core-shipped references, roles, and verification sensors', () => {
 
     // Builder != Verifier & Human/Owner Gate invariants in supervise-* + orchestration + roles
     const gateCorpus = [
-      'plugin/skills/supervise-auto/SKILL.md',
-      'plugin/skills/supervise-grill/SKILL.md',
-      'plugin/skills/supervise-implement/SKILL.md',
+      'plugin/skills/supervise-intake/SKILL.md',
+      'plugin/skills/supervise-feature/SKILL.md',
+      'plugin/skills/supervise-feature/implement.md',
+      'plugin/skills/supervise-interview/SKILL.md',
+      'plugin/skills/supervise-bug/SKILL.md',
+      'plugin/skills/supervise-bug/implement.md',
       'docs/agents/orchestration.md',
       'docs/agents/roles/README.md',
       'docs/agents/roles/builder.md',

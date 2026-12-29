@@ -1,6 +1,6 @@
 # Orca Orchestration
 
-Conventions for assigning work to the harness worker roles (`architect`, `builder`, `fe-dev`, `reviewer`, `pm`) through Orca. Applies both under `/supervise-auto` and whenever you invoke `/orchestration` directly. Names such as `repo.slug` are keys in [project.toml](project.toml), and limits such as `retries.max_worker_retries` are keys in [harness.toml](harness.toml).
+Conventions for assigning work to the harness worker roles (`architect`, `builder`, `fe-dev`, `reviewer`, `pm`) through Orca. Applies both under the `supervise-*` skills and whenever you invoke `/orchestration` directly. Names such as `repo.slug` are keys in [project.toml](project.toml), and limits such as `retries.max_worker_retries` are keys in [harness.toml](harness.toml).
 
 ## 1. Load the Orca skill first
 
@@ -16,7 +16,7 @@ Common references: `parallel-start`, `messaging-and-gates`, `recovery-and-cleanu
 
 Keep all temporary **Assignment** files outside the working tree so `git status` stays clean. Write all spec, reply, and run files with file-write tools only; never use shell heredocs (`<<`) or here-strings (`<<<`).
 
-- `~/.cache/<repo.slug>/runs/<slug>/`: worker spec files (`<role>-<n>.md`), parallel receipts (`<role>-<n>.receipt`), reply bodies (`reply-<round>.md`), and (under `supervise-auto`) `brief.md`, `ledger.md`, `review.md`.
+- `~/.cache/<repo.slug>/runs/<slug>/`: worker spec files (`<role>-<n>.md`), parallel receipts (`<role>-<n>.receipt`), reply bodies (`reply-<round>.md`), and (under `supervise-*`) `brief.md`, `ledger.md`, `review.md`.
 - `~/.cache/<repo.slug>/notes/<slug>/`: exploration notes written by `architect` (`mode: explore`).
 
 ## 3. Worker spec file shape
@@ -39,14 +39,14 @@ Worker dispatches propagate `HARNESS_ROLE={role}` and obey `docs/agents/boundari
 
 Always pass a full model id, not an alias such as `opus`. When only the agent is known, use the default that `ORCA agent models --agent <agent>` marks. When a configured agent or model is not available, stop and tell the Owner instead of picking another.
 
-When `review.spec_reviewers` is 2, the **second `spec` reviewer** (`supervise-implement` I4) runs on a model that no `builder` or `fe-dev` of the run used, because two different models find more bugs together. Use `workers.second_spec_reviewer`. When it is empty, pick one from `ORCA agent models`: a model about as strong as yours, from another provider if there is one, never a small or fast one. The same model through another CLI does not count. If there is none, keep any PR draft and escalate to the Owner.
+When `review.spec_reviewers` is 2, the **second `spec` reviewer** (during `implement`) runs on a model that no `builder` or `fe-dev` of the run used, because two different models find more bugs together. Use `workers.second_spec_reviewer`. When it is empty, pick one from `ORCA agent models`: a model about as strong as yours, from another provider if there is one, never a small or fast one. The same model through another CLI does not count. If there is none, keep any PR draft and escalate to the Owner.
 
 Write the model of every worker on its dispatch line in `ledger.md` (`model=<model>`). `commands.integrity_check` fails when a model is missing or, with two `spec` reviewers, when no reviewer ran on another model than the builders. Outside Orca, set the model of each subagent the same way.
 
 | Role & mode/axis | Workspace & command |
 | --- | --- |
-| `architect` (`grill`, `explore`, `audit`), `fe-dev` (`design`, `audit`), `reviewer` (`plan`, `spec`, `standards`, `architecture`, `fix-delta`), `pm` (`status`, `release`, `triage`), `builder` (`merge-conflict`) | `ORCA orchestration worker-start --environment local --agent <agent> --model <model> --worktree current --task-title "<role>-<mode/axis> <slug>" --spec-file <spec>` |
-| `builder` (`ticket`, `bug`, `prototype`), `fe-dev` (`ticket`, `bug`, `prototype`) | Same, with `--worktree new-child --name <slug> --base-branch <integration>` |
+| `architect` (`grill`, `explore`, `audit`), `fe-dev` (`design`, `audit`), `reviewer` (`plan`, `spec`, `standards`, `architecture`, `fix-delta`), `pm` (`status`, `release`, `triage`, `classify`), `builder` (`merge-conflict`) | `ORCA orchestration worker-start --environment local --agent <agent> --model <model> --worktree current --task-title "<role>-<mode/axis> <slug>" --spec-file <spec>` |
+| `builder` (`ticket`, `bug`, `diagnose`, `prototype`), `fe-dev` (`ticket`, `bug`, `diagnose`, `prototype`) | Same, with `--worktree new-child --name <slug> --base-branch <integration>` |
 
 ## 5. Concurrency and wake loop
 

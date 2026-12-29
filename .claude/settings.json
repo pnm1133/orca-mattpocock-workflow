@@ -51,7 +51,7 @@
       "source": {
         "source": "github",
         "repo": "pnm1133/agent-harness",
-        "ref": "v0.11.0"
+        "ref": "v0.13.0"
       }
     }
   },
@@ -63,7 +63,6 @@
     "ai-feature-gate": "off",
     "ask-matt": "off",
     "check-plan": "off",
-    "china-market-radar": "off",
     "code-review": "off",
     "codebase-design": "off",
     "diagnosing-bugs": "off",
@@ -77,7 +76,6 @@
     "implement": "off",
     "implement-spec": "off",
     "improve-codebase-architecture": "off",
-    "jira-ticket-analysis": "off",
     "map-flow": "off",
     "plain-docs": "off",
     "pr": "off",
@@ -86,9 +84,6 @@
     "research": "off",
     "retro": "off",
     "setup-matt-pocock-skills": "off",
-    "supervise-auto": "off",
-    "supervise-grill": "off",
-    "supervise-implement": "off",
     "tdd": "off",
     "teach": "off",
     "to-questionnaire": "off",
@@ -100,6 +95,10 @@
     "wayfinder": "off",
     "wizard": "off",
     "writing-for-agents": "off",
-    "zoom-out": "off"
+    "zoom-out": "off",
+    "supervise-bug": "off",
+    "supervise-feature": "off",
+    "supervise-intake": "off",
+    "supervise-interview": "off"
   }
 }
