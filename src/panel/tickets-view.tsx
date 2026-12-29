@@ -126,6 +126,8 @@ export interface TicketsViewProps {
   readonly onOpenEnvCheck: (code?: ErrorCode) => void
   /** 点击工单行：打开这张票的详情，不做提示词复制。 */
   readonly onOpenTicket: (ticket: TicketSnapshot) => void
+  /** 行内「关联工单」按钮：直接打开这张票的关联图，不经过详情。 */
+  readonly onOpenRelationships?: ((ticket: TicketSnapshot) => void) | undefined
   /** 从概览跳过来时要定位的票；只高亮，不写提示词。 */
   readonly focusRef?: string | null | undefined
   /** 定位完成后清空焦点，避免重新挂载时再次定位。 */
@@ -284,6 +286,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement | null 
             skillWarning={skillWarning}
             onToggleRowField={toggleRowField}
             onPick={props.onOpenTicket}
+            onRelationships={props.onOpenRelationships}
             onSkillAction={actions.onSkillAction}
             onToggleCollapse={toggleCollapse}
             onLayout={setLayout}
@@ -340,6 +343,7 @@ function useFocusedTicket(
 
 function TicketRows(props: {
   readonly position: React.MutableRefObject<ListPosition | null>
+  readonly onRelationships: ((ticket: TicketSnapshot) => void) | undefined
   readonly searchOpen: boolean
   readonly setSearchOpen: (value: boolean) => void
   readonly snapshot: WorkspaceSnapshot
@@ -423,6 +427,7 @@ function TicketRows(props: {
       </div>
       <TicketList
         position={props.position}
+        onRelationships={props.onRelationships}
         rows={props.rows}
         layout={props.layout}
         emptyText={emptyText}

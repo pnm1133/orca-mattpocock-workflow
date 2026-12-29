@@ -35,6 +35,8 @@ export interface DetailNavigation {
   readonly backRef: string | null
   /** 从列表打开：清空返回栈。 */
   readonly openFromList: (ticket: TicketSnapshot) => void
+  /** 从列表直接打开关联图：返回栈为空，返回即回列表。 */
+  readonly openDiagramFromList: (ticket: TicketSnapshot) => void
   /** 从详情里打开一条阻塞项：压入当前目标，再按引用打开下一张。 */
   readonly showDiagram: (scroll: number) => void
   readonly openBlocker: (
@@ -92,6 +94,17 @@ export function useDetailNavigation(workspaceRoot: string | undefined): DetailNa
         open: {
           workspaceRoot,
           target: { ref: ticket.ref, number: ticket.number, ticket },
+        },
+        stack: [],
+      })
+    },
+    openDiagramFromList: (ticket) => {
+      if (workspaceRoot === undefined) return
+      setNavigation({
+        open: {
+          workspaceRoot,
+          target: { ref: ticket.ref, number: ticket.number, ticket },
+          diagram: {},
         },
         stack: [],
       })

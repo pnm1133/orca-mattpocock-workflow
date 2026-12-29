@@ -22,6 +22,8 @@ interface Props {
   frame: DiagramFrame
   onOpen: (ref: string, frame: DiagramFrame) => void
   onBack: () => void
+  /** 返回会直接回到列表（图是从列表打开的）；按钮写「返回列表」。 */
+  backToList?: boolean
   onList: () => void
 }
 
@@ -109,9 +111,10 @@ export function TicketRelationshipsView(props: Props) {
           maxWidth: '100%',
           overflowWrap: 'anywhere',
         }}
+        data-testid="diagram-back"
         onClick={props.onBack}
       >
-        {t('detail.backTo', { ref: start })}
+        {props.backToList ? t('detail.back') : t('detail.backTo', { ref: start })}
       </button>
       <h2 tabIndex={-1} ref={heading} data-testid="relationship-heading">
         {t('relationships.title')}

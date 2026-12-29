@@ -363,3 +363,27 @@ export function MergedIcon(): React.ReactElement {
     </svg>
   )
 }
+
+/** 列表行里「关联工单」按钮的图标：一个节点连向两个节点。 */
+export function RelationshipsIcon(): React.ReactElement {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      style={{ flex: 'none' }}
+    >
+      <circle cx="3.5" cy="8" r="1.8" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="12.5" cy="3.5" r="1.8" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="12.5" cy="12.5" r="1.8" stroke="currentColor" strokeWidth="1.2" />
+      <path
+        d="M5.2 7.3 10.8 4.2M5.2 8.7l5.6 3.1"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
