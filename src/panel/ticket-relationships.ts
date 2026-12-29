@@ -25,8 +25,10 @@ export interface RelationshipLine {
 
 /**
  * Blockers and parents come before the tickets they block or contain. Ties go by ref. When a
- * cycle leaves no free ticket, the one with the fewest unmet links goes next, so every ticket
- * appears once and the result does not depend on input order.
+ * cycle leaves no free ticket, only tickets on a cycle that has no unmet link from outside may
+ * go next (fewest unmet links, then ref), and that cycle is finished before anything else, so
+ * every ticket appears once, no outside edge points upward and the result does not depend on
+ * input order.
  */
 function dependencyOrder(
   refs: string[],
@@ -34,16 +36,60 @@ function dependencyOrder(
   byRef: (a: string, b: string) => number,
 ) {
   const waiting = new Map(refs.map((ref) => [ref, 0]))
-  for (const { from, to } of edges) if (from !== to) waiting.set(to, (waiting.get(to) ?? 0) + 1)
+  for (const { from, to } of edges)
+    if (from !== to) waiting.set(to, (waiting.get(to) ?? 0) + 1)
   const order: string[] = []
+  let cycle = new Set<string>()
   while (waiting.size) {
-    const next = [...waiting].sort(([a, x], [b, y]) => x - y || byRef(a, b))[0]![0]
+    const rank = ([a, x]: [string, number], [b, y]: [string, number]) =>
+      x - y || byRef(a, b)
+    let pool = [...waiting].filter(([ref]) => cycle.has(ref))
+    if (!pool.length) {
+      pool = [...waiting]
+      if (Math.min(...pool.map(([, n]) => n)) > 0) {
+        const reach = reachable(waiting, edges)
+        pool = pool.filter(([ref]) =>
+          [...waiting.keys()].every(
+            (other) =>
+              !reach.get(other)!.has(ref) || reach.get(ref)!.has(other),
+          ),
+        )
+        const [pick] = pool.sort(rank)[0]!
+        cycle = new Set(
+          [...waiting.keys()].filter(
+            (r) => reach.get(pick)!.has(r) && reach.get(r)!.has(pick),
+          ),
+        )
+      }
+    }
+    const next = pool.sort(rank)[0]![0]
     waiting.delete(next)
+    cycle.delete(next)
     order.push(next)
     for (const { from, to } of edges)
-      if (from === next && to !== next && waiting.has(to)) waiting.set(to, waiting.get(to)! - 1)
+      if (from === next && to !== next && waiting.has(to))
+        waiting.set(to, waiting.get(to)! - 1)
   }
   return order
+}
+
+/** For each ticket still waiting, the other waiting tickets it can reach along edges. */
+function reachable(waiting: Map<string, number>, edges: RelationshipEdge[]) {
+  const reach = new Map<string, Set<string>>()
+  for (const ref of waiting.keys()) {
+    const seen = new Set<string>()
+    const stack = [ref]
+    while (stack.length) {
+      const at = stack.pop()!
+      for (const { from, to } of edges)
+        if (from === at && waiting.has(to) && !seen.has(to)) {
+          seen.add(to)
+          stack.push(to)
+        }
+    }
+    reach.set(ref, seen)
+  }
+  return reach
 }
 
 export function projectRelationships(

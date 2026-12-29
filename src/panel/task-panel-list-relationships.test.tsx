@@ -96,14 +96,29 @@ it('Escape returns to the list with focus on the button', async () => {
   expect(document.activeElement).toBe(button('#1'))
 })
 
-it('opens from the keyboard (Enter and Space) without opening detail', async () => {
+it.each([
+  ['Enter', 'keydown'],
+  ['Space', 'keyup'],
+] as const)('opens from the keyboard with %s without opening detail', async (name, phase) => {
   await enter()
-  button('#1').focus()
-  await click(button('#1'))
+  const control = button('#1')
+  // A native button turns Enter and Space into a click, so nothing may cancel those keys.
+  expect(control.tagName).toBe('BUTTON')
+  expect(control.type).toBe('button')
+  const key = name === 'Space' ? ' ' : 'Enter'
+  control.focus()
+  for (const type of ['keydown', 'keyup']) {
+    const event = new KeyboardEvent(type, { key, bubbles: true, cancelable: true })
+    await settleWith(() => {
+      control.dispatchEvent(event)
+    })
+    expect(event.defaultPrevented, `${type} ${name}`).toBe(false)
+    if (type === phase) await click(control)
+  }
+  expect(mustFind('relationship-heading')).toBeTruthy()
+  expect(document.querySelector('[data-testid="detail-ref"]')).toBeNull()
   await keyDown(window, 'Escape')
   expect(document.activeElement).toBe(button('#1'))
-  await keyDown(button('#1'), 'Enter')
-  expect(document.querySelector('[data-testid="detail-ref"]')).toBeNull()
 })
 
 it('round trips through a ticket: detail, diagram, list', async () => {

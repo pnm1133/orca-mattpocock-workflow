@@ -135,3 +135,12 @@ it('lists incoming links before outgoing ones and merges equal labels', () => {
     ['blocks', true],
   ])
 })
+
+it('breaks a cycle only inside the cycle, never above an unmet outside blocker', () => {
+  const graph = order(
+    [link('#2', '#3'), link('#3', '#2'), link('#2', '#1')],
+    '#2',
+    ['#1', '#2', '#3'],
+  )
+  expect(graph.nodes.map((n) => n.ref)).toEqual(['#2', '#3', '#1'])
+})
