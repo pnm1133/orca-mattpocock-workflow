@@ -50,7 +50,10 @@ function makeList(
       layout="flat"
       emptyText={ZH['tickets.emptyRepo']}
       copied={null}
-      onManualSkill={async () => ({ outcome: 'copied', reason: null })}
+      manualSkills={{
+        load: () => new Promise(() => undefined),
+        copy: async () => ({ outcome: 'copied', reason: null }),
+      }}
       now={NOW}
       backend="github"
       workspaceRoot="/workspace"

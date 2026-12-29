@@ -8,7 +8,7 @@
  */
 import * as React from 'react'
 
-import { MANUAL_SKILLS, type ManualSkillId } from '../protocol/flow.ts'
+import { MANUAL_SKILL_IDS, MANUAL_SKILLS } from '../protocol/flow.ts'
 import type { SkillCommandStyle } from '../protocol/skill-command.ts'
 import type { TicketSnapshot } from '../protocol/tracker.ts'
 import {
@@ -17,6 +17,8 @@ import {
   type PromptCopyState,
   type PromptCopy,
 } from './injection.ts'
+import { useMessages } from './i18n.ts'
+import type { ManualSkillPrompts, ManualSkillsPort } from './manual-skills.tsx'
 import { manualSkillPrompt, ticketPrompt } from './prompts.ts'
 import { resolveSkillCommandContext } from './skill-command.ts'
 import type { PanelClient } from './transport.ts'
@@ -33,8 +35,8 @@ export interface TicketActionsState {
   readonly dismiss: () => void
   /** 复制这张票的提示词。 */
   readonly onSkillAction: (ticket: TicketSnapshot) => void
-  /** 复制这张票的手动技能手势；返回复制结果，菜单据此标记已复制。 */
-  readonly onManualSkill: (ticket: TicketSnapshot, skill: ManualSkillId) => Promise<CopyResult>
+  /** 手动技能菜单的端口：拼提示词、复制。 */
+  readonly manualSkills: ManualSkillsPort
   /**
    * 按当前生效的写法复制一段提示词。
    * 写法在点击时解析：用户刚开起别的客户端时，复制到手势也跟着变。
@@ -56,6 +58,7 @@ export function useTicketActions(
   port: PromptCopy,
   client: PanelClient,
 ): TicketActionsState {
+  const t = useMessages()
   const [copied, setCopied] = React.useState<string | null>(null)
   const { state, copy, dismiss } = usePromptCopy(port)
 
@@ -80,12 +83,14 @@ export function useTicketActions(
     })()
   }
 
-  const onManualSkill = async (
-    ticket: TicketSnapshot,
-    skill: ManualSkillId,
-  ): Promise<CopyResult> => {
+  const loadManualPrompts = async (ref: string): Promise<ManualSkillPrompts> => {
     const { style, plugins } = await resolveSkillCommandContext(client, workspaceRoot)
-    return copy(manualSkillPrompt(ticket.ref, MANUAL_SKILLS[skill].name, style, plugins))
+    return Object.fromEntries(
+      MANUAL_SKILL_IDS.map((id) => [
+        id,
+        manualSkillPrompt(t, ref, MANUAL_SKILLS[id].name, style, plugins),
+      ]),
+    ) as ManualSkillPrompts
   }
 
   return {
@@ -94,7 +99,7 @@ export function useTicketActions(
     copy,
     dismiss,
     onSkillAction,
-    onManualSkill,
+    manualSkills: { load: loadManualPrompts, copy },
     copyPrompt,
   }
 }

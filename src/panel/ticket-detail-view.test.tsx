@@ -17,6 +17,7 @@ import {
 } from './dom-test-support.ts'
 import { clearDetailCache } from './detail-cache.ts'
 import type { PromptCopy } from './injection.ts'
+import { LocaleProvider } from './i18n.ts'
 import { TicketDetailView, type TicketDetailViewProps } from './ticket-detail-view.tsx'
 import {
   deferred,
@@ -345,6 +346,40 @@ describe('工单详情的手动技能入口', () => {
     await click(button('row-manual-skill-research'))
     await settleWith(() => copied.length === 1)
     expect(copied).toEqual([expected])
+  })
+
+  it.each([
+    ['zh-CN', '$mattpocock-skills:wait-what 阅读工单 #18 并讲解它'],
+    ['en', '$mattpocock-skills:wait-what Read ticket #18 and explain it'],
+  ] as const)('lists wait-what last and copies what the hover text shows (%s)', async (locale, expected) => {
+    window.orca = { locale } as unknown as NonNullable<Window['orca']>
+    const copied: string[] = []
+    const client = clientWith({
+      skillCommand: async () =>
+        ok({
+          style: 'codex' as const,
+          source: 'setting' as const,
+          plugins: ['mattpocock-skills'],
+        }),
+    })
+    await render(<LocaleProvider>{view(client, { copy: copyPort(copied) })}</LocaleProvider>)
+
+    await click(button('manual-skills-trigger'))
+    const items = [...document.querySelectorAll('[data-manual-skill-item]')]
+    expect(items.map((item) => item.getAttribute('data-testid'))).toEqual([
+      'row-manual-skill-research',
+      'row-manual-skill-codebase-design',
+      'row-manual-skill-prototype',
+      'row-manual-skill-wait-what',
+    ])
+    expect(button('row-manual-skill-wait-what').title).toContain(expected)
+    expect(button('row-manual-skill-research').title).toContain('$mattpocock-skills:research #18')
+
+    await click(button('row-manual-skill-wait-what'))
+    await settleWith(() => copied.length === 1)
+    expect(copied).toEqual([expected])
+    expect(button('row-manual-skill-wait-what').title).toContain(expected)
+    delete window.orca
   })
 
   it('asks about the open workspace and copies the supervise command in a harness repo', async () => {

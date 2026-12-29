@@ -166,6 +166,7 @@ export const PANEL_SKILLS = {
   research: 'research',
   codebaseDesign: 'codebase-design',
   prototype: 'prototype',
+  waitWhat: 'wait-what',
 } as const
 
 /** 面板用到的技能名之一。提示词模板用它，写错技能名会在类型检查时失败。 */

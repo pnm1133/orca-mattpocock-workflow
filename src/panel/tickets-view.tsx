@@ -271,7 +271,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement | null 
             onKeyword={setKeyword}
             appending={appending}
             copied={actions.copied}
-            onManualSkill={actions.onManualSkill}
+            manualSkills={actions.manualSkills}
             focused={focused}
             now={nowValue}
             rowFields={preference}
@@ -352,7 +352,7 @@ function TicketRows(props: {
   readonly onKeyword: (keyword: string) => void
   readonly appending: boolean
   readonly copied: string | null
-  readonly onManualSkill: TicketActionsState['onManualSkill']
+  readonly manualSkills: TicketActionsState['manualSkills']
   readonly focused: string | null
   readonly now: number
   readonly rowFields: RowFields
@@ -427,7 +427,7 @@ function TicketRows(props: {
         layout={props.layout}
         emptyText={emptyText}
         copied={props.copied}
-        onManualSkill={props.onManualSkill}
+        manualSkills={props.manualSkills}
         focused={props.focused}
         now={props.now}
         rowFields={props.rowFields}

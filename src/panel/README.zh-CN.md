@@ -19,7 +19,9 @@ Orca 右侧栏里的 MattWorkflow 面板（`ui: "html"`，独立 frame 里跑的
   进去的客户端对得上。worker 读不到时回落到 Claude Code 写法，不挡着复制。工单视图打开时和刷新后也会问一次：
   `mattwf-dev-feature` 或 `mattwf-dev-bug` 没安装时在入池按钮旁显示警告，点击打开环境检查；警告不挡复制。
 - `prompts.ts`：面板复制出去的提示词文本。工单手势与入池提示词都按写法加前缀：Claude Code 认
-  `/名字`，omp 只展开 `/skill:名字 <参数>`（名字后必须紧跟一个空格，参数在它之后），Codex 认 `$名字`。
+  `/名字`，omp 只展开 `/skill:名字 <参数>`（名字后必须紧跟一个空格，参数在它之后），Codex 认 `$名字`。手动技能后面只跟工单引用，`wait-what` 例外：
+  它只会重讲上一条消息，所以引用包在一句“读这张工单并讲解”的请求里。
+- `manual-skills.tsx`：手动技能菜单与帮助页目录。菜单展开时拼一次提示词，悬停说明就是点击后复制的文本。
 - `clipboard.ts`：剪贴板写入的两级路径（剪贴板 API → 隐藏 textarea + `execCommand('copy')`），
   提示词、命令与工单链接的复制共用。
 - `worktree-action.tsx`：工单列表行与详情头部的「建 worktree」入口，以及创建结果的原地回报；
