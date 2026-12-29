@@ -301,6 +301,7 @@ function TicketsPane(props: {
           onBack={props.onBackDetail}
           onOpenBlocker={props.onOpenBlocker}
           onSnapshot={props.request.applyRefresh}
+          onWritten={props.request.applyWrite}
           baseline={snapshotBaselineOf(snapshot)}
           onOpenEnvCheck={props.onOpenEnvCheck}
         />

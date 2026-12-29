@@ -132,6 +132,7 @@ function view(
     refresh: () => undefined,
     refreshFull: () => undefined,
     applyRefresh: () => undefined,
+    applyWrite: () => undefined,
     appending: false,
     loadMore: () => undefined,
   }

@@ -17,6 +17,8 @@ import type {
   SnapshotBaseline,
   SnapshotDelta,
   SnapshotRefreshResult,
+  TicketPatch,
+  TicketSnapshot,
   WorkspaceSnapshot,
 } from '../protocol/tracker.ts'
 import { errorText } from './error-text.ts'
@@ -39,6 +41,8 @@ export interface SnapshotRequestState {
   readonly refreshFull: () => void
   /** 详情刷新或写操作拿到的刷新回包：按整份 / delta / not-modified 落地。 */
   readonly applyRefresh: (result: SnapshotRefreshResult) => void
+  /** Shows an accepted write on its row at once; the refresh that follows replaces it. */
+  readonly applyWrite: (ref: string, patch: TicketPatch) => void
   /** 正在取下一页；界面据此禁用「加载更多」。 */
   readonly appending: boolean
   /** 取下一页并追加到当前列表；没有更多时宿主原样返回。 */
@@ -160,6 +164,35 @@ export function applyRefreshResult(
   return current === null ? null : applySnapshotDelta(current, result)
 }
 
+/**
+ * Shows a write the backend already accepted, without waiting for the next refresh. It changes only
+ * what the panel knows for sure; status from labels and blockers still comes from the worker.
+ * @param current - The snapshot on screen.
+ * @param ref - The written ticket.
+ * @param patch - What was written.
+ * @returns The snapshot with that row updated.
+ */
+export function applyTicketWrite(
+  current: WorkspaceSnapshot,
+  ref: string,
+  patch: TicketPatch,
+): WorkspaceSnapshot {
+  const written = (ticket: TicketSnapshot): TicketSnapshot => {
+    const next = patch.labels === undefined ? ticket : { ...ticket, labels: patch.labels }
+    if (patch.state === 'closed') {
+      return { ...next, state: 'closed', status: 'closed', skillAction: 'none', skillActionReason: 'closed' }
+    }
+    if (patch.state === 'open') {
+      return { ...next, state: 'open', status: next.status === 'closed' ? 'open' : next.status }
+    }
+    return next
+  }
+  return {
+    ...current,
+    tickets: current.tickets.map((ticket) => (ticket.ref === ref ? written(ticket) : ticket)),
+  }
+}
+
 /** 一次请求的结果：落地后的数据与这次是否已经由远端确认。 */
 interface LoadOutcome {
   readonly snapshot: WorkspaceSnapshot | null
@@ -187,6 +220,7 @@ interface Loader {
   readonly appending: boolean
   readonly load: (mode: RequestMode) => Promise<LoadOutcome | null>
   readonly applyRefresh: (result: SnapshotRefreshResult) => void
+  readonly applyWrite: (ref: string, patch: TicketPatch) => void
   readonly append: () => Promise<void>
 }
 
@@ -212,6 +246,7 @@ export function useSnapshotRequest(
     appending,
     load,
     applyRefresh,
+    applyWrite,
     append,
   } = useSnapshotLoader(client, workspaceRoot)
   const intervalMs = options.intervalMs ?? AUTO_REFRESH_INTERVAL_MS
@@ -299,6 +334,7 @@ export function useSnapshotRequest(
     refresh,
     refreshFull,
     applyRefresh,
+    applyWrite,
     appending,
     loadMore,
   }
@@ -477,6 +513,14 @@ function useSnapshotLoader(client: PanelClient, workspaceRoot: string | undefine
     [applyBlockersLater, commit, workspaceRoot],
   )
 
+  const applyWrite = React.useCallback(
+    (ref: string, patch: TicketPatch): void => {
+      if (workspace.current !== workspaceRoot || current.current === null) return
+      commit(applyTicketWrite(current.current, ref, patch))
+    },
+    [commit, workspaceRoot],
+  )
+
   return {
     snapshot,
     error,
@@ -485,6 +529,7 @@ function useSnapshotLoader(client: PanelClient, workspaceRoot: string | undefine
     appending,
     load,
     applyRefresh,
+    applyWrite,
     append,
   }
 }

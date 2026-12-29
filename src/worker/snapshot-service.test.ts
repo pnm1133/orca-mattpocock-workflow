@@ -1182,6 +1182,61 @@ describe('刷新退避与缓存自洽', () => {
   })
 })
 
+describe('refresh that overlaps a ticket write', () => {
+  it('reads again instead of answering with data from before the write', async () => {
+    const store = memoryStore()
+    store.entries.set(
+      ROOT,
+      storeEntry({ total: 2, tickets: [ticket(5), ticket(4)], revision: { id: 'two', total: 2 } }),
+    )
+    const before: TrackerChanges = {
+      tickets: [],
+      truncated: false,
+      revision: { id: 'two', total: 2 },
+      hierarchy: 'native',
+    }
+    const after: TrackerChanges = {
+      ...before,
+      tickets: [ticket(5, { state: 'closed', updatedAt: '2026-12-01T00:00:00Z' })],
+    }
+    let release: (changes: TrackerChanges) => void = () => {}
+    const held = new Promise<TrackerChanges>((resolve) => {
+      release = resolve
+    })
+    let started: () => void = () => {}
+    const reading = new Promise<void>((resolve) => {
+      started = resolve
+    })
+    let calls = 0
+    const tracker: Tracker = {
+      fetchSnapshot: () => Promise.reject(new TrackerError('fetch-failed', 'not expected')),
+      fetchChanges: () => {
+        calls += 1
+        if (calls > 1) return Promise.resolve(after)
+        started()
+        return held
+      },
+    }
+    const snapshots = service(tracker, store)
+    const request = { workspaceRoot: ROOT, storeRevision: 1 }
+
+    const early = snapshots.handle(RPC_METHODS.snapshotRefresh, request)
+    await reading
+    await store.patchTicket(ROOT, '#5', { state: 'closed' })
+    const late = snapshots.handle(RPC_METHODS.snapshotRefresh, request)
+    release(before)
+
+    for (const result of await Promise.all([early, late])) {
+      expect(result).toMatchObject({
+        ok: true,
+        result: { kind: 'delta', changed: [{ ref: '#5', state: 'closed' }] },
+      })
+    }
+    expect((await store.read(ROOT))?.tickets.find((item) => item.ref === '#5')?.state).toBe('closed')
+    expect(calls).toBe(2)
+  })
+})
+
 describe('增量阻塞补齐范围', () => {
   it('首屏补齐全部开放票，增量只补变更过的开放票', async () => {
     const store = memoryStore()

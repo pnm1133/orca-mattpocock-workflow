@@ -127,6 +127,8 @@ export interface TicketDetailViewProps {
   readonly onOpenBlocker: (ref: string) => void
   /** 详情刷新或写操作得到的新快照：写回面板，阻塞项与列表共用同一份。 */
   readonly onSnapshot: (result: SnapshotRefreshResult) => void
+  /** Shows an accepted write on the list row before the refresh answers. */
+  readonly onWritten?: ((ref: string, patch: TicketPatch) => void) | undefined
   /** 当前列表快照的版本基线；没有快照时为 null。 */
   readonly baseline: SnapshotBaseline | null
   /** 建 worktree 失败属于环境问题时，跳到环境检查。 */
@@ -164,6 +166,7 @@ export function TicketDetailView(props: TicketDetailViewProps): React.ReactEleme
     number,
     onUpdated: request.replace,
     onSnapshot: props.onSnapshot,
+    onWritten: props.onWritten,
     baseline: props.baseline,
   })
   const refresh = useDetailRefresh(
