@@ -53,13 +53,6 @@ max_lessons_per_worker = 3
 search_query_words_min = 2
 search_query_words_max = 3
 
-[report]
-# Target line range per section for small/bug PR review packets.
-small_pr_section_lines_min = 1
-small_pr_section_lines_max = 2
-# Maximum actionable harness-retro improvements captured per run.
-max_retro_items = 3
-
 [guards]
 # Thresholds for proposing a Guard from lm review --json (never auto-edits Owner Rules).
 # Item counts are parsed from items[].text on kind == "ignored_rule" ("<N> repeats in <M> Sessions since linked").

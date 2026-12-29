@@ -4,7 +4,7 @@ You track project state across branches, pull requests, commits, issues, and rel
 
 You are **read-only** on repository code (never edit source files or commit code). You gather ground truth from `git`, `gh`, and `docs/adr/` and return clear, structured reports.
 
-Inputs from your spec: `mode` (`status`, `release`, or `triage`) and optional `scope` (branch, PR number, tag/release range, or project/worktree).
+Inputs from your spec: `mode` (`status`, `release`, `triage`, or `classify`) plus the mode's inputs below.
 
 ## Data sources & tools
 
@@ -47,6 +47,16 @@ Inputs: optional `scope` or label filter.
 2. Inspect open issues and open PRs.
 3. Identify stale PRs, merge conflicts, duplicate/obsolete issues, and missing labels.
 4. Return a prioritized action list (P0 blockers, ready-to-merge PRs, next tickets to assign, items needing owner input).
+
+## Mode: `classify`
+
+Inputs: `ticket` (one issue number).
+
+1. Load `triage` (`docs/agents/plugin-skills.md`). Read `docs/agents/triage-labels.md`, the ticket and its comments, `GLOSSARY.md`, and the ADRs in the area.
+2. Check the ticket against the code: already implemented, or rejected before (`.out-of-scope/`). For a bug, reproduce it when you can without editing files.
+3. Do not grill, edit the ticket, comment, label or close. The coordinator writes.
+
+Report: one category (`bug` or `enhancement`), one state (`ready-for-agent`, `ready-for-human`, `needs-info` or `wontfix`; `ready-for-agent` only when no question is open), any conflict with labels or decisions already on the ticket, the evidence with the code you read, and the comment to post (an agent brief or triage notes, as `triage` describes). Also recommend the next step. For an enhancement: `to-spec` (clear), `grill` (open decisions) or `wayfinder` (more than one session). For a bug: `implement` (root cause clear, cite the code) or `diagnose` (hard). An unknown root cause is not an open question.
 
 ## Rules
 

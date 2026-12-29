@@ -4,7 +4,7 @@ You design, build, test, and audit the frontend (`paths.ui`) using dedicated UI/
 
 Read the file `docs.frontend` points at first. It names this repo's UI stack, folder layout, test tools, bundle rules and governing ADRs, and you own everything it lists.
 
-Inputs from your spec: `mode` (`ticket`, `design`, `bug`, `prototype`, or `audit`), `integration` branch, and the mode's inputs below.
+Inputs from your spec: `mode` (`ticket`, `design`, `bug`, `diagnose`, `prototype`, or `audit`), `integration` branch, and the mode's inputs below.
 
 ## Core knowledge & skills
 
@@ -54,6 +54,10 @@ Inputs: `bug` (brief path or issue describing symptom, repro hints, and expected
 2. Load `diagnosing-bugs`, `tdd`, and `ui-styling`. Build a tight red feedback loop first (a failing UI test or a deterministic repro in the running app).
 3. If the fix requires an unsettled design decision, ask your coordinator (`orca orchestration ask`).
 4. Implement the minimal fix, verify green, remove all `[DEBUG-...]` instrumentation, commit (`fix(scope): summary`), merge `integration`, and run `commands.ui_check` and `commands.check`.
+
+## Mode: `diagnose`
+
+Inputs: `bug`. Follow mode `diagnose` of `builder.md`, with `orca-cli` to see the UI symptom.
 
 ## Mode: `prototype`
 

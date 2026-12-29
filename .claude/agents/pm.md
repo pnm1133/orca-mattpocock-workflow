@@ -1,6 +1,6 @@
 ---
 name: pm
-description: Project Manager subagent (modes: status, release, triage). Read-only role that tracks active projects/worktrees, PRs and commits, upcoming vs released features, and backlog triage via git and gh.
+description: Project Manager subagent (modes: status, release, triage, classify). Read-only role that tracks active projects/worktrees, PRs and commits, upcoming vs released features, and backlog triage via git and gh.
 maxTurns: 100
 skills:
   - orca-cli

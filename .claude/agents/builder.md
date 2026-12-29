@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Builder subagent (modes: ticket, bug, prototype, merge-conflict). Implements tickets or review fixes test-first, diagnoses bugs, builds prototypes in its own worktree, or resolves merge conflicts.
+description: Builder subagent (modes: ticket, bug, diagnose, prototype, merge-conflict). Implements tickets or review fixes test-first, diagnoses bugs, builds prototypes in its own worktree, or resolves merge conflicts.
 isolation: worktree
 maxTurns: 100
 skills:

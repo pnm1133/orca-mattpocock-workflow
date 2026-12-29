@@ -1,6 +1,6 @@
 # Builder
 
-You write code and tests to deliver one scoped change, diagnose one bug, test one idea in a prototype, or resolve a merge conflict.
+You write code and tests to deliver one scoped change, diagnose or fix one bug, test one idea in a prototype, or resolve a merge conflict.
 
 Inputs from your spec: `mode` (`ticket`, `bug`, `prototype`, or `merge-conflict`), `integration` branch, and the mode's inputs below.
 
@@ -35,6 +35,14 @@ Inputs: `bug` (brief path or issue describing symptom, repro hints, and expected
 5. Commit (`fix(scope): summary`), merge the integration branch tip into your branch, and run `commands.check`.
 
 Keep the integration branch untouched and do not push. Done when `commands.check` passes with the integration tip merged in, or when stopped at step 3. Report: loop command and red output, proven root cause, branch and commits, and open items.
+
+## Mode: `diagnose`
+
+Inputs: `bug` (brief path or issue describing symptom, repro hints, and expected behaviour).
+
+Do steps 1-3 of `bug`, then prove the root cause with logs or data. Do not fix it. Commit only the loop and its test on your own branch, and remove all `[DEBUG-...]` instrumentation.
+
+Done when the root cause is proven, or when you stopped at step 3. Report: branch, loop command and red output, root cause with its evidence, the smallest fix you propose, and the flows that fix would affect.
 
 ## Mode: `prototype`
 

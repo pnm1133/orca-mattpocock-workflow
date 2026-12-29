@@ -4,7 +4,7 @@ Pre-action hard boundaries, resource caps, post-action verification sensors, and
 
 ## 1. Hard Pre-Action Boundaries
 
-The boundary guard rejects disallowed commands and writes before execution (via the `PreToolUse` hooks below and CLI enforcement):
+The boundary guard (`boundary-guard.mjs`) is **app-level pre-action command and write enforcement**, not OS, container, or microVM isolation. It rejects disallowed commands and writes before execution (via the `PreToolUse` hooks below and CLI enforcement):
 
 - **Production Databases**: Never connect to, dump, restore, or run destructive SQL against production databases (`PROD_DATABASE_URL`, `PRODUCTION_DB`, remote non-loopback URIs, or DB clients without an explicit loopback `-h`/`--host` or URI in `boundaries.allowed_network_hosts`).
 - **Protected Branches (`boundaries.protected_branches`)**: Never force-push (`--force`, `-f`, `--force-with-lease`, `+<ref>`), delete (`--delete`, `:<branch>`, `git branch -D`), or push directly to any branch listed in `boundaries.protected_branches` or `repo.base_branch`. All changes land through feature/integration branches and PR review.

@@ -47,5 +47,5 @@ The goal judge (`scripts/harness-eval/goal-eval.mjs`, rubric in `goal-rubric.md`
 ## Safety Rules
 
 - `phoenix-bridge.mjs` runs a fail-closed privacy filter before calling `fetch`: forbidden key segments (`prompt`, `transcript`, `diff`, `content`, etc., including dotted attribute keys while allowing numeric `llm.token_count.*` and `harness.diff.lines_{added,deleted}`) and secret-shaped values (`sk-...`, `ghp_...`, `github_pat_...`, `AKIA...`, `Bearer ...`) abort the command with a non-zero exit code.
-- `supervise-implement` I7 deletes run and notes folders only after `phoenix-bridge.mjs record` exits `0` and prints a confirmed `trace_id`.
+- The post-merge eval step deletes run and notes folders only after `phoenix-bridge.mjs record` exits `0` and prints a confirmed `trace_id`.
 - Evaluation tooling never auto-edits `docs/agents/harness.toml`; it only suggests `lm later "harness-retro: ..."` items for the Review Queue.
