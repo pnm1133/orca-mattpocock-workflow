@@ -148,18 +148,21 @@ export function manualSkillPrompts(
  * 「+ 新建需求」的开场提示词：进入需求入池。
  * @param t - 当前语言的翻译函数。
  * @param style - 当前客户端认的技能命令写法。
- * @param harness - the workspace uses agent-harness: start its grill instead of filing a ticket.
+ * @param harness - the workspace uses agent-harness: start a supervisor instead of filing a ticket.
  * @param plugins - 技能名前必须带命名空间的插件。
- * @returns 以 mattwf-dev-feature 手势开头、后面是槽位的提示词。
+ * @param featureChain - the harness has the feature chain; an older one only has the grill.
+ * @returns 以技能手势开头、后面是槽位的提示词。
  */
 export function newFeaturePrompt(
   t: Translate,
   style: SkillCommandStyle,
   harness = false,
   plugins: readonly string[] = [],
+  featureChain = false,
 ): string {
   const { command, slots } = INTAKE_COMMANDS.feature
-  const skill = harness ? HARNESS_SKILLS.grill : FLOW_COMMANDS[command].name
+  const harnessSkill = featureChain ? HARNESS_SKILLS.feature : HARNESS_SKILLS.grill
+  const skill = harness ? harnessSkill : FLOW_COMMANDS[command].name
   return intakePrompt(skillGesture(skill, style, plugins), slots, t, style)
 }
 

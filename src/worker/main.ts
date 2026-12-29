@@ -36,7 +36,7 @@ import {
 } from './rpc-bridge.ts'
 import { createSkillCatalog } from './skill-catalog.ts'
 import {
-  createSkillCommandService, hasHarnessMarker,
+  createSkillCommandService, hasFeatureChain, hasHarnessMarker,
   SKILL_COMMAND_STORAGE_KEY,
 } from './skill-command-service.ts'
 import { createSnapshotService, type SnapshotService } from './snapshot-service.ts'
@@ -119,6 +119,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   // 探测要 agent:read 能力，没授权时只降级，不影响复制提示词。
   const skillCommand = createSkillCommandService({
     hasHarness: hasHarnessMarker,
+    hasFeatureChain,
     hasSkill: async (workspaceRoot, name) => (await skills.locate(workspaceRoot, name)) !== undefined,
     codexPlugins: async () => {
       const names = [MATT_PLUGIN, HARNESS_PLUGIN]

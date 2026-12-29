@@ -117,6 +117,7 @@ function view(
     readonly request?: (name: string, input: unknown) => Promise<unknown>
     readonly workspaceRoot?: string
     readonly onOpenEnvCheck?: () => void
+    readonly onCopy?: (text: string) => void
   } = {},
 ) {
   const snapshot = makeSnapshot({
@@ -142,7 +143,10 @@ function view(
       workspaceRoot={options.workspaceRoot ?? '/workspace'}
       copy={{
         canCopy: true,
-        copy: () => Promise.resolve({ outcome: 'copied', reason: null }),
+        copy: (text) => {
+          options.onCopy?.(text)
+          return Promise.resolve({ outcome: 'copied', reason: null })
+        },
       }}
       now={() => NOW}
       request={request}
@@ -527,6 +531,18 @@ describe('intake skill warning', () => {
     )
     await click(warning)
     expect(onOpenEnvCheck).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    [{ harness: true, featureChain: true }, '/supervise-feature'],
+    [{ harness: true }, '/supervise-grill'],
+  ])('New feature in a harness %o copies %s', async (harness, command) => {
+    const copied: string[] = []
+    await mount(view({ request: resolution(harness), onCopy: (text) => copied.push(text) }))
+    await click(button('new-feature'))
+    await flush()
+
+    expect(copied.map((text) => text.split('\n')[0])).toEqual([command])
   })
 
   it('stays quiet when the skills are installed', async () => {

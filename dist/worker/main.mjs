@@ -4017,6 +4017,12 @@ var SKILL_COMMAND_SETTING_KEY = "skillCommand";
 var SKILL_COMMAND_SETTING_VALUES = ["auto", ...SKILL_COMMAND_STYLES];
 var HARNESS_PLUGIN = "agent-harness";
 var HARNESS_MARKER_FILE = "docs/agents/harness.toml";
+var HARNESS_MANIFEST_FILE = "docs/agents/harness-manifest.json";
+var HARNESS_SKILLS = {
+  implement: "supervise-implement",
+  grill: "supervise-grill",
+  feature: "supervise-feature"
+};
 var SKILL_COMMAND_METHOD = "skill.command";
 
 // src/protocol/tracker.ts
@@ -8858,7 +8864,7 @@ async function resolveWorkspaceTarget(orca, deps, path) {
 }
 
 // src/worker/skill-command-service.ts
-import { access as access3 } from "node:fs/promises";
+import { access as access3, readFile as readFile5 } from "node:fs/promises";
 import { join as join7 } from "node:path";
 
 // src/core/skill-command.ts
@@ -8905,6 +8911,22 @@ async function hasHarnessMarker(workspaceRoot) {
     return false;
   }
 }
+async function hasFeatureChain(workspaceRoot) {
+  try {
+    const manifest = JSON.parse(
+      await readFile5(join7(workspaceRoot, HARNESS_MANIFEST_FILE), "utf8")
+    );
+    const plugins = isRecord(manifest) ? manifest["plugins"] : void 0;
+    if (!isRecord(plugins)) return false;
+    return Object.entries(plugins).some(([id, plugin]) => {
+      if (!id.startsWith(`${HARNESS_PLUGIN}@`) || !isRecord(plugin)) return false;
+      const skills = plugin["skills"];
+      return Array.isArray(skills) && skills.includes(HARNESS_SKILLS.feature);
+    });
+  } catch {
+    return false;
+  }
+}
 function createSkillCommandService(host) {
   return {
     async resolve(workspaceRoot) {
@@ -8916,10 +8938,12 @@ function createSkillCommandService(host) {
         await write(() => host.writeRemembered(resolution.style));
       }
       const harness = workspaceRoot !== void 0 && await readOrNull(() => host.hasHarness(workspaceRoot)) === true;
+      const featureChain = harness && await readOrNull(() => host.hasFeatureChain(workspaceRoot)) === true;
       const plugins = resolution.style === "codex" ? await readOrNull(() => host.codexPlugins()) ?? [] : [];
       const base = {
         ...resolution,
         ...harness ? { harness } : {},
+        ...featureChain ? { featureChain } : {},
         ...plugins.length > 0 ? { plugins } : {}
       };
       if (workspaceRoot === void 0) return base;
@@ -11220,6 +11244,7 @@ function activate(orca) {
   });
   const skillCommand = createSkillCommandService({
     hasHarness: hasHarnessMarker,
+    hasFeatureChain,
     hasSkill: async (workspaceRoot, name) => await skills.locate(workspaceRoot, name) !== void 0,
     codexPlugins: async () => {
       const names = [MATT_PLUGIN, HARNESS_PLUGIN];

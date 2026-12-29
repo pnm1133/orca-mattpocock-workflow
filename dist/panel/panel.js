@@ -25682,7 +25682,8 @@
   var HARNESS_PLUGIN = "agent-harness";
   var HARNESS_SKILLS = {
     implement: "supervise-implement",
-    grill: "supervise-grill"
+    grill: "supervise-grill",
+    feature: "supervise-feature"
   };
   var SKILL_COMMAND_METHOD = "skill.command";
 
@@ -34429,9 +34430,10 @@ ${String(target.number)}`;
       ])
     );
   }
-  function newFeaturePrompt(t, style, harness = false, plugins = []) {
+  function newFeaturePrompt(t, style, harness = false, plugins = [], featureChain = false) {
     const { command, slots } = INTAKE_COMMANDS.feature;
-    const skill = harness ? HARNESS_SKILLS.grill : FLOW_COMMANDS[command].name;
+    const harnessSkill = featureChain ? HARNESS_SKILLS.feature : HARNESS_SKILLS.grill;
+    const skill = harness ? harnessSkill : FLOW_COMMANDS[command].name;
     return intakePrompt(skillGesture(skill, style, plugins), slots, t, style);
   }
   function newBugPrompt(t, style) {
@@ -34450,6 +34452,7 @@ ${String(target.number)}`;
     const fallback = {
       style: DEFAULT_SKILL_COMMAND_STYLE,
       harness: false,
+      featureChain: false,
       missingIntakeSkills: [],
       plugins: []
     };
@@ -34459,6 +34462,7 @@ ${String(target.number)}`;
       return {
         style: result.result.style,
         harness: result.result.harness === true,
+        featureChain: result.result.featureChain === true,
         missingIntakeSkills: result.result.missingIntakeSkills ?? [],
         plugins: result.result.plugins ?? []
       };
@@ -34490,8 +34494,11 @@ ${String(target.number)}`;
       setCopied(null);
     }, [workspaceRoot]);
     const copyPrompt = async (build) => {
-      const { style, harness, plugins } = await resolveSkillCommandContext(client2, workspaceRoot);
-      await copy(build(style, harness, plugins));
+      const { style, harness, plugins, featureChain } = await resolveSkillCommandContext(
+        client2,
+        workspaceRoot
+      );
+      await copy(build(style, harness, plugins, featureChain));
     };
     const onSkillAction = (ticket) => {
       void (async () => {
@@ -36786,7 +36793,7 @@ ${String(target.number)}`;
     };
     const newFeature = () => {
       void actions.copyPrompt(
-        (style, harness, plugins) => newFeaturePrompt(t, style, harness, plugins)
+        (style, harness, plugins, featureChain) => newFeaturePrompt(t, style, harness, plugins, featureChain)
       );
     };
     const newBug = () => {
