@@ -18,7 +18,8 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   shapes follow `src/protocol/tracker.ts`; the transport is `orca.plugin.request`, plus the three
   extra handlers `skills.install`, `workspace.current` and `skill.command`.
 - `skill-command.ts`: reads the skill command style in effect right before a gesture is copied, so
-  the copied text matches the client the user pastes into. An unreachable worker falls back to the
+  the copied text matches the client the user pastes into. The Manual skills menu reads it when the
+  menu opens. An unreachable worker falls back to the
   Claude Code style instead of blocking the copy. The tickets view also asks on open and after a
   refresh, and shows a warning beside the intake buttons when `mattwf-dev-feature` or `mattwf-dev-bug` is not installed. The
   warning opens the environment check and never blocks the copy.
@@ -28,7 +29,8 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   Codex reads `$name`. A manual skill gets the ticket reference only, except `wait-what`: it
   re-explains the last message, so its reference sits inside a request to read the ticket.
 - `manual-skills.tsx`: the Manual skills menu and the Help page list. The menu builds its prompts
-  once when it opens, so the hover text is exactly what a click copies.
+  once when it opens, so the hover text is exactly what a click copies. It closes when the panel
+  window loses focus or the ticket changes, and drops those prompts.
 - `clipboard.ts`: the two-level clipboard write path (Clipboard API → hidden textarea +
   `execCommand('copy')`), shared by prompt, command and ticket-link copies.
 - `worktree-action.tsx`: the "Create worktree" entry on ticket list rows and the detail header, plus
@@ -56,10 +58,16 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   either toggle is on, and the row ends with `@login`.
 - `ticket-detail-view.tsx` / `ticket-detail-hooks.ts` / `detail-cache.ts`: the ticket detail view and
   its data hooks. Details are cached in memory per workspace + ref: reopening a ticket whose list
-  `updatedAt` is unchanged sends no request; a changed ticket shows the cached detail and refreshes
+  `updatedAt` and linked pull requests are unchanged sends no request; a changed ticket shows the cached detail and refreshes
   silently. The manual refresh in the header re-reads the ticket while keeping loaded content, and
   concurrently refreshes the list snapshot; a failure is reported under the header without clearing
   the detail.
+- `linked-pull-requests.tsx`: the button for a ticket's linked pull requests, in the list row and
+  the detail. One pull request is an external link (same routing as `external-link.tsx`); several are
+  a count that discloses one link each, inline, so a narrow sidebar neither clips nor scrolls
+  sideways. Open (blue) and merged (purple) also differ by wording and icon. Clicks stay inside it,
+  so it never opens the ticket. Esc stays inside only while the list is open: it closes the list
+  and does not leave the detail.
 - `ticket-blockers.tsx`: the detail header's "Blocked N" disclosure and expanded blocker rows. It
   only consumes `blockedBy` from the snapshot row: deduplicated in backend order, known-closed refs
   excluded; clicking a row hands the ref to the panel without injecting a prompt.

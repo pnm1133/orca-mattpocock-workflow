@@ -16,6 +16,7 @@
 import * as React from 'react'
 
 import { backendLabel } from './backend-label.ts'
+import { linkSignature } from './detail-cache.ts'
 import type {
   ErrorCode,
   RpcErrorBody,
@@ -30,6 +31,7 @@ import { authorName, authorTitle } from './author-text.ts'
 import { errorText } from './error-text.ts'
 import { ExternalLink } from './external-link.tsx'
 import { useMessages } from './i18n.ts'
+import { LinkedPullRequests } from './linked-pull-requests.tsx'
 import { ChevronLeftIcon, RefreshIcon } from './icons.tsx'
 import type { PromptCopy, PromptCopyState } from './injection.ts'
 import { PromptCopyArea } from './prompt-copy.tsx'
@@ -142,6 +144,7 @@ export function TicketDetailView(props: TicketDetailViewProps): React.ReactEleme
     ref,
     number,
     props.target.ticket?.updatedAt,
+    linkSignature(props.target.ticket?.linkedPullRequests),
   )
   const detail = request.detail
   // 技能徽标与阻塞项跟着面板快照走：关单/改标签/刷新落地后，父层会把同一行换进来。
@@ -435,6 +438,7 @@ function DetailContent(props: {
       />
       <PromptCopyArea state={props.copyState} onDismiss={props.onDismissCopy} />
       <TitleBlock detail={detail} />
+      <LinkedPullRequests key={detail.ref} pullRequests={detail.linkedPullRequests} />
       <PropertyStrip {...fieldProps} options={props.options} />
       {props.mutationError === null ? null : (
         <div role="alert" data-testid="detail-error" style={DETAIL_ERROR_STYLE}>

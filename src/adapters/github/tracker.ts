@@ -7,6 +7,7 @@
  */
 import type {
   CommandRunner,
+  LinkedPullRequest,
   SnapshotPage,
   Ticket,
   Tracker,
@@ -18,12 +19,15 @@ import { TRACKER_LABELS, TRIAGE_LABELS } from '../../protocol/labels.ts'
 import { deleteGithubTicket, readGithubDeletePermission } from './delete.ts'
 import { applyGithubChanges, editIssue, readGithubDetail } from './detail.ts'
 import {
+  GITHUB_LINKED_PULL_REQUEST_FIELDS,
   GITHUB_USER_FIELDS,
   parseIssueChangesGraphql,
   parseIssueGraphql,
+  parseLinkedGraphql,
   type GithubListTicket,
   type ParsedChanges,
   type ParsedIssues,
+  type ParsedLinkedPage,
 } from './graphql.ts'
 import { readRelationships } from './relationships.ts'
 import { readGithubOptions } from './options.ts'
@@ -65,6 +69,7 @@ const ISSUE_NODES = `nodes {
         assignees(first: 10) { nodes { ${GITHUB_USER_FIELDS} } }
         issueDependenciesSummary { blockedBy }
         parent { number repository { nameWithOwner } }
+        ${GITHUB_LINKED_PULL_REQUEST_FIELDS}
       }`
 
 const ISSUE_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $after: String) {
@@ -79,6 +84,21 @@ const ISSUE_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $afte
       totalCount
       pageInfo { hasNextPage endCursor }
       ${ISSUE_NODES}
+    }
+  }
+}`
+
+/**
+ * Linked pull requests of the loaded tickets, in the list's order. Linking one does not move the
+ * issue's `updatedAt`, so the `since` window cannot see it.
+ */
+const LINKED_SELECTION = `pageInfo { hasNextPage endCursor }
+      nodes { number ${GITHUB_LINKED_PULL_REQUEST_FIELDS} }`
+
+const LINKED_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $after: String!) {
+  repository(owner: $owner, name: $name) {
+    linked: issues(first: $limit, after: $after, orderBy: { field: UPDATED_AT, direction: DESC }) {
+      ${LINKED_SELECTION}
     }
   }
 }`
@@ -103,6 +123,9 @@ const CHANGES_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $si
     issues(first: $limit, orderBy: { field: UPDATED_AT, direction: DESC }, filterBy: { since: $since }) {
       pageInfo { hasNextPage }
       ${ISSUE_NODES}
+    }
+    linked: issues(first: $limit, orderBy: { field: UPDATED_AT, direction: DESC }) {
+      ${LINKED_SELECTION}
     }
   }
 }`
@@ -140,11 +163,25 @@ export function createGithubTracker(deps: GithubTrackerDeps): Tracker {
     async fetchChanges(
       workspaceRoot: string,
       since: number,
+      loaded = 0,
     ): Promise<TrackerChanges> {
       const { repository, run } = await openRepository(deps, workspaceRoot)
       const changes = await readChanges(run, workspaceRoot, repository, limit, since)
+      // Changed tickets move to the top and push loaded ones down by as many places.
+      const linkedPullRequests =
+        changes.linked === undefined || changes.truncated
+          ? undefined
+          : await readLinks(
+              run,
+              workspaceRoot,
+              repository,
+              limit,
+              changes.linked,
+              loaded + changes.tickets.length,
+            )
 
       return {
+        ...(linkedPullRequests === undefined ? {} : { linkedPullRequests }),
         tickets: await cleanup(run, workspaceRoot, repository, changes.tickets),
         truncated: changes.truncated,
         viewer: changes.viewer,
@@ -225,6 +262,41 @@ async function readChanges(
   ]
 
   return parseIssueChangesGraphql(await callGh(run, workspaceRoot, args))
+}
+
+/** Follows the `linked` pages until `wanted` tickets are covered: one request per page. */
+async function readLinks(
+  run: CommandRunner,
+  workspaceRoot: string,
+  repository: GithubRepository,
+  limit: number,
+  first: ParsedLinkedPage,
+  wanted: number,
+): Promise<ReadonlyMap<string, readonly LinkedPullRequest[]>> {
+  const links = new Map(first.links)
+  let cursor = first.nextCursor
+  while (cursor !== undefined && links.size < wanted) {
+    const page = parseLinkedGraphql(
+      await callGh(run, workspaceRoot, [
+        'api',
+        'graphql',
+        '-f',
+        `query=${LINKED_QUERY}`,
+        '-f',
+        `owner=${repository.owner}`,
+        '-f',
+        `name=${repository.name}`,
+        '-F',
+        `limit=${String(limit)}`,
+        '-f',
+        `after=${cursor}`,
+      ]),
+    )
+    for (const [ref, pullRequests] of page.links) links.set(ref, pullRequests)
+    // A cursor that does not advance would repeat the same page forever.
+    cursor = page.nextCursor === cursor ? undefined : page.nextCursor
+  }
+  return links
 }
 
 function normalizeLimit(limit: number): number {

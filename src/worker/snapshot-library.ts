@@ -286,6 +286,9 @@ export function ticketSnapshotsOf(
     ...(ticket.excerpt === undefined ? {} : { excerpt: ticket.excerpt }),
     ...(ticket.commentCount === undefined ? {} : { commentCount: ticket.commentCount }),
     ...(ticket.url === undefined ? {} : { url: ticket.url }),
+    ...(ticket.linkedPullRequests === undefined
+      ? {}
+      : { linkedPullRequests: ticket.linkedPullRequests }),
   }))
 }
 

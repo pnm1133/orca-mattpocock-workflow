@@ -19,7 +19,14 @@
  * 这里只负责按写法拼出命令。
  */
 import { MATT_PLUGIN, PANEL_SKILLS, SKILL_ACTION_SKILLS } from '../protocol/env-check.ts'
-import { FLOW_COMMANDS, INTAKE_COMMANDS, type IntakeCommandDefinition } from '../protocol/flow.ts'
+import {
+  FLOW_COMMANDS,
+  INTAKE_COMMANDS,
+  MANUAL_SKILL_IDS,
+  MANUAL_SKILLS,
+  type IntakeCommandDefinition,
+  type ManualSkillId,
+} from '../protocol/flow.ts'
 import type { TicketSkillAction } from '../protocol/labels.ts'
 import {
   HARNESS_PLUGIN,
@@ -110,6 +117,31 @@ export function manualSkillPrompt(
   const args =
     command === PANEL_SKILLS.waitWhat ? t('manualSkill.waitWhat.request', { ref }) : ref
   return skillPrompt(args, command, style, plugins)
+}
+
+/** 一张票上各手动技能复制出去的提示词。 */
+export type ManualSkillPrompts = Readonly<Record<ManualSkillId, string>>
+
+/**
+ * 拼出一张票上全部手动技能的提示词。
+ * @param t - 当前语言的翻译函数。
+ * @param ref - 工单引用（远端是 `#15`，本地是相对路径）。
+ * @param style - 当前客户端认的技能命令写法。
+ * @param plugins - 技能名前必须带命名空间的插件。
+ * @returns 按手动技能 id 取用的提示词。
+ */
+export function manualSkillPrompts(
+  t: Translate,
+  ref: string,
+  style: SkillCommandStyle,
+  plugins: readonly string[] = [],
+): ManualSkillPrompts {
+  return Object.fromEntries(
+    MANUAL_SKILL_IDS.map((id) => [
+      id,
+      manualSkillPrompt(t, ref, MANUAL_SKILLS[id].name, style, plugins),
+    ]),
+  ) as ManualSkillPrompts
 }
 
 /**

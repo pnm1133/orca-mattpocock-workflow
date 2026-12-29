@@ -11,6 +11,7 @@ import type { ErrorCode, TicketAuthor, TicketSnapshot } from '../protocol/tracke
 import { authorName } from './author-text.ts'
 import type { HoverAnchor } from './hover-card-position.ts'
 import { useMessages } from './i18n.ts'
+import { LinkedPullRequests } from './linked-pull-requests.tsx'
 import { formatRelativeTime } from './relative-time.ts'
 import { SkillActionBadge } from './skill-action-badge.tsx'
 import { ManualSkillsMenu, type ManualSkillsPort } from './manual-skills.tsx'
@@ -91,7 +92,7 @@ export interface TicketListProps {
   readonly onOpenEnvCheck: (code: ErrorCode) => void
   readonly onPick: (ticket: TicketSnapshot) => void
   readonly onSkillAction: (ticket: TicketSnapshot) => void
-  /** 从一行复制一个手动技能手势；返回结果供菜单标已复制。 */
+  /** 行内手动技能菜单的端口：按工单引用拼提示词、把选中的一段写进剪贴板。 */
   readonly manualSkills: ManualSkillsPort
   /** 折叠或展开一张父票的整棵子树。 */
   readonly onToggleCollapse: (ref: string) => void
@@ -652,6 +653,7 @@ function MetaRow(props: {
       {ticket.category === null ? null : (
         <span style={CATEGORY_BADGES[ticket.category]}>{ticket.category}</span>
       )}
+      <LinkedPullRequests pullRequests={ticket.linkedPullRequests} />
       {props.hierarchy && props.row.hasChildren ? (
         <span data-testid="ticket-children" style={LABEL_BADGE_STYLE}>
           {t('tickets.childCount', { count: props.row.descendantCount })}

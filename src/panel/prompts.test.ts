@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { manualSkillPrompt, newBugPrompt, newFeaturePrompt, ticketPrompt } from './prompts.ts'
+import {
+  manualSkillPrompt,
+  manualSkillPrompts,
+  newBugPrompt,
+  newFeaturePrompt,
+  ticketPrompt,
+} from './prompts.ts'
 import { createTranslator, type Translate } from './i18n.ts'
 
 /** 只关心命令行的测试：把槽位原样回显成键名。 */
@@ -44,6 +50,16 @@ describe('面板提示词', () => {
     ['en', 'claude', 'docs/tickets/a.md', '/wait-what Read ticket docs/tickets/a.md and explain it'],
   ] as const)('wait-what in %s with %s asks to explain %s', (locale, style, ref, expected) => {
     expect(manualSkillPrompt(createTranslator(locale), ref, 'wait-what', style)).toBe(expected)
+  })
+
+  it('builds the prompt of every manual skill for one ticket, keyed by skill id', () => {
+    const en = createTranslator('en')
+    expect(manualSkillPrompts(en, '#40', 'codex', ['mattpocock-skills'])).toEqual({
+      research: '$mattpocock-skills:research #40',
+      codebaseDesign: '$mattpocock-skills:codebase-design #40',
+      prototype: '$mattpocock-skills:prototype #40',
+      waitWhat: '$mattpocock-skills:wait-what Read ticket #40 and explain it',
+    })
   })
 
   it('入池提示词在 Claude Code 下是命令加槽位', () => {

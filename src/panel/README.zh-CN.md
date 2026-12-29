@@ -16,12 +16,13 @@ Orca 右侧栏里的 MattWorkflow 面板（`ui: "html"`，独立 frame 里跑的
   底层是 `orca.plugin.request`；另外提供 `skills.install`、`workspace.current` 与 `skill.command`
   三个额外处理器。
 - `skill-command.ts`：复制手势前读一次当前生效的技能命令写法，复制出去的文本才和用户要粘贴
-  进去的客户端对得上。worker 读不到时回落到 Claude Code 写法，不挡着复制。工单视图打开时和刷新后也会问一次：
+  进去的客户端对得上。手动技能菜单在展开时读。worker 读不到时回落到 Claude Code 写法，不挡着复制。工单视图打开时和刷新后也会问一次：
   `mattwf-dev-feature` 或 `mattwf-dev-bug` 没安装时在入池按钮旁显示警告，点击打开环境检查；警告不挡复制。
 - `prompts.ts`：面板复制出去的提示词文本。工单手势与入池提示词都按写法加前缀：Claude Code 认
   `/名字`，omp 只展开 `/skill:名字 <参数>`（名字后必须紧跟一个空格，参数在它之后），Codex 认 `$名字`。手动技能后面只跟工单引用，`wait-what` 例外：
   它只会重讲上一条消息，所以引用包在一句“读这张工单并讲解”的请求里。
-- `manual-skills.tsx`：手动技能菜单与帮助页目录。菜单展开时拼一次提示词，悬停说明就是点击后复制的文本。
+- `manual-skills.tsx`：手动技能菜单与帮助页目录。菜单展开时拼一次提示词，悬停说明就是点击后复制的文本。面板
+  窗口失焦或换工单时菜单收起，这批提示词作废。
 - `clipboard.ts`：剪贴板写入的两级路径（剪贴板 API → 隐藏 textarea + `execCommand('copy')`），
   提示词、命令与工单链接的复制共用。
 - `worktree-action.tsx`：工单列表行与详情头部的「建 worktree」入口，以及创建结果的原地回报；
@@ -42,9 +43,13 @@ Orca 右侧栏里的 MattWorkflow 面板（`ui: "html"`，独立 frame 里跑的
 - `tickets-view.tsx`：列表视图。状态分段控件下方的人员筛选行只在快照带当前用户时渲染，
   两个胶囊开关带计数，任一开关打开时出现「清除」，行尾显示 `@登录名`。
 - `ticket-detail-view.tsx` / `ticket-detail-hooks.ts` / `detail-cache.ts`：工单详情视图与数据 hooks。
-  详情按「工作区 + 引用」在内存里缓存；再次打开列表里 `updatedAt` 未变的票不发请求；
+  详情按「工作区 + 引用」在内存里缓存；再次打开列表里 `updatedAt` 与关联 PR 都未变的票不发请求；
   票已变更时先显示缓存、后台静默拉新。头部的手动刷新
   保留已加载内容重读这张票，并并行增量刷新列表快照；失败只在头部下方说明，不清空详情。
+- `linked-pull-requests.tsx`：工单关联 PR 的按钮，列表行与详情共用。一个 PR 就是一条外链
+  （路由同 `external-link.tsx`）；多个时先显示数量，展开后在行内逐条列出链接，窄侧栏不裁切、
+  不横向滚动。开放（蓝）与已合并（紫）另用文字和图标区分。点击只停在按钮内，不会打开工单。
+  只有列表展开时 Esc 才停在按钮内：收起列表，不退出详情。
 - `ticket-blockers.tsx`：详情头部的「阻塞 N」disclosure 与展开的阻塞项。只消费快照行上的
   `blockedBy`：按后端顺序去重、排除已知关闭的引用；点一条只把引用交给面板，不注入提示词。
 - `ticket-ref.ts`：按引用查快照行、把阻塞引用换成数字编号的纯函数；列表、详情与返回栈共用。

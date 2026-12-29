@@ -119,6 +119,13 @@ const ZH_CN = {
   'tickets.layout.coverage':
     '父子关系只覆盖已加载的 {loaded} / 共 {total} 张票；继续加载更多会补齐。',
   'tickets.childCount': '{count} 张子票',
+  'pr.openLabel': 'PR #{number} · 开放',
+  'pr.mergedLabel': 'PR #{number} · 已合并',
+  'pr.countOpenLabel': '{count} 个 PR · 开放',
+  'pr.countMergedLabel': '{count} 个 PR · 已合并',
+  'pr.countMixedLabel': '{open} 个开放 · {merged} 个已合并',
+  'pr.openOnGitHub': '{label}，在 GitHub 打开',
+  'pr.choose': '{label}，选择一个 PR',
   'tickets.collapse': '收起子票',
   'tickets.expand': '展开子票',
   'tickets.parentOutside': '父级 {parent}（不在列表）',
@@ -924,6 +931,13 @@ const EN = {
   'tickets.layout.coverage':
     'Parent-child relationships cover only the {loaded} loaded of {total} tickets; load more to fill the rest.',
   'tickets.childCount': '{count} sub-tickets',
+  'pr.openLabel': 'PR #{number} · Open',
+  'pr.mergedLabel': 'PR #{number} · Merged',
+  'pr.countOpenLabel': '{count} PRs · Open',
+  'pr.countMergedLabel': '{count} PRs · Merged',
+  'pr.countMixedLabel': '{open} open · {merged} merged',
+  'pr.openOnGitHub': '{label}, open on GitHub',
+  'pr.choose': '{label}, choose a pull request',
   'tickets.collapse': 'Collapse sub-tickets',
   'tickets.expand': 'Expand sub-tickets',
   'tickets.parentOutside': 'Parent {parent} (not in list)',
@@ -1676,6 +1690,13 @@ export interface MessageParams {
   'tickets.emptySearch': { readonly keyword: string }
   'tickets.layout.coverage': { readonly loaded: number; readonly total: number }
   'tickets.childCount': { readonly count: number }
+  'pr.openLabel': { readonly number: number }
+  'pr.mergedLabel': { readonly number: number }
+  'pr.countOpenLabel': { readonly count: number }
+  'pr.countMergedLabel': { readonly count: number }
+  'pr.countMixedLabel': { readonly open: number; readonly merged: number }
+  'pr.openOnGitHub': { readonly label: string }
+  'pr.choose': { readonly label: string }
   'tickets.parentOutside': { readonly parent: string }
   'tickets.loadMoreRemaining': { readonly count: number }
   'tickets.people.viewer': { readonly login: string }
