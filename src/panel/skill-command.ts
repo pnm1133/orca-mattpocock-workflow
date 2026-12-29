@@ -14,6 +14,8 @@ import type { PanelClient } from './transport.ts'
 export interface SkillCommandContext {
   readonly style: SkillCommandStyle
   readonly harness: boolean
+  /** The harness has the feature chain. */
+  readonly featureChain: boolean
   readonly missingIntakeSkills: readonly string[]
   /** 技能名前必须带命名空间的插件。 */
   readonly plugins: readonly string[]
@@ -32,6 +34,7 @@ export async function resolveSkillCommandContext(
   const fallback = {
     style: DEFAULT_SKILL_COMMAND_STYLE,
     harness: false,
+    featureChain: false,
     missingIntakeSkills: [],
     plugins: [],
   }
@@ -41,6 +44,7 @@ export async function resolveSkillCommandContext(
     return {
       style: result.result.style,
       harness: result.result.harness === true,
+      featureChain: result.result.featureChain === true,
       missingIntakeSkills: result.result.missingIntakeSkills ?? [],
       plugins: result.result.plugins ?? [],
     }

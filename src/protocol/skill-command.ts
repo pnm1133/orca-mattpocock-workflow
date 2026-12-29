@@ -43,6 +43,8 @@ export interface SkillCommandResolution {
   readonly source: SkillCommandSource
   /** Present when the asked workspace uses agent-harness. */
   readonly harness?: boolean
+  /** Present when that harness has the feature chain, so New feature copies its command. */
+  readonly featureChain?: boolean
   /** Intake skills that New feature or + bug would copy but are not installed; absent when none. */
   readonly missingIntakeSkills?: readonly string[]
   /**
@@ -58,10 +60,14 @@ export const HARNESS_PLUGIN = 'agent-harness'
 /** A workspace with this file uses agent-harness (docs/adr/0002). */
 export const HARNESS_MARKER_FILE = 'docs/agents/harness.toml'
 
+/** The harness pins its skills here; an older harness does not list the feature chain. */
+export const HARNESS_MANIFEST_FILE = 'docs/agents/harness-manifest.json'
+
 /** The harness skills the panel copies instead of the matt skills. */
 export const HARNESS_SKILLS = {
   implement: 'supervise-implement',
   grill: 'supervise-grill',
+  feature: 'supervise-feature',
 } as const
 
 /**

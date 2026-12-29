@@ -92,6 +92,13 @@ describe('面板提示词', () => {
     expect(newFeaturePrompt(t, 'omp', true).startsWith('/skill:supervise-grill ')).toBe(true)
   })
 
+  it('harness repo with the feature chain: a new feature starts supervise-feature', () => {
+    expect(newFeaturePrompt(t, 'claude', true, [], true).split('\n')[0]).toBe('/supervise-feature')
+    expect(newFeaturePrompt(t, 'codex', true, ['agent-harness'], true).split('\n')[0]).toBe(
+      '$agent-harness:supervise-feature',
+    )
+  })
+
   it('harness repo: keeps the client prefix', () => {
     expect(ticketPrompt({ ref: '#40', skillAction: 'implement' }, 'codex', true)).toBe(
       '$supervise-implement #40',

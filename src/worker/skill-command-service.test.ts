@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import type { AgentKindState } from '../core/skill-command.ts'
 import {
   createSkillCommandService,
+  hasFeatureChain,
   hasHarnessMarker,
   type SkillCommandHost,
 } from './skill-command-service.ts'
@@ -19,6 +20,7 @@ function fakeHost(overrides: {
   readonly failSetting?: boolean
   readonly failAgents?: boolean
   readonly harnessRoots?: readonly string[]
+  readonly featureChainRoots?: readonly string[]
   readonly skills?: readonly string[]
   readonly failSkills?: boolean
   readonly codexPlugins?: readonly string[]
@@ -28,6 +30,7 @@ function fakeHost(overrides: {
     stored,
     codexPlugins: async () => overrides.codexPlugins ?? [],
     hasHarness: async (root) => overrides.harnessRoots?.includes(root) ?? false,
+    hasFeatureChain: async (root) => overrides.featureChainRoots?.includes(root) ?? false,
     hasSkill: async (_root, name) => {
       if (overrides.failSkills === true) throw new Error('unreadable')
       return (overrides.skills ?? ['mattwf-dev-feature', 'mattwf-dev-bug']).includes(name)
@@ -115,6 +118,38 @@ describe('harness repo detection', () => {
       await mkdir(join(root, 'docs', 'agents'), { recursive: true })
       await writeFile(join(root, 'docs', 'agents', 'harness.toml'), '')
       await expect(hasHarnessMarker(root)).resolves.toBe(true)
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('harness feature chain detection', () => {
+  it('marks a harness workspace that has the feature chain', async () => {
+    const service = createSkillCommandService(
+      fakeHost({ harnessRoots: ['/new', '/old'], featureChainRoots: ['/new'] }),
+    )
+    await expect(service.resolve('/new')).resolves.toMatchObject({ featureChain: true })
+    await expect(service.resolve('/old')).resolves.not.toHaveProperty('featureChain')
+  })
+
+  const skills = (...names: string[]): string =>
+    JSON.stringify({ plugins: { 'agent-harness@agent-harness': { skills: names } } })
+
+  it.each([
+    ['lists supervise-feature', skills('supervise-grill', 'supervise-feature'), true],
+    ['is from an older harness', skills('supervise-grill'), false],
+    ['pins no plugin', '{"version":"0.5.0"}', false],
+    ['is not JSON', '{', false],
+    ['is missing', null, false],
+  ] as const)('reads a manifest that %s', async (_case, manifest, expected) => {
+    const root = await mkdtemp(join(tmpdir(), 'mattwf-manifest-'))
+    try {
+      if (manifest !== null) {
+        await mkdir(join(root, 'docs', 'agents'), { recursive: true })
+        await writeFile(join(root, 'docs', 'agents', 'harness-manifest.json'), manifest)
+      }
+      await expect(hasFeatureChain(root)).resolves.toBe(expected)
     } finally {
       await rm(root, { recursive: true, force: true })
     }

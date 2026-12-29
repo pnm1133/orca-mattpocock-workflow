@@ -17,10 +17,18 @@ format changes.
 |---|---|---|
 | implement badge | `/implement` | `/supervise-implement` |
 | diagnose badge | `/diagnosing-bugs` | `/supervise-implement` (bug route) |
-| New feature | `/mattwf-feature` | `/supervise-grill` |
+| New feature | `/mattwf-feature` | `/supervise-feature`, or `/supervise-grill` (see below) |
 | triage badge, + bug, Manual skills | unchanged | unchanged |
 
 Badge labels stay the same; only the copied text changes.
+
+New feature copies `/supervise-feature` only when `docs/agents/harness-manifest.json` lists that
+skill for the `agent-harness` plugin. An older harness, or a manifest that cannot be read, keeps
+`/supervise-grill`, so the panel never copies a command the workspace does not have. Unlike the
+grill, the first `/supervise-feature` call only files a ticket and prints the next command.
+
+The implement and diagnose badges keep `/supervise-implement`: the feature chain does not build bugs
+or small changes without a spec.
 
 ## Factory labels
 

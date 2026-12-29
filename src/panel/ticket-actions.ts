@@ -41,7 +41,12 @@ export interface TicketActionsState {
    * 写法在点击时解析：用户刚开起别的客户端时，复制到手势也跟着变。
    */
   readonly copyPrompt: (
-    build: (style: SkillCommandStyle, harness: boolean, plugins: readonly string[]) => string,
+    build: (
+      style: SkillCommandStyle,
+      harness: boolean,
+      plugins: readonly string[],
+      featureChain: boolean,
+    ) => string,
   ) => Promise<void>
 }
 
@@ -66,10 +71,18 @@ export function useTicketActions(
   }, [workspaceRoot])
 
   const copyPrompt = async (
-    build: (style: SkillCommandStyle, harness: boolean, plugins: readonly string[]) => string,
+    build: (
+      style: SkillCommandStyle,
+      harness: boolean,
+      plugins: readonly string[],
+      featureChain: boolean,
+    ) => string,
   ): Promise<void> => {
-    const { style, harness, plugins } = await resolveSkillCommandContext(client, workspaceRoot)
-    await copy(build(style, harness, plugins))
+    const { style, harness, plugins, featureChain } = await resolveSkillCommandContext(
+      client,
+      workspaceRoot,
+    )
+    await copy(build(style, harness, plugins, featureChain))
   }
 
   const onSkillAction = (ticket: TicketSnapshot): void => {
