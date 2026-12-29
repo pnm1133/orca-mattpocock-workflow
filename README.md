@@ -41,7 +41,9 @@ The interaction is designed around the capabilities Orca plugins actually expose
 - **Environment check**: checks the main directory, backend selection, Orca CLI, CLI install and
   login, repository reachability, workspace initialization, the local ticket directory and whether
   Claude Code or Codex has the `mattpocock-skills` plugin (skills installed one by one also count).
-  Every failure comes with an executable remedy.
+  Every failure comes with an executable remedy. With several `gh` accounts signed in, a repository
+  the active account cannot see is read and written with one that can
+  ([ADR 0004](docs/adr/0004-github-account-fallback.md)); the check names the account in use.
 - **Workflow help**: intake and triage state machines, feature chain, bug chain, interview vs. diagram,
   and the review / PR flow after implementation.
 

@@ -57,6 +57,8 @@ export const ENV_REMEDY_CODES = {
   initWorkspace: 'init-workspace',
   /** 核对当前账号对仓库的访问权限。 */
   checkRepositoryAccess: 'check-repository-access',
+  /** 登录一个能访问当前仓库的账号。 */
+  loginOtherAccount: 'login-other-account',
   /** 核对 `origin` 的远端地址。 */
   checkRemoteAddress: 'check-remote-address',
   /** 检查网络与代理设置。 */

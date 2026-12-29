@@ -6,6 +6,7 @@
  * / `tea logins` 探测，换 worktree 不再各跑一遍。解析失败时不缓存，
  * 装好工具后可以直接重试。日志里只记后端类型，不记命令输出。
  */
+import type { GithubAccounts } from '../adapters/github/accounts.ts'
 import { createGiteaTracker } from '../adapters/gitea/tracker.ts'
 import { createGithubTracker } from '../adapters/github/tracker.ts'
 import { createGitlabTracker } from '../adapters/gitlab/tracker.ts'
@@ -51,6 +52,8 @@ export interface BackendResolverDeps {
    */
   readonly runBinary?: BinaryCommandRunner | undefined
   readonly now: () => number
+  /** `gh` 账号选择器；与环境检查共用。缺省时只用活动账号。 */
+  readonly githubAccounts?: GithubAccounts | undefined
   /** 本地 Markdown 的文件读取能力；正式代码默认用 `node:fs`。 */
   readonly files?: WorkspaceFiles
   /**
@@ -190,7 +193,7 @@ function createTracker(
 ): Tracker {
   switch (kind) {
     case 'github':
-      return createGithubTracker({ run: deps.run, now: deps.now })
+      return createGithubTracker({ run: deps.run, accounts: deps.githubAccounts, now: deps.now })
     case 'gitlab':
       return createGitlabTracker({
         run: deps.run,

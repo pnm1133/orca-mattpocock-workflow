@@ -32,7 +32,8 @@ Adapters for external systems, one subdirectory per backend:
 
 Each backend's `tracker.ts` implements the list contract, `detail.ts` implements optional detail and
 mutation capabilities, and `options.ts` / `delete.ts` implement completion candidates and deletion.
-They share repository detection, command execution and error mapping in `shared.ts`:
+They share repository detection, command execution and error mapping in `shared.ts`. GitHub `gh` calls go through `openRepository`, which picks an account
+that can see the repository (`accounts.ts`, ADR 0004):
 
 | Backend | Detail body | Comments | Link URL | Label write | Assignee write | Status write | Completion candidates | Delete |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

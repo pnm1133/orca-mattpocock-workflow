@@ -31,7 +31,13 @@ import {
   type ParsedDetailPage,
   type ParsedIssueCore,
 } from './graphql.ts'
-import { callGh, readRepository, repositoryLabel, type GithubRepository } from './shared.ts'
+import {
+  callGh,
+  openRepository,
+  repositoryLabel,
+  type GithubRepository,
+  type GithubRepositoryDeps,
+} from './shared.ts'
 
 /** 单页评论上限；GitHub 的连接上限同样是 100。 */
 const COMMENT_PAGE_SIZE = 100
@@ -71,9 +77,7 @@ const CURRENT_QUERY = `query ($owner: String!, $name: String!, $number: Int!) {
 }`
 
 /** 详情读取与变更共用的依赖。 */
-export interface GithubDetailDeps {
-  readonly run: CommandRunner
-}
+export type GithubDetailDeps = GithubRepositoryDeps
 
 /**
  * 读取一张 GitHub 工单的详情。
@@ -88,19 +92,19 @@ export async function readGithubDetail(
   workspaceRoot: string,
   reference: TicketReference,
 ): Promise<TicketDetail> {
-  const repository = await readRepository(deps.run, workspaceRoot)
-  return readDetailWithRepository(deps, workspaceRoot, repository, reference)
+  const { repository, run } = await openRepository(deps, workspaceRoot)
+  return readDetailWithRepository(run, workspaceRoot, repository, reference)
 }
 
 async function readDetailWithRepository(
-  deps: GithubDetailDeps,
+  run: CommandRunner,
   workspaceRoot: string,
   repository: GithubRepository,
   reference: TicketReference,
 ): Promise<TicketDetail> {
   const number = requireTicketNumber(reference)
   const first = parseIssueDetailPage(
-    await callGhDetail(deps.run, workspaceRoot, detailArgs(repository, number, null)),
+    await callGhDetail(run, workspaceRoot, detailArgs(repository, number, null)),
   )
 
   const comments: TicketComment[] = [...first.comments]
@@ -113,7 +117,7 @@ async function readDetailWithRepository(
       throw new TrackerError('fetch-failed', { id: 'error.commentsNoCursor' })
     }
     const next = parseIssueDetailPage(
-      await callGhDetail(deps.run, workspaceRoot, detailArgs(repository, number, cursor)),
+      await callGhDetail(run, workspaceRoot, detailArgs(repository, number, cursor)),
     )
     comments.push(...next.comments)
     if (next.hasNextPage && next.endCursor === cursor) {
@@ -141,13 +145,13 @@ export async function applyGithubChanges(
   patch: TicketPatch,
 ): Promise<void> {
   const number = requireTicketNumber(reference)
-  const repository = await readRepository(deps.run, workspaceRoot)
+  const { repository, run } = await openRepository(deps, workspaceRoot)
   const repoArgs = ['--repo', repositoryLabel(repository)]
-  const current = await readCurrentValues(deps, workspaceRoot, repository, reference)
+  const current = await readCurrentValues(run, workspaceRoot, repository, reference)
 
   if (patch.labels !== undefined) {
     const diff = planSetChange(current.labels, patch.labels)
-    await editIssue(deps.run, workspaceRoot, number, repoArgs, [
+    await editIssue(run, workspaceRoot, number, repoArgs, [
       ...diff.add.flatMap((label) => ['--add-label', label]),
       ...diff.remove.flatMap((label) => ['--remove-label', label]),
     ])
@@ -158,7 +162,7 @@ export async function applyGithubChanges(
     patch,
   )
   if (!isEmptyDiff(assignees)) {
-    await editIssue(deps.run, workspaceRoot, number, repoArgs, [
+    await editIssue(run, workspaceRoot, number, repoArgs, [
       ...assignees.add.flatMap((login) => ['--add-assignee', login]),
       ...assignees.remove.flatMap((login) => ['--remove-assignee', login]),
     ])
@@ -166,12 +170,12 @@ export async function applyGithubChanges(
 
   if (patch.state !== undefined && patch.state !== current.state) {
     const command = patch.state === 'closed' ? 'close' : 'reopen'
-    await callGhDetail(deps.run, workspaceRoot, ['issue', command, String(number), ...repoArgs])
+    await callGhDetail(run, workspaceRoot, ['issue', command, String(number), ...repoArgs])
   }
 }
 
 async function readCurrentValues(
-  deps: GithubDetailDeps,
+  run: CommandRunner,
   workspaceRoot: string,
   repository: GithubRepository,
   reference: TicketReference,
@@ -189,7 +193,7 @@ async function readCurrentValues(
     '-F',
     `number=${String(number)}`,
   ]
-  return parseIssueCore(await callGhDetail(deps.run, workspaceRoot, args))
+  return parseIssueCore(await callGhDetail(run, workspaceRoot, args))
 }
 
 function detailArgs(

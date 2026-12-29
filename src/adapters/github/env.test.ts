@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import type { CommandRunner } from '../../core/ticket.ts'
 import { CommandError } from '../../core/tracker-error.ts'
+import { createFakeGh, type FakeGhOptions } from './account-test-support.ts'
+import { createGithubAccounts } from './accounts.ts'
 import { createGithubEnvProbe } from './env.ts'
 
 const REMOTE = { host: 'github.com', path: 'owner/repo' }
@@ -140,5 +142,74 @@ describe('GitHub 环境探测', () => {
       probe.repository('/repo', { host: 'github.com', path: 'owner' }),
     ).resolves.toMatchObject({ status: 'fail', reason: 'repository-forbidden' })
     expect(fake.calls).toBe(0)
+  })
+})
+
+describe('GitHub 环境探测：多个账号', () => {
+  const WORK = { login: 'work', repositories: ['owner/repo'] }
+  const HOME = { login: 'home', repositories: ['me/blog'] }
+
+  function setup(options: Partial<FakeGhOptions> = {}) {
+    const gh = createFakeGh({ accounts: [HOME, WORK], workspaces: { '/repo': 'owner/repo' }, ...options })
+    const accounts = createGithubAccounts({ run: gh.run, env: {} })
+    return { gh, probe: createGithubEnvProbe({ run: gh.run, accounts }) }
+  }
+
+  async function check(probe: ReturnType<typeof setup>['probe']) {
+    await probe.auth('/repo', REMOTE)
+    return probe.repository('/repo', REMOTE)
+  }
+
+  it('只有非活动账号能访问时通过，并显示该账号', async () => {
+    const { probe } = setup()
+
+    await expect(check(probe)).resolves.toEqual({
+      status: 'pass',
+      detail: { id: 'env.detail.repositoryAccessibleAs', params: { repository: 'owner/repo', account: 'work' } },
+    })
+  })
+
+  it('活动账号能访问时显示它，且只发原有的两条命令', async () => {
+    const { probe, gh } = setup({ accounts: [WORK, HOME] })
+
+    await expect(check(probe)).resolves.toMatchObject({
+      status: 'pass',
+      detail: { params: { account: 'work' } },
+    })
+    expect(gh.calls.map((call) => call.args[0])).toEqual(['auth', 'api'])
+  })
+
+  it('没有账号能访问时列出试过的账号', async () => {
+    const { probe } = setup({ accounts: [HOME, { login: 'other', repositories: [] }] })
+
+    await expect(check(probe)).resolves.toEqual({
+      status: 'fail',
+      detail: {
+        id: 'env.detail.repositoryNoAccount',
+        params: { repository: 'owner/repo', accounts: 'home, other' },
+      },
+      reason: 'repository-no-account',
+    })
+  })
+
+  it('每次探测都从活动账号重新解析', async () => {
+    let granted = false
+    const { probe, gh } = setup({
+      fail: (call) => (granted || call.as !== 'home' ? undefined : 'gh: Not Found (HTTP 404)'),
+      accounts: [{ login: 'home', repositories: ['owner/repo'] }, WORK],
+    })
+    await check(probe)
+    granted = true
+    gh.calls.length = 0
+
+    await expect(check(probe)).resolves.toMatchObject({ detail: { params: { account: 'home' } } })
+    expect(gh.calls.map((call) => call.as)).toEqual(['home', 'home'])
+  })
+
+  it('网络失败时不试其他账号', async () => {
+    const { probe, gh } = setup({ fail: () => 'dial tcp: i/o timeout' })
+
+    await expect(check(probe)).resolves.toMatchObject({ reason: 'repository-network' })
+    expect(gh.calls.map((call) => call.args[0])).toEqual(['auth', 'api'])
   })
 })

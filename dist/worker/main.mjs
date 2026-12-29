@@ -254,6 +254,8 @@ var ZH_CN = {
   "env.detail.notGitlab": "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F GitLab \u9879\u76EE",
   "env.detail.notGitea": "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F Gitea \u4ED3\u5E93\uFF08\u9700\u8981 owner/repo \u4E24\u6BB5\u8DEF\u5F84\uFF09",
   "env.detail.repositoryAccessible": "\u53EF\u8BBF\u95EE {repository}",
+  "env.detail.repositoryAccessibleAs": "\u8D26\u53F7 {account} \u53EF\u8BBF\u95EE {repository}",
+  "env.detail.repositoryNoAccount": "\u8BD5\u8FC7\u7684\u8D26\u53F7\u90FD\u65E0\u6CD5\u8BBF\u95EE {repository}\uFF08\u6216\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF09\uFF1A{accounts}",
   "env.detail.repositoryDenied": "\u65E0\u6743\u8BBF\u95EE {repository}",
   "env.detail.repositoryMissing": "\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF1A{repository}",
   "env.detail.repositoryNotFound": "\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u65E0\u6743\u8BBF\u95EE",
@@ -376,6 +378,7 @@ var ZH_CN = {
   "env.remedy.checkRepositoryAccess.summary": "\u6838\u5BF9\u5F53\u524D\u8D26\u53F7\u5BF9 {repository} \u7684\u8BBF\u95EE\u6743\u9650\uFF1B\u547D\u4EE4\u53EA\u8BFB\uFF0C\u4E0D\u4F1A\u6539\u52A8\u4ED3\u5E93\u3002",
   "env.remedy.remoteRepository": "\u8FDC\u7AEF\u4ED3\u5E93",
   "env.remedy.checkRemoteAddress.summary": "\u6838\u5BF9 origin \u6307\u5411\u7684\u4ED3\u5E93\u5730\u5740\uFF1B\u8FDC\u7AEF\u5199\u9519\u65F6\u5148\u6539\u6B63\uFF0C\u518D\u91CD\u65B0\u68C0\u67E5\u3002",
+  "env.remedy.loginOtherAccount.summary": "\u767B\u5F55\u4E00\u4E2A\u80FD\u8BBF\u95EE {repository} \u7684\u8D26\u53F7\uFF0C\u518D\u91CD\u65B0\u68C0\u67E5\uFF1Borigin \u5730\u5740\u5199\u9519\u65F6\u5148\u6539\u6B63\u3002",
   "env.remedy.checkNetwork.summary": "\u7F51\u7EDC\u4E0D\u53EF\u8FBE\uFF1A\u68C0\u67E5\u4EE3\u7406\u4E0E\u7F51\u7EDC\u8BBE\u7F6E\uFF0C\u786E\u8BA4\u80FD\u8BBF\u95EE\u4EE3\u7801\u6258\u7BA1\u670D\u52A1\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
   "env.remedy.checkHome.summary": "\u5BBF\u4E3B\u8FDB\u7A0B\u6CA1\u6709\u53EF\u7528\u7684\u7528\u6237\u4E3B\u76EE\u5F55\u3002\u5728\u542F\u52A8 Orca \u7684\u7EC8\u7AEF\u6216\u670D\u52A1\u914D\u7F6E\u91CC\u8BBE\u7F6E HOME\uFF0C\u7136\u540E\u91CD\u542F Orca\uFF1B\u547D\u4EE4\u53EA\u6838\u5BF9\u5F53\u524D\u73AF\u5883\u3002",
   "env.remedy.hostLogs": "Orca \u7684\u63D2\u4EF6\u65E5\u5FD7\u76EE\u5F55",
@@ -993,6 +996,8 @@ var EN = {
   "env.detail.notGitlab": "The current remote is not a GitLab project",
   "env.detail.notGitea": "The current remote is not a Gitea repository (an owner/repo path is required)",
   "env.detail.repositoryAccessible": "Can access {repository}",
+  "env.detail.repositoryAccessibleAs": "Can access {repository} as {account}",
+  "env.detail.repositoryNoAccount": "No signed-in account can access {repository}, or it does not exist. Tried: {accounts}",
   "env.detail.repositoryDenied": "No access to {repository}",
   "env.detail.repositoryMissing": "Repository does not exist: {repository}",
   "env.detail.repositoryNotFound": "The repository does not exist, or this account cannot access it",
@@ -1113,6 +1118,7 @@ var EN = {
   "env.remedy.checkRepositoryAccess.summary": "Check this account\u2019s access to {repository}; the command is read-only and does not change the repository.",
   "env.remedy.remoteRepository": "the remote repository",
   "env.remedy.checkRemoteAddress.summary": "Check the repository address origin points at; fix a wrong remote, then check again.",
+  "env.remedy.loginOtherAccount.summary": "Sign in with an account that can access {repository}, then check again. If the origin address is wrong, fix it first.",
   "env.remedy.checkNetwork.summary": "Network unreachable: check proxy and network settings, confirm the code host is reachable, then check again.",
   "env.remedy.checkHome.summary": "The host process has no usable home directory. Set HOME in the terminal or service configuration that starts Orca, then restart Orca; the command only inspects the current environment.",
   "env.remedy.hostLogs": "Orca\u2019s plugin log directory",
@@ -2636,6 +2642,150 @@ function chooseBackend(address, glabHosts, teaHosts = []) {
   return { kind: "markdown", source: "unsupported-remote" };
 }
 
+// src/adapters/github/accounts.ts
+var ACCOUNT_LINE = /(Logged in|log in) to (\S+) account (\S+)/i;
+var ACTIVE_LINE = /Active account:\s*true/i;
+var ACCESS_DENIED = /HTTP 40[34]|could not resolve to a repository|repository not found|resource not accessible|SAML enforcement|OAuth App access restrictions/i;
+var AUTH_REJECTED = /HTTP 401|bad credentials|requires authentication/i;
+var RATE_LIMIT = /rate limit|HTTP 429|abuse detection/i;
+function isRepositoryAccessFailure(stderr) {
+  return !RATE_LIMIT.test(stderr) && !isNetworkFailure(stderr) && ACCESS_DENIED.test(stderr);
+}
+function parseGithubLogins(output) {
+  const logins = [];
+  let current;
+  for (const line of output.split("\n")) {
+    const match = ACCOUNT_LINE.exec(line);
+    if (match !== null) {
+      current = void 0;
+      const [, verb, host, login] = match;
+      if (host !== GITHUB_HOST || login === void 0) continue;
+      current = { login, loggedIn: verb?.toLowerCase() === "logged in", active: false };
+      logins.push(current);
+    } else if (current !== void 0 && ACTIVE_LINE.test(line)) {
+      current.active = true;
+    }
+  }
+  return logins;
+}
+function createGithubAccounts(deps) {
+  const states = /* @__PURE__ */ new Map();
+  const stateOf = (repository) => {
+    const key = repository.toLowerCase();
+    let state = states.get(key);
+    if (state === void 0) {
+      state = { choice: void 0, tried: [], resolving: void 0 };
+      states.set(key, state);
+    }
+    return state;
+  };
+  async function runAs(choice, args, options) {
+    if (choice === void 0) return await deps.run("gh", args, options);
+    try {
+      return await deps.run("gh", args, { ...options, env: { ...options?.env, GH_TOKEN: choice.token } });
+    } catch (error) {
+      throw withoutToken(error, choice.token);
+    }
+  }
+  async function sees(choice, repository, options) {
+    try {
+      await runAs(choice, ["api", `repos/${repository}`], options);
+      return true;
+    } catch (error) {
+      if (isSwitchable(error, true)) return false;
+      throw error;
+    }
+  }
+  async function listLogins(options) {
+    try {
+      const output = await deps.run("gh", ["auth", "status", "--hostname", GITHUB_HOST], options);
+      return parseGithubLogins(`${output.stdout}
+${output.stderr}`);
+    } catch (error) {
+      return error instanceof CommandError ? parseGithubLogins(`${error.stdout}
+${error.stderr}`) : [];
+    }
+  }
+  async function tokenOf(login, options) {
+    try {
+      const output = await deps.run("gh", ["auth", "token", "--hostname", GITHUB_HOST, "--user", login], options);
+      return output.stdout.trim() || void 0;
+    } catch {
+      return void 0;
+    }
+  }
+  async function resolve2(state, repository, options) {
+    if (await sees(void 0, repository, options)) {
+      state.choice = void 0;
+      state.tried = [];
+      return;
+    }
+    const logins = await listLogins(options);
+    const others = logins.filter((entry) => entry.loggedIn && !entry.active);
+    const tried = [];
+    for (const { login } of others) {
+      const token = await tokenOf(login, options);
+      if (token === void 0) continue;
+      tried.push(login);
+      if (await sees({ login, token }, repository, options)) {
+        state.choice = { login, token };
+        state.tried = [];
+        return;
+      }
+    }
+    state.choice = void 0;
+    const active = logins.find((entry) => entry.active);
+    const supported = others.length === 0 || tried.length > 0;
+    state.tried = active !== void 0 && supported ? [active.login, ...tried] : [];
+  }
+  return {
+    runnerFor(repository) {
+      return async (command, args, options) => {
+        if (command !== "gh" || deps.env["GH_TOKEN"] || deps.env["GITHUB_TOKEN"]) {
+          return await deps.run(command, args, options);
+        }
+        const state = stateOf(repository);
+        const used = state.choice;
+        try {
+          return await runAs(used, args, options);
+        } catch (error) {
+          if (!isSwitchable(error, used !== void 0)) throw error;
+          if (state.choice === used) {
+            state.resolving ??= resolve2(state, repository, options).finally(() => {
+              state.resolving = void 0;
+            });
+            await state.resolving;
+          }
+          if (state.choice?.token === used?.token) throw error;
+          return await runAs(state.choice, args, options);
+        }
+      };
+    },
+    forget(repository) {
+      states.delete(repository.toLowerCase());
+    },
+    lookup(repository) {
+      const state = states.get(repository.toLowerCase());
+      return { account: state?.choice?.login, tried: state?.tried ?? [] };
+    }
+  };
+}
+function isSwitchable(error, includeRejectedLogin) {
+  if (!(error instanceof CommandError) || error.kind !== "failed") return false;
+  return isRepositoryAccessFailure(error.stderr) || includeRejectedLogin && AUTH_REJECTED.test(error.stderr);
+}
+function withoutToken(error, token) {
+  if (!(error instanceof CommandError)) return error;
+  if (!error.stderr.includes(token) && !error.stdout.includes(token)) return error;
+  return new CommandError(
+    error.kind,
+    error.detail ?? error.message.replaceAll(token, "***"),
+    error.stderr.replaceAll(token, "***"),
+    error.exitCode,
+    error.stdout.replaceAll(token, "***")
+  );
+}
+
 // src/core/author.ts
 function readLogin(value, field) {
   if (!isRecord(value)) return null;
@@ -3027,6 +3177,10 @@ function repositoryFailure(error) {
 var AUTH_FAILURE2 = /gh auth login|not logged in|authentication failed|bad credentials|HTTP 401|requires authentication|token.*(?:expired|invalid)/i;
 var NOT_FOUND2 = /HTTP 404|Not Found|could not resolve to a repository|repository not found/i;
 function createGithubEnvProbe(deps) {
+  let activeLogin;
+  const remember = (output) => {
+    activeLogin = parseGithubLogins(output).find((entry) => entry.active && entry.loggedIn)?.login;
+  };
   return {
     kind: "github",
     async cli(workspaceRoot) {
@@ -3044,6 +3198,8 @@ function createGithubEnvProbe(deps) {
       const host = normalizeHost(remote?.host ?? GITHUB_HOST);
       try {
         const output = await deps.run("gh", ["auth", "status"], { cwd: workspaceRoot });
+        remember(`${output.stdout}
+${output.stderr}`);
         const hosts = parseLoggedInHosts(`${output.stdout}
 ${output.stderr}`);
         if (hosts.length === 0 || hosts.includes(host)) {
@@ -3054,6 +3210,8 @@ ${output.stderr}`);
         if (isCommandNotFound(error)) {
           return { status: "fail", detail: { id: "env.detail.commandMissing", params: { command: "gh" } }, reason: "cli-missing" };
         }
+        remember(error instanceof CommandError ? `${error.stdout}
+${error.stderr}` : "");
         const hosts = error instanceof CommandError ? parseLoggedInHosts(error.stderr) : [];
         if (hosts.includes(host)) return { status: "pass", detail: { id: "env.detail.loggedIn" } };
         if (error instanceof CommandError && AUTH_FAILURE2.test(error.stderr)) {
@@ -3071,10 +3229,24 @@ ${output.stderr}`);
           reason: "repository-forbidden"
         };
       }
+      deps.accounts?.forget(repository);
+      const run = deps.accounts?.runnerFor(repository) ?? deps.run;
       try {
-        await deps.run("gh", ["api", `repos/${repository}`], { cwd: workspaceRoot });
-        return { status: "pass", detail: { id: "env.detail.repositoryAccessible", params: { repository } } };
+        await run("gh", ["api", `repos/${repository}`], { cwd: workspaceRoot });
+        const account = deps.accounts?.lookup(repository).account ?? activeLogin;
+        return {
+          status: "pass",
+          detail: account === void 0 ? { id: "env.detail.repositoryAccessible", params: { repository } } : { id: "env.detail.repositoryAccessibleAs", params: { repository, account } }
+        };
       } catch (error) {
+        const tried = deps.accounts?.lookup(repository).tried ?? [];
+        if (tried.length > 0 && error instanceof CommandError && isRepositoryAccessFailure(error.stderr)) {
+          return {
+            status: "fail",
+            detail: { id: "env.detail.repositoryNoAccount", params: { repository, accounts: tried.join(", ") } },
+            reason: "repository-no-account"
+          };
+        }
         return repositoryFailure2(error);
       }
     }
@@ -4915,6 +5087,10 @@ async function readRepository2(run, workspaceRoot) {
   }
   return { owner, name };
 }
+async function openRepository(deps, workspaceRoot) {
+  const repository = await readRepository2(deps.run, workspaceRoot);
+  return { repository, run: deps.accounts?.runnerFor(repositoryLabel(repository)) ?? deps.run };
+}
 async function callGh(run, workspaceRoot, args) {
   try {
     return (await run("gh", args, { cwd: workspaceRoot })).stdout;
@@ -4966,8 +5142,8 @@ function isAuthenticationFailure(stderr) {
 var NOT_FOUND4 = /Could not resolve to an Issue|HTTP 404|404 Not Found|Not Found/i;
 var NO_PERMISSION = /HTTP 403|Forbidden|Must have admin rights|permission denied/i;
 async function readGithubDeletePermission(deps, workspaceRoot) {
-  const repository = await readRepository2(deps.run, workspaceRoot);
-  const output = await callGh(deps.run, workspaceRoot, [
+  const { repository, run } = await openRepository(deps, workspaceRoot);
+  const output = await callGh(run, workspaceRoot, [
     "repo",
     "view",
     repositoryLabel(repository),
@@ -4987,9 +5163,9 @@ async function readGithubDeletePermission(deps, workspaceRoot) {
 }
 async function deleteGithubTicket(deps, workspaceRoot, reference) {
   const number = requireTicketNumber(reference);
-  const repository = await readRepository2(deps.run, workspaceRoot);
+  const { repository, run } = await openRepository(deps, workspaceRoot);
   try {
-    await callGh(deps.run, workspaceRoot, [
+    await callGh(run, workspaceRoot, [
       "issue",
       "delete",
       String(number),
@@ -5345,13 +5521,13 @@ var CURRENT_QUERY = `query ($owner: String!, $name: String!, $number: Int!) {
   }
 }`;
 async function readGithubDetail(deps, workspaceRoot, reference) {
-  const repository = await readRepository2(deps.run, workspaceRoot);
-  return readDetailWithRepository(deps, workspaceRoot, repository, reference);
+  const { repository, run } = await openRepository(deps, workspaceRoot);
+  return readDetailWithRepository(run, workspaceRoot, repository, reference);
 }
-async function readDetailWithRepository(deps, workspaceRoot, repository, reference) {
+async function readDetailWithRepository(run, workspaceRoot, repository, reference) {
   const number = requireTicketNumber(reference);
   const first = parseIssueDetailPage(
-    await callGhDetail(deps.run, workspaceRoot, detailArgs(repository, number, null))
+    await callGhDetail(run, workspaceRoot, detailArgs(repository, number, null))
   );
   const comments = [...first.comments];
   let cursor = first.endCursor;
@@ -5361,7 +5537,7 @@ async function readDetailWithRepository(deps, workspaceRoot, repository, referen
       throw new TrackerError("fetch-failed", { id: "error.commentsNoCursor" });
     }
     const next = parseIssueDetailPage(
-      await callGhDetail(deps.run, workspaceRoot, detailArgs(repository, number, cursor))
+      await callGhDetail(run, workspaceRoot, detailArgs(repository, number, cursor))
     );
     comments.push(...next.comments);
     if (next.hasNextPage && next.endCursor === cursor) {
@@ -5374,12 +5550,12 @@ async function readDetailWithRepository(deps, workspaceRoot, repository, referen
 }
 async function applyGithubChanges(deps, workspaceRoot, reference, patch) {
   const number = requireTicketNumber(reference);
-  const repository = await readRepository2(deps.run, workspaceRoot);
+  const { repository, run } = await openRepository(deps, workspaceRoot);
   const repoArgs = ["--repo", repositoryLabel(repository)];
-  const current = await readCurrentValues(deps, workspaceRoot, repository, reference);
+  const current = await readCurrentValues(run, workspaceRoot, repository, reference);
   if (patch.labels !== void 0) {
     const diff = planSetChange(current.labels, patch.labels);
-    await editIssue(deps.run, workspaceRoot, number, repoArgs, [
+    await editIssue(run, workspaceRoot, number, repoArgs, [
       ...diff.add.flatMap((label) => ["--add-label", label]),
       ...diff.remove.flatMap((label) => ["--remove-label", label])
     ]);
@@ -5389,17 +5565,17 @@ async function applyGithubChanges(deps, workspaceRoot, reference, patch) {
     patch
   );
   if (!isEmptyDiff(assignees)) {
-    await editIssue(deps.run, workspaceRoot, number, repoArgs, [
+    await editIssue(run, workspaceRoot, number, repoArgs, [
       ...assignees.add.flatMap((login) => ["--add-assignee", login]),
       ...assignees.remove.flatMap((login) => ["--remove-assignee", login])
     ]);
   }
   if (patch.state !== void 0 && patch.state !== current.state) {
     const command = patch.state === "closed" ? "close" : "reopen";
-    await callGhDetail(deps.run, workspaceRoot, ["issue", command, String(number), ...repoArgs]);
+    await callGhDetail(run, workspaceRoot, ["issue", command, String(number), ...repoArgs]);
   }
 }
-async function readCurrentValues(deps, workspaceRoot, repository, reference) {
+async function readCurrentValues(run, workspaceRoot, repository, reference) {
   const number = requireTicketNumber(reference);
   const args = [
     "api",
@@ -5413,7 +5589,7 @@ async function readCurrentValues(deps, workspaceRoot, repository, reference) {
     "-F",
     `number=${String(number)}`
   ];
-  return parseIssueCore(await callGhDetail(deps.run, workspaceRoot, args));
+  return parseIssueCore(await callGhDetail(run, workspaceRoot, args));
 }
 function detailArgs(repository, number, cursor) {
   const args = [
@@ -5484,8 +5660,8 @@ function endpoint(value, repo) {
   const node = typeof value.title === "string" && (value.state === "OPEN" || value.state === "CLOSED") ? { ref, title: value.title, state: value.state === "OPEN" ? "open" : "closed" } : void 0;
   return { ref, local, n, node };
 }
-async function readRelationships(run, root, start) {
-  const repository = await readRepository2(run, root);
+async function readRelationships(deps, root, start) {
+  const { repository, run } = await openRepository(deps, root);
   const repo = repositoryLabel(repository);
   const startRef = "#" + start;
   const nodes = /* @__PURE__ */ new Map();
@@ -5621,10 +5797,10 @@ async function readPage(run, root, args, reasons) {
 
 // src/adapters/github/options.ts
 async function readGithubOptions(deps, workspaceRoot) {
-  const repository = await readRepository2(deps.run, workspaceRoot);
+  const { repository, run } = await openRepository(deps, workspaceRoot);
   const repo = repositoryLabel(repository);
   const [labelsOutput, assigneesOutput] = await Promise.all([
-    callGh(deps.run, workspaceRoot, [
+    callGh(run, workspaceRoot, [
       "label",
       "list",
       "--repo",
@@ -5634,7 +5810,7 @@ async function readGithubOptions(deps, workspaceRoot) {
       "--limit",
       "1000"
     ]),
-    callGh(deps.run, workspaceRoot, ["api", `repos/${repo}/assignees`, "--paginate", "--slurp"])
+    callGh(run, workspaceRoot, ["api", `repos/${repo}/assignees`, "--paginate", "--slurp"])
   ]);
   return {
     labels: parseLabels2(labelsOutput),
@@ -5736,19 +5912,19 @@ var CHANGES_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $sinc
   }
 }`;
 function createGithubTracker(deps) {
-  const cleanup = createLabelCleanup(deps.run);
+  const cleanup = createLabelCleanup();
   const limit = normalizeLimit(deps.limit ?? DEFAULT_LIMIT);
   return {
     async fetchSnapshot(workspaceRoot, page) {
-      const repository = await readRepository2(deps.run, workspaceRoot);
-      const tickets = await readTickets(deps, workspaceRoot, repository, limit, page?.cursor);
+      const { repository, run } = await openRepository(deps, workspaceRoot);
+      const tickets = await readTickets(run, workspaceRoot, repository, limit, page?.cursor);
       const nextCursor = tickets.nextCursor;
       return {
         repository: repositoryLabel(repository),
         fetchedAt: deps.now(),
         loaded: tickets.tickets.length,
         total: tickets.total,
-        tickets: await cleanup(workspaceRoot, repository, tickets.tickets),
+        tickets: await cleanup(run, workspaceRoot, repository, tickets.tickets),
         viewer: tickets.viewer,
         // GitHub 的子工单是原生父子关系。
         hierarchy: "native",
@@ -5758,10 +5934,10 @@ function createGithubTracker(deps) {
       };
     },
     async fetchChanges(workspaceRoot, since) {
-      const repository = await readRepository2(deps.run, workspaceRoot);
-      const changes = await readChanges(deps, workspaceRoot, repository, limit, since);
+      const { repository, run } = await openRepository(deps, workspaceRoot);
+      const changes = await readChanges(run, workspaceRoot, repository, limit, since);
       return {
-        tickets: await cleanup(workspaceRoot, repository, changes.tickets),
+        tickets: await cleanup(run, workspaceRoot, repository, changes.tickets),
         truncated: changes.truncated,
         viewer: changes.viewer,
         hierarchy: "native",
@@ -5770,14 +5946,14 @@ function createGithubTracker(deps) {
       };
     },
     fetchDetail: (workspaceRoot, reference) => readGithubDetail(deps, workspaceRoot, reference),
-    fetchRelationships: (root, number) => readRelationships(deps.run, root, number),
+    fetchRelationships: (root, number) => readRelationships(deps, root, number),
     updateTicket: (workspaceRoot, reference, patch) => applyGithubChanges(deps, workspaceRoot, reference, patch),
     fetchOptions: (workspaceRoot) => readGithubOptions(deps, workspaceRoot),
     canDeleteTickets: (workspaceRoot) => readGithubDeletePermission(deps, workspaceRoot),
     deleteTicket: (workspaceRoot, reference) => deleteGithubTicket(deps, workspaceRoot, reference)
   };
 }
-async function readTickets(deps, workspaceRoot, repository, limit, cursor) {
+async function readTickets(run, workspaceRoot, repository, limit, cursor) {
   const args = [
     "api",
     "graphql",
@@ -5791,9 +5967,9 @@ async function readTickets(deps, workspaceRoot, repository, limit, cursor) {
     `limit=${String(limit)}`,
     ...cursor === void 0 ? [] : ["-f", `after=${cursor}`]
   ];
-  return parseIssueGraphql(await callGh(deps.run, workspaceRoot, args));
+  return parseIssueGraphql(await callGh(run, workspaceRoot, args));
 }
-async function readChanges(deps, workspaceRoot, repository, limit, since) {
+async function readChanges(run, workspaceRoot, repository, limit, since) {
   if (!Number.isFinite(since)) {
     throw new TrackerError("fetch-failed", { id: "error.badSince" });
   }
@@ -5811,16 +5987,16 @@ async function readChanges(deps, workspaceRoot, repository, limit, since) {
     "-f",
     `since=${new Date(since).toISOString()}`
   ];
-  return parseIssueChangesGraphql(await callGh(deps.run, workspaceRoot, args));
+  return parseIssueChangesGraphql(await callGh(run, workspaceRoot, args));
 }
 function normalizeLimit(limit) {
   if (!Number.isFinite(limit)) return DEFAULT_LIMIT;
   return Math.max(1, Math.min(Math.trunc(limit), DEFAULT_LIMIT));
 }
-function createLabelCleanup(run) {
+function createLabelCleanup() {
   const pending = /* @__PURE__ */ new Map();
   const active = new Set(TRIAGE_LABELS.filter((label) => label !== TRACKER_LABELS.wontfix));
-  return async (root, repository, rows) => {
+  return async (run, root, repository, rows) => {
     const repo = repositoryLabel(repository);
     const tickets = [];
     const jobs = [];
@@ -6867,7 +7043,7 @@ function giteaCandidate(host, tea) {
 function createTracker(kind, deps, files, blockerCapability) {
   switch (kind) {
     case "github":
-      return createGithubTracker({ run: deps.run, now: deps.now });
+      return createGithubTracker({ run: deps.run, accounts: deps.githubAccounts, now: deps.now });
     case "gitlab":
       return createGitlabTracker({
         run: deps.run,
@@ -7061,6 +7237,8 @@ function remedyFor(item, outcome, remedyFacts) {
       return { code: "check-repository-access", subject: null };
     case "repository-not-found":
       return { code: "check-remote-address", subject: null };
+    case "repository-no-account":
+      return { code: "login-other-account", subject: null };
     case "repository-network":
       return { code: "check-network", subject: null };
     case "local-issues-missing":
@@ -7177,7 +7355,7 @@ function createByteRunner() {
     const executable = await resolveExecutable(command);
     const cwd = options?.cwd ?? process.cwd();
     const timeoutMs = options?.timeoutMs ?? COMMAND_TIMEOUT_MS;
-    return await runCommand(executable, command, args, cwd, timeoutMs);
+    return await runCommand(executable, command, args, cwd, timeoutMs, options?.env);
   };
 }
 async function resolveExecutable(command) {
@@ -7218,11 +7396,11 @@ async function isExecutable(path) {
     return false;
   }
 }
-function runCommand(executable, command, args, cwd, timeoutMs) {
+function runCommand(executable, command, args, cwd, timeoutMs, extraEnv) {
   return new Promise((resolve2, reject) => {
     const child = spawn(executable, [...args], {
       cwd,
-      env: { ...process.env, ...QUIET_CLI_ENV },
+      env: { ...process.env, ...QUIET_CLI_ENV, ...extraEnv },
       stdio: ["ignore", "pipe", "pipe"]
     });
     const stdout = new OutputCollector(STDOUT_LIMIT_BYTES);
@@ -10857,9 +11035,10 @@ function activate(orca) {
   const timer = createTimer();
   const now = () => Date.now();
   const files = createNodeWorkspaceFiles();
+  const githubAccounts = createGithubAccounts({ run, env: process.env });
   const scope = createRepositoryScopeResolver({ run });
-  const resolve2 = createBackendResolver({ run, runBinary, now, files, scope });
-  const resolveFresh = createBackendResolver({ run, runBinary, now, files, cache: false });
+  const resolve2 = createBackendResolver({ run, runBinary, now, files, scope, githubAccounts });
+  const resolveFresh = createBackendResolver({ run, runBinary, now, files, githubAccounts, cache: false });
   const store = createNodeSnapshotStore();
   void store.prune(now()).catch((error) => {
     log("warn", LOG_EVENTS.snapshot, {
@@ -10875,7 +11054,7 @@ function activate(orca) {
   const agentPlugins = createAgentPluginCatalog();
   const envCheck = createEnvCheckService({
     resolve: resolveFresh,
-    github: createGithubEnvProbe({ run }),
+    github: createGithubEnvProbe({ run, accounts: githubAccounts }),
     gitlab: createGitlabEnvProbe({ run }),
     gitea: createGiteaEnvProbe({ run }),
     files: createNodeEnvFiles(),
