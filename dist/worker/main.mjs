@@ -9816,6 +9816,9 @@ async function refreshSnapshot(deps, cache, target, request, guard) {
   }
   try {
     const raw = withViewerFallback(await tracker.fetchSnapshot(target.workspaceRoot), base?.viewer);
+    if (base !== void 0 && !request.retried && await writtenSince(deps, target, base)) {
+      return await refreshSnapshot(deps, cache, target, { ...request, retried: true }, guard);
+    }
     if (base !== void 0 && !ticketsDiffer(base, raw)) {
       return await respondUnchanged(
         deps,
@@ -9839,6 +9842,10 @@ async function refreshSnapshot(deps, cache, target, request, guard) {
   } catch (error) {
     return await failWith(mapError(error));
   }
+}
+async function writtenSince(deps, target, base) {
+  const current = await readStoredFor(deps, target.scopeRoot, target.workspaceRoot);
+  return current !== void 0 && current.entry.storeRevision !== base.storeRevision;
 }
 function coolingReject(deps, cache, target, guard, startedAt) {
   const coolingUntil = guard.blockedUntil(target.workspaceRoot, startedAt);
@@ -9872,6 +9879,9 @@ async function mergeIncremental(deps, cache, target, resolved2, base, request, s
   } catch (error) {
     guard.noteFailure(target.workspaceRoot, startedAt);
     return asFull(await keepOldSnapshot(deps, cache, target, mapError(error), startedAt));
+  }
+  if (!request.retried && await writtenSince(deps, target, base)) {
+    return refreshSnapshot(deps, cache, target, { ...request, retried: true }, guard);
   }
   if (changes.revision === null) {
     logIncrementalFallback(deps, resolved2.kind, "invalid-revision", startedAt);

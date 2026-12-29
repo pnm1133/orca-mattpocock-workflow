@@ -372,6 +372,8 @@ async function serveStored(
 interface RefreshRequest {
   readonly full: boolean
   readonly storeRevision: number | undefined
+  /** Set on the one re-read after a write overtook this refresh. */
+  readonly retried?: boolean
 }
 
 /**
@@ -473,6 +475,9 @@ async function refreshSnapshot(
 
   try {
     const raw = withViewerFallback(await tracker.fetchSnapshot(target.workspaceRoot), base?.viewer)
+    if (base !== undefined && !request.retried && (await writtenSince(deps, target, base))) {
+      return await refreshSnapshot(deps, cache, target, { ...request, retried: true }, guard)
+    }
     if (base !== undefined && !ticketsDiffer(base, raw)) {
       return await respondUnchanged(
         deps,
@@ -496,6 +501,20 @@ async function refreshSnapshot(
   } catch (error) {
     return await failWith(mapError(error))
   }
+}
+
+/**
+ * Whether a ticket write reached the local store after this refresh read its base. What the backend
+ * returned may then be older than the write, and a caller that joined this refresh after writing
+ * would get it too.
+ */
+async function writtenSince(
+  deps: SnapshotServiceDeps,
+  target: Target,
+  base: StoredHit['entry'],
+): Promise<boolean> {
+  const current = await readStoredFor(deps, target.scopeRoot, target.workspaceRoot)
+  return current !== undefined && current.entry.storeRevision !== base.storeRevision
 }
 
 /**
@@ -588,6 +607,10 @@ async function mergeIncremental(
   } catch (error) {
     guard.noteFailure(target.workspaceRoot, startedAt)
     return asFull(await keepOldSnapshot(deps, cache, target, mapError(error), startedAt))
+  }
+
+  if (!request.retried && (await writtenSince(deps, target, base))) {
+    return refreshSnapshot(deps, cache, target, { ...request, retried: true }, guard)
   }
 
   // 后端给不出版本号：本次无法核对总数，退回全量。

@@ -300,6 +300,8 @@ export function useTicketMutation(
     readonly ref: string
     readonly number: number | null
     readonly onUpdated: (detail: TicketDetail) => void
+    /** The backend accepted the write; the list can show it before the refresh answers. */
+    readonly onWritten: ((ref: string, patch: TicketPatch) => void) | undefined
     /** 写操作后重建的快照：技能动作可能变了，详情头部据此更新徽标。 */
     readonly onSnapshot: (result: SnapshotRefreshResult) => void
     /** 当前列表快照的版本基线；没有快照时为 null。 */
@@ -331,6 +333,8 @@ export function useTicketMutation(
 
         // 写已落地：详情复查与列表刷新同时进行，任一失败都不影响另一项。
         // 列表徽标要同步；详情复查成功才替换显示值（不做乐观更新）。
+        // The list row does not wait for them: the write is already accepted.
+        options.onWritten?.(options.ref, patch)
         const [fresh, snapshot] = await Promise.all([
           client.getDetail(options.workspaceRoot, options.ref, options.number),
           refreshWithBaseline(client, options.workspaceRoot, options.baseline),

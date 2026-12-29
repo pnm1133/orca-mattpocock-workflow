@@ -31054,6 +31054,22 @@ ${MARKDOWN_SHEET}
     }
     return current === null ? null : applySnapshotDelta(current, result);
   }
+  function applyTicketWrite(current, ref, patch) {
+    const written = (ticket) => {
+      const next = patch.labels === void 0 ? ticket : { ...ticket, labels: patch.labels };
+      if (patch.state === "closed") {
+        return { ...next, state: "closed", status: "closed", skillAction: "none", skillActionReason: "closed" };
+      }
+      if (patch.state === "open") {
+        return { ...next, state: "open", status: next.status === "closed" ? "open" : next.status };
+      }
+      return next;
+    };
+    return {
+      ...current,
+      tickets: current.tickets.map((ticket) => ticket.ref === ref ? written(ticket) : ticket)
+    };
+  }
   function snapshotBaselineOf(snapshot) {
     if (snapshot === null || snapshot.storeRevision <= 0) return null;
     return { storeRevision: snapshot.storeRevision };
@@ -31067,6 +31083,7 @@ ${MARKDOWN_SHEET}
       appending,
       load,
       applyRefresh,
+      applyWrite,
       append
     } = useSnapshotLoader(client2, workspaceRoot);
     const intervalMs = options.intervalMs ?? AUTO_REFRESH_INTERVAL_MS;
@@ -31139,6 +31156,7 @@ ${MARKDOWN_SHEET}
       refresh,
       refreshFull,
       applyRefresh,
+      applyWrite,
       appending,
       loadMore
     };
@@ -31269,6 +31287,13 @@ ${MARKDOWN_SHEET}
       },
       [applyBlockersLater, commit, workspaceRoot]
     );
+    const applyWrite = React16.useCallback(
+      (ref, patch) => {
+        if (workspace.current !== workspaceRoot || current.current === null) return;
+        commit(applyTicketWrite(current.current, ref, patch));
+      },
+      [commit, workspaceRoot]
+    );
     return {
       snapshot,
       error,
@@ -31277,6 +31302,7 @@ ${MARKDOWN_SHEET}
       appending,
       load,
       applyRefresh,
+      applyWrite,
       append
     };
   }
@@ -31730,6 +31756,7 @@ ${String(target.number)}`;
             setError(result.error);
             return;
           }
+          options.onWritten?.(options.ref, patch);
           const [fresh, snapshot] = await Promise.all([
             client2.getDetail(options.workspaceRoot, options.ref, options.number),
             refreshWithBaseline(client2, options.workspaceRoot, options.baseline)
@@ -35032,6 +35059,7 @@ ${String(target.number)}`;
       number,
       onUpdated: request.replace,
       onSnapshot: props.onSnapshot,
+      onWritten: props.onWritten,
       baseline: props.baseline
     });
     const refresh = useDetailRefresh(
@@ -37768,6 +37796,7 @@ ${String(target.number)}`;
             onBack: props.onBackDetail,
             onOpenBlocker: props.onOpenBlocker,
             onSnapshot: props.request.applyRefresh,
+            onWritten: props.request.applyWrite,
             baseline: snapshotBaselineOf(snapshot),
             onOpenEnvCheck: props.onOpenEnvCheck
           },
