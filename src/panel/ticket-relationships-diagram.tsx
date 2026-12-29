@@ -99,7 +99,7 @@ export function Diagram({
         position: 'relative',
         display: 'grid',
         gap: GAP,
-        paddingLeft: gutter ? `min(46%, ${gutter}px)` : 0,
+        paddingLeft: gutter ? `${gutter}px` : 0,
         gridTemplateColumns: 'minmax(0,1fr)',
       }}
     >
