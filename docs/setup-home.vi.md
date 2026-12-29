@@ -1,4 +1,4 @@
-# Cài plugin MattWorkflow Dev ở máy ở nhà
+# Cài plugin MattWorkflow ở máy ở nhà
 
 Làm xong, Orca ở nhà sẽ chạy plugin từ code trong repo `pnm1133/orca-mattpocock-workflow`. Các lệnh dưới đây dành cho macOS.
 
@@ -76,7 +76,7 @@ orca plugin open local.mattpocock-workflow-dev --panel tickets
 Cài đúng thì:
 
 - `local.mattpocock-workflow-dev` có chữ `dev` và không bị `disabled`.
-- Panel MattWorkflow Dev hiện ở sidebar bên phải.
+- Panel MattWorkflow hiện ở sidebar bên phải.
 
 Sau đó mở tab **Environment** trong panel. Mục nào báo lỗi thì làm theo cách sửa ghi ngay ở mục đó.
 
