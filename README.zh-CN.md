@@ -94,7 +94,7 @@ worker 侧的 `workspace.readContext` 会带工作区 id（与 `workspace.list` 
 
 按 `origin` 远端自动选择，四种后端共用同一套判定与提示词：
 
-- `github.com` → GitHub（`gh`）
+- `github.com`（包括 `ssh -G` 解析到 `github.com` 的 SSH 别名） → GitHub（`gh`）
 - `gitlab.com` 或 `glab` 已登录的自建实例 → GitLab（`glab`），支持嵌套 group
 - `tea` 已登录的自建 Gitea 实例 → Gitea（`tea`）
 - 其余情况 → 本地 Markdown（`.scratch/<feature>/issues/*.md`）

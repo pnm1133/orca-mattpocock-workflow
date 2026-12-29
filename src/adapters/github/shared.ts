@@ -3,7 +3,7 @@
  * `TrackerError`。列表、详情与变更三处共用一份，错误文案不会各写一遍。
  */
 import { GITHUB_HOST } from '../../core/backend.ts'
-import { parseRemotes, pickRemoteAddress } from '../../core/remote.ts'
+import { readRemoteAddress } from '../git-remote.ts'
 import type { CommandRunner } from '../../core/ticket.ts'
 import { CommandError, TrackerError, commandFailureDetail } from '../../core/tracker-error.ts'
 
@@ -26,14 +26,9 @@ export async function readRepository(
   run: CommandRunner,
   workspaceRoot: string,
 ): Promise<GithubRepository> {
-  let output: string
-  try {
-    output = (await run('git', ['remote', '-v'], { cwd: workspaceRoot })).stdout
-  } catch (error) {
+  const address = await readRemoteAddress(run, workspaceRoot).catch((error: unknown) => {
     throw mapGitError(error)
-  }
-
-  const address = pickRemoteAddress(parseRemotes(output))
+  })
   if (address?.host !== GITHUB_HOST) {
     throw new TrackerError('fetch-failed', { id: 'error.originNotBackend', params: { backend: 'GitHub' } })
   }

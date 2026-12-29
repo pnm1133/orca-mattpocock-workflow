@@ -117,7 +117,7 @@ distinguished, and an explicit pick is remembered at that granularity.
 
 The backend is selected from the `origin` remote. All four share one set of triage rules and prompts:
 
-- `github.com` → GitHub (`gh`)
+- `github.com`, including SSH aliases that `ssh -G` resolves to `github.com` → GitHub (`gh`)
 - `gitlab.com`, or a self-hosted instance where `glab` is logged in → GitLab (`glab`), nested groups
   supported
 - A self-hosted Gitea instance where `tea` is logged in → Gitea (`tea`)

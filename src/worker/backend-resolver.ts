@@ -19,7 +19,8 @@ import {
   parseTeaLoginHosts,
   type BackendChoice,
 } from '../core/backend.ts'
-import { parseRemotes, pickRemoteAddress, type RepositoryAddress } from '../core/remote.ts'
+import { readRemoteAddress } from '../adapters/git-remote.ts'
+import type { RepositoryAddress } from '../core/remote.ts'
 import type { BinaryCommandRunner, CommandRunner, Tracker } from '../core/ticket.ts'
 import { CommandError, TrackerError, isCommandNotFound } from '../core/tracker-error.ts'
 import type { BackendKind } from '../protocol/backend.ts'
@@ -209,8 +210,7 @@ async function readAddress(
   workspaceRoot: string,
 ): Promise<RepositoryAddress | undefined> {
   try {
-    const output = (await run('git', ['remote', '-v'], { cwd: workspaceRoot })).stdout
-    return pickRemoteAddress(parseRemotes(output))
+    return await readRemoteAddress(run, workspaceRoot)
   } catch {
     // 没有 git、不是仓库、读不到远端，都按“没有远端”处理，交给本地 Markdown。
     return undefined

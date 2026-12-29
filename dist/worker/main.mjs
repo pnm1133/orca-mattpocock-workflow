@@ -4878,16 +4878,29 @@ function normalizePositive(value, fallback) {
   return Math.max(1, Math.trunc(value));
 }
 
+// src/adapters/git-remote.ts
+async function readRemoteAddress(run, cwd) {
+  const { stdout } = await run("git", ["remote", "-v"], { cwd });
+  const remote = pickRemote(parseRemotes(stdout));
+  if (!remote) return void 0;
+  const address = parseRemoteUrl(remote.url);
+  if (!address || address.host === GITHUB_HOST || address.host === GITLAB_HOST) return address;
+  if (remote.url.includes("://") && !remote.url.startsWith("ssh://")) return address;
+  try {
+    const config = await run("ssh", ["-G", "--", address.host], { cwd, timeoutMs: 3e3 });
+    const hostname = /^hostname[ \t]+(\S+)/im.exec(config.stdout)?.[1];
+    if (hostname?.toLowerCase() === GITHUB_HOST) return { ...address, host: GITHUB_HOST };
+  } catch {
+  }
+  return address;
+}
+
 // src/adapters/github/shared.ts
 var SEGMENT2 = /^[A-Za-z0-9_.-]+$/;
 async function readRepository2(run, workspaceRoot) {
-  let output;
-  try {
-    output = (await run("git", ["remote", "-v"], { cwd: workspaceRoot })).stdout;
-  } catch (error) {
+  const address = await readRemoteAddress(run, workspaceRoot).catch((error) => {
     throw mapGitError(error);
-  }
-  const address = pickRemoteAddress(parseRemotes(output));
+  });
   if (address?.host !== GITHUB_HOST) {
     throw new TrackerError("fetch-failed", { id: "error.originNotBackend", params: { backend: "GitHub" } });
   }
@@ -6827,8 +6840,7 @@ function createTracker(kind, deps, files, blockerCapability) {
 }
 async function readAddress(run, workspaceRoot) {
   try {
-    const output = (await run("git", ["remote", "-v"], { cwd: workspaceRoot })).stdout;
-    return pickRemoteAddress(parseRemotes(output));
+    return await readRemoteAddress(run, workspaceRoot);
   } catch {
     return void 0;
   }
