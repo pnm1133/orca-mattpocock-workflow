@@ -2,14 +2,14 @@
   "manifestVersion": 2,
   "id": "mattpocock-workflow-dev",
   "name": "MattWorkflow",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "description": "Matt Pocock workflow panel: ticket triage, backlog overview, environment checks, one-click prompt copy, and Orca worktree creation.",
   "license": "MIT",
   "author": {
     "name": "pnm1133"
   },
   "engines": {
-    "orca": ">=1.4.248"
+    "orca": ">=1.4.274"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
@@ -19,7 +19,10 @@
       {
         "id": "tickets",
         "title": "MattWorkflow",
-        "icon": "layers",
+        "icon": {
+          "path": "M4 15V4L12 13L20 4V15M4 15a2.75 2.75 0 1 0 0 5.5a2.75 2.75 0 1 0 0-5.5ZM20 15a2.75 2.75 0 1 0 0 5.5a2.75 2.75 0 1 0 0-5.5Z",
+          "mode": "stroke"
+        },
         "entry": "dist/panel/panel.html"
       }
     ],

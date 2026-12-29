@@ -8,7 +8,7 @@ Làm xong, Orca ở nhà sẽ chạy plugin từ code trong repo `pnm1133/orca-m
 node -v          # cần v22 trở lên
 pnpm -v          # máy đã test dùng 10.25.0
 gh --version
-orca --version   # cần 1.4.248 trở lên
+orca --version   # cần 1.4.274 trở lên
 ```
 
 Nếu thiếu công cụ nào:
