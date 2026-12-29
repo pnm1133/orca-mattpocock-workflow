@@ -31893,16 +31893,56 @@ ${String(target.number)}`;
   }
   function dependencyOrder(refs, edges, byRef) {
     const waiting = new Map(refs.map((ref) => [ref, 0]));
-    for (const { from, to } of edges) if (from !== to) waiting.set(to, (waiting.get(to) ?? 0) + 1);
+    for (const { from, to } of edges)
+      if (from !== to) waiting.set(to, (waiting.get(to) ?? 0) + 1);
     const order = [];
+    let cycle = /* @__PURE__ */ new Set();
     while (waiting.size) {
-      const next = [...waiting].sort(([a, x], [b, y]) => x - y || byRef(a, b))[0][0];
+      const rank = ([a, x], [b, y]) => x - y || byRef(a, b);
+      let pool = [...waiting].filter(([ref]) => cycle.has(ref));
+      if (!pool.length) {
+        pool = [...waiting];
+        if (Math.min(...pool.map(([, n]) => n)) > 0) {
+          const reach = reachable(waiting, edges);
+          pool = pool.filter(
+            ([ref]) => [...waiting.keys()].every(
+              (other) => !reach.get(other).has(ref) || reach.get(ref).has(other)
+            )
+          );
+          const [pick] = pool.sort(rank)[0];
+          cycle = new Set(
+            [...waiting.keys()].filter(
+              (r) => reach.get(pick).has(r) && reach.get(r).has(pick)
+            )
+          );
+        }
+      }
+      const next = pool.sort(rank)[0][0];
       waiting.delete(next);
+      cycle.delete(next);
       order.push(next);
       for (const { from, to } of edges)
-        if (from === next && to !== next && waiting.has(to)) waiting.set(to, waiting.get(to) - 1);
+        if (from === next && to !== next && waiting.has(to))
+          waiting.set(to, waiting.get(to) - 1);
     }
     return order;
+  }
+  function reachable(waiting, edges) {
+    const reach = /* @__PURE__ */ new Map();
+    for (const ref of waiting.keys()) {
+      const seen = /* @__PURE__ */ new Set();
+      const stack = [ref];
+      while (stack.length) {
+        const at = stack.pop();
+        for (const { from, to } of edges)
+          if (from === at && waiting.has(to) && !seen.has(to)) {
+            seen.add(to);
+            stack.push(to);
+          }
+      }
+      reach.set(ref, seen);
+    }
+    return reach;
   }
   function projectRelationships(snapshot, start, remote) {
     const missing = new Set(remote?.unresolvedRefs);
@@ -32120,7 +32160,7 @@ ${String(target.number)}`;
           position: "relative",
           display: "grid",
           gap: GAP,
-          paddingLeft: gutter ? `min(46%, ${gutter}px)` : 0,
+          paddingLeft: gutter ? `${gutter}px` : 0,
           gridTemplateColumns: "minmax(0,1fr)"
         },
         children: [
