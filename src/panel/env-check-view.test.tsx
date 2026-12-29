@@ -121,3 +121,42 @@ describe('检查依据的语言', () => {
     expect(en.text('/opt/homebrew/bin/gh')).toBe('/opt/homebrew/bin/gh')
   })
 })
+
+describe('环境检查视图的账号提示', () => {
+  it('没有账号能访问仓库时列出试过的账号并给出 gh auth login', async () => {
+    const report: EnvCheckReport = {
+      checkedAt: Date.now(),
+      backend: 'github',
+      repository: 'acme/repo',
+      items: [
+        {
+          id: 'repository',
+          subject: 'github',
+          status: 'fail',
+          detail: {
+            id: 'env.detail.repositoryNoAccount',
+            params: { repository: 'acme/repo', accounts: ['home', 'other'] },
+          },
+          remedy: { code: 'login-other-account', subject: null },
+          blockedBy: null,
+        },
+      ],
+      capabilities: [],
+    }
+    const client = {
+      envCheck: vi.fn<PanelClient['envCheck']>(async () => ok(report)),
+      cache: vi.fn<PanelClient['cache']>(
+        async (): Promise<RpcResult<SnapshotCacheInfo>> => ok(CACHE_INFO),
+      ),
+    } as unknown as PanelClient
+
+    await render(
+      <EnvCheckView client={client} workspaceRoot="/repo" copy={COPY} clientCapabilities={() => []} />,
+    )
+
+    const text = document.body.textContent
+    expect(text).toContain('home')
+    expect(text).toContain('other')
+    expect(text).toContain('gh auth login')
+  })
+})

@@ -8,18 +8,15 @@ import { named, problem } from '../../core/malformed.ts'
 import { dedupeBy, normalizeLabelColor, readOptionalString } from '../../core/ticket-detail.ts'
 import type {
   AssigneeOption,
-  CommandRunner,
   LabelOption,
   TicketOptions,
 } from '../../core/ticket.ts'
 import { TrackerError } from '../../core/tracker-error.ts'
-import { callGh, readRepository, repositoryLabel } from './shared.ts'
+import { callGh, openRepository, repositoryLabel, type GithubRepositoryDeps } from './shared.ts'
 import type { MessageRef } from '../../protocol/message.ts'
 
 /** 补全候选读取依赖。 */
-export interface GithubOptionsDeps {
-  readonly run: CommandRunner
-}
+export type GithubOptionsDeps = GithubRepositoryDeps
 
 /**
  * 读取一个 GitHub 仓库的标签与可分配用户。
@@ -32,10 +29,10 @@ export async function readGithubOptions(
   deps: GithubOptionsDeps,
   workspaceRoot: string,
 ): Promise<TicketOptions> {
-  const repository = await readRepository(deps.run, workspaceRoot)
+  const { repository, run } = await openRepository(deps, workspaceRoot)
   const repo = repositoryLabel(repository)
   const [labelsOutput, assigneesOutput] = await Promise.all([
-    callGh(deps.run, workspaceRoot, [
+    callGh(run, workspaceRoot, [
       'label',
       'list',
       '--repo',
@@ -45,7 +42,7 @@ export async function readGithubOptions(
       '--limit',
       '1000',
     ]),
-    callGh(deps.run, workspaceRoot, ['api', `repos/${repo}/assignees`, '--paginate', '--slurp']),
+    callGh(run, workspaceRoot, ['api', `repos/${repo}/assignees`, '--paginate', '--slurp']),
   ])
 
   return {

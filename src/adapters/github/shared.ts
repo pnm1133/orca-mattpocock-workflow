@@ -4,6 +4,7 @@
  */
 import { GITHUB_HOST } from '../../core/backend.ts'
 import { readRemoteAddress } from '../git-remote.ts'
+import type { GithubAccounts } from './accounts.ts'
 import type { CommandRunner } from '../../core/ticket.ts'
 import { CommandError, TrackerError, commandFailureDetail } from '../../core/tracker-error.ts'
 
@@ -44,6 +45,28 @@ export async function readRepository(
   }
 
   return { owner, name }
+}
+
+/** 认出仓库并执行 `gh` 所需的依赖。 */
+export interface GithubRepositoryDeps {
+  readonly run: CommandRunner
+  /** 缺省时所有命令都用活动账号。 */
+  readonly accounts?: GithubAccounts | undefined
+}
+
+/**
+ * 认出工作区的仓库，并给出访问它要用的执行器。
+ * @param deps - 命令执行器与账号选择器。
+ * @param workspaceRoot - 工作区根目录。
+ * @returns 仓库标识，以及按该仓库选账号的执行器。
+ * @throws {TrackerError} 同 {@link readRepository}。
+ */
+export async function openRepository(
+  deps: GithubRepositoryDeps,
+  workspaceRoot: string,
+): Promise<{ readonly repository: GithubRepository; readonly run: CommandRunner }> {
+  const repository = await readRepository(deps.run, workspaceRoot)
+  return { repository, run: deps.accounts?.runnerFor(repositoryLabel(repository)) ?? deps.run }
 }
 
 /**

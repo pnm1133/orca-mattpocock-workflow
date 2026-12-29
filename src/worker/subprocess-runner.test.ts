@@ -61,6 +61,17 @@ describe('命令执行器', () => {
     }
   })
 
+  it('只给本次命令追加环境变量', async () => {
+    const run = createCommandRunner()
+    const script = 'process.stdout.write(process.env.MATTWF_TEST_VALUE ?? "unset")'
+
+    const withValue = await run(process.execPath, ['-e', script], { env: { MATTWF_TEST_VALUE: 'once' } })
+    const after = await run(process.execPath, ['-e', script])
+
+    expect([withValue.stdout, after.stdout]).toEqual(['once', 'unset'])
+    expect(process.env['MATTWF_TEST_VALUE']).toBeUndefined()
+  })
+
   it('在指定目录里执行命令', async () => {
     const run = createCommandRunner()
 
