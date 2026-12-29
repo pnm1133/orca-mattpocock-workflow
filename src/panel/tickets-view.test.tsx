@@ -535,7 +535,7 @@ describe('intake skill warning', () => {
 
   it.each([
     [{ harness: true, featureChain: true }, '/supervise-feature'],
-    [{ harness: true }, '/supervise-grill'],
+    [{ harness: true }, '/mattwf-dev-feature'],
   ])('New feature in a harness %o copies %s', async (harness, command) => {
     const copied: string[] = []
     await mount(view({ request: resolution(harness), onCopy: (text) => copied.push(text) }))

@@ -66,7 +66,6 @@ export const HARNESS_MANIFEST_FILE = 'docs/agents/harness-manifest.json'
 /** The harness skills the panel copies instead of the matt skills. */
 export const HARNESS_SKILLS = {
   implement: 'supervise-implement',
-  grill: 'supervise-grill',
   feature: 'supervise-feature',
 } as const
 

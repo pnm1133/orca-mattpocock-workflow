@@ -173,10 +173,16 @@ describe('intake skill detection', () => {
     await expect(resolve({})).resolves.not.toHaveProperty('missingIntakeSkills')
   })
 
-  it('checks only the bug skill in a harness workspace, where New feature copies another command', async () => {
+  it('checks only the bug skill with the feature chain, where New feature copies another command', async () => {
+    await expect(
+      resolve({ skills: [], harnessRoots: ['/repo'], featureChainRoots: ['/repo'] }),
+    ).resolves.toMatchObject({ missingIntakeSkills: ['mattwf-dev-bug'] })
+  })
+
+  it('checks both skills in an older harness, where New feature copies the intake skill', async () => {
     await expect(resolve({ skills: [], harnessRoots: ['/repo'] })).resolves.toMatchObject({
       harness: true,
-      missingIntakeSkills: ['mattwf-dev-bug'],
+      missingIntakeSkills: ['mattwf-dev-feature', 'mattwf-dev-bug'],
     })
   })
 
