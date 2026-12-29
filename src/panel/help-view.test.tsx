@@ -14,6 +14,7 @@ const MANUAL_HINT_KEYS = {
   research: 'manualSkill.research',
   codebaseDesign: 'manualSkill.codebaseDesign',
   prototype: 'manualSkill.prototype',
+  waitWhat: 'manualSkill.waitWhat',
 } as const
 
 /** 把目录文案嵌进正则，避免中文标点被当成元字符。 */

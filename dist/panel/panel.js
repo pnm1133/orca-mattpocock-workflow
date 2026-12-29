@@ -24658,10 +24658,12 @@
     "help.legend.stop": "agent \u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4",
     // ── 手动技能 ──────────────────────────────────────────────────────────
     "manualSkill.title": "\u624B\u52A8\u6280\u80FD\uFF08\u4E0D\u81EA\u52A8\u63A8\u8350\uFF09",
-    "manualSkill.help.intro": "\u9762\u677F\u53EA\u5728\u80FD\u4ECE\u6807\u7B7E\u6216\u9636\u6BB5\u63A8\u5BFC\u65F6\u63A8\u8350\u6280\u80FD\u3002\u4E0B\u9762\u8FD9\u4E9B\u53D6\u51B3\u4E8E\u5F53\u524D\u95EE\u9898\uFF0C\u7531\u4F60\u51B3\u5B9A\u4F55\u65F6\u89E6\u53D1\uFF1B\u5728\u5DE5\u5355\u884C\u6216\u5DE5\u5355\u8BE6\u60C5\u5934\u90E8\u7684\u300C\u624B\u52A8\u6280\u80FD\u300D\u83DC\u5355\u91CC\u9009\u4E00\u9879\uFF0C\u628A\u624B\u52BF\u548C\u5DE5\u5355\u5F15\u7528\u590D\u5236\u5230\u526A\u8D34\u677F\uFF0C\u518D\u7C98\u5230\u4F60\u8981\u7528\u7684\u4F1A\u8BDD\u91CC\u3002",
+    "manualSkill.help.intro": "\u9762\u677F\u53EA\u5728\u80FD\u4ECE\u6807\u7B7E\u6216\u9636\u6BB5\u63A8\u5BFC\u65F6\u63A8\u8350\u6280\u80FD\u3002\u4E0B\u9762\u8FD9\u4E9B\u53D6\u51B3\u4E8E\u5F53\u524D\u95EE\u9898\uFF0C\u7531\u4F60\u51B3\u5B9A\u4F55\u65F6\u89E6\u53D1\uFF1B\u5728\u5DE5\u5355\u884C\u6216\u5DE5\u5355\u8BE6\u60C5\u5934\u90E8\u7684\u300C\u624B\u52A8\u6280\u80FD\u300D\u83DC\u5355\u91CC\u9009\u4E00\u9879\uFF0C\u628A\u624B\u52BF\u548C\u5DE5\u5355\u5F15\u7528\uFF08wait-what \u8FD8\u4F1A\u5E26\u4E00\u53E5\u8BF7\u5B83\u8BFB\u5DE5\u5355\u7684\u8BDD\uFF09\u590D\u5236\u5230\u526A\u8D34\u677F\uFF0C\u518D\u7C98\u5230\u4F60\u8981\u7528\u7684\u4F1A\u8BDD\u91CC\u3002",
     "manualSkill.research": "\u9700\u8981\u5916\u90E8\u4F9D\u636E\uFF08\u5B98\u65B9\u6587\u6863\u3001API \u884C\u4E3A\u3001\u540C\u7C7B\u5B9E\u73B0\uFF09\u624D\u80FD\u51B3\u5B9A\u505A\u6CD5\u65F6\uFF0C\u5148\u67E5\u8BC1\u5E76\u628A\u5E26\u51FA\u5904\u7684\u7ED3\u8BBA\u6574\u7406\u6210\u4ED3\u5E93\u91CC\u7684 Markdown\u3002",
     "manualSkill.codebaseDesign": "\u5B9E\u73B0\u524D\u8981\u5B9A\u6A21\u5757\u843D\u70B9\u3001\u63A5\u53E3\u5F62\u72B6\u6216 seam \u65F6\uFF0C\u5148\u7528\u6DF1\u6A21\u5757\u8BCD\u6C47\u628A\u8BBE\u8BA1\u8BB2\u6E05\u695A\uFF0C\u518D\u52A8\u624B\u3002",
     "manualSkill.prototype": "\u72B6\u6001\u6A21\u578B\u3001\u4E1A\u52A1\u903B\u8F91\u6216\u4EA4\u4E92\u5916\u89C2\u5728\u7EB8\u4E0A\u5B9A\u4E0D\u4E0B\u6765\u65F6\uFF0C\u5148\u5199\u4E00\u4E2A\u53EF\u4E22\u5F03\u7684\u539F\u578B\uFF0C\u7528\u4E00\u4E2A\u80FD\u8FD0\u884C\u6216\u80FD\u770B\u89C1\u7684\u7B54\u6848\u518D\u8BA8\u8BBA\u3002",
+    "manualSkill.waitWhat": "\u770B\u4E0D\u61C2\u8FD9\u5F20\u5DE5\u5355\uFF08\u6BD4\u5982 AI \u5199\u7684\uFF09\u65F6\uFF0C\u8BA9 agent \u8BFB\u5B8C\u5B83\uFF0C\u7528\u66F4\u76F4\u767D\u7684\u8BDD\u8BB2\u7ED9\u4F60\u542C\u3002",
+    "manualSkill.waitWhat.request": "\u9605\u8BFB\u5DE5\u5355 {ref} \u5E76\u8BB2\u89E3\u5B83",
     "manualSkill.copy": "\u590D\u5236\u5230\u526A\u8D34\u677F\uFF1A{prompt}",
     "manualSkill.copiedTitle": "\u5DF2\u590D\u5236\uFF1A{prompt}",
     "manualSkill.label": "\u624B\u52A8\u6280\u80FD",
@@ -25392,10 +25394,12 @@
     "help.legend.stop": "The agent stops and waits for your next command",
     // ── Manual skills ──────────────────────────────────────────────────────
     "manualSkill.title": "Manual skills (not auto-recommended)",
-    "manualSkill.help.intro": 'The panel only recommends skills it can derive from labels or phases. The ones below depend on the question at hand; you decide when to reach for them. Pick one from the "Manual skills" menu in a row or in the ticket detail header: the gesture plus ticket reference is copied to the clipboard for you to paste into whichever session you are using.',
+    "manualSkill.help.intro": 'The panel only recommends skills it can derive from labels or phases. The ones below depend on the question at hand; you decide when to reach for them. Pick one from the "Manual skills" menu in a row or in the ticket detail header: the gesture plus ticket reference (for wait-what, inside a short request to read the ticket) is copied to the clipboard for you to paste into whichever session you are using.',
     "manualSkill.research": "When the decision needs outside evidence (official docs, API behavior, a comparable implementation), research first and keep the cited findings as Markdown in the repo.",
     "manualSkill.codebaseDesign": "When module placement, interface shape or a seam has to be settled before implementing, design it with the deep-module vocabulary first.",
     "manualSkill.prototype": "When a state model, business logic or UI cannot be settled on paper, build a throwaway prototype for an answer you can run or see.",
+    "manualSkill.waitWhat": "When a ticket is hard to understand (an AI-written one, say), have the agent read it and explain it in plainer words.",
+    "manualSkill.waitWhat.request": "Read ticket {ref} and explain it",
     "manualSkill.copy": "Copy to clipboard: {prompt}",
     "manualSkill.copiedTitle": "Copied: {prompt}",
     "manualSkill.label": "Manual skills",
@@ -27455,7 +27459,8 @@ ${MARKDOWN_SHEET}
     pr: "pr",
     research: "research",
     codebaseDesign: "codebase-design",
-    prototype: "prototype"
+    prototype: "prototype",
+    waitWhat: "wait-what"
   };
   var REQUIRED_SKILLS = [
     PANEL_SKILLS.setup,
@@ -28560,11 +28565,12 @@ ${MARKDOWN_SHEET}
       ]
     }
   ];
-  var MANUAL_SKILL_IDS = ["research", "codebaseDesign", "prototype"];
+  var MANUAL_SKILL_IDS = ["research", "codebaseDesign", "prototype", "waitWhat"];
   var MANUAL_SKILLS = {
     research: { name: PANEL_SKILLS.research },
     codebaseDesign: { name: PANEL_SKILLS.codebaseDesign },
-    prototype: { name: PANEL_SKILLS.prototype }
+    prototype: { name: PANEL_SKILLS.prototype },
+    waitWhat: { name: PANEL_SKILLS.waitWhat }
   };
 
   // src/panel/manual-skills.tsx
@@ -28870,7 +28876,8 @@ ${MARKDOWN_SHEET}
   var HINT_KEYS = {
     research: "manualSkill.research",
     codebaseDesign: "manualSkill.codebaseDesign",
-    prototype: "manualSkill.prototype"
+    prototype: "manualSkill.prototype",
+    waitWhat: "manualSkill.waitWhat"
   };
   var CARD_STYLE2 = {
     display: "flex",
@@ -29039,12 +29046,17 @@ ${MARKDOWN_SHEET}
   }
   function ManualSkillsMenu(props) {
     const t = useMessages();
-    const [open, setOpen] = React9.useState(false);
+    const [request, setRequest] = React9.useState(null);
+    const open = request !== null && request.ref === props.refText;
+    const prompts = useResolved(request?.prompts);
     const [up, setUp] = React9.useState(false);
     const wrapRef = React9.useRef(null);
     const triggerRef = React9.useRef(null);
     const menuId = React9.useId();
-    useMenuDismiss(open, wrapRef, triggerRef, setOpen);
+    const close = React9.useCallback(() => {
+      setRequest(null);
+    }, []);
+    useMenuDismiss(open, wrapRef, triggerRef, close);
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
       "div",
       {
@@ -29070,11 +29082,13 @@ ${MARKDOWN_SHEET}
               "aria-expanded": open,
               "aria-controls": open ? menuId : void 0,
               onClick: () => {
-                if (!open) {
-                  const rect = triggerRef.current?.getBoundingClientRect();
-                  if (rect !== void 0) setUp(menuOpensUp(rect));
+                if (open) {
+                  close();
+                  return;
                 }
-                setOpen((value) => !value);
+                const rect = triggerRef.current?.getBoundingClientRect();
+                if (rect !== void 0) setUp(menuOpensUp(rect));
+                setRequest({ ref: props.refText, prompts: props.port.load(props.refText) });
               },
               style: { ...MENU_TRIGGER_STYLE, ...open ? MENU_TRIGGER_OPEN_STYLE : void 0 },
               children: [
@@ -29105,7 +29119,16 @@ ${MARKDOWN_SHEET}
               },
               children: [
                 /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { style: MENU_HEADING_STYLE, children: t("manualSkill.menuHint") }),
-                MANUAL_SKILL_IDS.map((id) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(ManualSkillMenuItem, { id, refText: props.refText, onPick: props.onPick }, id))
+                MANUAL_SKILL_IDS.map((id) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+                  ManualSkillMenuItem,
+                  {
+                    id,
+                    refText: props.refText,
+                    prompt: prompts?.[id] ?? null,
+                    onPick: () => request.prompts.then((loaded) => props.port.copy(loaded[id]))
+                  },
+                  id
+                ))
               ]
             }
           ) : null
@@ -29113,12 +29136,26 @@ ${MARKDOWN_SHEET}
       }
     );
   }
+  function useResolved(promise) {
+    const [value, setValue] = React9.useState(null);
+    React9.useEffect(() => {
+      let active = true;
+      setValue(null);
+      void promise?.then((next) => {
+        if (active) setValue(() => next);
+      });
+      return () => {
+        active = false;
+      };
+    }, [promise]);
+    return value;
+  }
   function ManualSkillMenuItem(props) {
     const t = useMessages();
     const [copied, setCopied] = React9.useState(false);
-    const prompt = `/${MANUAL_SKILLS[props.id].name} ${props.refText}`;
+    const { prompt } = props;
     const hint = t(HINT_KEYS[props.id]);
-    const title = copied ? t("manualSkill.copiedTitle", { prompt }) : `${hint}${t("common.comma")}${t("manualSkill.copy", { prompt })}`;
+    const title = prompt === null ? hint : copied ? t("manualSkill.copiedTitle", { prompt }) : `${hint}${t("common.comma")}${t("manualSkill.copy", { prompt })}`;
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
       "button",
       {
@@ -29132,7 +29169,7 @@ ${MARKDOWN_SHEET}
         title,
         "aria-label": title,
         onClick: () => {
-          void props.onPick(props.id).then((result) => {
+          void props.onPick().then((result) => {
             if (result.outcome === "copied") setCopied(true);
           });
         },
@@ -29150,16 +29187,16 @@ ${MARKDOWN_SHEET}
       }
     );
   }
-  function useMenuDismiss(open, wrapRef, triggerRef, setOpen) {
+  function useMenuDismiss(open, wrapRef, triggerRef, close) {
     React9.useEffect(() => {
       if (!open) return void 0;
       const onPointerDown = (event) => {
         if (wrapRef.current?.contains(event.target) === true) return;
-        setOpen(false);
+        close();
       };
       const onKeyDown = (event) => {
         if (event.key !== "Escape") return;
-        setOpen(false);
+        close();
         triggerRef.current?.focus();
       };
       document.addEventListener("pointerdown", onPointerDown);
@@ -29168,7 +29205,7 @@ ${MARKDOWN_SHEET}
         document.removeEventListener("pointerdown", onPointerDown);
         document.removeEventListener("keydown", onKeyDown);
       };
-    }, [open, wrapRef, triggerRef, setOpen]);
+    }, [open, wrapRef, triggerRef, close]);
   }
 
   // src/panel/help-view.tsx
@@ -34201,10 +34238,14 @@ ${String(target.number)}`;
   function ticketPrompt(ticket, style, harness = false, plugins = []) {
     if (ticket.skillAction === "none") return null;
     const skill = harness && ticket.skillAction !== "triage" ? HARNESS_SKILLS.implement : SKILL_ACTION_SKILLS[ticket.skillAction];
-    return manualSkillPrompt(ticket.ref, skill, style, plugins);
+    return skillPrompt(ticket.ref, skill, style, plugins);
   }
-  function manualSkillPrompt(ref, command, style, plugins = []) {
-    return `${skillGesture(command, style, plugins)} ${ref}`;
+  function skillPrompt(args, skill, style, plugins) {
+    return `${skillGesture(skill, style, plugins)} ${args}`;
+  }
+  function manualSkillPrompt(t, ref, command, style, plugins = []) {
+    const args = command === PANEL_SKILLS.waitWhat ? t("manualSkill.waitWhat.request", { ref }) : ref;
+    return skillPrompt(args, command, style, plugins);
   }
   function newFeaturePrompt(t, style, harness = false, plugins = []) {
     const { command, slots } = INTAKE_COMMANDS.feature;
@@ -34260,6 +34301,7 @@ ${String(target.number)}`;
 
   // src/panel/ticket-actions.ts
   function useTicketActions(workspaceRoot, port, client2) {
+    const t = useMessages();
     const [copied, setCopied] = React29.useState(null);
     const { state, copy, dismiss } = usePromptCopy(port);
     React29.useEffect(() => {
@@ -34278,9 +34320,14 @@ ${String(target.number)}`;
         setCopied(result.outcome === "copied" ? ticket.ref : null);
       })();
     };
-    const onManualSkill = async (ticket, skill) => {
+    const loadManualPrompts = async (ref) => {
       const { style, plugins } = await resolveSkillCommandContext(client2, workspaceRoot);
-      return copy(manualSkillPrompt(ticket.ref, MANUAL_SKILLS[skill].name, style, plugins));
+      return Object.fromEntries(
+        MANUAL_SKILL_IDS.map((id) => [
+          id,
+          manualSkillPrompt(t, ref, MANUAL_SKILLS[id].name, style, plugins)
+        ])
+      );
     };
     return {
       copied,
@@ -34288,7 +34335,7 @@ ${String(target.number)}`;
       copy,
       dismiss,
       onSkillAction,
-      onManualSkill,
+      manualSkills: { load: loadManualPrompts, copy },
       copyPrompt
     };
   }
@@ -34658,13 +34705,7 @@ ${String(target.number)}`;
                 onSkillAction: actions.onSkillAction
               }
             ),
-            ticket !== null && ticket.state === "open" ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
-              ManualSkillsMenu,
-              {
-                refText: ref,
-                onPick: (skill) => actions.onManualSkill(ticket, skill)
-              }
-            ) : null,
+            ticket !== null && ticket.state === "open" ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(ManualSkillsMenu, { refText: ref, port: actions.manualSkills }) : null,
             /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
               WorktreeCreateButton,
               {
@@ -35310,7 +35351,7 @@ ${String(target.number)}`;
           onPick: pick,
           titleRef: row.ticket.ref === saved?.ref ? returnRow : null,
           onSkillAction: props.onSkillAction,
-          onManualSkill: props.onManualSkill,
+          manualSkills: props.manualSkills,
           onToggleCollapse: props.onToggleCollapse,
           onHoverStart: openHover,
           onHoverEnd: leaveHover
@@ -35419,13 +35460,7 @@ ${String(target.number)}`;
                       style: CARD_ACTION_BADGE_STYLE
                     }
                   ),
-                  ticket.state === "open" ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
-                    ManualSkillsMenu,
-                    {
-                      refText: ticket.ref,
-                      onPick: (skill) => props.onManualSkill(ticket, skill)
-                    }
-                  ) : null,
+                  ticket.state === "open" ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ManualSkillsMenu, { refText: ticket.ref, port: props.manualSkills }) : null,
                   /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
                     WorktreeCreateButton,
                     {
@@ -36637,7 +36672,7 @@ ${String(target.number)}`;
                 onKeyword: setKeyword,
                 appending,
                 copied: actions.copied,
-                onManualSkill: actions.onManualSkill,
+                manualSkills: actions.manualSkills,
                 focused,
                 now: nowValue,
                 rowFields: preference,
@@ -36740,7 +36775,7 @@ ${String(target.number)}`;
           layout: props.layout,
           emptyText,
           copied: props.copied,
-          onManualSkill: props.onManualSkill,
+          manualSkills: props.manualSkills,
           focused: props.focused,
           now: props.now,
           rowFields: props.rowFields,

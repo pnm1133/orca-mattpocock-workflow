@@ -8,14 +8,12 @@ import * as React from 'react'
 import type { BackendKind } from '../protocol/backend.ts'
 import { TRIAGE_LABELS } from '../protocol/labels.ts'
 import type { ErrorCode, TicketAuthor, TicketSnapshot } from '../protocol/tracker.ts'
-import type { ManualSkillId } from '../protocol/flow.ts'
 import { authorName } from './author-text.ts'
-import type { CopyResult } from './injection.ts'
 import type { HoverAnchor } from './hover-card-position.ts'
 import { useMessages } from './i18n.ts'
 import { formatRelativeTime } from './relative-time.ts'
 import { SkillActionBadge } from './skill-action-badge.tsx'
-import { ManualSkillsMenu } from './manual-skills.tsx'
+import { ManualSkillsMenu, type ManualSkillsPort } from './manual-skills.tsx'
 import type { PanelClient } from './transport.ts'
 import {
   CARD_ACTION_BADGE_STYLE,
@@ -94,7 +92,7 @@ export interface TicketListProps {
   readonly onPick: (ticket: TicketSnapshot) => void
   readonly onSkillAction: (ticket: TicketSnapshot) => void
   /** 从一行复制一个手动技能手势；返回结果供菜单标已复制。 */
-  readonly onManualSkill: (ticket: TicketSnapshot, skill: ManualSkillId) => Promise<CopyResult>
+  readonly manualSkills: ManualSkillsPort
   /** 折叠或展开一张父票的整棵子树。 */
   readonly onToggleCollapse: (ref: string) => void
 }
@@ -296,7 +294,7 @@ export function TicketList(props: TicketListProps): React.ReactElement {
             onPick={pick}
             titleRef={row.ticket.ref === saved?.ref ? returnRow : null}
             onSkillAction={props.onSkillAction}
-            onManualSkill={props.onManualSkill}
+            manualSkills={props.manualSkills}
             onToggleCollapse={props.onToggleCollapse}
             onHoverStart={openHover}
             onHoverEnd={leaveHover}
@@ -339,7 +337,7 @@ const TicketRow = React.memo(function TicketRow(props: {
   readonly onOpenEnvCheck: (code: ErrorCode) => void
   readonly onPick: (ticket: TicketSnapshot) => void
   readonly onSkillAction: (ticket: TicketSnapshot) => void
-  readonly onManualSkill: (ticket: TicketSnapshot, skill: ManualSkillId) => Promise<CopyResult>
+  readonly manualSkills: ManualSkillsPort
   readonly onToggleCollapse: (ref: string) => void
   readonly onHoverStart: (ref: string, anchor: HoverAnchor) => void
   readonly onHoverEnd: (ref: string) => void
@@ -423,10 +421,7 @@ const TicketRow = React.memo(function TicketRow(props: {
             style={CARD_ACTION_BADGE_STYLE}
           />
           {ticket.state === 'open' ? (
-            <ManualSkillsMenu
-              refText={ticket.ref}
-              onPick={(skill) => props.onManualSkill(ticket, skill)}
-            />
+            <ManualSkillsMenu refText={ticket.ref} port={props.manualSkills} />
           ) : null}
           <WorktreeCreateButton
             availability={availability}

@@ -11,6 +11,9 @@
  * 按 tdd 实现、跑检查、过 code-review 再提交。面板再写一遍是第二份规则，
  * 技能升级后就会和正文分叉。
  *
+ * `wait-what` 是唯一的例外：它的正文只会重讲 agent 的上一条消息，新会话里没有
+ * 上一条消息，所以工单引用要包在一句“读这张工单并讲解”的请求里，随面板语言。
+ *
  * 手势的写法随客户端而不同：Claude Code 认 `/技能名`，omp 只展开
  * `/skill:技能名`，Codex 认 `$技能名`。写法由 worker 解析后传进来，
  * 这里只负责按写法拼出命令。
@@ -71,14 +74,26 @@ export function ticketPrompt(
     harness && ticket.skillAction !== 'triage'
       ? HARNESS_SKILLS.implement
       : SKILL_ACTION_SKILLS[ticket.skillAction]
-  return manualSkillPrompt(ticket.ref, skill, style, plugins)
+  return skillPrompt(ticket.ref, skill, style, plugins)
+}
+
+/** 手势后面跟参数；参数通常就是工单引用。 */
+function skillPrompt(
+  args: string,
+  skill: string,
+  style: SkillCommandStyle,
+  plugins: readonly string[],
+): string {
+  return `${skillGesture(skill, style, plugins)} ${args}`
 }
 
 /**
- * 从一张票出发，拼出任意技能的手势。
+ * 从一张票出发，拼出手动技能的提示词。
  *
  * 手动技能与自动推荐的技能走同一套写法：前缀来自 {@link SKILL_COMMAND_PREFIX}，
  * 后面只跟工单引用。技能正文负责后续步骤，面板不再重复一遍规则。
+ * `wait-what` 例外：引用包在一句请求里，让没有上文的会话知道要讲解什么。
+ * @param t - 当前语言的翻译函数。
  * @param ref - 工单引用（远端是 `#15`，本地是相对路径）。
  * @param command - 技能命令名。
  * @param style - 当前客户端认的技能命令写法。
@@ -86,12 +101,15 @@ export function ticketPrompt(
  * @returns 可复制的提示词。
  */
 export function manualSkillPrompt(
+  t: Translate,
   ref: string,
   command: string,
   style: SkillCommandStyle,
   plugins: readonly string[] = [],
 ): string {
-  return `${skillGesture(command, style, plugins)} ${ref}`
+  const args =
+    command === PANEL_SKILLS.waitWhat ? t('manualSkill.waitWhat.request', { ref }) : ref
+  return skillPrompt(args, command, style, plugins)
 }
 
 /**
