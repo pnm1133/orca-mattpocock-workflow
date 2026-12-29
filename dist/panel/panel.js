@@ -25715,7 +25715,6 @@
   var SKILL_COMMAND_SOURCES = ["setting", "detected", "remembered", "default"];
   var HARNESS_PLUGIN = "agent-harness";
   var HARNESS_SKILLS = {
-    implement: "supervise-implement",
     intake: "supervise-intake",
     interview: "supervise-interview",
     feature: "supervise-feature",
@@ -35105,6 +35104,10 @@ ${String(target.number)}`;
     ...Object.values(PANEL_SKILLS).map((skill) => [skill, MATT_PLUGIN]),
     ...Object.values(HARNESS_SKILLS).map((skill) => [skill, HARNESS_PLUGIN])
   ]);
+  var HARNESS_ACTION_SKILLS = {
+    implement: HARNESS_SKILLS.feature,
+    diagnose: HARNESS_SKILLS.bug
+  };
   function skillGesture(skill, style, plugins) {
     const plugin = SKILL_PLUGINS.get(skill);
     const name = plugin !== void 0 && plugins.includes(plugin) ? `${plugin}:${skill}` : skill;
@@ -35112,7 +35115,8 @@ ${String(target.number)}`;
   }
   function ticketPrompt(ticket, style, harness = false, plugins = []) {
     if (ticket.skillAction === "none") return null;
-    const skill = harness && ticket.skillAction !== "triage" ? HARNESS_SKILLS.implement : SKILL_ACTION_SKILLS[ticket.skillAction];
+    const harnessSkill = harness ? HARNESS_ACTION_SKILLS[ticket.skillAction] : void 0;
+    const skill = harnessSkill ?? SKILL_ACTION_SKILLS[ticket.skillAction];
     return skillPrompt(ticket.ref, skill, style, plugins);
   }
   function skillPrompt(args, skill, style, plugins) {

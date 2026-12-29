@@ -42,6 +42,12 @@ const SKILL_PLUGINS: ReadonlyMap<string, string> = new Map([
   ...Object.values(HARNESS_SKILLS).map((skill) => [skill, HARNESS_PLUGIN] as const),
 ])
 
+/** The harness skill for a ticket action. The skill reads the ticket and picks the step itself. */
+const HARNESS_ACTION_SKILLS: Readonly<Partial<Record<TicketSkillAction, string>>> = {
+  implement: HARNESS_SKILLS.feature,
+  diagnose: HARNESS_SKILLS.bug,
+}
+
 /** 技能手势：前缀按客户端写法，所在插件要求命名空间时写成 `插件:技能`。 */
 function skillGesture(skill: string, style: SkillCommandStyle, plugins: readonly string[]): string {
   const plugin = SKILL_PLUGINS.get(skill)
@@ -66,7 +72,7 @@ export interface TicketPromptTarget {
  * `diagnosing-bugs` 先建反馈回路，`triage` 按状态机评估并在缺信息时追问。
  * @param ticket - 工单引用与技能动作。
  * @param style - 当前客户端认的技能命令写法。
- * @param harness - the workspace uses agent-harness: implement and diagnose go to its supervisor.
+ * @param harness - the workspace uses agent-harness: implement and diagnose go to its supervise skills.
  * @param plugins - 技能名前必须带命名空间的插件。
  * @returns 可复制的提示词；不可开工的票返回 null。
  */
@@ -77,10 +83,8 @@ export function ticketPrompt(
   plugins: readonly string[] = [],
 ): string | null {
   if (ticket.skillAction === 'none') return null
-  const skill =
-    harness && ticket.skillAction !== 'triage'
-      ? HARNESS_SKILLS.implement
-      : SKILL_ACTION_SKILLS[ticket.skillAction]
+  const harnessSkill = harness ? HARNESS_ACTION_SKILLS[ticket.skillAction] : undefined
+  const skill = harnessSkill ?? SKILL_ACTION_SKILLS[ticket.skillAction]
   return skillPrompt(ticket.ref, skill, style, plugins)
 }
 

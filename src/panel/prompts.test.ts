@@ -80,8 +80,8 @@ describe('面板提示词', () => {
   })
 
   it.each([
-    ['implement', '/supervise-implement #40'],
-    ['diagnose', '/supervise-implement #40'],
+    ['implement', '/supervise-feature #40'],
+    ['diagnose', '/supervise-bug #40'],
     ['triage', '/triage #40'],
   ] as const)('harness repo: %s copies %s', (skillAction, expected) => {
     expect(ticketPrompt({ ref: '#40', skillAction }, 'claude', true)).toBe(expected)
@@ -94,7 +94,7 @@ describe('面板提示词', () => {
 
   it('harness repo: keeps the client prefix', () => {
     expect(ticketPrompt({ ref: '#40', skillAction: 'implement' }, 'codex', true)).toBe(
-      '$supervise-implement #40',
+      '$supervise-feature #40',
     )
   })
 })
@@ -106,7 +106,7 @@ describe('插件命名空间', () => {
     const ticket = { ref: '#40', skillAction: 'implement' } as const
     expect(ticketPrompt(ticket, 'codex', false, plugins)).toBe('$mattpocock-skills:implement #40')
     expect(ticketPrompt(ticket, 'codex', true, plugins)).toBe(
-      '$agent-harness:supervise-implement #40',
+      '$agent-harness:supervise-feature #40',
     )
     expect(manualSkillPrompt(t, '#40', 'research', 'codex', plugins)).toBe(
       '$mattpocock-skills:research #40',

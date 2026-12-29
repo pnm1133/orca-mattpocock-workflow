@@ -4053,7 +4053,6 @@ var HARNESS_PLUGIN = "agent-harness";
 var HARNESS_MARKER_FILE = "docs/agents/harness.toml";
 var HARNESS_MANIFEST_FILE = "docs/agents/harness-manifest.json";
 var HARNESS_SKILLS = {
-  implement: "supervise-implement",
   intake: "supervise-intake",
   interview: "supervise-interview",
   feature: "supervise-feature",
