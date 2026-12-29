@@ -12,6 +12,7 @@ import {
   sortCommentsByTime,
 } from '../../core/ticket-detail.ts'
 import type {
+  LinkedPullRequest,
   SourceRevision,
   Ticket,
   TicketAuthor,
@@ -27,6 +28,14 @@ import type { MessageRef } from '../../protocol/message.ts'
  * 少写一处就会让某个位置退回首字母色块。
  */
 export const GITHUB_USER_FIELDS = 'login avatarUrl ... on User { name }'
+
+/**
+ * GitHub's closing references of an issue, shared by the list, incremental and detail reads.
+ * The default (`includeClosedPrs: false`) returns open and merged pull requests, despite the
+ * schema description saying "open".
+ */
+export const GITHUB_LINKED_PULL_REQUEST_FIELDS =
+  'closedByPullRequestsReferences(first: 10) { nodes { number url state } }'
 
 /** GitHub GraphQL 用户对象里的字段名。 */
 const AUTHOR_FIELDS: AuthorFields = {
@@ -66,6 +75,14 @@ export interface ParsedChanges {
   readonly viewer: string | null
   /** 增量查询拿到的远端版本；缺少 latest 连接时为 null。 */
   readonly revision: SourceRevision | null
+  /** The first page of the links of the loaded tickets; absent without the `linked` connection. */
+  readonly linked?: ParsedLinkedPage
+}
+
+/** One page of the `linked` connection. */
+export interface ParsedLinkedPage {
+  readonly links: readonly (readonly [string, readonly LinkedPullRequest[]])[]
+  readonly nextCursor?: string
 }
 
 /**
@@ -118,6 +135,7 @@ export function parseIssueChangesGraphql(output: string): ParsedChanges {
 
   const tickets = nodes.map((node, index) => parseIssueNode(node, index, repositoryName))
   const total = readRepositoryTotal(repository)
+  const linked = readLinkedPage(repository.linked)
 
   return {
     tickets,
@@ -125,7 +143,32 @@ export function parseIssueChangesGraphql(output: string): ParsedChanges {
     viewer: readViewer(payload),
     revision: readLatestRevision(repository),
     ...(total === undefined ? {} : { total }),
+    ...(linked === undefined ? {} : { linked }),
   }
+}
+
+/**
+ * Parses a further page of the `linked` connection.
+ * @param output - stdout of `gh api graphql`.
+ * @throws {TrackerError} not JSON, repository not visible, or the connection is missing.
+ */
+export function parseLinkedGraphql(output: string): ParsedLinkedPage {
+  const payload = parseJson(output, { id: 'error.notJson', params: { source: 'gh' } })
+  const linked = readLinkedPage(readRepository(payload).linked)
+  if (linked === undefined) throw invalid(missing(named('repository'), 'issues'))
+  return linked
+}
+
+function readLinkedPage(value: unknown): ParsedLinkedPage | undefined {
+  if (!isRecord(value) || !Array.isArray(value.nodes)) return undefined
+
+  const links: (readonly [string, readonly LinkedPullRequest[]])[] = []
+  for (const node of value.nodes) {
+    if (!isRecord(node) || typeof node.number !== 'number') continue
+    links.push([`#${String(node.number)}`, readLinkedPullRequests(node.closedByPullRequestsReferences)])
+  }
+  const nextCursor = readNextCursor(value)
+  return { links, ...(nextCursor === undefined ? {} : { nextCursor }) }
 }
 
 /** 从 `latest` 别名连接读远端版本；没有这个连接时为 null。 */
@@ -227,6 +270,7 @@ function parseIssueNode(value: unknown, index: number, repository: string | unde
   const bodyText = typeof value.bodyText === 'string' ? value.bodyText : undefined
   const excerpt = bodyText === undefined ? undefined : plainExcerpt(bodyText)
   const commentCount = readCommentTotal(value.comments)
+  const linkedPullRequests = readLinkedPullRequests(value.closedByPullRequestsReferences)
 
   return {
     ref: `#${String(number)}`,
@@ -247,7 +291,26 @@ function parseIssueNode(value: unknown, index: number, repository: string | unde
     ...(url === null ? {} : { url }),
     ...(excerpt === undefined ? {} : { excerpt }),
     ...(commentCount === undefined ? {} : { commentCount }),
+    ...(linkedPullRequests.length === 0 ? {} : { linkedPullRequests }),
   }
+}
+
+/**
+ * The `closedByPullRequestsReferences` connection. A node the account cannot read is null or
+ * malformed; it is skipped so that it does not fail the whole list.
+ */
+function readLinkedPullRequests(value: unknown): readonly LinkedPullRequest[] {
+  if (!isRecord(value) || !Array.isArray(value.nodes)) return []
+
+  const pullRequests: LinkedPullRequest[] = []
+  for (const node of value.nodes) {
+    if (!isRecord(node)) continue
+    const { number, url } = node
+    const state = node.state === 'OPEN' ? 'open' : node.state === 'MERGED' ? 'merged' : undefined
+    if (typeof number !== 'number' || typeof url !== 'string' || state === undefined) continue
+    pullRequests.push({ number, url, state })
+  }
+  return pullRequests
 }
 
 /**
@@ -411,6 +474,7 @@ export interface ParsedIssueCore {
 /** 一页详情：工单字段加这一页的评论与分页信息。 */
 export interface ParsedDetailPage extends ParsedIssueCore {
   readonly comments: readonly TicketComment[]
+  readonly linkedPullRequests?: readonly LinkedPullRequest[]
   readonly hasNextPage: boolean
   /** 下一页游标；没有下一页时为 null。 */
   readonly endCursor: string | null
@@ -435,9 +499,11 @@ export function parseIssueCore(output: string): ParsedIssueCore {
 export function parseIssueDetailPage(output: string): ParsedDetailPage {
   const issue = readIssuePayload(parseJson(output, { id: 'error.notJson', params: { source: 'gh' } }))
   const pageInfo = readCommentPageInfo(issue.comments)
+  const linkedPullRequests = readLinkedPullRequests(issue.closedByPullRequestsReferences)
 
   return {
     ...readIssueCore(issue),
+    ...(linkedPullRequests.length === 0 ? {} : { linkedPullRequests }),
     comments: readCommentNodes(issue.comments),
     hasNextPage: pageInfo.hasNextPage,
     endCursor: pageInfo.endCursor,

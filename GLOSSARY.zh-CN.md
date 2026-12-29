@@ -185,6 +185,20 @@ GitLab 取 `web_url`，Gitea 取 `html_url`。面板不按主机名与项目路�
 
 _避免_：把编号文本（`#15`）叫成工单链接——它是引用，不能直接打开；也避免让面板自己拼 URL。
 
+## 关联 PR
+
+GitHub 自己的关闭引用挂到工单上的 pull request：`Closes #9` 这类关闭关键字，或手动关联。
+只在文字里提到编号的 PR 不算。状态只有**开放**（草稿算开放）与**已合并**；未合并就关闭的不算关联。
+
+只有 GitHub 提供。它是后端原始数据：以 `linkedPullRequests` 随列表快照、工单详情与本地快照库进出。
+关联 PR 不会改工单的更新时间，所以增量刷新要重读已加载工单的关联
+（[ADR 0005](docs/adr/0005-linked-pull-requests.md)）。
+
+代码：`src/adapters/github/graphql.ts`（解析）、`src/adapters/github/tracker.ts`（查询）、
+`src/panel/linked-pull-requests.tsx`（按钮）。#13 引入。
+
+_避免_：叫成「相关 PR」或「提到的 PR」——两者都把普通提及算进去了。
+
 ## 发布树
 
 版本标签指向的那次提交里的文件集合，也就是 Orca 安装与目录站看到的字节。

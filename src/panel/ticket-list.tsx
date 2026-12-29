@@ -13,6 +13,7 @@ import { authorName } from './author-text.ts'
 import type { CopyResult } from './injection.ts'
 import type { HoverAnchor } from './hover-card-position.ts'
 import { useMessages } from './i18n.ts'
+import { LinkedPullRequests } from './linked-pull-requests.tsx'
 import { formatRelativeTime } from './relative-time.ts'
 import { SkillActionBadge } from './skill-action-badge.tsx'
 import { ManualSkillsMenu } from './manual-skills.tsx'
@@ -657,6 +658,7 @@ function MetaRow(props: {
       {ticket.category === null ? null : (
         <span style={CATEGORY_BADGES[ticket.category]}>{ticket.category}</span>
       )}
+      <LinkedPullRequests pullRequests={ticket.linkedPullRequests} />
       {props.hierarchy && props.row.hasChildren ? (
         <span data-testid="ticket-children" style={LABEL_BADGE_STYLE}>
           {t('tickets.childCount', { count: props.row.descendantCount })}

@@ -328,3 +328,38 @@ export function ChevronDownIcon(): React.ReactElement {
     </svg>
   )
 }
+
+/** An open pull request: a branch still beside its target. */
+export function PullRequestIcon(): React.ReactElement {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flex: 'none' }}>
+      <circle cx="4" cy="3.5" r="1.8" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="4" cy="12.5" r="1.8" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="12" cy="12.5" r="1.8" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M4 5.3v5.4M12 10.7V6a2.5 2.5 0 0 0-2.5-2.5H8m1.8-2L8 3.5l1.8 2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/** A merged pull request: the branch joined back into its target. */
+export function MergedIcon(): React.ReactElement {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flex: 'none' }}>
+      <circle cx="4" cy="3.5" r="1.8" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="4" cy="12.5" r="1.8" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="12" cy="9" r="1.8" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M4 5.3v5.4M4 5.3A4.6 4.6 0 0 0 8.6 9h1.6"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
