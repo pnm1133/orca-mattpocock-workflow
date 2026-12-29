@@ -1,6 +1,6 @@
 # ADR 0003: show a connected ticket diagram with GitHub relationships on demand
 
-- Status: accepted for #3 (owner choices 1B, 2B, 3B)
+- Status: accepted for #3 (owner choices 1B, 2B, 3B); card order and connector layout revised for #21
 
 ## Context
 
@@ -67,8 +67,20 @@ distinguishable from a known empty result.
 
 Put the entry in ticket-detail-view.tsx and coordinate navigation via task-panel.tsx and
 useDetailNavigation. Render in ticket-relationships-view.tsx. Use native ticket buttons
-with Tab in distance then ref order and Enter or Space to open. Reflow nodes and route
+with Tab in the visual order below and Enter or Space to open. Reflow nodes and route
 arrows for narrow widths. Preserve directional text for assistive technology.
+
+Order the cards top to bottom by dependency: a blocker is above the ticket it blocks and a
+parent is above its children. Ties go by ref. A cycle still shows every ticket once and keeps
+every edge; the ticket with the fewest unmet links goes next, so the order is deterministic.
+Draw an edge between neighbouring cards as a short connector in the gap between them. Only edges
+that skip cards use the left gutter. Gutter edges that overlap vertically are at least 8px apart
+for up to 6 overlapping edges and share the space evenly beyond that; edges that do not overlap
+share a lane. Inside a card, list incoming links (Parent, Blocked by) before outgoing links
+(Children, Blocks), and merge links with the same label into one line, such as "Blocks #65, #66".
+When the diagram first appears, scroll the starting ticket into view while focus stays on the
+heading.
+
 Refresh on snapshot replacement while open and discard stale responses. A GitHub issue
 outside the loaded list remains valid if the relationship read resolves it.
 

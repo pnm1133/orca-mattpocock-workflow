@@ -71,6 +71,12 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
 - `ticket-blockers.tsx`: the detail header's "Blocked N" disclosure and expanded blocker rows. It
   only consumes `blockedBy` from the snapshot row: deduplicated in backend order, known-closed refs
   excluded; clicking a row hands the ref to the panel without injecting a prompt.
+- `ticket-relationships.ts` / `ticket-relationships-diagram.tsx` / `ticket-relationships-layout.ts`:
+  the Relationships diagram. The projection orders cards by dependency (blocker or parent above the
+  ticket it blocks or contains, ties by ref, deterministic under cycles) and groups each card's
+  links (incoming first, equal labels on one line). The layout module plans connectors: edges
+  between neighbouring cards are short connectors in the gap, only edges that skip cards use the
+  left gutter, at least 8px apart for up to 6 overlapping edges and evenly squeezed beyond that.
 - `ticket-ref.ts`: pure helpers to find a snapshot row by ref and to turn a blocker ref into a
   numeric number; shared by the list, detail and back stack.
 - `detail-navigation.ts`: detail target and back stack. Opening from the list clears the stack; `openDiagramFromList` opens the relationships diagram straight from a list row (empty stack, so Back and Esc return to the list and its Back button reads "Back to list"),

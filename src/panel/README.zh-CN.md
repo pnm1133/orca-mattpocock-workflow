@@ -52,6 +52,10 @@ Orca 右侧栏里的 MattWorkflow 面板（`ui: "html"`，独立 frame 里跑的
   只有列表展开时 Esc 才停在按钮内：收起列表，不退出详情。
 - `ticket-blockers.tsx`：详情头部的「阻塞 N」disclosure 与展开的阻塞项。只消费快照行上的
   `blockedBy`：按后端顺序去重、排除已知关闭的引用；点一条只把引用交给面板，不注入提示词。
+- `ticket-relationships.ts` / `ticket-relationships-diagram.tsx` / `ticket-relationships-layout.ts`：
+  关系图。投影按依赖排序卡片（阻塞者或父工单在上，同级按 ref，遇环也确定），并合并卡片内的
+  关系行（先入向后出向，同标签一行）。布局模块规划连线：相邻卡片之间用间隙内的短连线，只有跨卡片的
+  边走左侧通道，最多 6 条重叠时间距不小于 8px，更多时均匀压缩。
 - `ticket-ref.ts`：按引用查快照行、把阻塞引用换成数字编号的纯函数；列表、详情与返回栈共用。
 - `detail-navigation.ts`：详情目标与返回栈。列表打开清栈，详情里打开阻塞项压栈，返回与 Esc
   弹栈；按引用打开时快照里没有行也照常读取，只是不渲染技能徽标与阻塞入口。

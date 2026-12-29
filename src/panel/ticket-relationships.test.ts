@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import type { RelationshipEdge } from '../protocol/tracker.ts'
 import { makeSnapshot, makeTicket } from './ticket-detail-test-support.ts'
 import { projectRelationships } from './ticket-relationships.ts'
 
@@ -12,7 +13,6 @@ const tickets = [
 it.each(['#1', '#2', '#3', '#4'])('follows both directions from %s', (ref) => {
   const graph = projectRelationships(makeSnapshot({ tickets }), ref)
   expect(graph.nodes.map((n) => n.ref).sort()).toEqual(['#1', '#2', '#3', '#4'])
-  expect(graph.nodes[0]?.ref).toBe(ref)
   expect(graph.edges).toHaveLength(6)
 })
 
@@ -30,7 +30,7 @@ it('keeps cycles and cross-branch edges, stopping at unresolved paths', () => {
     }),
     'a.md',
   )
-  expect(graph.nodes.map((n) => n.ref)).toEqual(['a.md', 'b.md', 'missing.md', 'c.md', 'd.md'])
+  expect(graph.nodes.map((n) => n.ref)).toEqual(['d.md', 'c.md', 'missing.md', 'b.md', 'a.md'])
   expect(graph.edges).toHaveLength(6)
   expect(graph.partial).toBe(true)
 })
@@ -62,4 +62,76 @@ it.each(['gitlab', 'gitea'] as const)('flags missing finalized identities on %s'
       edges: [],
     })
   }
+})
+
+const link = (from: string, to: string): RelationshipEdge => ({ kind: 'blocks', from, to })
+const order = (edges: RelationshipEdge[], start: string, refs: string[]) =>
+  projectRelationships(
+    makeSnapshot({ backend: 'github', tickets: refs.map((ref) => makeTicket({ ref })) }),
+    start,
+    {
+      startRef: start,
+      nodes: refs.map((ref) => makeTicket({ ref })),
+      edges,
+      unresolvedRefs: [],
+      coverage: { status: 'complete', reasons: [] },
+    },
+  )
+
+it('orders blockers above blocked tickets and parents above children', () => {
+  const graph = order(
+    [
+      link('#63', '#64'),
+      link('#64', '#65'),
+      link('#65', '#68'),
+      link('#64', '#66'),
+      link('#66', '#67'),
+      link('#67', '#68'),
+    ],
+    '#65',
+    ['#63', '#64', '#65', '#66', '#67', '#68'],
+  )
+  expect(graph.nodes.map((n) => n.ref)).toEqual(['#63', '#64', '#65', '#66', '#67', '#68'])
+  const parent = order([{ kind: 'parent', from: '#9', to: '#2' }], '#2', ['#2', '#9'])
+  expect(parent.nodes.map((n) => n.ref)).toEqual(['#9', '#2'])
+})
+
+it('keeps every ticket once and every edge in a cycle, in a stable order', () => {
+  const edges = [link('#2', '#1'), link('#1', '#3'), link('#3', '#2'), link('#3', '#4')]
+  const a = order(edges, '#3', ['#1', '#2', '#3', '#4'])
+  const b = order([...edges].reverse(), '#3', ['#4', '#3', '#2', '#1'])
+  expect(a.nodes.map((n) => n.ref).sort()).toEqual(['#1', '#2', '#3', '#4'])
+  expect(a.edges).toHaveLength(4)
+  expect(b.nodes.map((n) => n.ref)).toEqual(a.nodes.map((n) => n.ref))
+})
+
+it('lists incoming links before outgoing ones and merges equal labels', () => {
+  const graph = order(
+    [link('#1', '#3'), link('#2', '#3'), link('#3', '#5'), link('#3', '#4')],
+    '#3',
+    ['#1', '#2', '#3', '#4', '#5'],
+  )
+  const node = graph.nodes.find((n) => n.ref === '#3')!
+  expect(node.lines.map((l) => [l.kind, l.out, l.refs])).toEqual([
+    ['blocks', false, ['#1', '#2']],
+    ['blocks', true, ['#4', '#5']],
+  ])
+  const mixed = order(
+    [
+      { kind: 'parent', from: '#8', to: '#3' },
+      { kind: 'parent', from: '#3', to: '#9' },
+      link('#7', '#3'),
+      link('#3', '#6'),
+    ],
+    '#3',
+    ['#3', '#6', '#7', '#8', '#9'],
+  )
+  expect(
+    mixed.nodes.find((n) => n.ref === '#3')!.lines.map((l) => [l.kind, l.out]),
+  ).toEqual([
+    ['parent', false],
+    ['blocks', false],
+    ['parent', true],
+    ['blocks', true],
+  ])
 })
