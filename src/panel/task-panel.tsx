@@ -212,7 +212,9 @@ function PanelContent(props: {
     )
   }
 
-  return <HelpView onBack={props.onBack} />
+  return (
+    <HelpView client={panel.client} workspaceRoot={panel.workspaceRoot} onBack={props.onBack} />
+  )
 }
 
 /** 从列表错误跳到环境检查时，要落到的后端。 */

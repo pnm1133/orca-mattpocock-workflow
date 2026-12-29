@@ -764,9 +764,12 @@ const ZH_CN = {
   'help.title': '流程帮助',
   'help.intro':
     '入池只建票、不处理；处理从票出发，每一步都在命令之间停下，等你发下一条命令。',
+  'help.harness.intro':
+    '这个工作区使用 agent-harness。每次调用 supervise 命令只走一步，然后停下等你；节点第二行是步骤参数，写在工单后面；file 不需要工单，直接写你的话。PR 由你合并。',
   'help.tabsAria': '场景',
   'help.legend.plugin': 'mattwf-dev- 插件命令',
   'help.legend.matt': 'matt 技能',
+  'help.legend.harness': 'agent-harness 命令与步骤',
   'help.legend.stop': 'agent 停下，等你发下一条命令',
 
   // ── 手动技能 ──────────────────────────────────────────────────────────
@@ -797,6 +800,8 @@ const ZH_CN = {
   'flow.command.implement.summary': '按规格实现',
   'flow.command.codeReview.summary': '两轴评审改动',
   'flow.command.pr.summary': '写 PR 正文',
+  'flow.command.harness.file.summary': '把原话建成原始工单',
+  'flow.command.harness.implement.summary': '由 worker 实现并评审，然后开 PR',
   'flow.command.intakeBug.description': '把缺陷报告写成原始工单；只入池，不处理。',
   'flow.command.intakeFeature.description': '把需求写成原始工单；只入池，不处理。',
   'intake.bug.slot1': '现象：',
@@ -836,6 +841,21 @@ const ZH_CN = {
   'flow.node.after-implement.reviewed': '评审意见已修完',
   'flow.node.after-implement.pr': '写 PR 正文',
   'flow.node.after-implement.merged': '已合并、票已关闭',
+  'flow.diagram.harness-intake.title': '入池与 triage',
+  'flow.diagram.harness-intake.summary': '把缺陷或需求建成原始工单，再由 triage 定性。',
+  'flow.diagram.harness-interview.title': '访谈还是画图',
+  'flow.diagram.harness-interview.summary':
+    '没有工单时，第一次调用会先建票并开始访谈；到写完规格为止。',
+  'flow.diagram.harness-feature.title': '需求链',
+  'flow.diagram.harness-feature.summary':
+    '从一句话需求到 PR：先定性、访谈或画图，再写规格、拆票、实现。PR 由你合并。',
+  'flow.diagram.harness-bug.title': '缺陷链',
+  'flow.diagram.harness-bug.summary':
+    '缺陷先 triage；难查的先诊断，根因清楚的直接实现。PR 由你合并。',
+  'flow.node.harness.bugOrFeature': '缺陷或需求',
+  'flow.node.harness.endsWithSpec': '到规格为止',
+  'flow.node.harness.pullRequest': 'PR',
+  'flow.node.harness.ownerMerges': '由你合并',
 } as const satisfies Readonly<Record<string, string>>
 
 /** 面板全部消息 id。 */
@@ -1594,9 +1614,12 @@ const EN = {
   'help.title': 'Workflow help',
   'help.intro':
     'Intake only files tickets. Work starts from a ticket and stops between commands, waiting for your next command.',
+  'help.harness.intro':
+    'This workspace uses agent-harness. Each call of a supervise command runs one step, then stops for you. The second line of a node is the step to write after the ticket; file needs no ticket, only your words. You merge the pull request.',
   'help.tabsAria': 'Scenarios',
   'help.legend.plugin': 'mattwf-dev- plugin commands',
   'help.legend.matt': 'matt skills',
+  'help.legend.harness': 'agent-harness command and step',
   'help.legend.stop': 'The agent stops and waits for your next command',
 
   // ── Manual skills ──────────────────────────────────────────────────────
@@ -1628,6 +1651,8 @@ const EN = {
   'flow.command.implement.summary': 'Implement to spec',
   'flow.command.codeReview.summary': 'Review the change on two axes',
   'flow.command.pr.summary': 'Write the PR body',
+  'flow.command.harness.file.summary': 'File your words as a raw ticket',
+  'flow.command.harness.implement.summary': 'Build and review with workers, then open a pull request',
   'flow.command.intakeBug.description': 'Write bug reports as raw tickets; intake only.',
   'flow.command.intakeFeature.description': 'Write feature requests as raw tickets; intake only.',
   'intake.bug.slot1': 'Symptom:',
@@ -1669,6 +1694,22 @@ const EN = {
   'flow.node.after-implement.reviewed': 'Review feedback fixed',
   'flow.node.after-implement.pr': 'Write the PR body',
   'flow.node.after-implement.merged': 'Merged, ticket closed',
+  'flow.diagram.harness-intake.title': 'Intake and triage',
+  'flow.diagram.harness-intake.summary':
+    'A bug or feature becomes a raw ticket, then triage classifies it.',
+  'flow.diagram.harness-interview.title': 'Interview or map',
+  'flow.diagram.harness-interview.summary':
+    'Without a ticket, the first call files it and starts the interview. The flow ends with the spec.',
+  'flow.diagram.harness-feature.title': 'Feature chain',
+  'flow.diagram.harness-feature.summary':
+    'From one line to a pull request: triage, interview or map, then spec, tickets and implementation. You merge the pull request.',
+  'flow.diagram.harness-bug.title': 'Bug chain',
+  'flow.diagram.harness-bug.summary':
+    'Triage every bug first. Diagnose the hard ones; implement directly when the root cause is clear. You merge the pull request.',
+  'flow.node.harness.bugOrFeature': 'Bug or feature',
+  'flow.node.harness.endsWithSpec': 'Ends with the spec',
+  'flow.node.harness.pullRequest': 'Pull request',
+  'flow.node.harness.ownerMerges': 'You merge it',
 } as const satisfies Messages
 
 /**

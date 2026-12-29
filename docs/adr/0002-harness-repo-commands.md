@@ -30,6 +30,17 @@ the harness, so a new feature always becomes a ticket before any grill (#10).
 The implement and diagnose badges keep `/supervise-implement`: the feature chain does not build bugs
 or small changes without a spec.
 
+## Workflow help
+
+Workflow help follows the same detection, with no setting and no toggle (#30). When the worker
+reports the feature chain for the open workspace, it shows only the four harness flows: intake,
+interview, feature and bug. Every other case keeps the matt flows: no harness, an older harness, a
+manifest that cannot be read, an unknown workspace, or a worker that does not answer. The answer
+belongs to one workspace, so another workspace never sees it.
+
+The harness flows are in `src/protocol/flow.ts` next to the matt flows and describe agent-harness
+0.12.0. When a later harness changes its steps, update them there.
+
 ## Factory labels
 
 A ticket the Factory holds or will take shows a reason badge instead of a skill button, so the Owner
