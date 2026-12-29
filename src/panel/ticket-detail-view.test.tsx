@@ -400,7 +400,7 @@ describe('工单详情的手动技能入口', () => {
     await click(button('skill-badge'))
     await settleWith(() => copied.length === 1)
     expect(asked).toEqual(['/ws'])
-    expect(copied).toEqual(['/supervise-implement #18'])
+    expect(copied).toEqual(['/supervise-feature #18'])
   })
 
   it('剪贴板被拒时不给已复制标记，改由底部复制区给出手选文本', async () => {

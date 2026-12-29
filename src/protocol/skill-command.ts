@@ -65,7 +65,6 @@ export const HARNESS_MANIFEST_FILE = 'docs/agents/harness-manifest.json'
 
 /** The harness skills the panel copies instead of the matt skills, or shows in Workflow help. */
 export const HARNESS_SKILLS = {
-  implement: 'supervise-implement',
   intake: 'supervise-intake',
   interview: 'supervise-interview',
   feature: 'supervise-feature',

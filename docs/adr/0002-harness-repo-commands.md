@@ -15,8 +15,8 @@ format changes.
 
 | Panel action | Other repositories | Harness repository |
 |---|---|---|
-| implement badge | `/implement` | `/supervise-implement` |
-| diagnose badge | `/diagnosing-bugs` | `/supervise-implement` (bug route) |
+| implement badge | `/implement` | `/supervise-feature` |
+| diagnose badge | `/diagnosing-bugs` | `/supervise-bug` |
 | New feature | `/mattwf-dev-feature` | `/supervise-feature`, or `/mattwf-dev-feature` (see below) |
 | triage badge, + bug, Manual skills | unchanged | unchanged |
 
@@ -27,8 +27,9 @@ skill for the `agent-harness` plugin. Its first call files a ticket and prints t
 older harness, or a manifest that cannot be read, gets the same intake prompt as a repository without
 the harness, so a new feature always becomes a ticket before any grill (#10).
 
-The implement and diagnose badges keep `/supervise-implement`: the feature chain does not build bugs
-or small changes without a spec.
+The badges copy the skill and the ticket without a step, because the skill reads the ticket and picks
+the step itself. agent-harness 0.13.0 removed `/supervise-implement`, so the panel no longer copies it
+(#34). There is no fallback for a harness older than 0.12.0: update the repository instead.
 
 ## Workflow help
 
