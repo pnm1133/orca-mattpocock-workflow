@@ -243,23 +243,12 @@ The publish tree must satisfy:
 - The repository is public and carries the `orca-plugin` topic (the catalog condition; a private
   repository can only be installed by Git URL).
 
-Tag the release commit with an annotated tag, then run the single gate. The check targets `HEAD`, so a
-missing tag fails immediately:
+A release is a version-bump PR, then a tag on `origin/main`
+([release flow](docs/development.md#release-flow)):
 
 ```bash
-git tag -a v0.14.0 -m v0.14.0
-pnpm release:check
-```
-
-It exports the publish tree from the current commit, runs Orca's own offline validator, rebuilds and
-compares the four artifacts, checks the version tag, license, topic and repository visibility, and
-prints an entry ready to paste into a catalog file. It needs the local Orca CLI; `gh` is only used to
-read the topic and visibility and degrades to a warning when unavailable.
-
-Push the commit and tag after it passes:
-
-```bash
-git push origin HEAD v0.14.0
+node scripts/release.mjs bump X.Y.Z      # every file that names the version
+node scripts/release.mjs publish X.Y.Z   # tag, pnpm release:check, push the tag
 ```
 
 Users install a pinned version:

@@ -199,44 +199,37 @@ git branch -d bugfix/12-gitlab
 
 ### 发布流程
 
-1. 构建并确认测试通过：
+`main` 只通过 PR 变更，所以一次发版是「版本号 PR + 标签」。在 Claude Code 里，`/release` 会走完
+这些步骤并装到本机。
+
+1. 在从 `origin/main` 拉出的分支上，把版本号写进所有记录它的文件，再重新构建：
 
    ```bash
-   pnpm typecheck && pnpm test && pnpm build:release
+   node scripts/release.mjs bump X.Y.Z
+   pnpm build:release
    ```
 
-2. 提交源码与四个产物（source map 被 `.gitignore` 排除）：
+2. 跑 `commands.check`，确认 `LICENSE` 与清单 `license` 字段一致，开 PR。
 
-   ```text
-   dist/worker/main.mjs
-   dist/panel/panel.html
-   dist/panel/panel.js
-   dist/panel/theme.css
-   ```
-
-   清单 `version` 设为本次版本（`X.Y.Z`），确认 `LICENSE` 与 `license` 字段一致。
-
-3. 给发布提交打附注标签：
+3. PR 合并后：
 
    ```bash
-   git tag -a vX.Y.Z -m vX.Y.Z
+   git fetch origin
+   git switch --detach origin/main
    ```
 
-4. 跑唯一的发布闸门：
+4. 发布：
 
    ```bash
-   pnpm release:check
+   node scripts/release.mjs publish X.Y.Z
    ```
 
-   检查针对 HEAD：未提交改动不算，没有版本标签会直接失败。它从 HEAD 导出发布树、
-   跑 `orca plugin validate` 离线校验、在树里重建并比对四个产物、核对版本/标签/许可证/topic，
-   最后打印可贴进目录文件的条目。需要本机 Orca 命令行；`gh` 只用于查 topic 与可见性。
+   只有工作区干净、`HEAD` 等于 `origin/main`、所有版本文件都是 `X.Y.Z`、标签尚不存在时才继续。
+   随后打附注标签、跑 `pnpm release:check`，并且只推送标签。检查失败会删掉标签，修好后重跑即可。
 
-5. 通过后推送提交与标签：
-
-   ```bash
-   git push origin HEAD vX.Y.Z
-   ```
+5. `release:check` 从 `HEAD` 导出发布树、跑 `orca plugin validate` 离线校验、在树里重建并比对
+   四个产物、核对版本标签/许可证/topic，最后打印可贴进目录文件的条目。需要本机 Orca 命令行；
+   `gh` 只用于查 topic 与可见性。
 
 6. 仓库公开后加 topic：
 

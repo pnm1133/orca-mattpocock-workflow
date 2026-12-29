@@ -200,21 +200,11 @@ orca plugin install .orca/plugin-package   # 首次按提示带 --approve <指�
 - `main` 同时是默认分支：无版本安装读到的是这次提交；
 - 仓库公开并带 `orca-plugin` topic（目录站收录条件；私有仓库只能按 Git URL 安装）。
 
-发布前给发布提交打附注标签，再跑唯一的闸门（检查针对 HEAD，没有标签会直接失败）：
+发版是先合一个版本号 PR，再给 `origin/main` 打标签（[发布流程](docs/development.zh-CN.md#发布流程)）：
 
 ```bash
-git tag -a v0.14.0 -m v0.14.0
-pnpm release:check
-```
-
-它从当前提交导出发布树，用 Orca 自己的校验器离线校验，在树里重建并比对四个产物，
-再核对版本标签、许可证、topic 与仓库可见性，最后打印可贴进目录文件的条目。
-需要本机 Orca 命令行；`gh` 只用于查询 topic 与可见性，不可用时降级为警告。
-
-通过后推送提交与标签：
-
-```bash
-git push origin HEAD v0.14.0
+node scripts/release.mjs bump X.Y.Z      # 写入所有记录版本号的文件
+node scripts/release.mjs publish X.Y.Z   # 打标签、跑 pnpm release:check、推送标签
 ```
 
 使用者按版本安装：

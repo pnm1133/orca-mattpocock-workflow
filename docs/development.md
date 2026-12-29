@@ -221,47 +221,39 @@ installs a source tree with no artifacts.
 
 ### Release flow
 
-1. Build and confirm the tests pass:
+`main` changes only through a PR, so a release is a version-bump PR followed by a tag. In Claude
+Code, `/release` runs these steps and installs the result.
+
+1. On a branch from `origin/main`, write the version into every file that names it, then rebuild:
 
    ```bash
-   pnpm typecheck && pnpm test && pnpm build:release
+   node scripts/release.mjs bump X.Y.Z
+   pnpm build:release
    ```
 
-2. Commit the source and the four artifacts (source maps are excluded by `.gitignore`):
+2. Run `commands.check`, confirm `LICENSE` matches the manifest's `license` field, and open a PR.
 
-   ```text
-   dist/worker/main.mjs
-   dist/panel/panel.html
-   dist/panel/panel.js
-   dist/panel/theme.css
-   ```
-
-   Set the manifest `version` to this release (`X.Y.Z`) and confirm `LICENSE` matches the `license`
-   field.
-
-3. Tag the release commit with an annotated tag:
+3. Once it is merged:
 
    ```bash
-   git tag -a vX.Y.Z -m vX.Y.Z
+   git fetch origin
+   git switch --detach origin/main
    ```
 
-4. Run the single release gate:
+4. Publish:
 
    ```bash
-   pnpm release:check
+   node scripts/release.mjs publish X.Y.Z
    ```
 
-   The check targets HEAD: uncommitted changes are not included, and a missing version tag fails
-   immediately. It exports the publish tree from HEAD, runs `orca plugin validate` offline, rebuilds
-   and compares the four artifacts in the tree, checks the version tag, license and topic, and prints
-   an entry ready to paste into a catalog file. It needs the local Orca CLI; `gh` is only used to read
-   the topic and visibility.
+   It refuses unless the worktree is clean, `HEAD` is `origin/main`, every version file says
+   `X.Y.Z` and the tag is new. It then creates the annotated tag, runs `pnpm release:check` and
+   pushes only the tag. A failed check removes the tag, so fix the cause and run it again.
 
-5. Push the commit and tag after it passes:
-
-   ```bash
-   git push origin HEAD vX.Y.Z
-   ```
+5. `release:check` exports the publish tree from `HEAD`, runs `orca plugin validate` offline,
+   rebuilds and compares the four artifacts in the tree, checks the version tag, license and topic,
+   and prints an entry ready to paste into a catalog file. It needs the local Orca CLI; `gh` is only
+   used to read the topic and visibility.
 
 6. Add the topic after the repository is public:
 
