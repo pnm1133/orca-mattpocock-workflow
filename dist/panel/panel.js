@@ -25682,7 +25682,6 @@
   var HARNESS_PLUGIN = "agent-harness";
   var HARNESS_SKILLS = {
     implement: "supervise-implement",
-    grill: "supervise-grill",
     feature: "supervise-feature"
   };
   var SKILL_COMMAND_METHOD = "skill.command";
@@ -34430,10 +34429,9 @@ ${String(target.number)}`;
       ])
     );
   }
-  function newFeaturePrompt(t, style, harness = false, plugins = [], featureChain = false) {
+  function newFeaturePrompt(t, style, featureChain = false, plugins = []) {
     const { command, slots } = INTAKE_COMMANDS.feature;
-    const harnessSkill = featureChain ? HARNESS_SKILLS.feature : HARNESS_SKILLS.grill;
-    const skill = harness ? harnessSkill : FLOW_COMMANDS[command].name;
+    const skill = featureChain ? HARNESS_SKILLS.feature : FLOW_COMMANDS[command].name;
     return intakePrompt(skillGesture(skill, style, plugins), slots, t, style);
   }
   function newBugPrompt(t, style) {
@@ -36793,7 +36791,7 @@ ${String(target.number)}`;
     };
     const newFeature = () => {
       void actions.copyPrompt(
-        (style, harness, plugins, featureChain) => newFeaturePrompt(t, style, harness, plugins, featureChain)
+        (style, _harness, plugins, featureChain) => newFeaturePrompt(t, style, featureChain, plugins)
       );
     };
     const newBug = () => {

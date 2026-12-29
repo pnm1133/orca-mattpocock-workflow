@@ -4020,7 +4020,6 @@ var HARNESS_MARKER_FILE = "docs/agents/harness.toml";
 var HARNESS_MANIFEST_FILE = "docs/agents/harness-manifest.json";
 var HARNESS_SKILLS = {
   implement: "supervise-implement",
-  grill: "supervise-grill",
   feature: "supervise-feature"
 };
 var SKILL_COMMAND_METHOD = "skill.command";
@@ -8947,7 +8946,7 @@ function createSkillCommandService(host) {
         ...plugins.length > 0 ? { plugins } : {}
       };
       if (workspaceRoot === void 0) return base;
-      const commands = harness ? ["intakeBug"] : ["intakeFeature", "intakeBug"];
+      const commands = featureChain ? ["intakeBug"] : ["intakeFeature", "intakeBug"];
       const missingIntakeSkills = [];
       for (const command of commands) {
         const name = FLOW_COMMANDS[command].name;

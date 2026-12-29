@@ -87,16 +87,9 @@ describe('面板提示词', () => {
     expect(ticketPrompt({ ref: '#40', skillAction }, 'claude', true)).toBe(expected)
   })
 
-  it('harness repo: a new feature starts supervise-grill', () => {
-    expect(newFeaturePrompt(t, 'claude', true).split('\n')[0]).toBe('/supervise-grill')
-    expect(newFeaturePrompt(t, 'omp', true).startsWith('/skill:supervise-grill ')).toBe(true)
-  })
-
-  it('harness repo with the feature chain: a new feature starts supervise-feature', () => {
-    expect(newFeaturePrompt(t, 'claude', true, [], true).split('\n')[0]).toBe('/supervise-feature')
-    expect(newFeaturePrompt(t, 'codex', true, ['agent-harness'], true).split('\n')[0]).toBe(
-      '$agent-harness:supervise-feature',
-    )
+  it('a harness with the feature chain starts supervise-feature for a new feature', () => {
+    expect(newFeaturePrompt(t, 'claude', true).split('\n')[0]).toBe('/supervise-feature')
+    expect(newFeaturePrompt(t, 'omp', true).startsWith('/skill:supervise-feature ')).toBe(true)
   })
 
   it('harness repo: keeps the client prefix', () => {
@@ -122,7 +115,7 @@ describe('插件命名空间', () => {
       '$mattpocock-skills:wait-what Read ticket #40 and explain it',
     )
     expect(newFeaturePrompt(t, 'codex', true, plugins).split('\n')[0]).toBe(
-      '$agent-harness:supervise-grill',
+      '$agent-harness:supervise-feature',
     )
   })
 
