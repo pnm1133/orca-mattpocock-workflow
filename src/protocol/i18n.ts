@@ -771,13 +771,15 @@ const ZH_CN = {
   // ── 手动技能 ──────────────────────────────────────────────────────────
   'manualSkill.title': '手动技能（不自动推荐）',
   'manualSkill.help.intro':
-    '面板只在能从标签或阶段推导时推荐技能。下面这些取决于当前问题，由你决定何时触发；在工单行或工单详情头部的「手动技能」菜单里选一项，把手势和工单引用复制到剪贴板，再粘到你要用的会话里。',
+    '面板只在能从标签或阶段推导时推荐技能。下面这些取决于当前问题，由你决定何时触发；在工单行或工单详情头部的「手动技能」菜单里选一项，把手势和工单引用（wait-what 还会带一句请它读工单的话）复制到剪贴板，再粘到你要用的会话里。',
   'manualSkill.research':
     '需要外部依据（官方文档、API 行为、同类实现）才能决定做法时，先查证并把带出处的结论整理成仓库里的 Markdown。',
   'manualSkill.codebaseDesign':
     '实现前要定模块落点、接口形状或 seam 时，先用深模块词汇把设计讲清楚，再动手。',
   'manualSkill.prototype':
     '状态模型、业务逻辑或交互外观在纸上定不下来时，先写一个可丢弃的原型，用一个能运行或能看见的答案再讨论。',
+  'manualSkill.waitWhat': '看不懂这张工单（比如 AI 写的）时，让 agent 读完它，用更直白的话讲给你听。',
+  'manualSkill.waitWhat.request': '阅读工单 {ref} 并讲解它',
   'manualSkill.copy': '复制到剪贴板：{prompt}',
   'manualSkill.copiedTitle': '已复制：{prompt}',
   'manualSkill.label': '手动技能',
@@ -1598,13 +1600,16 @@ const EN = {
   // ── Manual skills ──────────────────────────────────────────────────────
   'manualSkill.title': 'Manual skills (not auto-recommended)',
   'manualSkill.help.intro':
-    'The panel only recommends skills it can derive from labels or phases. The ones below depend on the question at hand; you decide when to reach for them. Pick one from the "Manual skills" menu in a row or in the ticket detail header: the gesture plus ticket reference is copied to the clipboard for you to paste into whichever session you are using.',
+    'The panel only recommends skills it can derive from labels or phases. The ones below depend on the question at hand; you decide when to reach for them. Pick one from the "Manual skills" menu in a row or in the ticket detail header: the gesture plus ticket reference (for wait-what, inside a short request to read the ticket) is copied to the clipboard for you to paste into whichever session you are using.',
   'manualSkill.research':
     'When the decision needs outside evidence (official docs, API behavior, a comparable implementation), research first and keep the cited findings as Markdown in the repo.',
   'manualSkill.codebaseDesign':
     'When module placement, interface shape or a seam has to be settled before implementing, design it with the deep-module vocabulary first.',
   'manualSkill.prototype':
     'When a state model, business logic or UI cannot be settled on paper, build a throwaway prototype for an answer you can run or see.',
+  'manualSkill.waitWhat':
+    'When a ticket is hard to understand (an AI-written one, say), have the agent read it and explain it in plainer words.',
+  'manualSkill.waitWhat.request': 'Read ticket {ref} and explain it',
   'manualSkill.copy': 'Copy to clipboard: {prompt}',
   'manualSkill.copiedTitle': 'Copied: {prompt}',
   'manualSkill.label': 'Manual skills',
@@ -1823,6 +1828,7 @@ export interface MessageParams {
   'detail.optionsFailed': { readonly detail: string }
   'avatar.label': { readonly role: string; readonly name: string }
   'author.title': { readonly name: string; readonly login: string }
+  'manualSkill.waitWhat.request': { readonly ref: string }
   'manualSkill.copy': { readonly prompt: string }
   'manualSkill.copiedTitle': { readonly prompt: string }
   'skill.action.blocked': { readonly n: number }

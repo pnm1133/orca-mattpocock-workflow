@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { manualSkillPrompt, newBugPrompt, newFeaturePrompt, ticketPrompt } from './prompts.ts'
-import type { Translate } from './i18n.ts'
+import {
+  manualSkillPrompt,
+  manualSkillPrompts,
+  newBugPrompt,
+  newFeaturePrompt,
+  ticketPrompt,
+} from './prompts.ts'
+import { createTranslator, type Translate } from './i18n.ts'
 
 /** 只关心命令行的测试：把槽位原样回显成键名。 */
 const t = ((id: string) => id) as unknown as Translate
@@ -30,7 +36,30 @@ describe('面板提示词', () => {
     ['omp', '/skill:research #40'],
     ['codex', '$research #40'],
   ] as const)('%s 写法的手动技能手势带票号', (style, expected) => {
-    expect(manualSkillPrompt('#40', 'research', style)).toBe(expected)
+    expect(manualSkillPrompt(t, '#40', 'research', style)).toBe(expected)
+  })
+
+  it.each(['codebase-design', 'prototype'])('%s keeps the gesture plus reference only', (skill) => {
+    expect(manualSkillPrompt(createTranslator('en'), '#40', skill, 'claude')).toBe(`/${skill} #40`)
+  })
+
+  it.each([
+    ['en', 'claude', '#13', '/wait-what Read ticket #13 and explain it'],
+    ['en', 'omp', '#13', '/skill:wait-what Read ticket #13 and explain it'],
+    ['zh-CN', 'codex', '#13', '$wait-what 阅读工单 #13 并讲解它'],
+    ['en', 'claude', 'docs/tickets/a.md', '/wait-what Read ticket docs/tickets/a.md and explain it'],
+  ] as const)('wait-what in %s with %s asks to explain %s', (locale, style, ref, expected) => {
+    expect(manualSkillPrompt(createTranslator(locale), ref, 'wait-what', style)).toBe(expected)
+  })
+
+  it('builds the prompt of every manual skill for one ticket, keyed by skill id', () => {
+    const en = createTranslator('en')
+    expect(manualSkillPrompts(en, '#40', 'codex', ['mattpocock-skills'])).toEqual({
+      research: '$mattpocock-skills:research #40',
+      codebaseDesign: '$mattpocock-skills:codebase-design #40',
+      prototype: '$mattpocock-skills:prototype #40',
+      waitWhat: '$mattpocock-skills:wait-what Read ticket #40 and explain it',
+    })
   })
 
   it('入池提示词在 Claude Code 下是命令加槽位', () => {
@@ -79,8 +108,11 @@ describe('插件命名空间', () => {
     expect(ticketPrompt(ticket, 'codex', true, plugins)).toBe(
       '$agent-harness:supervise-implement #40',
     )
-    expect(manualSkillPrompt('#40', 'research', 'codex', plugins)).toBe(
+    expect(manualSkillPrompt(t, '#40', 'research', 'codex', plugins)).toBe(
       '$mattpocock-skills:research #40',
+    )
+    expect(manualSkillPrompt(createTranslator('en'), '#40', 'wait-what', 'codex', plugins)).toBe(
+      '$mattpocock-skills:wait-what Read ticket #40 and explain it',
     )
     expect(newFeaturePrompt(t, 'codex', true, plugins).split('\n')[0]).toBe(
       '$agent-harness:supervise-grill',

@@ -18,14 +18,19 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   shapes follow `src/protocol/tracker.ts`; the transport is `orca.plugin.request`, plus the three
   extra handlers `skills.install`, `workspace.current` and `skill.command`.
 - `skill-command.ts`: reads the skill command style in effect right before a gesture is copied, so
-  the copied text matches the client the user pastes into. An unreachable worker falls back to the
+  the copied text matches the client the user pastes into. The Manual skills menu reads it when the
+  menu opens. An unreachable worker falls back to the
   Claude Code style instead of blocking the copy. The tickets view also asks on open and after a
   refresh, and shows a warning beside the intake buttons when `mattwf-dev-feature` or `mattwf-dev-bug` is not installed. The
   warning opens the environment check and never blocks the copy.
 - `prompts.ts`: the prompt texts the panel copies. `ticketPrompt` and the intake prompts take the
   style and prefix the gesture with it: Claude Code reads `/name`, omp only expands
   `/skill:name <args>` (the name must be followed by a space, the arguments come after it), and
-  Codex reads `$name`.
+  Codex reads `$name`. A manual skill gets the ticket reference only, except `wait-what`: it
+  re-explains the last message, so its reference sits inside a request to read the ticket.
+- `manual-skills.tsx`: the Manual skills menu and the Help page list. The menu builds its prompts
+  once when it opens, so the hover text is exactly what a click copies. It closes when the panel
+  window loses focus or the ticket changes, and drops those prompts.
 - `clipboard.ts`: the two-level clipboard write path (Clipboard API → hidden textarea +
   `execCommand('copy')`), shared by prompt, command and ticket-link copies.
 - `worktree-action.tsx`: the "Create worktree" entry on ticket list rows and the detail header, plus

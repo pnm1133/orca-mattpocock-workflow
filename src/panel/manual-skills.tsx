@@ -2,7 +2,7 @@
  * 手动技能：面板不从标签或阶段推导，只在帮助页列出适用场景，
  * 并在开放工单的列表行与详情头部给出手势入口，由用户按当前问题自己决定是否触发。
  *
- * 菜单只把「手势 + 工单引用」写进剪贴板，由用户粘到任意会话；面板不往会话输入框写字，
+ * 菜单只把提示词（手势 + 工单引用，个别技能带一句请求）写进剪贴板，由用户粘到任意会话；面板不往会话输入框写字，
  * 也不替用户开新会话。复制失败时由视图底部的复制区给出可手选的文本。
  *
  * 技能名来自流程定义，场景文案在词典里；帮助页目录与两个菜单入口共用同一份数据，
@@ -16,6 +16,7 @@ import type { MessageId } from '../protocol/i18n.ts'
 import { useMessages } from './i18n.ts'
 import { CheckIcon, ChevronDownIcon, CopyIcon, SparklesIcon } from './icons.tsx'
 import type { CopyResult } from './injection.ts'
+import type { ManualSkillPrompts } from './prompts.ts'
 import { COLORS, MONO_FONT } from './task-panel-styles.ts'
 
 /** 每个手动技能适合的场景；帮助页目录与菜单悬停说明共用。 */
@@ -23,6 +24,7 @@ const HINT_KEYS: Readonly<Record<ManualSkillId, MessageId>> = {
   research: 'manualSkill.research',
   codebaseDesign: 'manualSkill.codebaseDesign',
   prototype: 'manualSkill.prototype',
+  waitWhat: 'manualSkill.waitWhat',
 }
 
 const CARD_STYLE: CSSProperties = {
@@ -226,28 +228,46 @@ function menuOpensUp(rect: DOMRect): boolean {
   return below < needed && rect.top > below
 }
 
+/** 菜单与面板之间的端口：拼提示词、写剪贴板。 */
+export interface ManualSkillsPort {
+  /** 按当前客户端写法拼出这张票的全部提示词；不会 reject。 */
+  readonly load: (ref: string) => Promise<ManualSkillPrompts>
+  /** 复制一段提示词；返回复制结果，菜单据此把该项标成已复制。 */
+  readonly copy: (prompt: string) => Promise<CopyResult>
+}
+
 /** 手动技能菜单依赖。 */
 export interface ManualSkillsMenuProps {
   readonly refText: string
-  /** 复制一项手势；返回复制结果，菜单据此把该项标成已复制。 */
-  readonly onPick: (skill: ManualSkillId) => Promise<CopyResult>
+  readonly port: ManualSkillsPort
 }
 
 /**
- * 开放工单的手动技能入口：触发器只占一行小字，浮层展开三个手势与各自的适用场景。
- * 点击任一项把「手势 + 引用」复制到剪贴板，写法由面板按当前客户端解析。
+ * 开放工单的手动技能入口：触发器只占一行小字，浮层展开各手势与适用场景。
+ * 点击任一项把提示词复制到剪贴板。写法在展开菜单时解析一次，
+ * 悬停说明与复制出去的是同一段文本。
  * 触发器与浮层的点击都不冒泡，避免顺带打开工单详情。
- * @param props - 工单引用与复制回调。
+ * @param props - 工单引用与提示词端口（拼提示词、写剪贴板）。
  * @returns 手动技能触发器与按需展开的浮层。
  */
 export function ManualSkillsMenu(props: ManualSkillsMenuProps): React.ReactElement {
   const t = useMessages()
-  const [open, setOpen] = React.useState(false)
+  // 一次展开对应一次解析。工单换了，上一张票的请求丢掉，菜单收起，换回来也不会重开。
+  const [request, setRequest] = React.useState<{
+    readonly ref: string
+    readonly prompts: Promise<ManualSkillPrompts>
+  } | null>(null)
+  if (request !== null && request.ref !== props.refText) setRequest(null)
+  const open = request !== null && request.ref === props.refText
+  const prompts = useResolved(request?.prompts)
   const [up, setUp] = React.useState(false)
   const wrapRef = React.useRef<HTMLDivElement>(null)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const menuId = React.useId()
-  useMenuDismiss(open, wrapRef, triggerRef, setOpen)
+  const close = React.useCallback(() => {
+    setRequest(null)
+  }, [])
+  useMenuDismiss(open, wrapRef, triggerRef, close)
 
   return (
     <div
@@ -271,11 +291,13 @@ export function ManualSkillsMenu(props: ManualSkillsMenuProps): React.ReactEleme
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => {
-          if (!open) {
-            const rect = triggerRef.current?.getBoundingClientRect()
-            if (rect !== undefined) setUp(menuOpensUp(rect))
+          if (open) {
+            close()
+            return
           }
-          setOpen((value) => !value)
+          const rect = triggerRef.current?.getBoundingClientRect()
+          if (rect !== undefined) setUp(menuOpensUp(rect))
+          setRequest({ ref: props.refText, prompts: props.port.load(props.refText) })
         }}
         style={{ ...MENU_TRIGGER_STYLE, ...(open ? MENU_TRIGGER_OPEN_STYLE : undefined) }}
       >
@@ -302,7 +324,13 @@ export function ManualSkillsMenu(props: ManualSkillsMenuProps): React.ReactEleme
         >
           <p style={MENU_HEADING_STYLE}>{t('manualSkill.menuHint')}</p>
           {MANUAL_SKILL_IDS.map((id) => (
-            <ManualSkillMenuItem key={id} id={id} refText={props.refText} onPick={props.onPick} />
+            <ManualSkillMenuItem
+              key={id}
+              id={id}
+              refText={props.refText}
+              prompt={prompts?.[id] ?? null}
+              onPick={() => request.prompts.then((loaded) => props.port.copy(loaded[id]))}
+            />
           ))}
         </div>
       ) : null}
@@ -310,19 +338,40 @@ export function ManualSkillsMenu(props: ManualSkillsMenuProps): React.ReactEleme
   )
 }
 
-/** 浮层里的一项：整行一次点击复制手势；复制后图标换成对勾，直到菜单收起。 */
+/** 请求落地前返回 null；换请求时丢掉上一次的结果。 */
+function useResolved<T>(promise: Promise<T> | undefined): T | null {
+  const [value, setValue] = React.useState<T | null>(null)
+  React.useEffect(() => {
+    let active = true
+    setValue(null)
+    void promise?.then((next) => {
+      if (active) setValue(() => next)
+    })
+    return () => {
+      active = false
+    }
+  }, [promise])
+  return value
+}
+
+/** 浮层里的一项：整行一次点击复制提示词；复制后图标换成对勾，直到菜单收起。 */
 function ManualSkillMenuItem(props: {
   readonly id: ManualSkillId
   readonly refText: string
-  readonly onPick: (skill: ManualSkillId) => Promise<CopyResult>
+  /** 将要复制的提示词；还没解析出来时为 null，悬停只给场景说明。 */
+  readonly prompt: string | null
+  readonly onPick: () => Promise<CopyResult>
 }): React.ReactElement {
   const t = useMessages()
   const [copied, setCopied] = React.useState(false)
-  const prompt = `/${MANUAL_SKILLS[props.id].name} ${props.refText}`
+  const { prompt } = props
   const hint = t(HINT_KEYS[props.id])
-  const title = copied
-    ? t('manualSkill.copiedTitle', { prompt })
-    : `${hint}${t('common.comma')}${t('manualSkill.copy', { prompt })}`
+  const title =
+    prompt === null
+      ? hint
+      : copied
+        ? t('manualSkill.copiedTitle', { prompt })
+        : `${hint}${t('common.comma')}${t('manualSkill.copy', { prompt })}`
 
   return (
     <button
@@ -336,7 +385,7 @@ function ManualSkillMenuItem(props: {
       title={title}
       aria-label={title}
       onClick={() => {
-        void props.onPick(props.id).then((result) => {
+        void props.onPick().then((result) => {
           // 剪贴板被拒时视图底部的复制区给出手选文本，这里不标已复制。
           if (result.outcome === 'copied') setCopied(true)
         })
@@ -352,29 +401,34 @@ function ManualSkillMenuItem(props: {
   )
 }
 
-/** 点浮层外收起；Esc 收起并把焦点还给触发器。 */
+/**
+ * 点浮层外收起；Esc 收起并把焦点还给触发器。
+ * 面板窗口失焦也收起：用户离开面板后可能换了客户端，展开时拼好的手势不能留着。
+ */
 function useMenuDismiss(
   open: boolean,
   wrapRef: React.RefObject<HTMLDivElement | null>,
   triggerRef: React.RefObject<HTMLButtonElement | null>,
-  setOpen: (open: boolean) => void,
+  close: () => void,
 ): void {
   React.useEffect(() => {
     if (!open) return undefined
     const onPointerDown = (event: PointerEvent): void => {
       if (wrapRef.current?.contains(event.target as Node) === true) return
-      setOpen(false)
+      close()
     }
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') return
-      setOpen(false)
+      close()
       triggerRef.current?.focus()
     }
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
+    window.addEventListener('blur', close)
     return () => {
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('blur', close)
     }
-  }, [open, wrapRef, triggerRef, setOpen])
+  }, [open, wrapRef, triggerRef, close])
 }

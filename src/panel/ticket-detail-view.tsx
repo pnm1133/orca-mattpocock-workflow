@@ -233,10 +233,7 @@ export function TicketDetailView(props: TicketDetailViewProps): React.ReactEleme
           />
         )}
         {ticket !== null && ticket.state === 'open' ? (
-          <ManualSkillsMenu
-            refText={ref}
-            onPick={(skill) => actions.onManualSkill(ticket, skill)}
-          />
+          <ManualSkillsMenu refText={ref} port={actions.manualSkills} />
         ) : null}
         <WorktreeCreateButton
           availability={worktreeState}

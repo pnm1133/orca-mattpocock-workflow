@@ -702,10 +702,12 @@ var ZH_CN = {
   "help.legend.stop": "agent \u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4",
   // ── 手动技能 ──────────────────────────────────────────────────────────
   "manualSkill.title": "\u624B\u52A8\u6280\u80FD\uFF08\u4E0D\u81EA\u52A8\u63A8\u8350\uFF09",
-  "manualSkill.help.intro": "\u9762\u677F\u53EA\u5728\u80FD\u4ECE\u6807\u7B7E\u6216\u9636\u6BB5\u63A8\u5BFC\u65F6\u63A8\u8350\u6280\u80FD\u3002\u4E0B\u9762\u8FD9\u4E9B\u53D6\u51B3\u4E8E\u5F53\u524D\u95EE\u9898\uFF0C\u7531\u4F60\u51B3\u5B9A\u4F55\u65F6\u89E6\u53D1\uFF1B\u5728\u5DE5\u5355\u884C\u6216\u5DE5\u5355\u8BE6\u60C5\u5934\u90E8\u7684\u300C\u624B\u52A8\u6280\u80FD\u300D\u83DC\u5355\u91CC\u9009\u4E00\u9879\uFF0C\u628A\u624B\u52BF\u548C\u5DE5\u5355\u5F15\u7528\u590D\u5236\u5230\u526A\u8D34\u677F\uFF0C\u518D\u7C98\u5230\u4F60\u8981\u7528\u7684\u4F1A\u8BDD\u91CC\u3002",
+  "manualSkill.help.intro": "\u9762\u677F\u53EA\u5728\u80FD\u4ECE\u6807\u7B7E\u6216\u9636\u6BB5\u63A8\u5BFC\u65F6\u63A8\u8350\u6280\u80FD\u3002\u4E0B\u9762\u8FD9\u4E9B\u53D6\u51B3\u4E8E\u5F53\u524D\u95EE\u9898\uFF0C\u7531\u4F60\u51B3\u5B9A\u4F55\u65F6\u89E6\u53D1\uFF1B\u5728\u5DE5\u5355\u884C\u6216\u5DE5\u5355\u8BE6\u60C5\u5934\u90E8\u7684\u300C\u624B\u52A8\u6280\u80FD\u300D\u83DC\u5355\u91CC\u9009\u4E00\u9879\uFF0C\u628A\u624B\u52BF\u548C\u5DE5\u5355\u5F15\u7528\uFF08wait-what \u8FD8\u4F1A\u5E26\u4E00\u53E5\u8BF7\u5B83\u8BFB\u5DE5\u5355\u7684\u8BDD\uFF09\u590D\u5236\u5230\u526A\u8D34\u677F\uFF0C\u518D\u7C98\u5230\u4F60\u8981\u7528\u7684\u4F1A\u8BDD\u91CC\u3002",
   "manualSkill.research": "\u9700\u8981\u5916\u90E8\u4F9D\u636E\uFF08\u5B98\u65B9\u6587\u6863\u3001API \u884C\u4E3A\u3001\u540C\u7C7B\u5B9E\u73B0\uFF09\u624D\u80FD\u51B3\u5B9A\u505A\u6CD5\u65F6\uFF0C\u5148\u67E5\u8BC1\u5E76\u628A\u5E26\u51FA\u5904\u7684\u7ED3\u8BBA\u6574\u7406\u6210\u4ED3\u5E93\u91CC\u7684 Markdown\u3002",
   "manualSkill.codebaseDesign": "\u5B9E\u73B0\u524D\u8981\u5B9A\u6A21\u5757\u843D\u70B9\u3001\u63A5\u53E3\u5F62\u72B6\u6216 seam \u65F6\uFF0C\u5148\u7528\u6DF1\u6A21\u5757\u8BCD\u6C47\u628A\u8BBE\u8BA1\u8BB2\u6E05\u695A\uFF0C\u518D\u52A8\u624B\u3002",
   "manualSkill.prototype": "\u72B6\u6001\u6A21\u578B\u3001\u4E1A\u52A1\u903B\u8F91\u6216\u4EA4\u4E92\u5916\u89C2\u5728\u7EB8\u4E0A\u5B9A\u4E0D\u4E0B\u6765\u65F6\uFF0C\u5148\u5199\u4E00\u4E2A\u53EF\u4E22\u5F03\u7684\u539F\u578B\uFF0C\u7528\u4E00\u4E2A\u80FD\u8FD0\u884C\u6216\u80FD\u770B\u89C1\u7684\u7B54\u6848\u518D\u8BA8\u8BBA\u3002",
+  "manualSkill.waitWhat": "\u770B\u4E0D\u61C2\u8FD9\u5F20\u5DE5\u5355\uFF08\u6BD4\u5982 AI \u5199\u7684\uFF09\u65F6\uFF0C\u8BA9 agent \u8BFB\u5B8C\u5B83\uFF0C\u7528\u66F4\u76F4\u767D\u7684\u8BDD\u8BB2\u7ED9\u4F60\u542C\u3002",
+  "manualSkill.waitWhat.request": "\u9605\u8BFB\u5DE5\u5355 {ref} \u5E76\u8BB2\u89E3\u5B83",
   "manualSkill.copy": "\u590D\u5236\u5230\u526A\u8D34\u677F\uFF1A{prompt}",
   "manualSkill.copiedTitle": "\u5DF2\u590D\u5236\uFF1A{prompt}",
   "manualSkill.label": "\u624B\u52A8\u6280\u80FD",
@@ -1443,10 +1445,12 @@ var EN = {
   "help.legend.stop": "The agent stops and waits for your next command",
   // ── Manual skills ──────────────────────────────────────────────────────
   "manualSkill.title": "Manual skills (not auto-recommended)",
-  "manualSkill.help.intro": 'The panel only recommends skills it can derive from labels or phases. The ones below depend on the question at hand; you decide when to reach for them. Pick one from the "Manual skills" menu in a row or in the ticket detail header: the gesture plus ticket reference is copied to the clipboard for you to paste into whichever session you are using.',
+  "manualSkill.help.intro": 'The panel only recommends skills it can derive from labels or phases. The ones below depend on the question at hand; you decide when to reach for them. Pick one from the "Manual skills" menu in a row or in the ticket detail header: the gesture plus ticket reference (for wait-what, inside a short request to read the ticket) is copied to the clipboard for you to paste into whichever session you are using.',
   "manualSkill.research": "When the decision needs outside evidence (official docs, API behavior, a comparable implementation), research first and keep the cited findings as Markdown in the repo.",
   "manualSkill.codebaseDesign": "When module placement, interface shape or a seam has to be settled before implementing, design it with the deep-module vocabulary first.",
   "manualSkill.prototype": "When a state model, business logic or UI cannot be settled on paper, build a throwaway prototype for an answer you can run or see.",
+  "manualSkill.waitWhat": "When a ticket is hard to understand (an AI-written one, say), have the agent read it and explain it in plainer words.",
+  "manualSkill.waitWhat.request": "Read ticket {ref} and explain it",
   "manualSkill.copy": "Copy to clipboard: {prompt}",
   "manualSkill.copiedTitle": "Copied: {prompt}",
   "manualSkill.label": "Manual skills",
@@ -3937,7 +3941,8 @@ var PANEL_SKILLS = {
   pr: "pr",
   research: "research",
   codebaseDesign: "codebase-design",
-  prototype: "prototype"
+  prototype: "prototype",
+  waitWhat: "wait-what"
 };
 var REQUIRED_SKILLS = [
   PANEL_SKILLS.setup,
@@ -7930,7 +7935,8 @@ var FLOW_DIAGRAMS = [
 var MANUAL_SKILLS = {
   research: { name: PANEL_SKILLS.research },
   codebaseDesign: { name: PANEL_SKILLS.codebaseDesign },
-  prototype: { name: PANEL_SKILLS.prototype }
+  prototype: { name: PANEL_SKILLS.prototype },
+  waitWhat: { name: PANEL_SKILLS.waitWhat }
 };
 
 // src/worker/env-check-service.ts
