@@ -46,6 +46,7 @@ export interface DetailRequest {
  * @param ref - 工单引用。
  * @param number - 数字编号；本地 Markdown 为 null。
  * @param currentUpdatedAt - 当前列表快照里这张票的更新时间。
+ * @param currentLinks - {@link linkSignature} of the row's linked pull requests.
  * @returns 详情、错误、阶段、重试入口与写回入口。
  */
 export function useDetailRequest(
@@ -54,6 +55,7 @@ export function useDetailRequest(
   ref: string,
   number: number | null,
   currentUpdatedAt: string | undefined,
+  currentLinks = '',
 ): DetailRequest {
   const [detail, setDetail] = React.useState<TicketDetail | null>(null)
   const [error, setError] = React.useState<RpcErrorBody | null>(null)
@@ -68,7 +70,7 @@ export function useDetailRequest(
     setError(null)
 
     const hit = readDetailCache(workspaceRoot, ref)
-    const decision = detailCacheDecision(hit, currentUpdatedAt)
+    const decision = detailCacheDecision(hit, currentUpdatedAt, currentLinks)
 
     if (decision === 'hit' && hit !== null) {
       // 缓存命中且列表显示这张票没变更：秒开，不进入加载阶段、不发请求。
@@ -106,7 +108,7 @@ export function useDetailRequest(
     return () => {
       readId.current += 1
     }
-  }, [client, workspaceRoot, ref, number, currentUpdatedAt, attempt])
+  }, [client, workspaceRoot, ref, number, currentUpdatedAt, currentLinks, attempt])
 
   return {
     detail,

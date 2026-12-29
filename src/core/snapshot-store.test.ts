@@ -181,3 +181,19 @@ describe('本地快照库的票文件', () => {
     expect(parseSnapshotTicket('not json')).toBeUndefined()
   })
 })
+
+describe('linked pull requests in a ticket file', () => {
+  const linked = { number: 11, url: 'https://github.com/o/r/pull/11', state: 'merged' } as const
+
+  it('round-trips them', () => {
+    const original = ticket({ linkedPullRequests: [linked] })
+
+    expect(parseSnapshotTicket(serializeSnapshotTicket(original))).toEqual(original)
+  })
+
+  it('drops only the field when it is damaged', () => {
+    const raw = JSON.stringify({ ...ticket(), linkedPullRequests: [{ ...linked, state: 'closed' }] })
+
+    expect(parseSnapshotTicket(raw)).toEqual(ticket())
+  })
+})
