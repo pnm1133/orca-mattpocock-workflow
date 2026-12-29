@@ -45,7 +45,9 @@ The interaction is designed around the capabilities Orca plugins actually expose
   the active account cannot see is read and written with one that can
   ([ADR 0004](docs/adr/0004-github-account-fallback.md)); the check names the account in use.
 - **Workflow help**: intake and triage state machines, feature chain, bug chain, interview vs. diagram,
-  and the review / PR flow after implementation.
+  and the review / PR flow after implementation. In a repository whose `agent-harness` has the feature
+  chain, it shows the four `supervise-*` flows instead
+  ([ADR 0002](docs/adr/0002-harness-repo-commands.md)).
 
 ## Capability boundaries and tradeoffs
 

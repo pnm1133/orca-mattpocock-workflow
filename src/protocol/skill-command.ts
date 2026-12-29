@@ -63,10 +63,12 @@ export const HARNESS_MARKER_FILE = 'docs/agents/harness.toml'
 /** The harness pins its skills here; an older harness does not list the feature chain. */
 export const HARNESS_MANIFEST_FILE = 'docs/agents/harness-manifest.json'
 
-/** The harness skills the panel copies instead of the matt skills. */
+/** The harness skills the panel copies instead of the matt skills, or shows in Workflow help. */
 export const HARNESS_SKILLS = {
-  implement: 'supervise-implement',
+  intake: 'supervise-intake',
+  interview: 'supervise-interview',
   feature: 'supervise-feature',
+  bug: 'supervise-bug',
 } as const
 
 /**

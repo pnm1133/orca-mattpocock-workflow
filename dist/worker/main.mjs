@@ -697,9 +697,11 @@ var ZH_CN = {
   "help.back": "\u2190 \u8FD4\u56DE",
   "help.title": "\u6D41\u7A0B\u5E2E\u52A9",
   "help.intro": "\u5165\u6C60\u53EA\u5EFA\u7968\u3001\u4E0D\u5904\u7406\uFF1B\u5904\u7406\u4ECE\u7968\u51FA\u53D1\uFF0C\u6BCF\u4E00\u6B65\u90FD\u5728\u547D\u4EE4\u4E4B\u95F4\u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4\u3002",
+  "help.harness.intro": "\u8FD9\u4E2A\u5DE5\u4F5C\u533A\u4F7F\u7528 agent-harness\u3002\u6BCF\u6B21\u8C03\u7528 supervise \u547D\u4EE4\u53EA\u8D70\u4E00\u6B65\uFF0C\u7136\u540E\u505C\u4E0B\u7B49\u4F60\uFF1B\u8282\u70B9\u7B2C\u4E8C\u884C\u662F\u6B65\u9AA4\u53C2\u6570\uFF0C\u5199\u5728\u5DE5\u5355\u540E\u9762\uFF1Bfile \u4E0D\u9700\u8981\u5DE5\u5355\uFF0C\u76F4\u63A5\u5199\u4F60\u7684\u8BDD\u3002PR \u7531\u4F60\u5408\u5E76\u3002",
   "help.tabsAria": "\u573A\u666F",
   "help.legend.plugin": "mattwf-dev- \u63D2\u4EF6\u547D\u4EE4",
   "help.legend.matt": "matt \u6280\u80FD",
+  "help.legend.harness": "agent-harness \u547D\u4EE4\u4E0E\u6B65\u9AA4",
   "help.legend.stop": "agent \u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4",
   // ── 手动技能 ──────────────────────────────────────────────────────────
   "manualSkill.title": "\u624B\u52A8\u6280\u80FD\uFF08\u4E0D\u81EA\u52A8\u63A8\u8350\uFF09",
@@ -725,6 +727,8 @@ var ZH_CN = {
   "flow.command.implement.summary": "\u6309\u89C4\u683C\u5B9E\u73B0",
   "flow.command.codeReview.summary": "\u4E24\u8F74\u8BC4\u5BA1\u6539\u52A8",
   "flow.command.pr.summary": "\u5199 PR \u6B63\u6587",
+  "flow.command.harness.file.summary": "\u628A\u539F\u8BDD\u5EFA\u6210\u539F\u59CB\u5DE5\u5355",
+  "flow.command.harness.implement.summary": "\u7531 worker \u5B9E\u73B0\u5E76\u8BC4\u5BA1\uFF0C\u7136\u540E\u5F00 PR",
   "flow.command.intakeBug.description": "\u628A\u7F3A\u9677\u62A5\u544A\u5199\u6210\u539F\u59CB\u5DE5\u5355\uFF1B\u53EA\u5165\u6C60\uFF0C\u4E0D\u5904\u7406\u3002",
   "flow.command.intakeFeature.description": "\u628A\u9700\u6C42\u5199\u6210\u539F\u59CB\u5DE5\u5355\uFF1B\u53EA\u5165\u6C60\uFF0C\u4E0D\u5904\u7406\u3002",
   "intake.bug.slot1": "\u73B0\u8C61\uFF1A",
@@ -761,7 +765,19 @@ var ZH_CN = {
   "flow.node.after-implement.codeReview": "\u4E24\u8F74\u8BC4\u5BA1",
   "flow.node.after-implement.reviewed": "\u8BC4\u5BA1\u610F\u89C1\u5DF2\u4FEE\u5B8C",
   "flow.node.after-implement.pr": "\u5199 PR \u6B63\u6587",
-  "flow.node.after-implement.merged": "\u5DF2\u5408\u5E76\u3001\u7968\u5DF2\u5173\u95ED"
+  "flow.node.after-implement.merged": "\u5DF2\u5408\u5E76\u3001\u7968\u5DF2\u5173\u95ED",
+  "flow.diagram.harness-intake.title": "\u5165\u6C60\u4E0E triage",
+  "flow.diagram.harness-intake.summary": "\u628A\u7F3A\u9677\u6216\u9700\u6C42\u5EFA\u6210\u539F\u59CB\u5DE5\u5355\uFF0C\u518D\u7531 triage \u5B9A\u6027\u3002",
+  "flow.diagram.harness-interview.title": "\u8BBF\u8C08\u8FD8\u662F\u753B\u56FE",
+  "flow.diagram.harness-interview.summary": "\u6CA1\u6709\u5DE5\u5355\u65F6\uFF0C\u7B2C\u4E00\u6B21\u8C03\u7528\u4F1A\u5148\u5EFA\u7968\u5E76\u5F00\u59CB\u8BBF\u8C08\uFF1B\u5230\u5199\u5B8C\u89C4\u683C\u4E3A\u6B62\u3002",
+  "flow.diagram.harness-feature.title": "\u9700\u6C42\u94FE",
+  "flow.diagram.harness-feature.summary": "\u4ECE\u4E00\u53E5\u8BDD\u9700\u6C42\u5230 PR\uFF1A\u5148\u5B9A\u6027\u3001\u8BBF\u8C08\u6216\u753B\u56FE\uFF0C\u518D\u5199\u89C4\u683C\u3001\u62C6\u7968\u3001\u5B9E\u73B0\u3002PR \u7531\u4F60\u5408\u5E76\u3002",
+  "flow.diagram.harness-bug.title": "\u7F3A\u9677\u94FE",
+  "flow.diagram.harness-bug.summary": "\u7F3A\u9677\u5148 triage\uFF1B\u96BE\u67E5\u7684\u5148\u8BCA\u65AD\uFF0C\u6839\u56E0\u6E05\u695A\u7684\u76F4\u63A5\u5B9E\u73B0\u3002PR \u7531\u4F60\u5408\u5E76\u3002",
+  "flow.node.harness.bugOrFeature": "\u7F3A\u9677\u6216\u9700\u6C42",
+  "flow.node.harness.endsWithSpec": "\u5230\u89C4\u683C\u4E3A\u6B62",
+  "flow.node.harness.pullRequest": "PR",
+  "flow.node.harness.ownerMerges": "\u7531\u4F60\u5408\u5E76"
 };
 var EN = {
   "common.viewGroup": "View",
@@ -1441,9 +1457,11 @@ var EN = {
   "help.back": "\u2190 Back",
   "help.title": "Workflow help",
   "help.intro": "Intake only files tickets. Work starts from a ticket and stops between commands, waiting for your next command.",
+  "help.harness.intro": "This workspace uses agent-harness. Each call of a supervise command runs one step, then stops for you. The second line of a node is the step to write after the ticket; file needs no ticket, only your words. You merge the pull request.",
   "help.tabsAria": "Scenarios",
   "help.legend.plugin": "mattwf-dev- plugin commands",
   "help.legend.matt": "matt skills",
+  "help.legend.harness": "agent-harness command and step",
   "help.legend.stop": "The agent stops and waits for your next command",
   // ── Manual skills ──────────────────────────────────────────────────────
   "manualSkill.title": "Manual skills (not auto-recommended)",
@@ -1469,6 +1487,8 @@ var EN = {
   "flow.command.implement.summary": "Implement to spec",
   "flow.command.codeReview.summary": "Review the change on two axes",
   "flow.command.pr.summary": "Write the PR body",
+  "flow.command.harness.file.summary": "File your words as a raw ticket",
+  "flow.command.harness.implement.summary": "Build and review with workers, then open a pull request",
   "flow.command.intakeBug.description": "Write bug reports as raw tickets; intake only.",
   "flow.command.intakeFeature.description": "Write feature requests as raw tickets; intake only.",
   "intake.bug.slot1": "Symptom:",
@@ -1505,7 +1525,19 @@ var EN = {
   "flow.node.after-implement.codeReview": "Two-axis review",
   "flow.node.after-implement.reviewed": "Review feedback fixed",
   "flow.node.after-implement.pr": "Write the PR body",
-  "flow.node.after-implement.merged": "Merged, ticket closed"
+  "flow.node.after-implement.merged": "Merged, ticket closed",
+  "flow.diagram.harness-intake.title": "Intake and triage",
+  "flow.diagram.harness-intake.summary": "A bug or feature becomes a raw ticket, then triage classifies it.",
+  "flow.diagram.harness-interview.title": "Interview or map",
+  "flow.diagram.harness-interview.summary": "Without a ticket, the first call files it and starts the interview. The flow ends with the spec.",
+  "flow.diagram.harness-feature.title": "Feature chain",
+  "flow.diagram.harness-feature.summary": "From one line to a pull request: triage, interview or map, then spec, tickets and implementation. You merge the pull request.",
+  "flow.diagram.harness-bug.title": "Bug chain",
+  "flow.diagram.harness-bug.summary": "Triage every bug first. Diagnose the hard ones; implement directly when the root cause is clear. You merge the pull request.",
+  "flow.node.harness.bugOrFeature": "Bug or feature",
+  "flow.node.harness.endsWithSpec": "Ends with the spec",
+  "flow.node.harness.pullRequest": "Pull request",
+  "flow.node.harness.ownerMerges": "You merge it"
 };
 var MESSAGES = {
   "zh-CN": ZH_CN,
@@ -4021,8 +4053,10 @@ var HARNESS_PLUGIN = "agent-harness";
 var HARNESS_MARKER_FILE = "docs/agents/harness.toml";
 var HARNESS_MANIFEST_FILE = "docs/agents/harness-manifest.json";
 var HARNESS_SKILLS = {
-  implement: "supervise-implement",
-  feature: "supervise-feature"
+  intake: "supervise-intake",
+  interview: "supervise-interview",
+  feature: "supervise-feature",
+  bug: "supervise-bug"
 };
 var SKILL_COMMAND_METHOD = "skill.command";
 
@@ -7673,6 +7707,102 @@ var FLOW_COMMANDS = {
     name: PANEL_SKILLS.pr,
     owner: "matt",
     summaryKey: "flow.command.pr.summary"
+  },
+  harnessIntakeFile: {
+    name: HARNESS_SKILLS.intake,
+    step: "file",
+    owner: "harness",
+    summaryKey: "flow.command.harness.file.summary"
+  },
+  harnessIntakeTriage: {
+    name: HARNESS_SKILLS.intake,
+    step: "triage",
+    owner: "harness",
+    summaryKey: "flow.command.triage.summary"
+  },
+  harnessInterviewGrill: {
+    name: HARNESS_SKILLS.interview,
+    step: "grill",
+    owner: "harness",
+    summaryKey: "flow.command.grillWithDocs.summary"
+  },
+  harnessInterviewWayfinder: {
+    name: HARNESS_SKILLS.interview,
+    step: "wayfinder",
+    owner: "harness",
+    summaryKey: "flow.command.wayfinder.summary"
+  },
+  harnessInterviewToSpec: {
+    name: HARNESS_SKILLS.interview,
+    step: "to-spec",
+    owner: "harness",
+    summaryKey: "flow.command.toSpec.summary"
+  },
+  harnessFeatureFile: {
+    name: HARNESS_SKILLS.feature,
+    step: "file",
+    owner: "harness",
+    summaryKey: "flow.command.harness.file.summary"
+  },
+  harnessFeatureTriage: {
+    name: HARNESS_SKILLS.feature,
+    step: "triage",
+    owner: "harness",
+    summaryKey: "flow.command.triage.summary"
+  },
+  harnessFeatureGrill: {
+    name: HARNESS_SKILLS.feature,
+    step: "grill",
+    owner: "harness",
+    summaryKey: "flow.command.grillWithDocs.summary"
+  },
+  harnessFeatureWayfinder: {
+    name: HARNESS_SKILLS.feature,
+    step: "wayfinder",
+    owner: "harness",
+    summaryKey: "flow.command.wayfinder.summary"
+  },
+  harnessFeatureToSpec: {
+    name: HARNESS_SKILLS.feature,
+    step: "to-spec",
+    owner: "harness",
+    summaryKey: "flow.command.toSpec.summary"
+  },
+  harnessFeatureToTickets: {
+    name: HARNESS_SKILLS.feature,
+    step: "to-tickets",
+    owner: "harness",
+    summaryKey: "flow.command.toTickets.summary"
+  },
+  harnessFeatureImplement: {
+    name: HARNESS_SKILLS.feature,
+    step: "implement",
+    owner: "harness",
+    summaryKey: "flow.command.harness.implement.summary"
+  },
+  harnessBugFile: {
+    name: HARNESS_SKILLS.bug,
+    step: "file",
+    owner: "harness",
+    summaryKey: "flow.command.harness.file.summary"
+  },
+  harnessBugTriage: {
+    name: HARNESS_SKILLS.bug,
+    step: "triage",
+    owner: "harness",
+    summaryKey: "flow.command.triage.summary"
+  },
+  harnessBugDiagnose: {
+    name: HARNESS_SKILLS.bug,
+    step: "diagnose",
+    owner: "harness",
+    summaryKey: "flow.command.diagnosingBugs.summary"
+  },
+  harnessBugImplement: {
+    name: HARNESS_SKILLS.bug,
+    step: "implement",
+    owner: "harness",
+    summaryKey: "flow.command.harness.implement.summary"
   }
 };
 var STOPPING_COMMAND_NODE = {
@@ -7681,6 +7811,7 @@ var STOPPING_COMMAND_NODE = {
   noteKey: null,
   stops: true
 };
+var STATE_NODE = { command: null, noteKey: null, stops: false };
 var FLOW_DIAGRAMS = [
   {
     id: "intake-triage",
@@ -7933,6 +8064,172 @@ var FLOW_DIAGRAMS = [
             state: { key: "flow.node.after-implement.merged" },
             noteKey: null,
             stops: false
+          }
+        ]
+      }
+    ]
+  }
+];
+var HARNESS_FLOW_DIAGRAMS = [
+  {
+    id: "harness-intake",
+    titleKey: "flow.diagram.harness-intake.title",
+    summaryKey: "flow.diagram.harness-intake.summary",
+    rows: [
+      {
+        nodes: [
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessIntakeFile",
+            noteKey: "flow.node.harness.bugOrFeature"
+          }
+        ]
+      },
+      { nodes: [{ ...STATE_NODE, state: { label: TRACKER_LABELS.needsTriage } }] },
+      {
+        nodes: [
+          { ...STOPPING_COMMAND_NODE, command: "harnessIntakeTriage", noteKey: "flow.node.triage" }
+        ]
+      },
+      {
+        nodes: [
+          { ...STATE_NODE, state: { label: TRACKER_LABELS.readyForAgent } },
+          { ...STATE_NODE, state: { label: TRACKER_LABELS.readyForHuman } },
+          { ...STATE_NODE, state: { label: TRACKER_LABELS.needsInfo } },
+          { ...STATE_NODE, state: { label: TRACKER_LABELS.wontfix } }
+        ]
+      }
+    ]
+  },
+  {
+    id: "harness-interview",
+    titleKey: "flow.diagram.harness-interview.title",
+    summaryKey: "flow.diagram.harness-interview.summary",
+    rows: [
+      { nodes: [{ ...STATE_NODE, state: { key: "flow.node.choose-interview.state" } }] },
+      {
+        nodes: [
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessInterviewGrill",
+            noteKey: "flow.node.choose-interview.grill"
+          },
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessInterviewWayfinder",
+            noteKey: "flow.node.choose-interview.wayfinder"
+          }
+        ]
+      },
+      {
+        nodes: [
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessInterviewToSpec",
+            noteKey: "flow.node.harness.endsWithSpec"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "harness-feature",
+    titleKey: "flow.diagram.harness-feature.title",
+    summaryKey: "flow.diagram.harness-feature.summary",
+    rows: [
+      {
+        nodes: [
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessFeatureFile",
+            noteKey: "flow.node.feature-chain.intakeFeature"
+          }
+        ]
+      },
+      { nodes: [{ ...STATE_NODE, state: { label: TRACKER_LABELS.needsTriage } }] },
+      {
+        nodes: [
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessFeatureTriage",
+            noteKey: "flow.node.feature-chain.triage"
+          },
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessFeatureGrill",
+            noteKey: "flow.node.feature-chain.grillWithDocs"
+          },
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessFeatureWayfinder",
+            noteKey: "flow.node.feature-chain.wayfinder"
+          },
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessFeatureToSpec",
+            noteKey: "flow.node.feature-chain.toSpec"
+          }
+        ]
+      },
+      {
+        nodes: [
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessFeatureToSpec",
+            noteKey: "flow.node.feature-chain.toSpecAfter"
+          }
+        ]
+      },
+      { nodes: [{ ...STOPPING_COMMAND_NODE, command: "harnessFeatureToTickets", noteKey: null }] },
+      { nodes: [{ ...STOPPING_COMMAND_NODE, command: "harnessFeatureImplement", noteKey: null }] },
+      {
+        nodes: [
+          {
+            ...STATE_NODE,
+            state: { key: "flow.node.harness.pullRequest" },
+            noteKey: "flow.node.harness.ownerMerges"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "harness-bug",
+    titleKey: "flow.diagram.harness-bug.title",
+    summaryKey: "flow.diagram.harness-bug.summary",
+    rows: [
+      { nodes: [{ ...STOPPING_COMMAND_NODE, command: "harnessBugFile", noteKey: null }] },
+      { nodes: [{ ...STATE_NODE, state: { label: TRACKER_LABELS.needsTriage } }] },
+      { nodes: [{ ...STOPPING_COMMAND_NODE, command: "harnessBugTriage", noteKey: null }] },
+      {
+        nodes: [
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessBugDiagnose",
+            noteKey: "flow.node.bug-chain.diagnose"
+          },
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessBugImplement",
+            noteKey: "flow.node.bug-chain.implement"
+          }
+        ]
+      },
+      {
+        nodes: [
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "harnessBugImplement",
+            noteKey: "flow.node.bug-chain.implementAfter"
+          }
+        ]
+      },
+      {
+        nodes: [
+          {
+            ...STATE_NODE,
+            state: { key: "flow.node.harness.pullRequest" },
+            noteKey: "flow.node.harness.ownerMerges"
           }
         ]
       }

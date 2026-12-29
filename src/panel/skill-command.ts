@@ -10,6 +10,9 @@ import * as React from 'react'
 import { DEFAULT_SKILL_COMMAND_STYLE, type SkillCommandStyle } from '../protocol/skill-command.ts'
 import type { PanelClient } from './transport.ts'
 
+/** The part of the panel client that answers the skill command question. */
+export type SkillCommandClient = Pick<PanelClient, 'skillCommand'>
+
 /** What the panel needs to know to build a command. */
 export interface SkillCommandContext {
   readonly style: SkillCommandStyle
@@ -28,7 +31,7 @@ export interface SkillCommandContext {
  * @returns 生效的写法；读不到时是默认写法。
  */
 export async function resolveSkillCommandContext(
-  client: PanelClient,
+  client: SkillCommandClient,
   workspaceRoot: string | undefined,
 ): Promise<SkillCommandContext> {
   const fallback = {
@@ -56,6 +59,35 @@ export async function resolveSkillCommandContext(
 const NONE_MISSING: readonly string[] = []
 
 /**
+ * The skill command context of the open workspace.
+ * @param client - panel client.
+ * @param workspaceRoot - the open workspace.
+ * @param refreshKey - ask again when this changes.
+ * @returns null until the worker answers for this workspace.
+ */
+function useSkillCommandContext(
+  client: SkillCommandClient,
+  workspaceRoot: string | undefined,
+  refreshKey?: unknown,
+): SkillCommandContext | null {
+  const [answer, setAnswer] = React.useState<{
+    readonly root: string | undefined
+    readonly context: SkillCommandContext
+  } | null>(null)
+  React.useEffect(() => {
+    let active = true
+    void resolveSkillCommandContext(client, workspaceRoot).then((context) => {
+      if (active) setAnswer({ root: workspaceRoot, context })
+    })
+    return () => {
+      active = false
+    }
+  }, [client, workspaceRoot, refreshKey])
+  // An answer for the previous workspace must not show on this one.
+  return answer !== null && answer.root === workspaceRoot ? answer.context : null
+}
+
+/**
  * Intake skills that the two intake buttons would copy but are not installed.
  * @param client - panel client.
  * @param workspaceRoot - the open workspace.
@@ -63,23 +95,24 @@ const NONE_MISSING: readonly string[] = []
  * @returns empty until the worker names a missing skill.
  */
 export function useMissingIntakeSkills(
-  client: PanelClient,
+  client: SkillCommandClient,
   workspaceRoot: string | undefined,
   refreshKey: unknown,
 ): readonly string[] {
-  const [answer, setAnswer] = React.useState<{
-    readonly root: string | undefined
-    readonly skills: readonly string[]
-  }>({ root: undefined, skills: NONE_MISSING })
-  React.useEffect(() => {
-    let active = true
-    void resolveSkillCommandContext(client, workspaceRoot).then((context) => {
-      if (active) setAnswer({ root: workspaceRoot, skills: context.missingIntakeSkills })
-    })
-    return () => {
-      active = false
-    }
-  }, [client, workspaceRoot, refreshKey])
-  // An answer for the previous workspace must not show on this one.
-  return answer.root === workspaceRoot ? answer.skills : NONE_MISSING
+  return (
+    useSkillCommandContext(client, workspaceRoot, refreshKey)?.missingIntakeSkills ?? NONE_MISSING
+  )
+}
+
+/**
+ * Whether the harness of the open workspace has the feature chain.
+ * @param client - panel client.
+ * @param workspaceRoot - the open workspace.
+ * @returns false until the worker says so for this workspace.
+ */
+export function useFeatureChain(
+  client: SkillCommandClient,
+  workspaceRoot: string | undefined,
+): boolean {
+  return useSkillCommandContext(client, workspaceRoot)?.featureChain ?? false
 }
