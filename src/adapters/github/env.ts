@@ -7,6 +7,7 @@ import type { EnvCommandProbe, ProbeOutcome } from '../../core/env-check.ts'
 import { normalizeHost, repositorySlug } from '../../core/remote.ts'
 import type { CommandRunner } from '../../core/ticket.ts'
 import { CommandError, isCommandNotFound, isNetworkFailure } from '../../core/tracker-error.ts'
+import { isRepositoryAccessFailure, parseGithubLogins, type GithubAccounts } from './accounts.ts'
 
 const AUTH_FAILURE =
   /gh auth login|not logged in|authentication failed|bad credentials|HTTP 401|requires authentication|token.*(?:expired|invalid)/i
@@ -17,6 +18,8 @@ const NOT_FOUND = /HTTP 404|Not Found|could not resolve to a repository|reposito
 /** GitHub 环境探测依赖。 */
 export interface GithubEnvProbeDeps {
   readonly run: CommandRunner
+  /** 缺省时只用活动账号。 */
+  readonly accounts?: GithubAccounts | undefined
 }
 
 /**
@@ -25,6 +28,12 @@ export interface GithubEnvProbeDeps {
  * @returns 满足 core `EnvCommandProbe` 的探测。
  */
 export function createGithubEnvProbe(deps: GithubEnvProbeDeps): EnvCommandProbe {
+  // 登录探测顺带记下活动账号名，仓库项就不必为了显示它再发命令。
+  let activeLogin: string | undefined
+  const remember = (output: string): void => {
+    activeLogin = parseGithubLogins(output).find((entry) => entry.active && entry.loggedIn)?.login
+  }
+
   return {
     kind: 'github',
     async cli(workspaceRoot) {
@@ -44,6 +53,7 @@ export function createGithubEnvProbe(deps: GithubEnvProbeDeps): EnvCommandProbe 
       const host = normalizeHost(remote?.host ?? GITHUB_HOST)
       try {
         const output = await deps.run('gh', ['auth', 'status'], { cwd: workspaceRoot })
+        remember(`${output.stdout}\n${output.stderr}`)
         const hosts = parseLoggedInHosts(`${output.stdout}\n${output.stderr}`)
         // 退出码为 0 且没有可识别行时按已登录处理：旧版本的提示语可能不同。
         if (hosts.length === 0 || hosts.includes(host)) {
@@ -54,6 +64,7 @@ export function createGithubEnvProbe(deps: GithubEnvProbeDeps): EnvCommandProbe 
         if (isCommandNotFound(error)) {
           return { status: 'fail', detail: { id: 'env.detail.commandMissing', params: { command: 'gh' } }, reason: 'cli-missing' }
         }
+        remember(error instanceof CommandError ? `${error.stdout}\n${error.stderr}` : '')
         const hosts = error instanceof CommandError ? parseLoggedInHosts(error.stderr) : []
         if (hosts.includes(host)) return { status: 'pass', detail: { id: 'env.detail.loggedIn' } }
         if (error instanceof CommandError && AUTH_FAILURE.test(error.stderr)) {
@@ -72,10 +83,27 @@ export function createGithubEnvProbe(deps: GithubEnvProbeDeps): EnvCommandProbe 
         }
       }
 
+      // 每次检查都从活动账号重新解析，「重新检查」才能看到刚做的登录或授权。
+      deps.accounts?.forget(repository)
+      const run = deps.accounts?.runnerFor(repository) ?? deps.run
       try {
-        await deps.run('gh', ['api', `repos/${repository}`], { cwd: workspaceRoot })
-        return { status: 'pass', detail: { id: 'env.detail.repositoryAccessible', params: { repository } } }
+        await run('gh', ['api', `repos/${repository}`], { cwd: workspaceRoot })
+        const account = deps.accounts?.lookup(repository).account ?? activeLogin
+        return {
+          status: 'pass',
+          detail: account === undefined
+            ? { id: 'env.detail.repositoryAccessible', params: { repository } }
+            : { id: 'env.detail.repositoryAccessibleAs', params: { repository, account } },
+        }
       } catch (error) {
+        const tried = deps.accounts?.lookup(repository).tried ?? []
+        if (tried.length > 0 && error instanceof CommandError && isRepositoryAccessFailure(error.stderr)) {
+          return {
+            status: 'fail',
+            detail: { id: 'env.detail.repositoryNoAccount', params: { repository, accounts: tried } },
+            reason: 'repository-no-account',
+          }
+        }
         return repositoryFailure(error)
       }
     },

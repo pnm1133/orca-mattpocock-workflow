@@ -24217,6 +24217,8 @@
     "env.detail.notGitlab": "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F GitLab \u9879\u76EE",
     "env.detail.notGitea": "\u5F53\u524D\u8FDC\u7AEF\u4E0D\u662F Gitea \u4ED3\u5E93\uFF08\u9700\u8981 owner/repo \u4E24\u6BB5\u8DEF\u5F84\uFF09",
     "env.detail.repositoryAccessible": "\u53EF\u8BBF\u95EE {repository}",
+    "env.detail.repositoryAccessibleAs": "\u8D26\u53F7 {account} \u53EF\u8BBF\u95EE {repository}",
+    "env.detail.repositoryNoAccount": "\u8BD5\u8FC7\u7684\u8D26\u53F7\u90FD\u65E0\u6CD5\u8BBF\u95EE {repository}\uFF08\u6216\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF09\uFF1A{accounts}",
     "env.detail.repositoryDenied": "\u65E0\u6743\u8BBF\u95EE {repository}",
     "env.detail.repositoryMissing": "\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF1A{repository}",
     "env.detail.repositoryNotFound": "\u4ED3\u5E93\u4E0D\u5B58\u5728\uFF0C\u6216\u5F53\u524D\u8D26\u53F7\u65E0\u6743\u8BBF\u95EE",
@@ -24339,6 +24341,7 @@
     "env.remedy.checkRepositoryAccess.summary": "\u6838\u5BF9\u5F53\u524D\u8D26\u53F7\u5BF9 {repository} \u7684\u8BBF\u95EE\u6743\u9650\uFF1B\u547D\u4EE4\u53EA\u8BFB\uFF0C\u4E0D\u4F1A\u6539\u52A8\u4ED3\u5E93\u3002",
     "env.remedy.remoteRepository": "\u8FDC\u7AEF\u4ED3\u5E93",
     "env.remedy.checkRemoteAddress.summary": "\u6838\u5BF9 origin \u6307\u5411\u7684\u4ED3\u5E93\u5730\u5740\uFF1B\u8FDC\u7AEF\u5199\u9519\u65F6\u5148\u6539\u6B63\uFF0C\u518D\u91CD\u65B0\u68C0\u67E5\u3002",
+    "env.remedy.loginOtherAccount.summary": "\u767B\u5F55\u4E00\u4E2A\u80FD\u8BBF\u95EE {repository} \u7684\u8D26\u53F7\uFF0C\u518D\u91CD\u65B0\u68C0\u67E5\uFF1Borigin \u5730\u5740\u5199\u9519\u65F6\u5148\u6539\u6B63\u3002",
     "env.remedy.checkNetwork.summary": "\u7F51\u7EDC\u4E0D\u53EF\u8FBE\uFF1A\u68C0\u67E5\u4EE3\u7406\u4E0E\u7F51\u7EDC\u8BBE\u7F6E\uFF0C\u786E\u8BA4\u80FD\u8BBF\u95EE\u4EE3\u7801\u6258\u7BA1\u670D\u52A1\u540E\u91CD\u65B0\u68C0\u67E5\u3002",
     "env.remedy.checkHome.summary": "\u5BBF\u4E3B\u8FDB\u7A0B\u6CA1\u6709\u53EF\u7528\u7684\u7528\u6237\u4E3B\u76EE\u5F55\u3002\u5728\u542F\u52A8 Orca \u7684\u7EC8\u7AEF\u6216\u670D\u52A1\u914D\u7F6E\u91CC\u8BBE\u7F6E HOME\uFF0C\u7136\u540E\u91CD\u542F Orca\uFF1B\u547D\u4EE4\u53EA\u6838\u5BF9\u5F53\u524D\u73AF\u5883\u3002",
     "env.remedy.hostLogs": "Orca \u7684\u63D2\u4EF6\u65E5\u5FD7\u76EE\u5F55",
@@ -24956,6 +24959,8 @@
     "env.detail.notGitlab": "The current remote is not a GitLab project",
     "env.detail.notGitea": "The current remote is not a Gitea repository (an owner/repo path is required)",
     "env.detail.repositoryAccessible": "Can access {repository}",
+    "env.detail.repositoryAccessibleAs": "Can access {repository} as {account}",
+    "env.detail.repositoryNoAccount": "No signed-in account can access {repository}, or it does not exist. Tried: {accounts}",
     "env.detail.repositoryDenied": "No access to {repository}",
     "env.detail.repositoryMissing": "Repository does not exist: {repository}",
     "env.detail.repositoryNotFound": "The repository does not exist, or this account cannot access it",
@@ -25076,6 +25081,7 @@
     "env.remedy.checkRepositoryAccess.summary": "Check this account\u2019s access to {repository}; the command is read-only and does not change the repository.",
     "env.remedy.remoteRepository": "the remote repository",
     "env.remedy.checkRemoteAddress.summary": "Check the repository address origin points at; fix a wrong remote, then check again.",
+    "env.remedy.loginOtherAccount.summary": "Sign in with an account that can access {repository}, then check again. If the origin address is wrong, fix it first.",
     "env.remedy.checkNetwork.summary": "Network unreachable: check proxy and network settings, confirm the code host is reachable, then check again.",
     "env.remedy.checkHome.summary": "The host process has no usable home directory. Set HOME in the terminal or service configuration that starts Orca, then restart Orca; the command only inspects the current environment.",
     "env.remedy.hostLogs": "Orca\u2019s plugin log directory",
@@ -27578,6 +27584,12 @@ ${MARKDOWN_SHEET}
         repository: context.repository ?? t("env.remedy.remoteRepository")
       }),
       action: { kind: "command", command: repositoryCommand(context) }
+    }),
+    "login-other-account": (context, t) => ({
+      summary: t("env.remedy.loginOtherAccount.summary", {
+        repository: context.repository ?? t("env.remedy.remoteRepository")
+      }),
+      action: { kind: "command", command: CLI.github.login }
     }),
     "check-remote-address": (_context, t) => ({
       summary: t("env.remedy.checkRemoteAddress.summary"),

@@ -27,11 +27,16 @@ import {
 } from './graphql.ts'
 import { readRelationships } from './relationships.ts'
 import { readGithubOptions } from './options.ts'
-import { callGh, readRepository, repositoryLabel, type GithubRepository } from './shared.ts'
+import {
+  callGh,
+  openRepository,
+  repositoryLabel,
+  type GithubRepository,
+  type GithubRepositoryDeps,
+} from './shared.ts'
 
 /** GitHub 后端依赖。 */
-export interface GithubTrackerDeps {
-  readonly run: CommandRunner
+export interface GithubTrackerDeps extends GithubRepositoryDeps {
   readonly now: () => number
   /** 单页票数上限；GitHub GraphQL 的 `first` 最大为 100。 */
   readonly limit?: number
@@ -108,13 +113,13 @@ const CHANGES_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $si
  * @returns 满足 core `Tracker` 契约的后端。
  */
 export function createGithubTracker(deps: GithubTrackerDeps): Tracker {
-  const cleanup = createLabelCleanup(deps.run)
+  const cleanup = createLabelCleanup()
   const limit = normalizeLimit(deps.limit ?? DEFAULT_LIMIT)
 
   return {
     async fetchSnapshot(workspaceRoot: string, page?: SnapshotPage): Promise<TrackerSnapshot> {
-      const repository = await readRepository(deps.run, workspaceRoot)
-      const tickets = await readTickets(deps, workspaceRoot, repository, limit, page?.cursor)
+      const { repository, run } = await openRepository(deps, workspaceRoot)
+      const tickets = await readTickets(run, workspaceRoot, repository, limit, page?.cursor)
       const nextCursor = tickets.nextCursor
 
       return {
@@ -122,7 +127,7 @@ export function createGithubTracker(deps: GithubTrackerDeps): Tracker {
         fetchedAt: deps.now(),
         loaded: tickets.tickets.length,
         total: tickets.total,
-        tickets: await cleanup(workspaceRoot, repository, tickets.tickets),
+        tickets: await cleanup(run, workspaceRoot, repository, tickets.tickets),
         viewer: tickets.viewer,
         // GitHub 的子工单是原生父子关系。
         hierarchy: 'native',
@@ -136,11 +141,11 @@ export function createGithubTracker(deps: GithubTrackerDeps): Tracker {
       workspaceRoot: string,
       since: number,
     ): Promise<TrackerChanges> {
-      const repository = await readRepository(deps.run, workspaceRoot)
-      const changes = await readChanges(deps, workspaceRoot, repository, limit, since)
+      const { repository, run } = await openRepository(deps, workspaceRoot)
+      const changes = await readChanges(run, workspaceRoot, repository, limit, since)
 
       return {
-        tickets: await cleanup(workspaceRoot, repository, changes.tickets),
+        tickets: await cleanup(run, workspaceRoot, repository, changes.tickets),
         truncated: changes.truncated,
         viewer: changes.viewer,
         hierarchy: 'native',
@@ -150,7 +155,7 @@ export function createGithubTracker(deps: GithubTrackerDeps): Tracker {
     },
 
     fetchDetail: (workspaceRoot, reference) => readGithubDetail(deps, workspaceRoot, reference),
-    fetchRelationships: (root, number) => readRelationships(deps.run, root, number),
+    fetchRelationships: (root, number) => readRelationships(deps, root, number),
 
     updateTicket: (workspaceRoot, reference, patch) =>
       applyGithubChanges(deps, workspaceRoot, reference, patch),
@@ -164,7 +169,7 @@ export function createGithubTracker(deps: GithubTrackerDeps): Tracker {
 }
 
 async function readTickets(
-  deps: GithubTrackerDeps,
+  run: CommandRunner,
   workspaceRoot: string,
   repository: GithubRepository,
   limit: number,
@@ -184,7 +189,7 @@ async function readTickets(
     ...(cursor === undefined ? [] : ['-f', `after=${cursor}`]),
   ]
 
-  return parseIssueGraphql(await callGh(deps.run, workspaceRoot, args))
+  return parseIssueGraphql(await callGh(run, workspaceRoot, args))
 }
 
 /**
@@ -194,7 +199,7 @@ async function readTickets(
  * 只多一个更新时间窗口；窗口起点是毫秒时间戳，转成 GitHub 认的 ISO 8601。
  */
 async function readChanges(
-  deps: GithubTrackerDeps,
+  run: CommandRunner,
   workspaceRoot: string,
   repository: GithubRepository,
   limit: number,
@@ -219,7 +224,7 @@ async function readChanges(
     `since=${new Date(since).toISOString()}`,
   ]
 
-  return parseIssueChangesGraphql(await callGh(deps.run, workspaceRoot, args))
+  return parseIssueChangesGraphql(await callGh(run, workspaceRoot, args))
 }
 
 function normalizeLimit(limit: number): number {
@@ -227,11 +232,16 @@ function normalizeLimit(limit: number): number {
   return Math.max(1, Math.min(Math.trunc(limit), DEFAULT_LIMIT))
 }
 
-function createLabelCleanup(run: CommandRunner) {
+function createLabelCleanup() {
   const pending = new Map<string, Promise<void>>()
   const active = new Set(TRIAGE_LABELS.filter(label => label !== TRACKER_LABELS.wontfix))
 
-  return async (root: string, repository: GithubRepository, rows: readonly GithubListTicket[]) => {
+  return async (
+    run: CommandRunner,
+    root: string,
+    repository: GithubRepository,
+    rows: readonly GithubListTicket[],
+  ) => {
     const repo = repositoryLabel(repository)
     const tickets: Ticket[] = []
     const jobs: Array<() => Promise<void>> = []

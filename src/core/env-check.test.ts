@@ -318,6 +318,7 @@ describe('环境检查判定', () => {
     const cases = [
       ['repository-forbidden', 'check-repository-access'],
       ['repository-not-found', 'check-remote-address'],
+      ['repository-no-account', 'login-other-account'],
       ['repository-network', 'check-network'],
     ] as const
 

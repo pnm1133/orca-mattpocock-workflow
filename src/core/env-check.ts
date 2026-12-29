@@ -26,6 +26,7 @@ export type ProbeFailureReason =
   | 'orca-cli-missing'
   | 'repository-forbidden'
   | 'repository-not-found'
+  | 'repository-no-account'
   | 'repository-network'
   | 'probe-failed'
   | 'timeout'
@@ -331,6 +332,8 @@ function remedyFor(
       return { code: 'check-repository-access', subject: null }
     case 'repository-not-found':
       return { code: 'check-remote-address', subject: null }
+    case 'repository-no-account':
+      return { code: 'login-other-account', subject: null }
     case 'repository-network':
       return { code: 'check-network', subject: null }
     case 'local-issues-missing':

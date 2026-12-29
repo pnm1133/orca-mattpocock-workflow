@@ -191,6 +191,12 @@ const REMEDIES: Readonly<
     }),
     action: { kind: 'command', command: repositoryCommand(context) },
   }),
+  'login-other-account': (context, t) => ({
+    summary: t('env.remedy.loginOtherAccount.summary', {
+      repository: context.repository ?? t('env.remedy.remoteRepository'),
+    }),
+    action: { kind: 'command', command: CLI.github.login },
+  }),
   'check-remote-address': (_context, t) => ({
     summary: t('env.remedy.checkRemoteAddress.summary'),
     action: { kind: 'command', command: 'git remote -v' },

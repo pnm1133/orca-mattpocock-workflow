@@ -5,17 +5,15 @@
 import { isRecord } from '../../core/json.ts'
 import { named, problem } from '../../core/malformed.ts'
 import { requireTicketNumber } from '../../core/ticket-detail.ts'
-import type { CommandRunner, TicketReference } from '../../core/ticket.ts'
+import type { TicketReference } from '../../core/ticket.ts'
 import { CommandError, TrackerError } from '../../core/tracker-error.ts'
-import { callGh, readRepository, repositoryLabel } from './shared.ts'
+import { callGh, openRepository, repositoryLabel, type GithubRepositoryDeps } from './shared.ts'
 
 const NOT_FOUND = /Could not resolve to an Issue|HTTP 404|404 Not Found|Not Found/i
 const NO_PERMISSION = /HTTP 403|Forbidden|Must have admin rights|permission denied/i
 
 /** 删除权限与删除共用的依赖。 */
-export interface GithubDeleteDeps {
-  readonly run: CommandRunner
-}
+export type GithubDeleteDeps = GithubRepositoryDeps
 
 /**
  * 当前登录用户能否删除这个仓库的工单。
@@ -28,8 +26,8 @@ export async function readGithubDeletePermission(
   deps: GithubDeleteDeps,
   workspaceRoot: string,
 ): Promise<boolean> {
-  const repository = await readRepository(deps.run, workspaceRoot)
-  const output = await callGh(deps.run, workspaceRoot, [
+  const { repository, run } = await openRepository(deps, workspaceRoot)
+  const output = await callGh(run, workspaceRoot, [
     'repo',
     'view',
     repositoryLabel(repository),
@@ -62,10 +60,10 @@ export async function deleteGithubTicket(
   reference: TicketReference,
 ): Promise<void> {
   const number = requireTicketNumber(reference)
-  const repository = await readRepository(deps.run, workspaceRoot)
+  const { repository, run } = await openRepository(deps, workspaceRoot)
 
   try {
-    await callGh(deps.run, workspaceRoot, [
+    await callGh(run, workspaceRoot, [
       'issue',
       'delete',
       String(number),

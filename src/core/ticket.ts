@@ -310,6 +310,8 @@ export interface CommandRunOptions {
   readonly cwd?: string
   /** 本次命令的最长执行时间；缺省用执行器的默认值。 */
   readonly timeoutMs?: number
+  /** 只为本次命令追加的环境变量；可能带令牌，执行器不记录、不回显。 */
+  readonly env?: Readonly<Record<string, string>>
 }
 
 /** 一次命令的标准输出与标准错误。 */

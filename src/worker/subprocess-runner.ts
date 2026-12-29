@@ -96,7 +96,7 @@ function createByteRunner(): (
     const executable = await resolveExecutable(command)
     const cwd = options?.cwd ?? process.cwd()
     const timeoutMs = options?.timeoutMs ?? COMMAND_TIMEOUT_MS
-    return await runCommand(executable, command, args, cwd, timeoutMs)
+    return await runCommand(executable, command, args, cwd, timeoutMs, options?.env)
   }
 }
 
@@ -177,11 +177,12 @@ function runCommand(
   args: readonly string[],
   cwd: string,
   timeoutMs: number,
+  extraEnv: CommandRunOptions['env'],
 ): Promise<ByteRunOutput> {
   return new Promise<ByteRunOutput>((resolve, reject) => {
     const child = spawn(executable, [...args], {
       cwd,
-      env: { ...process.env, ...QUIET_CLI_ENV },
+      env: { ...process.env, ...QUIET_CLI_ENV, ...extraEnv },
       stdio: ['ignore', 'pipe', 'pipe'],
     })
 

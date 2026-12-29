@@ -296,6 +296,9 @@ const ZH_CN = {
   'env.detail.notGitlab': '当前远端不是 GitLab 项目',
   'env.detail.notGitea': '当前远端不是 Gitea 仓库（需要 owner/repo 两段路径）',
   'env.detail.repositoryAccessible': '可访问 {repository}',
+  'env.detail.repositoryAccessibleAs': '账号 {account} 可访问 {repository}',
+  'env.detail.repositoryNoAccount':
+    '试过的账号都无法访问 {repository}（或仓库不存在）：{accounts}',
   'env.detail.repositoryDenied': '无权访问 {repository}',
   'env.detail.repositoryMissing': '仓库不存在：{repository}',
   'env.detail.repositoryNotFound': '仓库不存在，或当前账号无权访问',
@@ -429,6 +432,8 @@ const ZH_CN = {
     '核对当前账号对 {repository} 的访问权限；命令只读，不会改动仓库。',
   'env.remedy.remoteRepository': '远端仓库',
   'env.remedy.checkRemoteAddress.summary': '核对 origin 指向的仓库地址；远端写错时先改正，再重新检查。',
+  'env.remedy.loginOtherAccount.summary':
+    '登录一个能访问 {repository} 的账号，再重新检查；origin 地址写错时先改正。',
   'env.remedy.checkNetwork.summary': '网络不可达：检查代理与网络设置，确认能访问代码托管服务后重新检查。',
   'env.remedy.checkHome.summary':
     '宿主进程没有可用的用户主目录。在启动 Orca 的终端或服务配置里设置 HOME，然后重启 Orca；命令只核对当前环境。',
@@ -1091,6 +1096,9 @@ const EN = {
   'env.detail.notGitea':
     'The current remote is not a Gitea repository (an owner/repo path is required)',
   'env.detail.repositoryAccessible': 'Can access {repository}',
+  'env.detail.repositoryAccessibleAs': 'Can access {repository} as {account}',
+  'env.detail.repositoryNoAccount':
+    'No signed-in account can access {repository}, or it does not exist. Tried: {accounts}',
   'env.detail.repositoryDenied': 'No access to {repository}',
   'env.detail.repositoryMissing': 'Repository does not exist: {repository}',
   'env.detail.repositoryNotFound':
@@ -1236,6 +1244,8 @@ const EN = {
   'env.remedy.remoteRepository': 'the remote repository',
   'env.remedy.checkRemoteAddress.summary':
     'Check the repository address origin points at; fix a wrong remote, then check again.',
+  'env.remedy.loginOtherAccount.summary':
+    'Sign in with an account that can access {repository}, then check again. If the origin address is wrong, fix it first.',
   'env.remedy.checkNetwork.summary':
     'Network unreachable: check proxy and network settings, confirm the code host is reachable, then check again.',
   'env.remedy.checkHome.summary':
@@ -1718,6 +1728,8 @@ export interface MessageParams {
   'env.detail.notLoggedInHost': { readonly host: string }
   'env.detail.noRemote': { readonly backend: string }
   'env.detail.repositoryAccessible': { readonly repository: string }
+  'env.detail.repositoryAccessibleAs': { readonly repository: string; readonly account: string }
+  'env.detail.repositoryNoAccount': { readonly repository: string; readonly accounts: string }
   'env.detail.repositoryDenied': { readonly repository: string }
   'env.detail.repositoryMissing': { readonly repository: string }
   'env.detail.giteaHttp': { readonly status: number }
@@ -1750,6 +1762,7 @@ export interface MessageParams {
   'env.remedy.initWorkspace.prompt': { readonly title: string; readonly detail: string }
   'env.remedy.placeLocalIssues.prompt': { readonly title: string; readonly detail: string }
   'env.remedy.checkRepositoryAccess.summary': { readonly repository: string }
+  'env.remedy.loginOtherAccount.summary': { readonly repository: string }
   'env.remedy.checkLogs.summary': { readonly logs: string }
   'env.remedy.fixBackend.prompt': { readonly title: string; readonly detail: string }
   'env.remedy.retry.summary': { readonly logs: string }

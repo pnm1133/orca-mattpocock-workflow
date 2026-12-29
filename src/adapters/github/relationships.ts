@@ -2,7 +2,7 @@ import { isRecord } from '../../core/json.ts'
 import type { CommandRunner } from '../../core/ticket.ts'
 import { CommandError, TrackerError } from '../../core/tracker-error.ts'
 import type { RelationshipEdge, RelationshipNode, RelationshipReason, TicketRelationships } from '../../protocol/tracker.ts'
-import { mapGhError, readRepository, repositoryLabel } from './shared.ts'
+import { mapGhError, openRepository, repositoryLabel, type GithubRepositoryDeps } from './shared.ts'
 
 const fields = 'number title state repository { nameWithOwner }'
 const connections = ['subIssues', 'blockedBy', 'blocking'] as const
@@ -22,8 +22,10 @@ function endpoint(value: unknown, repo: string) {
   return { ref, local, n, node }
 }
 
-export async function readRelationships(run: CommandRunner, root: string, start: number): Promise<TicketRelationships> {
-  const repository = await readRepository(run, root)
+export async function readRelationships(
+  deps: GithubRepositoryDeps, root: string, start: number,
+): Promise<TicketRelationships> {
+  const { repository, run } = await openRepository(deps, root)
   const repo = repositoryLabel(repository)
   const startRef = '#' + start
   const nodes = new Map<string, RelationshipNode>()
