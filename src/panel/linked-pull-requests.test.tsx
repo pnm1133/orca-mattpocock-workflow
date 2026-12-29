@@ -63,7 +63,10 @@ async function renderList(ticket: TicketSnapshot) {
       layout="flat"
       emptyText=""
       copied={null}
-      onManualSkill={async () => ({ outcome: 'copied', reason: null })}
+      manualSkills={{
+        load: () => new Promise(() => undefined),
+        copy: async () => ({ outcome: 'copied', reason: null }),
+      }}
       now={Date.parse('2026-12-01T00:00:00Z')}
       rowFields={DEFAULT_ROW_FIELDS}
       backend="github"

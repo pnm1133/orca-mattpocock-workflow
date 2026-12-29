@@ -8,7 +8,6 @@
  */
 import * as React from 'react'
 
-import { MANUAL_SKILL_IDS, MANUAL_SKILLS } from '../protocol/flow.ts'
 import type { SkillCommandStyle } from '../protocol/skill-command.ts'
 import type { TicketSnapshot } from '../protocol/tracker.ts'
 import {
@@ -18,8 +17,8 @@ import {
   type PromptCopy,
 } from './injection.ts'
 import { useMessages } from './i18n.ts'
-import type { ManualSkillPrompts, ManualSkillsPort } from './manual-skills.tsx'
-import { manualSkillPrompt, ticketPrompt } from './prompts.ts'
+import type { ManualSkillsPort } from './manual-skills.tsx'
+import { manualSkillPrompts, ticketPrompt, type ManualSkillPrompts } from './prompts.ts'
 import { resolveSkillCommandContext } from './skill-command.ts'
 import type { PanelClient } from './transport.ts'
 
@@ -85,12 +84,7 @@ export function useTicketActions(
 
   const loadManualPrompts = async (ref: string): Promise<ManualSkillPrompts> => {
     const { style, plugins } = await resolveSkillCommandContext(client, workspaceRoot)
-    return Object.fromEntries(
-      MANUAL_SKILL_IDS.map((id) => [
-        id,
-        manualSkillPrompt(t, ref, MANUAL_SKILLS[id].name, style, plugins),
-      ]),
-    ) as ManualSkillPrompts
+    return manualSkillPrompts(t, ref, style, plugins)
   }
 
   return {

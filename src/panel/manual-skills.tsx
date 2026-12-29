@@ -16,6 +16,7 @@ import type { MessageId } from '../protocol/i18n.ts'
 import { useMessages } from './i18n.ts'
 import { CheckIcon, ChevronDownIcon, CopyIcon, SparklesIcon } from './icons.tsx'
 import type { CopyResult } from './injection.ts'
+import type { ManualSkillPrompts } from './prompts.ts'
 import { COLORS, MONO_FONT } from './task-panel-styles.ts'
 
 /** 每个手动技能适合的场景；帮助页目录与菜单悬停说明共用。 */
@@ -227,9 +228,6 @@ function menuOpensUp(rect: DOMRect): boolean {
   return below < needed && rect.top > below
 }
 
-/** 一张票上各手动技能复制出去的提示词。 */
-export type ManualSkillPrompts = Readonly<Record<ManualSkillId, string>>
-
 /** 菜单与面板之间的端口：拼提示词、写剪贴板。 */
 export interface ManualSkillsPort {
   /** 按当前客户端写法拼出这张票的全部提示词；不会 reject。 */
@@ -249,16 +247,17 @@ export interface ManualSkillsMenuProps {
  * 点击任一项把提示词复制到剪贴板。写法在展开菜单时解析一次，
  * 悬停说明与复制出去的是同一段文本。
  * 触发器与浮层的点击都不冒泡，避免顺带打开工单详情。
- * @param props - 工单引用与复制回调。
+ * @param props - 工单引用与提示词端口（拼提示词、写剪贴板）。
  * @returns 手动技能触发器与按需展开的浮层。
  */
 export function ManualSkillsMenu(props: ManualSkillsMenuProps): React.ReactElement {
   const t = useMessages()
-  // 一次展开对应一次解析。工单换了，上一张票的请求作废，菜单随之收起。
+  // 一次展开对应一次解析。工单换了，上一张票的请求丢掉，菜单收起，换回来也不会重开。
   const [request, setRequest] = React.useState<{
     readonly ref: string
     readonly prompts: Promise<ManualSkillPrompts>
   } | null>(null)
+  if (request !== null && request.ref !== props.refText) setRequest(null)
   const open = request !== null && request.ref === props.refText
   const prompts = useResolved(request?.prompts)
   const [up, setUp] = React.useState(false)
@@ -402,7 +401,10 @@ function ManualSkillMenuItem(props: {
   )
 }
 
-/** 点浮层外收起；Esc 收起并把焦点还给触发器。 */
+/**
+ * 点浮层外收起；Esc 收起并把焦点还给触发器。
+ * 面板窗口失焦也收起：用户离开面板后可能换了客户端，展开时拼好的手势不能留着。
+ */
 function useMenuDismiss(
   open: boolean,
   wrapRef: React.RefObject<HTMLDivElement | null>,
@@ -422,9 +424,11 @@ function useMenuDismiss(
     }
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
+    window.addEventListener('blur', close)
     return () => {
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('blur', close)
     }
   }, [open, wrapRef, triggerRef, close])
 }

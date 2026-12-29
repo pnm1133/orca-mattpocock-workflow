@@ -29097,6 +29097,7 @@ ${MARKDOWN_SHEET}
   function ManualSkillsMenu(props) {
     const t = useMessages();
     const [request, setRequest] = React9.useState(null);
+    if (request !== null && request.ref !== props.refText) setRequest(null);
     const open = request !== null && request.ref === props.refText;
     const prompts = useResolved(request?.prompts);
     const [up, setUp] = React9.useState(false);
@@ -29251,9 +29252,11 @@ ${MARKDOWN_SHEET}
       };
       document.addEventListener("pointerdown", onPointerDown);
       document.addEventListener("keydown", onKeyDown);
+      window.addEventListener("blur", close);
       return () => {
         document.removeEventListener("pointerdown", onPointerDown);
         document.removeEventListener("keydown", onKeyDown);
+        window.removeEventListener("blur", close);
       };
     }, [open, wrapRef, triggerRef, close]);
   }
@@ -34418,6 +34421,14 @@ ${String(target.number)}`;
     const args = command === PANEL_SKILLS.waitWhat ? t("manualSkill.waitWhat.request", { ref }) : ref;
     return skillPrompt(args, command, style, plugins);
   }
+  function manualSkillPrompts(t, ref, style, plugins = []) {
+    return Object.fromEntries(
+      MANUAL_SKILL_IDS.map((id) => [
+        id,
+        manualSkillPrompt(t, ref, MANUAL_SKILLS[id].name, style, plugins)
+      ])
+    );
+  }
   function newFeaturePrompt(t, style, harness = false, plugins = []) {
     const { command, slots } = INTAKE_COMMANDS.feature;
     const skill = harness ? HARNESS_SKILLS.grill : FLOW_COMMANDS[command].name;
@@ -34493,12 +34504,7 @@ ${String(target.number)}`;
     };
     const loadManualPrompts = async (ref) => {
       const { style, plugins } = await resolveSkillCommandContext(client2, workspaceRoot);
-      return Object.fromEntries(
-        MANUAL_SKILL_IDS.map((id) => [
-          id,
-          manualSkillPrompt(t, ref, MANUAL_SKILLS[id].name, style, plugins)
-        ])
-      );
+      return manualSkillPrompts(t, ref, style, plugins);
     };
     return {
       copied,

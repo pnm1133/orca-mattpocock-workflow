@@ -92,7 +92,7 @@ export interface TicketListProps {
   readonly onOpenEnvCheck: (code: ErrorCode) => void
   readonly onPick: (ticket: TicketSnapshot) => void
   readonly onSkillAction: (ticket: TicketSnapshot) => void
-  /** 从一行复制一个手动技能手势；返回结果供菜单标已复制。 */
+  /** 行内手动技能菜单的端口：按工单引用拼提示词、把选中的一段写进剪贴板。 */
   readonly manualSkills: ManualSkillsPort
   /** 折叠或展开一张父票的整棵子树。 */
   readonly onToggleCollapse: (ref: string) => void
