@@ -118,6 +118,7 @@ export function TaskPanel(props: TaskPanelProps): React.ReactElement {
         onOpenTicket={(ticket: TicketSnapshot) => {
           navigation.openFromList(ticket)
         }}
+        onOpenRelationships={navigation.openDiagramFromList}
         onOpenBlocker={(ref: string) => {
           navigation.openBlocker(ref, request.snapshot)
         }}
@@ -156,6 +157,7 @@ function PanelContent(props: {
   readonly clientCapabilities: () => readonly CapabilityDiagnostic[]
   readonly onOpenEnvCheck: (code?: ErrorCode) => void
   readonly onOpenTicket: (ticket: TicketSnapshot) => void
+  readonly onOpenRelationships: (ticket: TicketSnapshot) => void
   readonly onOpenBlocker: (ref: string) => void
   readonly onFocusHandled: () => void
   readonly onBackDetail: () => void
@@ -178,6 +180,7 @@ function PanelContent(props: {
         focusTicket={props.focusTicket}
         onOpenEnvCheck={props.onOpenEnvCheck}
         onOpenTicket={props.onOpenTicket}
+        onOpenRelationships={props.onOpenRelationships}
         onOpenBlocker={props.onOpenBlocker}
         onFocusHandled={props.onFocusHandled}
         onBackDetail={props.onBackDetail}
@@ -257,6 +260,7 @@ function TicketsPane(props: {
   readonly focusTicket: string | null
   readonly onOpenEnvCheck: (code?: ErrorCode) => void
   readonly onOpenTicket: (ticket: TicketSnapshot) => void
+  readonly onOpenRelationships: (ticket: TicketSnapshot) => void
   readonly onOpenBlocker: (ref: string) => void
   readonly onFocusHandled: () => void
   readonly onBackDetail: () => void
@@ -277,6 +281,7 @@ function TicketsPane(props: {
           frame={open.diagram}
           onOpen={(ref, frame) => props.navigation.openBlocker(ref, snapshot, frame)}
           onBack={props.navigation.back}
+          backToList={props.backRef === null}
           onList={props.navigation.close}
         />
       )
@@ -315,6 +320,7 @@ function TicketsPane(props: {
         onFocusHandled={props.onFocusHandled}
         onOpenEnvCheck={props.onOpenEnvCheck}
         onOpenTicket={props.onOpenTicket}
+        onOpenRelationships={props.onOpenRelationships}
       />
       {detail}
     </>

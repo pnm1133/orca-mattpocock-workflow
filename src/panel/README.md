@@ -71,9 +71,15 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
 - `ticket-blockers.tsx`: the detail header's "Blocked N" disclosure and expanded blocker rows. It
   only consumes `blockedBy` from the snapshot row: deduplicated in backend order, known-closed refs
   excluded; clicking a row hands the ref to the panel without injecting a prompt.
+- `ticket-relationships.ts` / `ticket-relationships-diagram.tsx` / `ticket-relationships-layout.ts`:
+  the Relationships diagram. The projection orders cards by dependency (blocker or parent above the
+  ticket it blocks or contains, ties by ref, deterministic under cycles) and groups each card's
+  links (incoming first, equal labels on one line). The layout module plans connectors: edges
+  between neighbouring cards are short connectors in the gap, only edges that skip cards use the
+  left gutter, at least 8px apart for up to 6 overlapping edges and evenly squeezed beyond that.
 - `ticket-ref.ts`: pure helpers to find a snapshot row by ref and to turn a blocker ref into a
   numeric number; shared by the list, detail and back stack.
-- `detail-navigation.ts`: detail target and back stack. Opening from the list clears the stack,
+- `detail-navigation.ts`: detail target and back stack. Opening from the list clears the stack; `openDiagramFromList` opens the relationships diagram straight from a list row (empty stack, so Back and Esc return to the list and its Back button reads "Back to list"),
   opening a blocker pushes the current target, and Back/Esc pops it; opening by ref still works when
   the snapshot has no row, it just renders no skill badge or blocker entry.
 - The panel-level `snapshot-request.ts` instance: list, overview and detail share one snapshot;
@@ -100,7 +106,9 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   A number with a remote link is its own copy button: clicking it writes the clipboard without
   opening the detail and briefly shows "Copied"; when the clipboard is unavailable the row explains
   why and offers a read-only address. Without a link the number stays plain text and clicking it
-  still opens the detail; clicking the title always opens the detail.
+  still opens the detail; clicking the title always opens the detail. Every row also has a compact
+  Relationships icon button (named with the ticket ref) that opens the diagram directly; it stops the
+  click, so it neither opens the detail nor starts the hover card, and returning gives the focus back to it.
 - `ticket-hover-card.tsx` / `hover-card-position.ts`: the list's hover preview. After a 350 ms
   dwell it shows the metadata the row elides: a plain-text body excerpt, the comment count, all
   labels, the author and every assignee with the login where a display name exists, absolute and
