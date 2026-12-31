@@ -45,6 +45,7 @@ import { createTicketService } from './ticket-service.ts'
 import { createTicketWorktreeService } from './ticket-worktree-service.ts'
 import { createTimer } from './timer.ts'
 import { createWorkspaceResolver, type WorkspaceResolver } from './workspace-resolver.ts'
+import { createWorktreeBranchReader } from './worktree-branches.ts'
 
 /** 插件自己注册的命令：刷新当前工作区的工单。 */
 const REFRESH_COMMAND_ID = 'mattwf-dev.refresh'
@@ -84,7 +85,15 @@ export default function activate(orca: OrcaWorkerApi): void {
     })
   })
 
-  const snapshot = createSnapshotService({ resolve, scope, now, labels: TRACKER_LABELS, log, store })
+  const snapshot = createSnapshotService({
+    resolve,
+    scope,
+    now,
+    labels: TRACKER_LABELS,
+    log,
+    store,
+    branches: createWorktreeBranchReader({ run }),
+  })
   const ticket = createTicketService({ resolve, scope, now, log, store })
   const worktree = createTicketWorktreeService({ resolve, run, now, log })
   // 面板 frame 没有网络：头像由 worker 下载后转成 data URL。

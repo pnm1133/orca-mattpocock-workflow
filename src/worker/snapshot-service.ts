@@ -48,6 +48,7 @@ import type { BackendResolver, ResolvedBackend } from './backend-resolver.ts'
 import { createRefreshGuard, type RefreshGuard } from './refresh-guard.ts'
 import type { RepositoryScopeResolver } from './repository-scope.ts'
 import { readWorkspaceRoot } from './rpc-params.ts'
+import type { WorktreeBranchReader } from './worktree-branches.ts'
 import {
   belongsToWorkspace,
   buildStoredSnapshot,
@@ -81,6 +82,11 @@ export interface SnapshotServiceDeps extends SnapshotLibraryDeps {
    * 作用域只决定缓存身份，后端命令仍在工作区里跑。
    */
   readonly scope: RepositoryScopeResolver
+  /**
+   * Local branch names of the workspace's worktrees, read fresh for each result.
+   * Absent means no worktree signal. Not the cached `scope`: ADR 0006 forbids reusing it.
+   */
+  readonly branches?: WorktreeBranchReader
 }
 
 /** 快照 RPC 的成功结果：读取 / 补齐是整份，刷新可能是整份、增量或 not-modified。 */
@@ -165,7 +171,7 @@ export function createSnapshotService(deps: SnapshotServiceDeps): SnapshotServic
       // Decorate outside the single-flight: each caller gets its own map on its own copy.
       const result = await route(method, params, target)
       if (!result.ok) return result
-      return { ok: true, result: await withWorkProgress(cachedWorkspace(cache, target), target, result.result) }
+      return { ok: true, result: await withWorkProgress(deps, cachedWorkspace(cache, target), target, result.result) }
     },
 
     cache(params) {
@@ -183,28 +189,34 @@ export function createSnapshotService(deps: SnapshotServiceDeps): SnapshotServic
 /**
  * Attach the work progress map to a successful result, on a copy: the cached snapshot is
  * shared by reference and must never carry the map.
+ * @param deps - Snapshot service dependencies.
  * @param entry - The host's cached workspace, when there is one.
  * @param target - The request's workspace.
  * @param result - A successful snapshot result.
  * @returns The same result kind with `workProgress` set.
  */
 async function withWorkProgress(
+  deps: SnapshotServiceDeps,
   entry: CachedWorkspace | undefined,
   target: Target,
   result: SnapshotServiceResult,
 ): Promise<SnapshotServiceResult> {
   const own = 'kind' in result ? (result.kind === 'snapshot' ? result.snapshot.tickets : []) : result.tickets
   const tickets = entry?.snapshot.tickets ?? own
-  const workProgress = workProgressMap(tickets, await branchesFor(target))
+  const workProgress = workProgressMap(tickets, await branchesFor(deps, target))
 
   if (!('kind' in result)) return { ...result, workProgress }
   if (result.kind === 'snapshot') return { kind: 'snapshot', snapshot: { ...result.snapshot, workProgress } }
   return { ...result, workProgress }
 }
 
-/** Local branch names for the work progress rule. Empty until worktrees are read (#47). */
-function branchesFor(_target: Target): Promise<ReadonlySet<string>> {
-  return Promise.resolve(new Set<string>())
+/** Local branch names for the work progress rule; a failed or absent reader is an empty set. */
+async function branchesFor(deps: SnapshotServiceDeps, target: Target): Promise<ReadonlySet<string>> {
+  try {
+    return (await deps.branches?.(target.workspaceRoot)) ?? new Set<string>()
+  } catch {
+    return new Set<string>()
+  }
 }
 
 function isSnapshotMethod(method: string): boolean {

@@ -23,15 +23,31 @@ function isOpenDraft(pullRequest: LinkedPullRequest): boolean {
   return pullRequest.state === 'open' && pullRequest.draft !== false
 }
 
+const BRANCH_PATTERNS: readonly RegExp[] = [
+  /^(?:bugfix|feat)\/(\d+)(?:-.+)?$/,
+  /^.+\/issue-(\d+)(?:-.+)?$/,
+]
+
+/**
+ * Does this branch name the ticket? Digits are compared as text, so `feat/029` is not ticket 29.
+ * @param branch - A local branch name.
+ * @param number - The ticket number.
+ * @returns True when the branch is `<bugfix|feat>/<n>[-slug]` or `<prefix>/issue-<n>[-slug]`.
+ */
+export function branchNamesTicket(branch: string, number: number): boolean {
+  const digits = String(number)
+  return BRANCH_PATTERNS.some((pattern) => pattern.exec(branch)?.[1] === digits)
+}
+
 /**
  * Decide the work progress of one ticket.
  * @param ticket - The ticket to look at.
- * @param _branches - Local branch names; not used yet.
+ * @param branches - Local branch names of all worktrees.
  * @returns The progress, or undefined when the ticket shows none.
  */
 export function workProgressOf(
   ticket: WorkProgressTicket,
-  _branches: ReadonlySet<string>,
+  branches: ReadonlySet<string>,
 ): WorkProgress | undefined {
   if (ticket.status === 'closed' || ticket.status === 'blocked') return undefined
 
@@ -39,6 +55,10 @@ export function workProgressOf(
   if (pullRequests.some(isOpenDraft)) return 'in-progress'
   if (pullRequests.length > 0) return 'ready-to-close'
   if (ticket.labels.includes(FACTORY_LABELS.claimed)) return 'in-progress'
+  const { number } = ticket
+  if (number !== null) {
+    for (const branch of branches) if (branchNamesTicket(branch, number)) return 'in-progress'
+  }
   return undefined
 }
 
