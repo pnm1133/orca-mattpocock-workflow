@@ -256,7 +256,7 @@ node scripts/release.mjs publish X.Y.Z   # tag, pnpm release:check, push the tag
 Users install a pinned version:
 
 ```bash
-orca plugin install pnm1133/orca-mattpocock-workflow@v0.15.0
+orca plugin install pnm1133/orca-mattpocock-workflow@v0.16.0
 ```
 
 The first install requires one approval; the approval page lists capabilities and contributions.
