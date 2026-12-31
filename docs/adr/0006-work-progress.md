@@ -26,9 +26,10 @@ received. So a value carried on each row cannot change when only a worktree was 
   - In progress: an open draft linked pull request; or no linked pull request and either a local
     branch `<bugfix|feat>/<number>` or `<bugfix|feat>/<number>-<slug>` (the `AGENTS.md` branch
     model), or `<prefix>/issue-<number>` or `<prefix>/issue-<number>-<slug>` with any prefix (the
-    shape of hand-made Orca worktrees; the Owner chose this at the #42 gate), or the label
-    `factory-claimed`. A leftover matching worktree does not turn Ready to
-    close back into In progress.
+    shape of hand-made Orca worktrees; the Owner chose this at the #42 gate), or `ticket-<number>`
+    or `ticket-<number>-<slug>`, with or without a prefix (the integration and worker branches of
+    the harness; the Owner added this in the review of PR #50), or the label `factory-claimed`. A
+    leftover matching worktree does not turn Ready to close back into In progress.
   - Closed and blocked tickets have no work progress.
 - The GitHub query reads the draft flag of each linked pull request and stores it as raw backend
   data, an optional `draft` on `LinkedPullRequest`. A missing `draft` on an open pull request counts
