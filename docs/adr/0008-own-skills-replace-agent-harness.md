@@ -20,12 +20,19 @@ The Matt Pocock skills are small and composable, and leave the user in control o
   composable skills that do not own the process.
 - The project has two parts:
   - **Skill set**: a plugin of skills that is installed on the machine.
-  - **App**: a backend that holds the logic and the database, and a frontend that the user works in.
-- The backend moves out of the Orca plugin worker into an MCP server that runs without Orca. The
+  - **App**: an app server that holds the logic and the database, and a frontend that the user works
+    in. It is not called "backend", because that word means the ticket backend here (GitHub, GitLab,
+    Gitea or local Markdown).
+- The app server takes over from the Orca plugin worker. It is an MCP server that runs without Orca. The
   frontend and the skills reach it through MCP, so the logic and the database have no hard dependency
   on Orca.
 - For now the frontend stays where it is: a panel of the Orca plugin. A local web page or MCP Apps can
-  come later on the same backend.
+  come later on the same app server.
+- The database holds only the basic data the app needs. Tickets stay in the ticket backend. Memory
+  belongs to Light mem (`lm`), not to the database.
+- The boundary guard is dropped, not rewritten. GitHub branch protection stops direct pushes to
+  `main`, and each agent CLI uses its own permission settings.
+- The Factory is dropped, with its labels and badges in the panel.
 
 ## Considered options
 
@@ -37,27 +44,31 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 
 - Until the replacement is built, the current harness files, checks and ADR 0002 stay in force. The
   change that removes harness support from the panel also marks ADR 0002 as superseded.
-- What the harness provides today, such as worker roles, the boundary guard and the integrity checks,
-  goes away unless a later decision brings it back.
+- What the harness provides today, such as worker roles and the integrity checks, goes away unless a
+  later decision brings it back.
+- `main` has no protection on GitHub yet (checked on 2026-12-31). It must be on before the guard goes.
+- Nothing replaces the guard for destructive commands on the machine itself.
+- `factory-claimed` no longer says that a ticket is in progress, so the work progress rule of #42 loses
+  that signal.
 - An Orca panel runs in an iframe without network access, so it cannot call the MCP server itself.
   The plugin worker becomes a thin adapter: it takes the panel's `orca.plugin.request` calls and
   forwards them over MCP.
-- While the panel is the only frontend, the user still needs Orca to see the app. Only the backend and
-  the skills are free of it, so #12 stays open.
+- While the panel is the only frontend, the user still needs Orca to see the app. Only the app server
+  and the skills are free of it, so #12 stays open.
 - Everything the app takes from Orca today needs another source or becomes optional: the current
   workspace, plugin storage and settings, detection of running agents, and worktree creation.
 
 ## Open questions
 
-This ADR does not settle these. A later grill does:
+This ADR does not settle these. The wayfinder map for #51 does:
 
 - Which new skills to write, and what each one does.
 - Who answers the grill questions: the Owner, or agents that ask each other.
-- Whether anything replaces the boundary guard, mainly for Codex and agy.
 - How the skill set is installed, updated and removed on the machine, and for which agent CLIs.
-- How the backend starts and stops, and how it limits access to local callers.
-- What the database stores. Tickets live in the issue tracker today, and the plugin keeps only a cache
-  and view preferences.
+- How the app server starts and stops, and how it limits access to local callers.
+- Which data counts as basic app data, and whether it needs a database engine. ADR 0001 rejects SQLite
+  and any embedded database for the ticket cache.
+- What the skills save to and read from Light mem.
 - Whether the skills need the MCP server, or also work without the app.
 - What happens to other projects that use `agent-harness`, and to the panel's behaviour in them.
 - The order of the refactor.
