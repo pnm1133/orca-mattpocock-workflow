@@ -1,6 +1,6 @@
 // PROTOTYPE, throwaway. Never merge. Question (#42): what should a ticket row show while work is
 // running or waiting for review, and should the command button stay?
-// Three variants, switchable with the bottom bar or ← →. Data is in memory only.
+// Four variants, switchable with the bottom bar or ← →. Data is in memory only.
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 
@@ -105,18 +105,13 @@ const command = (ticket: TicketSnapshot): string =>
     ? `/supervise-feature ${ticket.ref} triage`
     : `/supervise-feature ${ticket.ref}`
 
-/** A: the spec. The real list, one new value in the status badge, sorted by status. */
-function VariantA(props: VariantProps): React.ReactElement {
-  const rank = (item: Fixture): number =>
-    ['ready-to-close', 'in-progress', 'ready', 'blocked', 'open', 'closed'].indexOf(
-      item.progress ?? item.ticket.status,
-    )
-  const sorted = [...FIXTURES].sort((a, b) => rank(a) - rank(b))
-  if (props.reversed) sorted.reverse()
-  const tickets = sorted.map(
+/** The real ticket list for some fixtures, with the new badge values. */
+function RealRows(props: VariantProps & { items: readonly Fixture[] }): React.ReactElement {
+  const tickets = props.items.map(
     (item) => ({ ...item.ticket, status: item.progress ?? item.ticket.status }) as TicketSnapshot,
   )
-  const hidden = FIXTURES.filter((item) => hidesButton(item, props.rule))
+  const hidden = props.items
+    .filter((item) => hidesButton(item, props.rule))
     .map((item) => `[data-testid="skill-badge"][data-ref="${item.ticket.ref}"]{display:none!important}`)
     .join('')
   return (
@@ -145,6 +140,17 @@ function VariantA(props: VariantProps): React.ReactElement {
   )
 }
 
+/** A: the spec. The real list, one new value in the status badge, sorted by status. */
+function VariantA(props: VariantProps): React.ReactElement {
+  const rank = (item: Fixture): number =>
+    ['ready-to-close', 'in-progress', 'ready', 'blocked', 'open', 'closed'].indexOf(
+      item.progress ?? item.ticket.status,
+    )
+  const sorted = [...FIXTURES].sort((a, b) => rank(a) - rank(b))
+  if (props.reversed) sorted.reverse()
+  return <RealRows {...props} items={sorted} />
+}
+
 function ActionButton(props: VariantProps & { item: Fixture }): React.ReactElement | null {
   const { ticket } = props.item
   if (ticket.skillAction === 'none' || hidesButton(props.item, props.rule)) return null
@@ -155,16 +161,37 @@ function ActionButton(props: VariantProps & { item: Fixture }): React.ReactEleme
   )
 }
 
+const GROUPS: readonly (readonly [Who, string])[] = [
+  ['you', 'Chờ mày'],
+  ['agent', 'Agent đang làm'],
+  ['queue', 'Giao được'],
+  ['stuck', 'Đang kẹt'],
+  ['done', 'Đã đóng'],
+]
+
+/** D: B's groups around the real rows, with every button the panel has today. */
+function VariantD(props: VariantProps): React.ReactElement {
+  const ordered = props.reversed ? [...GROUPS].reverse() : GROUPS
+  return (
+    <div className="scroll stack">
+      {ordered.map(([who, title]) => {
+        const items = FIXTURES.filter((item) => item.who === who)
+        return (
+          <section key={who}>
+            <h3 className={who === 'you' ? 'group you' : 'group'}>
+              {title} <span>{items.length}</span>
+            </h3>
+            <RealRows {...props} items={items} />
+          </section>
+        )
+      })}
+    </div>
+  )
+}
+
 /** B: grouped by who has to act. No status badge; the group is the status. */
 function VariantB(props: VariantProps): React.ReactElement {
-  const groups: readonly (readonly [Who, string])[] = [
-    ['you', 'Chờ mày'],
-    ['agent', 'Agent đang làm'],
-    ['queue', 'Giao được'],
-    ['stuck', 'Đang kẹt'],
-    ['done', 'Đã đóng'],
-  ]
-  const ordered = props.reversed ? [...groups].reverse() : groups
+  const ordered = props.reversed ? [...GROUPS].reverse() : GROUPS
   return (
     <div className="scroll">
       {ordered.map(([who, title]) => {
@@ -262,10 +289,17 @@ const VARIANTS = [
     gain: 'Thấy ticket đang ở bước nào và ai đang giữ.',
     loss: 'Mỗi dòng cao hơn, ít ticket trên một màn hình.',
   },
+  {
+    key: 'D',
+    name: 'Nhóm B, dòng thật',
+    Component: VariantD,
+    gain: 'Nhóm như B, vẫn đủ nút PR, worktree, Manual skills.',
+    loss: 'Dòng cao hơn B nên thấy ít ticket hơn.',
+  },
 ] as const
 
 const fromHash = (): number => {
-  const key = /variant=([ABC])/.exec(window.location.hash)?.[1]
+  const key = /variant=([ABCD])/.exec(window.location.hash)?.[1]
   return Math.max(0, VARIANTS.findIndex((variant) => variant.key === key))
 }
 

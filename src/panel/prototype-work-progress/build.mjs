@@ -28,6 +28,7 @@ aside label { display: block; margin: 4px 0; }
 .said { margin-top: 18px; color: var(--mwf-accent); min-height: 32px; }
 main { width: 380px; display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--mwf-border-strong); border-radius: 8px; padding: 8px; background: var(--orca-background); }
 .scroll { overflow: auto; }
+.stack [data-testid="ticket-list"] { flex: none !important; overflow: visible !important; }
 .group { font-size: 11px; text-transform: uppercase; color: var(--mwf-text-secondary); margin: 12px 0 4px; }
 .group.you { color: var(--mwf-warn); }
 .line { display: flex; gap: 8px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--mwf-border); }
