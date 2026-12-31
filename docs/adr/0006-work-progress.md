@@ -58,8 +58,8 @@ received. So a value carried on each row cannot change when only a worktree was 
 | Work progress rule and branch parsing | new `src/core/work-progress.ts` with its test | Pure: ticket + branch names in, value out. The only place the rule lives. |
 | Draft flag | `src/adapters/github/` query and parser, `LinkedPullRequest` in `src/core/ticket.ts` and `src/protocol/tracker.ts` | Raw backend data only. |
 | Map on results | `src/protocol/tracker.ts` result types | One optional map field, same name on every result kind. |
-| Building the map | `src/worker/snapshot-service.ts`, branch list through the injected command runner | Fresh git call per result; failure gives an empty branch set. |
-| Badge, sort rank, refresh after create | `src/panel/` (`ticket-list.tsx`, `ticket-view.ts`, `worktree-action.tsx`), texts in `src/protocol/i18n.ts` in both languages | Panel renders only. |
+| Building the map | `src/worker/snapshot-service.ts`, branch list through a new injected dependency of the service, wired in `src/worker/main.ts` | Fresh git call per result; failure gives an empty branch set. |
+| Badge, grouping, refresh after create | `src/panel/` (`ticket-list.tsx`, `ticket-view.ts`, `worktree-action.tsx`), texts in `src/protocol/i18n.ts` in both languages | Panel renders only. |
 
 The seam to test the rule is the core function. The worker is tested with a fake command runner;
 the panel with a map in its input.
@@ -79,7 +79,7 @@ the panel with a map in its input.
 ## Consequences
 
 - `TicketStatus`, filter segments, counts, statistics and the overview do not change. No new filter
-  segment is added; the status sort groups rows by the badge shown.
+  segment is added; the default list groups tickets as ADR 0007 says.
 - Every refresh runs one extra local `git worktree list --porcelain` and sends one small map.
 - GitLab, Gitea and local Markdown have no linked pull requests: their tickets can be In progress
   (worktree or `factory-claimed`) but never Ready to close.
