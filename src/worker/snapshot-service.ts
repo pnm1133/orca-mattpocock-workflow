@@ -28,6 +28,7 @@ import { scopedKeysOf, storeKeyOf } from '../core/repository-scope.ts'
 import { withSkillActions, type SkillActionDecision } from '../core/skill-action.ts'
 import type { TicketReference, TrackerChanges, TrackerSnapshot } from '../core/ticket.ts'
 import { TrackerError, errorBody } from '../core/tracker-error.ts'
+import { workProgressMap } from '../core/work-progress.ts'
 import type { BackendKind } from '../protocol/backend.ts'
 import { LOG_EVENTS, SNAPSHOT_STAGES } from '../protocol/log-events.ts'
 import {
@@ -40,6 +41,7 @@ import {
   type SnapshotMetrics,
   type SnapshotRefreshResult,
   type SnapshotSource,
+  type TicketSnapshot,
   type WorkspaceSnapshot,
   type RpcErrorBody,
 } from '../protocol/tracker.ts'
@@ -47,6 +49,7 @@ import type { BackendResolver, ResolvedBackend } from './backend-resolver.ts'
 import { createRefreshGuard, type RefreshGuard } from './refresh-guard.ts'
 import type { RepositoryScopeResolver } from './repository-scope.ts'
 import { readWorkspaceRoot } from './rpc-params.ts'
+import type { WorktreeBranchReader } from './worktree-branches.ts'
 import {
   belongsToWorkspace,
   buildStoredSnapshot,
@@ -80,6 +83,11 @@ export interface SnapshotServiceDeps extends SnapshotLibraryDeps {
    * 作用域只决定缓存身份，后端命令仍在工作区里跑。
    */
   readonly scope: RepositoryScopeResolver
+  /**
+   * Local branch names of the workspace's worktrees, read fresh for each result.
+   * Absent means no worktree signal. Not the cached `scope`: ADR 0006 forbids reusing it.
+   */
+  readonly branches?: WorktreeBranchReader
 }
 
 /** 快照 RPC 的成功结果：读取 / 补齐是整份，刷新可能是整份、增量或 not-modified。 */
@@ -118,6 +126,37 @@ export function createSnapshotService(deps: SnapshotServiceDeps): SnapshotServic
   // 连续失败后的冷却；成功一次立刻归零。
   const guard = createRefreshGuard()
 
+  /** Route one snapshot method; the caller adds the work progress map. */
+  async function route(
+    method: string,
+    params: unknown,
+    target: Target,
+  ): Promise<RpcResult<SnapshotServiceResult>> {
+    if (method === RPC_METHODS.snapshotGet) {
+      return getSnapshot(deps, cache, loading, target)
+    }
+
+    if (method === RPC_METHODS.snapshotResolveBlockers) {
+      return resolveBlockers(deps, cache, loading, target)
+    }
+
+    if (method === RPC_METHODS.snapshotLoadMore) {
+      return loadMore(deps, cache, loading, paging, target, guard)
+    }
+
+    const request = readRefreshRequest(params)
+    const flightKey = refreshKey(target, request)
+    const running = refreshing.get(flightKey)
+    if (running !== undefined) return running
+    const task = refreshSnapshot(deps, cache, target, request, guard)
+    refreshing.set(flightKey, task)
+    const clear = (): void => {
+      if (refreshing.get(flightKey) === task) refreshing.delete(flightKey)
+    }
+    void task.then(clear, clear)
+    return task
+  }
+
   return {
     async handle(method, params) {
       if (!isSnapshotMethod(method)) {
@@ -130,29 +169,10 @@ export function createSnapshotService(deps: SnapshotServiceDeps): SnapshotServic
       }
       const target: Target = { scopeRoot: await scopeOf(deps, workspaceRoot), workspaceRoot }
 
-      if (method === RPC_METHODS.snapshotGet) {
-        return getSnapshot(deps, cache, loading, target)
-      }
-
-      if (method === RPC_METHODS.snapshotResolveBlockers) {
-        return resolveBlockers(deps, cache, loading, target)
-      }
-
-      if (method === RPC_METHODS.snapshotLoadMore) {
-        return loadMore(deps, cache, loading, paging, target, guard)
-      }
-
-      const request = readRefreshRequest(params)
-      const flightKey = refreshKey(target, request)
-      const running = refreshing.get(flightKey)
-      if (running !== undefined) return running
-      const task = refreshSnapshot(deps, cache, target, request, guard)
-      refreshing.set(flightKey, task)
-      const clear = (): void => {
-        if (refreshing.get(flightKey) === task) refreshing.delete(flightKey)
-      }
-      void task.then(clear, clear)
-      return task
+      // Decorate outside the single-flight: each caller gets its own map on its own copy.
+      const result = await route(method, params, target)
+      if (!result.ok) return result
+      return { ok: true, result: await withWorkProgress(deps, cachedWorkspace(cache, target), target, result.result) }
     },
 
     cache(params) {
@@ -164,6 +184,47 @@ export function createSnapshotService(deps: SnapshotServiceDeps): SnapshotServic
       }
       return cacheInfo(deps, cache, params)
     },
+  }
+}
+
+/**
+ * Attach the work progress map to a successful result, on a copy: the cached snapshot is
+ * shared by reference and must never carry the map.
+ * @param deps - Snapshot service dependencies.
+ * @param entry - The host's cached workspace, when there is one.
+ * @param target - The request's workspace.
+ * @param result - A successful snapshot result.
+ * @returns The same result kind with `workProgress` set.
+ */
+async function withWorkProgress(
+  deps: SnapshotServiceDeps,
+  entry: CachedWorkspace | undefined,
+  target: Target,
+  result: SnapshotServiceResult,
+): Promise<SnapshotServiceResult> {
+  const tickets = entry?.snapshot.tickets ?? ticketsOf(result)
+  const workProgress = workProgressMap(tickets, await branchesFor(deps, target))
+
+  if (!('kind' in result)) return { ...result, workProgress }
+  if (result.kind === 'snapshot') return { kind: 'snapshot', snapshot: { ...result.snapshot, workProgress } }
+  return { ...result, workProgress }
+}
+
+/**
+ * The tickets a result carries: a plain result has `tickets`, a `snapshot` result holds them in
+ * its snapshot, and any other kind has none.
+ */
+function ticketsOf(result: SnapshotServiceResult): readonly TicketSnapshot[] {
+  if (!('kind' in result)) return result.tickets
+  return result.kind === 'snapshot' ? result.snapshot.tickets : []
+}
+
+/** Local branch names for the work progress rule; a failed or absent reader is an empty set. */
+async function branchesFor(deps: SnapshotServiceDeps, target: Target): Promise<ReadonlySet<string>> {
+  try {
+    return (await deps.branches?.(target.workspaceRoot)) ?? new Set<string>()
+  } catch {
+    return new Set<string>()
   }
 }
 

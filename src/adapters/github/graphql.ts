@@ -35,7 +35,7 @@ export const GITHUB_USER_FIELDS = 'login avatarUrl ... on User { name }'
  * schema description saying "open".
  */
 export const GITHUB_LINKED_PULL_REQUEST_FIELDS =
-  'closedByPullRequestsReferences(first: 10) { nodes { number url state } }'
+  'closedByPullRequestsReferences(first: 10) { nodes { number url state isDraft } }'
 
 /** GitHub GraphQL 用户对象里的字段名。 */
 const AUTHOR_FIELDS: AuthorFields = {
@@ -309,7 +309,8 @@ function readLinkedPullRequests(value: unknown): readonly LinkedPullRequest[] {
     const { number, url } = node
     const state = node.state === 'OPEN' ? 'open' : node.state === 'MERGED' ? 'merged' : undefined
     if (typeof number !== 'number' || typeof url !== 'string' || state === undefined) continue
-    pullRequests.push({ number, url, state })
+    const draft = typeof node.isDraft === 'boolean' ? { draft: node.isDraft } : {}
+    pullRequests.push({ number, url, state, ...draft })
   }
   return pullRequests
 }

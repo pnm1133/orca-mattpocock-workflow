@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseWorktreeRoots, pickExistingRoot, storeKeyOf } from './repository-scope.ts'
+import { parseWorktreeBranches, parseWorktreeRoots, pickExistingRoot, storeKeyOf } from './repository-scope.ts'
 
 /** 一份正常的两条 worktree 输出：主 worktree 在前。 */
 const TWO_WORKTREES = [
@@ -86,5 +86,31 @@ describe('缓存键', () => {
 
   it('本地 Markdown 按工作区隔离', () => {
     expect(storeKeyOf('markdown', '/repo', '/repo-feature')).toBe('/repo-feature')
+  })
+})
+
+describe('parseWorktreeBranches', () => {
+  it('reads the branch of every worktree, without refs/heads/', () => {
+    expect(parseWorktreeBranches(TWO_WORKTREES)).toEqual(expect.arrayContaining(['main']))
+    expect(
+      parseWorktreeBranches(
+        'worktree /a\nHEAD 1\nbranch refs/heads/main\n\nworktree /b\nHEAD 2\nbranch refs/heads/pnm1133/issue-29-x\n',
+      ),
+    ).toEqual(['main', 'pnm1133/issue-29-x'])
+  })
+
+  it('ignores a detached worktree and a bare record', () => {
+    const out = 'worktree /bare\nbare\n\nworktree /d\nHEAD 3\ndetached\n\nworktree /b\nHEAD 2\nbranch refs/heads/feat/29\nlocked reason\n'
+    expect(parseWorktreeBranches(out)).toEqual(['feat/29'])
+  })
+
+  it('handles CRLF and removes duplicates', () => {
+    const out = 'worktree /a\r\nbranch refs/heads/feat/29\r\n\r\nworktree /b\r\nbranch refs/heads/feat/29\r\n'
+    expect(parseWorktreeBranches(out)).toEqual(['feat/29'])
+  })
+
+  it('returns an empty list for empty or broken output', () => {
+    expect(parseWorktreeBranches('')).toEqual([])
+    expect(parseWorktreeBranches('fatal: not a git repository')).toEqual([])
   })
 })

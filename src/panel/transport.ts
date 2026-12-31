@@ -415,7 +415,8 @@ function isRefreshPayload(value: unknown): value is SnapshotRefreshResult {
       'storeRevision' in value &&
       typeof value.storeRevision === 'number' &&
       'fetchedAt' in value &&
-      typeof value.fetchedAt === 'number'
+      typeof value.fetchedAt === 'number' &&
+      hasValidWorkProgress(value)
     )
   }
   if (value.kind !== 'delta') return false
@@ -450,7 +451,15 @@ function isDeltaPayload(value: object): boolean {
   if (!('changed' in value) || !Array.isArray(value.changed)) return false
   if (!value.changed.every(hasTicketFields)) return false
   if (!('removed' in value) || !Array.isArray(value.removed)) return false
-  return value.removed.every((ref) => typeof ref === 'string' && ref.length > 0)
+  if (!value.removed.every((ref) => typeof ref === 'string' && ref.length > 0)) return false
+  return hasValidWorkProgress(value)
+}
+
+/** The work progress map is optional. When present it is a plain object; odd values are tolerated. */
+function hasValidWorkProgress(value: object): boolean {
+  if (!('workProgress' in value) || value.workProgress === undefined) return true
+  const map = value.workProgress
+  return typeof map === 'object' && map !== null && !Array.isArray(map)
 }
 
 function isWorkspaceSnapshot(value: unknown): value is WorkspaceSnapshot {
@@ -483,7 +492,7 @@ function isWorkspaceSnapshot(value: unknown): value is WorkspaceSnapshot {
   if (!('revision' in value)) return false
   if (value.revision !== null && typeof value.revision !== 'string') return false
   if (!('storeRevision' in value) || typeof value.storeRevision !== 'number') return false
-  return true
+  return hasValidWorkProgress(value)
 }
 
 /** 一次候选事件：候选与它所属的聚焦上下文键。 */

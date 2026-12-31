@@ -34,6 +34,12 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   window loses focus or the ticket changes, and drops those prompts.
 - `clipboard.ts`: the two-level clipboard write path (Clipboard API → hidden textarea +
   `execCommand('copy')`), shared by prompt, command and ticket-link copies.
+- Work progress: the host sends one `workProgress` map with every result. `snapshot-request.ts`
+  replaces the panel's map each time (full, delta, not-modified, load more) and never merges it; a
+  result without a map clears it, a failed refresh keeps it. `ticket-view.ts` `rowBadgeOf` picks the
+  row badge (Closed, Blocked, Ready to close, In progress, ticket status) and `offersCommand` hides
+  the command button on Ready to close rows. After a successful "Create worktree" the panel asks for
+  one normal refresh.
 - `worktree-action.tsx`: the "Create worktree" entry on ticket list rows and the detail header, plus
   inline creation results. Availability comes from the verdict already in the snapshot; local
   Markdown and unresolved workspaces get no entry.
@@ -51,10 +57,17 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   on the author (see the list bullet). Old saves without people, row-display or layout fields fall
   back field by field (people, updated time and assignees off, author and created time on, flat
   layout); invalid fields or unavailable storage take the same defaults.
+- `action-group.ts` / `next-step-text.ts`: the grouped default list (ADR 0007). `actionGroupOf` places
+  a ticket in Needs you, In progress, Ready, Blocked or Closed from verdicts the host sent (`status`,
+  the work progress map, `skillActionReason`); `groupTickets` orders the groups, orders by number
+  inside a group, flips both with the sort direction and leaves empty groups out. `nextStepOf` picks
+  the one next-step line of a row (first linked pull request the backend lists).
 - `ticket-view.ts`: the list's presentation logic. Status filter → people filter → sort is composed
   once here, and people counts are computed here too; the UI only renders the result and never
   re-derives verdicts.
-- `tickets-view.tsx`: the list view. The people-filter row under the status segments renders only
+- `tickets-view.tsx`: the list view. With the status sort and the flat layout (the default) it
+  builds the action groups and hands them to the list; every other sort and the tree layout keep
+  the full rows. The people-filter row under the status segments renders only
   when the snapshot carries a signed-in user; the two pill toggles show counts, "Clear" appears when
   either toggle is on, and the row ends with `@login`.
 - `ticket-detail-view.tsx` / `ticket-detail-hooks.ts` / `detail-cache.ts`: the ticket detail view and
@@ -104,7 +117,16 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   of the "Loaded" row and does not take up the filter toolbar; the icon buttons' accessible names state
   both the action and the source. The hierarchy capability only affects layout and takes no part in
   verdicts or statistics.
-- `ticket-list.tsx`: list rows. The tree layout adds the collapse button, indentation, child count and
+- `ticket-compact-row.tsx`: the grouped list's pieces: the action group section (name and count)
+  and the compact row. A compact row has the number, title, next-step line, linked pull request
+  button, command button (none on Ready to close, and none when the ticket offers no command, so
+  never the reason badge) and Relationships, and nothing else.
+- `ticket-row-parts.tsx`: pieces both row kinds share: the hover handlers, the title button, the
+  number (copy button) and the Relationships button.
+- `ticket-list.tsx`: list rows. Given action groups it renders `ticket-compact-row.tsx`; status, category, labels, people,
+  times, Manual skills and Create worktree live in the detail, and the row-display toggles only
+  affect the full rows. Focus return, scroll restore, the overview highlight, the hover card and the
+  copy failure box serve both row kinds. The tree layout adds the collapse button, indentation, child count and
   parent-reference badge; the flat layout shows no hierarchy decoration. Collapse state lives for the
   session, is cleared when switching workspaces, and survives refreshes, filtering and sorting.
   A number with a remote link is its own copy button: clicking it writes the clipboard without

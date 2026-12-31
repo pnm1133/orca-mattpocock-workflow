@@ -270,6 +270,42 @@ Code: `src/adapters/github/graphql.ts` (parsing), `src/adapters/github/tracker.t
 
 _Avoid_: "related pull request" or "mentioned pull request" — both include plain mentions.
 
+## Work progress
+
+How far the work on an open ticket has come, shown in the ticket list in place of the status badge and used to place the ticket in an
+Action group.
+It has two values, and every other ticket has none:
+
+- **Ready to close**: the ticket has at least one linked pull request that is merged or open and
+  not a draft, and no linked pull request that is an open draft.
+- **In progress**: the ticket has a linked pull request that is an open draft; or it has no linked
+  pull request and a local worktree is on a branch that names the ticket (`<bugfix|feat>/<number>`
+  or `<bugfix|feat>/<number>-<slug>`, the branch model in `AGENTS.md`; or
+  `<prefix>/issue-<number>[-<slug>]`, the shape of hand-made Orca worktrees), or it carries
+  `factory-claimed`.
+
+Order on the row: Closed > Blocked > Ready to close > In progress > the ticket status (Ready / Open).
+A blocked ticket stays Blocked whatever its pull requests say.
+
+It never changes the ticket status: filter segments, counts, statistics and the overview still use
+the status. It is derived, so it is never stored. Only GitHub has linked pull requests, so on other
+backends a ticket can be In progress but never Ready to close. A worktree is seen only on this
+machine, and a worktree on a branch of another shape (such as `issue-<number>` with no prefix) gives
+no signal. See [ADR 0006](docs/adr/0006-work-progress.md). Introduced in #42.
+
+_Avoid_: "status", "stage" or "state" — those mean the ticket status (ready / blocked / open /
+closed) or the open / closed state.
+
+## Action group
+
+Who has to act next on a ticket, used to group the default ticket list: **Needs you**,
+**In progress**, **Ready**, **Blocked** and **Closed**, in that order. Closed and blocked come
+first in the rule; then work progress (Ready to close is Needs you); then the labels
+(`ready-for-agent` is Ready, every other open ticket is Needs you). It changes no ticket status,
+count or filter. See [ADR 0007](docs/adr/0007-action-groups.md). Introduced in #42.
+
+_Avoid_: "status group" or "stage" — the group says who acts, not what state the ticket is in.
+
 ## Publish tree
 
 The set of files in the commit a version tag points at: the bytes Orca installs and the catalog sees.

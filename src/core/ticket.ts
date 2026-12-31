@@ -40,6 +40,11 @@ export interface LinkedPullRequest {
   /** Page URL, verbatim from the backend. */
   readonly url: string
   readonly state: LinkedPullRequestState
+  /**
+   * Whether an open pull request is still a draft. Omitted when the backend did not say;
+   * readers then treat an open link as a draft. A merged link is never a draft.
+   */
+  readonly draft?: boolean
 }
 
 /** 一张工单的原始数据（判定之前）。 */

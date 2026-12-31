@@ -247,7 +247,15 @@ export interface LinkedPullRequest {
   /** Page URL, verbatim from the backend. */
   readonly url: string
   readonly state: 'open' | 'merged'
+  /** Draft flag of an open pull request; omitted when unknown, which counts as a draft. */
+  readonly draft?: boolean
 }
+
+/** Work progress of one ticket, decided by the host. */
+export type WorkProgress = 'in-progress' | 'ready-to-close'
+
+/** Ref to work progress for every ticket in the host snapshot; refs with no value are left out. */
+export type WorkProgressMap = Readonly<Record<string, WorkProgress>>
 
 /** 快照里的一张票。 */
 export interface TicketSnapshot {
@@ -367,6 +375,11 @@ export interface SnapshotMeta {
    * 没有本地库时为 0。
    */
   readonly storeRevision: number
+  /**
+   * Work progress of every ticket in the host snapshot. It replaces the previous map, never
+   * merges into it, and is not stored. Absent only when an older host sent the result.
+   */
+  readonly workProgress?: WorkProgressMap
 }
 
 /** 一个工作区的工单快照。 */
@@ -389,6 +402,8 @@ export interface SnapshotNotModified {
   readonly storeRevision: number
   /** 这次核对远端的时刻；界面把数据时间推进到它。 */
   readonly fetchedAt: number
+  /** Same map as on {@link SnapshotMeta}; replaces the previous one. */
+  readonly workProgress?: WorkProgressMap
 }
 
 /**

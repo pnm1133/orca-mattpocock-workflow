@@ -7,11 +7,16 @@ import * as React from 'react'
 
 import type { BackendKind } from '../protocol/backend.ts'
 import { TRIAGE_LABELS } from '../protocol/labels.ts'
-import type { ErrorCode, TicketAuthor, TicketSnapshot } from '../protocol/tracker.ts'
+import type {
+  ErrorCode,
+  TicketAuthor,
+  TicketSnapshot,
+  WorkProgress,
+  WorkProgressMap,
+} from '../protocol/tracker.ts'
 import { authorName } from './author-text.ts'
 import type { HoverAnchor } from './hover-card-position.ts'
 import { useMessages } from './i18n.ts'
-import { RelationshipsIcon } from './icons.tsx'
 import { LinkedPullRequests } from './linked-pull-requests.tsx'
 import { formatRelativeTime } from './relative-time.ts'
 import { SkillActionBadge } from './skill-action-badge.tsx'
@@ -23,15 +28,10 @@ import {
   CARD_ROW_STYLE,
   CARD_STYLE,
   CARD_TITLE_STYLE,
-  CARD_TITLE_TEXT_STYLE,
   CATEGORY_BADGES,
-  COLORS,
   EMPTY_STYLE,
   LIST_STYLE,
-  NUMBER_BADGE_STYLE,
-  REF_COPY_BUTTON_STYLE,
-  SKILL_BADGE_BUTTON_STYLE,
-  STATUS_BADGES,
+  ROW_BADGES,
   STATUS_DOT_STYLE,
 } from './task-panel-styles.ts'
 import {
@@ -51,9 +51,19 @@ import {
 } from './ticket-row-styles.ts'
 import { CopyFailure, type CopyState } from './ticket-detail-fields.tsx'
 import { useCopyLink } from './ticket-detail-hooks.ts'
-import { VISUALLY_HIDDEN_STYLE } from './ticket-detail-styles.ts'
+import type { TicketGroup } from './action-group.ts'
+import { ActionGroupSection, CompactRow } from './ticket-compact-row.tsx'
+import {
+  clipRef,
+  hoverProps,
+  refDisplay,
+  RelationshipsButton,
+  TicketRef,
+  TitleButton,
+} from './ticket-row-parts.tsx'
 import { TicketHoverCard } from './ticket-hover-card.tsx'
-import { STATUS_LABEL_KEYS } from './ticket-visuals.tsx'
+import { offersCommand, rowBadgeOf } from './ticket-view.ts'
+import { ROW_BADGE_LABEL_KEYS } from './ticket-visuals.tsx'
 import type { RowFields } from './view-preference.ts'
 import { UserAvatar } from './user-avatar.tsx'
 import type { TicketLayout, TicketTreeRow } from './ticket-tree.ts'
@@ -77,8 +87,10 @@ export interface TicketListProps {
   readonly position?: React.MutableRefObject<ListPosition | null>
   /** 行内「关联工单」按钮：从列表直接打开关联图。 */
   readonly onRelationships?: ((ticket: TicketSnapshot) => void) | undefined
-  /** 渲染行：平铺是每票一行，父子模式带深度、折叠与父级提示。 */
+  /** 渲染行：平铺是每票一行，父子模式带深度、折叠与父级提示。分组时是各组依次拼起来的平铺行。 */
   readonly rows: readonly TicketTreeRow[]
+  /** Action groups with compact rows; when set, `rows` must hold the same tickets in group order. */
+  readonly groups?: readonly TicketGroup[] | undefined
   /** 当前布局；平铺模式不显示任何父子装饰。 */
   readonly layout: TicketLayout
   /** 列表为空时的提示：区分仓库本来没有工单和被筛选条件过滤掉。 */
@@ -102,10 +114,11 @@ export interface TicketListProps {
   readonly manualSkills: ManualSkillsPort
   /** 折叠或展开一张父票的整棵子树。 */
   readonly onToggleCollapse: (ref: string) => void
+  /** The host's work progress map; `undefined` when the result had none. */
+  readonly workProgress?: WorkProgressMap | undefined
+  /** Called after a worktree was created from a row, so the panel can refresh once. */
+  readonly onWorktreeCreated?: (() => void) | undefined
 }
-
-/** 本地 Markdown 路径在卡片里的显示上限；再长就从中间截断。 */
-const REF_DISPLAY_LIMIT = 40
 
 /** 分类之外最多显示几个标签；超出的折成 `+N`，窄面板不被撑破。 */
 const MAX_EXTRA_LABELS = 3
@@ -287,6 +300,20 @@ export function TicketList(props: TicketListProps): React.ReactElement {
     )
   }
 
+  // Props both row kinds share: copy state, focus highlight, return refs and callbacks.
+  const rowProps = (ticket: TicketSnapshot) => ({
+    copied: ticket.ref === props.copied && ticket.skillAction !== 'none',
+    focused: ticket.ref === props.focused,
+    onOpenEnvCheck: props.onOpenEnvCheck,
+    onPick: pick,
+    titleRef: ticket.ref === saved?.ref && saved.focus !== 'relationships' ? returnRow : null,
+    relationshipsRef:
+      ticket.ref === saved?.ref && saved.focus === 'relationships' ? returnButton : null,
+    onRelationships: props.onRelationships ? openRelationships : undefined,
+    onSkillAction: props.onSkillAction,
+    progress: props.workProgress?.[ticket.ref],
+  })
+
   // 只有列表里真有可折叠的父票时才考虑留折叠槽位；全是叶子就不留，
   // 否则父子模式下每张卡片左侧都会白空一块。
   const hasCollapsible =
@@ -298,40 +325,47 @@ export function TicketList(props: TicketListProps): React.ReactElement {
 
   return (
     <>
-      <div ref={listRef} role="list" data-testid="ticket-list" style={LIST_STYLE}>
-        {props.rows.map((row) => (
-          <TicketRow
-            key={row.ticket.ref}
-            row={row}
-            layout={props.layout}
-            // 顶层叶子不留槽位：左侧空白会被误认成子级缩进。
-            // 子级叶子仍留，和同层父票的标题左缘对齐。
-            reserveCollapseSlot={hasCollapsible && (row.hasChildren || row.depth > 0)}
-            copied={row.ticket.ref === props.copied && row.ticket.skillAction !== 'none'}
-            focused={row.ticket.ref === props.focused}
-            now={props.now}
-            rowFields={props.rowFields}
-            backend={props.backend}
-            workspaceRoot={props.workspaceRoot}
-            client={props.client}
-            onOpenEnvCheck={props.onOpenEnvCheck}
-            onPick={pick}
-            titleRef={
-              row.ticket.ref === saved?.ref && saved.focus !== 'relationships' ? returnRow : null
-            }
-            relationshipsRef={
-              row.ticket.ref === saved?.ref && saved.focus === 'relationships'
-                ? returnButton
-                : null
-            }
-            onRelationships={props.onRelationships ? openRelationships : undefined}
-            onSkillAction={props.onSkillAction}
-            manualSkills={props.manualSkills}
-            onToggleCollapse={props.onToggleCollapse}
-            onHoverStart={openHover}
-            onHoverEnd={leaveHover}
-          />
-        ))}
+      <div
+        ref={listRef}
+        role={props.groups === undefined ? 'list' : undefined}
+        data-testid="ticket-list"
+        style={LIST_STYLE}
+      >
+        {props.groups === undefined
+          ? props.rows.map((row) => (
+              <TicketRow
+                key={row.ticket.ref}
+                row={row}
+                layout={props.layout}
+                // 顶层叶子不留槽位：左侧空白会被误认成子级缩进。
+                // 子级叶子仍留，和同层父票的标题左缘对齐。
+                reserveCollapseSlot={hasCollapsible && (row.hasChildren || row.depth > 0)}
+                {...rowProps(row.ticket)}
+                manualSkills={props.manualSkills}
+                now={props.now}
+                rowFields={props.rowFields}
+                backend={props.backend}
+                workspaceRoot={props.workspaceRoot}
+                client={props.client}
+                onWorktreeCreated={props.onWorktreeCreated}
+                onToggleCollapse={props.onToggleCollapse}
+                onHoverStart={openHover}
+                onHoverEnd={leaveHover}
+              />
+            ))
+          : props.groups.map((group) => (
+              <ActionGroupSection key={group.group} group={group}>
+                {group.tickets.map((ticket) => (
+                  <CompactRow
+                    key={ticket.ref}
+                    ticket={ticket}
+                    {...rowProps(ticket)}
+                    onHoverStart={openHover}
+                    onHoverEnd={leaveHover}
+                  />
+                ))}
+              </ActionGroupSection>
+            ))}
       </div>
       {hovered === null || activeRow === undefined ? null : (
         <TicketHoverCard
@@ -373,6 +407,9 @@ const TicketRow = React.memo(function TicketRow(props: {
   readonly onSkillAction: (ticket: TicketSnapshot) => void
   readonly manualSkills: ManualSkillsPort
   readonly onToggleCollapse: (ref: string) => void
+  /** This row's work progress only, so memo still skips rows whose verdict did not change. */
+  readonly progress: WorkProgress | undefined
+  readonly onWorktreeCreated: (() => void) | undefined
   readonly onHoverStart: (ref: string, anchor: HoverAnchor) => void
   readonly onHoverEnd: (ref: string) => void
 }): React.ReactElement {
@@ -380,7 +417,12 @@ const TicketRow = React.memo(function TicketRow(props: {
   const t = useMessages()
   const display = refDisplay(ticket)
   const link = useCopyLink(ticket.url ?? null)
-  const worktree = useWorktreeCreate(props.client, props.workspaceRoot, ticket)
+  const worktree = useWorktreeCreate(
+    props.client,
+    props.workspaceRoot,
+    ticket,
+    props.onWorktreeCreated,
+  )
   const availability = worktreeAvailability(ticket, props.backend, props.workspaceRoot, t)
   const hierarchy = props.layout === 'hierarchy'
   const indent = hierarchy ? props.row.depth * INDENT_STEP : 0
@@ -419,6 +461,7 @@ const TicketRow = React.memo(function TicketRow(props: {
               rowFields={props.rowFields}
               row={props.row}
               hierarchy={hierarchy}
+              progress={props.progress}
               onHoverStart={props.onHoverStart}
               onHoverEnd={props.onHoverEnd}
               copy={link.copy}
@@ -438,6 +481,7 @@ const TicketRow = React.memo(function TicketRow(props: {
             rowFields={props.rowFields}
             row={props.row}
             hierarchy={hierarchy}
+            progress={props.progress}
             onHoverStart={props.onHoverStart}
             onHoverEnd={props.onHoverEnd}
             copy={link.copy}
@@ -448,12 +492,14 @@ const TicketRow = React.memo(function TicketRow(props: {
           />
         )}
         <div style={ACTION_COLUMN_STYLE}>
-          <SkillActionBadge
-            ticket={ticket}
-            copied={props.copied}
-            onSkillAction={props.onSkillAction}
-            style={CARD_ACTION_BADGE_STYLE}
-          />
+          {offersCommand(props.progress) || ticket.skillAction === 'none' ? (
+            <SkillActionBadge
+              ticket={ticket}
+              copied={props.copied}
+              onSkillAction={props.onSkillAction}
+              style={CARD_ACTION_BADGE_STYLE}
+            />
+          ) : null}
           {ticket.state === 'open' ? (
             <ManualSkillsMenu refText={ticket.ref} port={props.manualSkills} />
           ) : null}
@@ -499,6 +545,7 @@ function RowContent(props: {
   readonly rowFields: RowFields
   readonly row: TicketTreeRow
   readonly hierarchy: boolean
+  readonly progress: WorkProgress | undefined
   readonly copy: CopyState
   readonly onCopy: () => void
   readonly onOpen: () => void
@@ -509,23 +556,7 @@ function RowContent(props: {
     <div
       data-testid="ticket-row-content"
       style={CARD_STYLE}
-      onPointerEnter={(event) => {
-        // 触屏没有悬停语义：点按会先触发 pointerenter，不能把它当成停留。
-        if (event.pointerType === 'touch') return
-        // 触发区只有标题与元信息，定位却对齐整张行卡片，卡片左缘不会比行缩进。
-        const surface = event.currentTarget.closest('[data-hover="card"]')
-        const rect = (surface ?? event.currentTarget).getBoundingClientRect()
-        props.onHoverStart(props.ticket.ref, {
-          top: rect.top,
-          left: rect.left,
-          width: rect.width,
-          height: rect.height,
-        })
-      }}
-      onPointerLeave={(event) => {
-        if (event.pointerType === 'touch') return
-        props.onHoverEnd(props.ticket.ref)
-      }}
+      {...hoverProps(props.ticket.ref, props.onHoverStart, props.onHoverEnd)}
     >
       <span style={CARD_TITLE_STYLE}>
         <TicketRef
@@ -534,23 +565,12 @@ function RowContent(props: {
           copy={props.copy}
           onCopy={props.onCopy}
         />
-        <span
-          role="button"
-          tabIndex={0}
-          ref={props.titleRef}
-          data-testid="ticket-row"
-          data-ref={props.ticket.ref}
-          data-focused={props.focused ? 'true' : undefined}
-          style={CARD_TITLE_TEXT_STYLE}
-          onKeyDown={(event) => {
-            // 标题不再是原生按钮：Enter / Space 自己接住，键盘仍然能打开详情。
-            if (event.key !== 'Enter' && event.key !== ' ') return
-            event.preventDefault()
-            props.onOpen()
-          }}
-        >
-          {props.ticket.title}
-        </span>
+        <TitleButton
+          ticket={props.ticket}
+          titleRef={props.titleRef}
+          focused={props.focused}
+          onOpen={props.onOpen}
+        />
       </span>
       <MetaRow
         ticket={props.ticket}
@@ -558,70 +578,9 @@ function RowContent(props: {
         rowFields={props.rowFields}
         row={props.row}
         hierarchy={props.hierarchy}
+        progress={props.progress}
       />
     </div>
-  )
-}
-
-/**
- * 编号：有远端链接时是复制按钮，点击只复制链接、不打开详情；没有链接时退回普通文字，
- * 点击继续冒泡到卡片打开详情。复制成功后按钮文字短暂变成「已复制」，隐藏的
- * `role="status"` 同时播报结果，两秒后由 `useCopyLink` 复原。
- */
-function TicketRef(props: {
-  readonly ticket: TicketSnapshot
-  readonly display: { readonly text: string; readonly full?: string }
-  readonly copy: CopyState
-  readonly onCopy: () => void
-}): React.ReactElement {
-  const t = useMessages()
-  const url = props.ticket.url
-
-  if (url === undefined) {
-    return (
-      <span
-        data-testid="ticket-ref"
-        style={NUMBER_BADGE_STYLE}
-        {...(props.display.full === undefined ? {} : { title: props.display.full })}
-      >
-        {props.display.text}
-      </span>
-    )
-  }
-
-  const copied = props.copy.status === 'copied'
-  return (
-    <>
-      <button
-        type="button"
-        data-testid="ticket-ref"
-        data-ref={props.ticket.ref}
-        // 复制成功时保持成功色，不在悬停时被链接色盖掉。
-        data-hover={copied ? undefined : 'ref'}
-        // 可见文字变成「已复制」时，可访问名称也必须包含它，避免 label-in-name 不一致。
-        aria-label={
-          copied
-            ? t('tickets.refCopiedNotice', { ref: props.ticket.ref })
-            : t('tickets.refCopyLabel', { ref: props.ticket.ref })
-        }
-        title={copied ? t('common.copied') : t('tickets.refCopyHint', { url })}
-        style={copied ? { ...REF_COPY_BUTTON_STYLE, color: COLORS.success } : REF_COPY_BUTTON_STYLE}
-        onClick={(event) => {
-          // 复制编号不是打开详情：点击只停在这里。
-          event.stopPropagation()
-          props.onCopy()
-        }}
-      >
-        {copied ? t('common.copied') : props.display.text}
-      </button>
-      {/*
-        live region 必须从挂载起就存在；与内容一起插入的 `role="status"` 通常不会被读屏播报。
-        复制结果只改文本，区域本身一直留在 DOM 里。
-      */}
-      <span role="status" data-testid="ticket-ref-copied" style={VISUALLY_HIDDEN_STYLE}>
-        {copied ? t('tickets.refCopiedNotice', { ref: props.ticket.ref }) : ''}
-      </span>
-    </>
   )
 }
 
@@ -657,43 +616,6 @@ function CollapseControl(props: {
   )
 }
 
-/** 行内「关联工单」按钮：只放图标，名字与提示里带票号；点击不冒泡到行。 */
-function RelationshipsButton(props: {
-  readonly ticket: TicketSnapshot
-  readonly buttonRef: React.Ref<HTMLButtonElement>
-  readonly onOpen: (ticket: TicketSnapshot) => void
-}): React.ReactElement {
-  const t = useMessages()
-  const label = t('tickets.relationships', { ref: props.ticket.ref })
-  return (
-    <button
-      type="button"
-      ref={props.buttonRef}
-      data-testid="ticket-relationships"
-      data-ref={props.ticket.ref}
-      data-hover="soft"
-      aria-label={label}
-      title={label}
-      style={RELATIONSHIPS_BUTTON_STYLE}
-      onClick={(event) => {
-        // 行整体可点，且悬停卡片挂在内容区：这个动作既不打开详情也不触发它们。
-        event.stopPropagation()
-        props.onOpen(props.ticket)
-      }}
-    >
-      <RelationshipsIcon />
-    </button>
-  )
-}
-
-const RELATIONSHIPS_BUTTON_STYLE: React.CSSProperties = {
-  ...SKILL_BADGE_BUTTON_STYLE,
-  color: COLORS.secondary,
-  justifyContent: 'center',
-  padding: 0,
-  width: 22,
-}
-
 /** 右列：技能动作在上，建 worktree 在下；窄面板里不挤压标题。 */
 const ACTION_COLUMN_STYLE: React.CSSProperties = {
   display: 'flex',
@@ -709,9 +631,11 @@ function MetaRow(props: {
   readonly rowFields: RowFields
   readonly row: TicketTreeRow
   readonly hierarchy: boolean
+  readonly progress: WorkProgress | undefined
 }): React.ReactElement {
   const t = useMessages()
   const { ticket } = props
+  const badge = rowBadgeOf(ticket, props.progress)
   const extra = ticket.labels.filter((label) => label !== ticket.category)
   const { shown, hidden } = pickRowLabels(extra, MAX_EXTRA_LABELS)
   const parent = ticket.parent
@@ -723,9 +647,9 @@ function MetaRow(props: {
 
   return (
     <span style={CARD_META_STYLE}>
-      <span style={STATUS_BADGES[ticket.status]}>
+      <span data-testid="row-badge" data-badge={badge} style={ROW_BADGES[badge]}>
         <span style={STATUS_DOT_STYLE} />
-        {t(STATUS_LABEL_KEYS[ticket.status])}
+        {t(ROW_BADGE_LABEL_KEYS[badge])}
       </span>
       {ticket.category === null ? null : (
         <span style={CATEGORY_BADGES[ticket.category]}>{ticket.category}</span>
@@ -900,21 +824,4 @@ function pickRowLabels(
 
   const shown = labels.filter((_, index) => chosen.has(index))
   return { shown, hidden: labels.length - shown.length }
-}
-
-function refDisplay(ticket: TicketSnapshot): { readonly text: string; readonly full?: string } {
-  if (ticket.number !== null) return { text: `#${String(ticket.number)}` }
-  return clipRef(ticket.ref)
-}
-
-/** 过长的引用从中间截断，完整值放在 `full` 里供悬停显示。 */
-function clipRef(ref: string): { readonly text: string; readonly full?: string } {
-  if (ref.length <= REF_DISPLAY_LIMIT) return { text: ref }
-
-  const head = Math.ceil((REF_DISPLAY_LIMIT - 1) / 2)
-  const tail = REF_DISPLAY_LIMIT - 1 - head
-  return {
-    text: `${ref.slice(0, head)}…${ref.slice(ref.length - tail)}`,
-    full: ref,
-  }
 }

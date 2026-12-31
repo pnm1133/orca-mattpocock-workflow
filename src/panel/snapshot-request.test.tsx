@@ -147,6 +147,71 @@ describe('applySnapshotDelta', () => {
   })
 })
 
+describe('work progress map', () => {
+  const map = (value: Record<string, 'in-progress' | 'ready-to-close'>) => value
+
+  it('delta replaces the whole map and never merges it', () => {
+    const current = makeSnapshot({ workProgress: map({ '#1': 'in-progress', '#2': 'ready-to-close' }) })
+
+    const merged = applySnapshotDelta(current, delta({ workProgress: map({ '#2': 'in-progress' }) }))
+
+    expect(merged.workProgress).toEqual({ '#2': 'in-progress' })
+  })
+
+  it('delta without a map leaves the result without one', () => {
+    const current = makeSnapshot({ workProgress: map({ '#1': 'in-progress' }) })
+
+    const merged = applySnapshotDelta(current, delta())
+
+    expect('workProgress' in merged).toBe(false)
+  })
+
+  it('not-modified replaces the map, or clears it when the result has none', () => {
+    const current = makeSnapshot({ workProgress: map({ '#1': 'in-progress' }) })
+    const base = { kind: 'not-modified', revision: 'r1', storeRevision: 2, fetchedAt: 2_000 } as const
+
+    const replaced = applyRefreshResult(current, { ...base, workProgress: map({ '#1': 'ready-to-close' }) })
+    const cleared = applyRefreshResult(current, base)
+
+    expect(replaced?.workProgress).toEqual({ '#1': 'ready-to-close' })
+    expect(cleared !== null && 'workProgress' in cleared).toBe(false)
+  })
+
+  it('a full snapshot replaces the map', () => {
+    const current = makeSnapshot({ workProgress: map({ '#1': 'in-progress' }) })
+    const next = makeSnapshot({ workProgress: map({ '#3': 'ready-to-close' }) })
+
+    expect(applyRefreshResult(current, full(next))?.workProgress).toEqual({ '#3': 'ready-to-close' })
+  })
+
+  it('a failed refresh keeps the last map and a workspace change clears it', async () => {
+    const withMap = makeSnapshot({
+      fetchedAt: 1_000,
+      revision: 'r1',
+      storeRevision: 1,
+      workProgress: map({ '#1': 'in-progress' }),
+    })
+    const get = vi.fn<PanelClient['get']>(async () => ok(withMap))
+    const refresh = vi.fn<PanelClient['refresh']>(async () => ({
+      ok: false,
+      error: { code: 'fetch-failed', message: 'down' },
+    }))
+    const seen: SnapshotRequestState[] = []
+    const client = clientWith({ get, refresh })
+    await render(<Probe client={client} workspaceRoot="/a" onState={(next) => void seen.push(next)} />)
+    await settle()
+
+    expect(seen.at(-1)?.snapshot?.workProgress).toEqual({ '#1': 'in-progress' })
+
+    const pending = deferred<RpcResult<WorkspaceSnapshot>>()
+    get.mockImplementation(async () => pending.promise)
+    await render(<Probe client={client} workspaceRoot="/b" onState={(next) => void seen.push(next)} />)
+    await settle()
+
+    expect(seen.at(-1)?.snapshot).toBeNull()
+  })
+})
+
 describe('useSnapshotRequest', () => {
   it('首屏先显示缓存，后台增量刷新只合并变化行', async () => {
     const cached = makeSnapshot({
