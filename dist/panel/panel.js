@@ -26329,6 +26329,15 @@
           };
         });
       },
+      keepDiagramRead: (snapshot, result) => {
+        setNavigation((current) => {
+          const { open: open2 } = current;
+          if (!open2?.diagram) return current;
+          const { result: _outdated, ...place } = open2.diagram;
+          const diagram = { ...place, snapshot, ...result && { result, reread: true } };
+          return { ...current, open: { ...open2, diagram } };
+        });
+      },
       back: () => {
         setNavigation((current) => {
           const previous = current.stack.at(-1);
@@ -32811,13 +32820,18 @@ ${String(target.number)}`;
 
   // src/panel/ticket-relationships-view.tsx
   var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
-  function useRemote({ client: client2, workspaceRoot, start, snapshot, frame }) {
+  function useRemote(props) {
+    const { client: client2, workspaceRoot, start, snapshot, onRead } = props;
+    const [frame] = React22.useState(props.frame);
     const [response, setResponse] = React22.useState();
     React22.useEffect(() => {
-      if (snapshot.backend !== "github" || frame.snapshot === snapshot && frame.result) return;
+      if (snapshot.backend !== "github") return;
+      if (frame.snapshot === snapshot && frame.result && !frame.reread) return;
       let active = true;
       void client2.getRelationships(workspaceRoot, start).then((reply) => {
-        if (active) setResponse({ snapshot, reply });
+        if (!active) return;
+        setResponse({ snapshot, reply });
+        onRead(snapshot, reply.ok ? reply.result : void 0);
       });
       return () => {
         active = false;
@@ -38280,6 +38294,7 @@ ${String(target.number)}`;
             snapshot,
             start: open.target.ref,
             frame: open.diagram,
+            onRead: props.navigation.keepDiagramRead,
             onOpen: (ref, frame) => props.navigation.openBlocker(ref, snapshot, frame),
             onBack: props.navigation.back,
             backToList: props.backRef === null,
