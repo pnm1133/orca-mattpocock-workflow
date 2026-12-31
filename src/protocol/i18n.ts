@@ -565,6 +565,26 @@ const ZH_CN = {
   'avatar.label': '{role}：{name}',
   'author.title': '{name}（@{login}）',
 
+  // ── 行动分组 ───────────────────────────────────────────────────────────
+  'actionGroup.needsYou': '待你处理',
+  'actionGroup.inProgress': '进行中',
+  'actionGroup.ready': '可接',
+  'actionGroup.blocked': '阻塞',
+  'actionGroup.closed': '已关闭',
+  'actionGroup.label': '{group}，{count} 张',
+  'nextStep.blocked': '被 {n} 张工单阻塞',
+  'nextStep.reviewMerge': '审查并合并 PR #{n}',
+  'nextStep.mergedClose': 'PR #{n} 已合并，请关闭工单',
+  'nextStep.draftPr': '草稿 PR #{n}',
+  'nextStep.factoryRunning': 'Factory 处理中',
+  'nextStep.worktree': '正在 worktree 中进行',
+  'nextStep.wontfix': '按 wontfix 关闭',
+  'nextStep.byHand': '需人工实现',
+  'nextStep.triage': '先 triage 这张工单',
+  'nextStep.needsInfo': '等待补充信息',
+  'nextStep.factoryQueued': '在 Factory 队列中',
+  'nextStep.readyForAgent': '可交给 agent',
+
   // ── 技能动作与 worktree ─────────────────────────────────────────────────
   'skill.action.closed': '已关闭',
   'skill.action.blocked': '阻塞 {n}',
@@ -1410,6 +1430,25 @@ const EN = {
   'avatar.unnamed': 'Unnamed',
   'avatar.label': '{role}: {name}',
   'author.title': '{name} (@{login})',
+  'actionGroup.needsYou': 'Needs you',
+  'actionGroup.inProgress': 'In progress',
+  'actionGroup.ready': 'Ready',
+  'actionGroup.blocked': 'Blocked',
+  'actionGroup.closed': 'Closed',
+  'actionGroup.label': '{group}, {count} tickets',
+  'nextStep.blocked': 'Blocked by {n}',
+  'nextStep.reviewMerge': 'Review and merge PR #{n}',
+  'nextStep.mergedClose': 'PR #{n} merged, close the ticket',
+  'nextStep.draftPr': 'Draft PR #{n}',
+  'nextStep.factoryRunning': 'Factory running',
+  'nextStep.worktree': 'Work in a worktree',
+  'nextStep.wontfix': "Close as won't fix",
+  'nextStep.byHand': 'Do this by hand',
+  'nextStep.triage': 'Triage this ticket',
+  'nextStep.needsInfo': 'Waiting for details',
+  'nextStep.factoryQueued': 'In the Factory queue',
+  'nextStep.readyForAgent': 'Ready for an agent',
+
   'skill.action.closed': 'Closed',
   'skill.action.blocked': 'Blocked {n}',
   'skill.action.wontfix': 'wontfix',
@@ -1738,6 +1777,11 @@ export interface MessageParams {
   'tickets.layout.coverage': { readonly loaded: number; readonly total: number }
   'tickets.childCount': { readonly count: number }
   'tickets.relationships': { readonly ref: string }
+  'actionGroup.label': { readonly group: string; readonly count: number }
+  'nextStep.blocked': { readonly n: number }
+  'nextStep.reviewMerge': { readonly n: number }
+  'nextStep.mergedClose': { readonly n: number }
+  'nextStep.draftPr': { readonly n: number }
   'pr.openLabel': { readonly number: number }
   'pr.mergedLabel': { readonly number: number }
   'pr.countOpenLabel': { readonly count: number }

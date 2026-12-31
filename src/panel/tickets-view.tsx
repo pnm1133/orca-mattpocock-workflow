@@ -31,6 +31,7 @@ import type { PanelClient } from './transport.ts'
 import { useNow } from './snapshot-age.ts'
 import { snapshotRefreshNotice, type SnapshotRequestState } from './snapshot-request.ts'
 import { useTicketActions, type TicketActionsState } from './ticket-actions.ts'
+import { groupTickets, type TicketGroup } from './action-group.ts'
 import { TicketList, type ListPosition } from './ticket-list.tsx'
 import { TicketSearch } from './ticket-search.tsx'
 import {
@@ -205,7 +206,16 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement | null 
 
   const position = React.useRef<ListPosition | null>(null)
   if (props.suspended) return null
-  const rows = buildTicketRows(visible, layout, collapsed)
+  // The default view (status sort, flat layout) is grouped by who acts next; everything else keeps full rows.
+  const groups =
+    preference.sortKey === 'status' && layout === 'flat'
+      ? groupTickets(visible, snapshot?.workProgress, preference.direction)
+      : undefined
+  const rows = buildTicketRows(
+    groups === undefined ? visible : groups.flatMap((group) => group.tickets),
+    layout,
+    collapsed,
+  )
   const toggleCollapse = (ref: string): void => {
     setCollapsed((current) => {
       const next = new Set(current)
@@ -266,6 +276,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement | null 
             setSearchOpen={setSearchOpen}
             snapshot={snapshot}
             rows={rows}
+            groups={groups}
             layout={layout}
             hierarchy={hierarchy}
             ticketCount={tickets.length}
@@ -347,6 +358,8 @@ function TicketRows(props: {
   readonly setSearchOpen: (value: boolean) => void
   readonly snapshot: WorkspaceSnapshot
   readonly rows: readonly TicketTreeRow[]
+  /** Set when the list is grouped by who acts next (status sort, flat layout). */
+  readonly groups: readonly TicketGroup[] | undefined
   readonly layout: TicketLayout
   readonly hierarchy: HierarchyAvailability
   readonly ticketCount: number
@@ -430,6 +443,7 @@ function TicketRows(props: {
         position={props.position}
         onRelationships={props.onRelationships}
         rows={props.rows}
+        groups={props.groups}
         layout={props.layout}
         emptyText={emptyText}
         copied={props.copied}

@@ -24,8 +24,10 @@ The interaction is designed around the capabilities Orca plugins actually expose
   has no remote link, so its number stays plain text); clicking the title still opens the detail.
   Hovering the row content opens a preview with every label, the people, absolute times, blockers,
   the parent, and a plain-text excerpt plus comment count (both ride in the list snapshot, with no
-  extra request). A remote ticket that can be started also gets a "Create worktree" action that
-  creates an Orca-managed worktree in one click. The toolbar's "Row details" icon opens four
+  extra request). With the default status sort and flat layout the list is grouped by who acts next (Needs you,
+  In progress, Ready, Blocked, Closed) with compact rows; any other sort or the tree layout shows the
+  full rows described here. A remote ticket that can be started also gets a "Create worktree" action
+  that creates an Orca-managed worktree in one click, on the full rows and in the ticket detail. The toolbar's "Row details" icon opens four
   row-display
   toggles — author, created time, updated time, assignees — with author and created time on by
   default. Assignees are plain remote logins (at most two, then `+N`). The time area no longer

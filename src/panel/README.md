@@ -57,10 +57,17 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   on the author (see the list bullet). Old saves without people, row-display or layout fields fall
   back field by field (people, updated time and assignees off, author and created time on, flat
   layout); invalid fields or unavailable storage take the same defaults.
+- `action-group.ts` / `next-step-text.ts`: the grouped default list (ADR 0007). `actionGroupOf` places
+  a ticket in Needs you, In progress, Ready, Blocked or Closed from verdicts the host sent (`status`,
+  the work progress map, `skillActionReason`); `groupTickets` orders the groups, orders by number
+  inside a group, flips both with the sort direction and leaves empty groups out. `nextStepOf` picks
+  the one next-step line of a row (first linked pull request the backend lists).
 - `ticket-view.ts`: the list's presentation logic. Status filter → people filter → sort is composed
   once here, and people counts are computed here too; the UI only renders the result and never
   re-derives verdicts.
-- `tickets-view.tsx`: the list view. The people-filter row under the status segments renders only
+- `tickets-view.tsx`: the list view. With the status sort and the flat layout (the default) it
+  builds the action groups and hands them to the list; every other sort and the tree layout keep
+  the full rows. The people-filter row under the status segments renders only
   when the snapshot carries a signed-in user; the two pill toggles show counts, "Clear" appears when
   either toggle is on, and the row ends with `@login`.
 - `ticket-detail-view.tsx` / `ticket-detail-hooks.ts` / `detail-cache.ts`: the ticket detail view and
@@ -110,7 +117,12 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   of the "Loaded" row and does not take up the filter toolbar; the icon buttons' accessible names state
   both the action and the source. The hierarchy capability only affects layout and takes no part in
   verdicts or statistics.
-- `ticket-list.tsx`: list rows. The tree layout adds the collapse button, indentation, child count and
+- `ticket-list.tsx`: list rows. Given action groups it renders a header (name and count) and a
+  compact row per ticket: number, title, next-step line, linked pull request button, command button
+  (none on Ready to close) and Relationships, and nothing else; status, category, labels, people,
+  times, Manual skills and Create worktree live in the detail, and the row-display toggles only
+  affect the full rows. Focus return, scroll restore, the overview highlight, the hover card and the
+  copy failure box serve both row kinds. The tree layout adds the collapse button, indentation, child count and
   parent-reference badge; the flat layout shows no hierarchy decoration. Collapse state lives for the
   session, is cleared when switching workspaces, and survives refreshes, filtering and sorting.
   A number with a remote link is its own copy button: clicking it writes the clipboard without

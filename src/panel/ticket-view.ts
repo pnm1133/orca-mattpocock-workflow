@@ -285,7 +285,7 @@ export function defaultSortDirection(key: TicketSortKey): SortDirection {
  * “按编号”在混合数据下先分组：有数字编号的票永远在前，本地 Markdown 按 `ref`
  * 排在后；方向只作用于组内，避免降序时把本地票翻到最前面。
  */
-function compareByNumber(left: TicketSnapshot, right: TicketSnapshot, factor: number): number {
+export function compareByNumber(left: TicketSnapshot, right: TicketSnapshot, factor: number): number {
   const group = numberGroup(left) - numberGroup(right)
   if (group !== 0) return group
 
