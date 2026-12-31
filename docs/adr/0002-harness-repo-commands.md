@@ -18,7 +18,10 @@ format changes.
 | implement badge | `/implement` | `/supervise-feature` |
 | diagnose badge | `/diagnosing-bugs` | `/supervise-bug` |
 | New feature | `/mattwf-dev-feature` | `/supervise-feature`, or `/mattwf-dev-feature` (see below) |
-| triage badge, + bug, Manual skills | unchanged | unchanged |
+| triage badge, bug ticket | `/triage` | `/supervise-bug <ref> triage` |
+| triage badge, enhancement ticket | `/triage` | `/supervise-feature <ref> triage` |
+| triage badge, ticket with no category | `/triage` | `/supervise-intake <ref> triage` |
+| + bug, Manual skills | unchanged | unchanged |
 
 Badge labels stay the same; only the copied text changes.
 
@@ -27,7 +30,13 @@ skill for the `agent-harness` plugin. Its first call files a ticket and prints t
 older harness, or a manifest that cannot be read, gets the same intake prompt as a repository without
 the harness, so a new feature always becomes a ticket before any grill (#10).
 
-The badges copy the skill and the ticket without a step, because the skill reads the ticket and picks
+The triage badge picks the skill from the ticket category, whatever the reason for the badge (#37).
+It always ends with `triage`, because without a step a ticket with no state label is only reported.
+A ticket with both category labels follows the usual precedence, so `bug` wins. A bug ticket with
+no label goes to `supervise-intake`, so it never enters the feature chain. This replaces the earlier
+decision to leave the triage badge unchanged.
+
+The implement and diagnose badges copy the skill and the ticket without a step, because the skill reads the ticket and picks
 the step itself. agent-harness 0.13.0 removed `/supervise-implement`, so the panel no longer copies it
 (#34). There is no fallback for a harness older than 0.12.0: update the repository instead.
 
