@@ -52,6 +52,10 @@ Ticket details:
 - `orca-cli.ts` decides the Orca CLI candidate order and validates the `--version` output; on Linux a
   same-named screen reader is excluded.
 
+Work progress (`work-progress.ts`): decides `in-progress` or `ready-to-close` for a ticket from its
+linked pull requests and the `factory-claimed` label (a set of local branch names comes later). The
+rule is pure and lives only here; the host sends the result, the panel never decides it again.
+
 Skill command style (`skill-command.ts`): decides which gesture prefix the panel copies. The rule
 is pure — a manual setting wins, then the detected style, then the style detected last time, then
 the Claude Code default. The agent-kind-to-style mapping lives here too: unknown kinds do not vote,

@@ -8,12 +8,12 @@ const NOW = 1_700_000_000_000
 const SINCE = Date.parse('2026-11-13T00:00:00Z')
 const PR_URL = 'https://github.com/cnzgray/dsh-mattpocock-workflow/pull/'
 
-function pr(number: number, state: 'OPEN' | 'MERGED' | 'CLOSED') {
-  return { number, state, url: `${PR_URL}${String(number)}` }
+function pr(number: number, state: 'OPEN' | 'MERGED' | 'CLOSED', isDraft?: unknown) {
+  return { number, state, url: `${PR_URL}${String(number)}`, ...(isDraft === undefined ? {} : { isDraft }) }
 }
 
-function linked(number: number, state: 'open' | 'merged') {
-  return { number, state, url: `${PR_URL}${String(number)}` }
+function linked(number: number, state: 'open' | 'merged', draft?: boolean) {
+  return { number, state, url: `${PR_URL}${String(number)}`, ...(draft === undefined ? {} : { draft }) }
 }
 
 function issueNode(number: number, pullRequests: readonly unknown[]) {
@@ -72,6 +72,36 @@ describe('GitHub linked pull requests: list', () => {
     // One request for the whole page, never one per ticket.
     expect(calls).toHaveLength(1)
     expect(queryOf(calls[0] ?? [])).toContain('closedByPullRequestsReferences(first: 10)')
+  })
+})
+
+describe('GitHub linked pull requests: draft flag', () => {
+  it('reads isDraft of draft, ready and merged pull requests into draft', async () => {
+    const { tracker, calls } = fakeGh(() =>
+      response({
+        issues: connection([issueNode(9, [pr(11, 'OPEN', true), pr(12, 'OPEN', false), pr(13, 'MERGED', false)])]),
+      }),
+    )
+
+    const snapshot = await tracker.fetchSnapshot('/workspace')
+
+    expect(snapshot.tickets[0]?.linkedPullRequests).toEqual([
+      linked(11, 'open', true),
+      linked(12, 'open', false),
+      linked(13, 'merged', false),
+    ])
+    expect(queryOf(calls[0] ?? [])).toContain('state isDraft')
+  })
+
+  it('omits draft when isDraft is missing or not a boolean', async () => {
+    const { tracker } = fakeGh(() =>
+      response({ issues: connection([issueNode(9, [pr(11, 'OPEN'), pr(12, 'OPEN', 'yes')])]) }),
+    )
+
+    const snapshot = await tracker.fetchSnapshot('/workspace')
+
+    expect(snapshot.tickets[0]?.linkedPullRequests).toEqual([linked(11, 'open'), linked(12, 'open')])
+    expect(snapshot.tickets[0]?.linkedPullRequests?.[0]).not.toHaveProperty('draft')
   })
 })
 

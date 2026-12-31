@@ -551,7 +551,9 @@ function readLinkedPullRequests(value: unknown): readonly LinkedPullRequest[] | 
     if (number === undefined || url === undefined || (state !== 'open' && state !== 'merged')) {
       return undefined
     }
-    pullRequests.push({ number, url, state })
+    // A missing or non-boolean flag is dropped, not fatal: readers treat an open link as a draft.
+    const draft = typeof item.draft === 'boolean' ? { draft: item.draft } : {}
+    pullRequests.push({ number, url, state, ...draft })
   }
   return pullRequests.length === 0 ? undefined : pullRequests
 }

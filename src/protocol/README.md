@@ -104,7 +104,13 @@ Fields of a full snapshot:
   reference (`parent`, only when available; a cross-repository parent is `owner/name#number`, a
   GitLab epic is `&iid`), the page URL (`url`, only when the backend provides it; local Markdown
   has no remote link) and the linked pull requests (`linkedPullRequests`, each with `number`, `url`
-  and `state` `open` / `merged`; GitHub only, omitted when there are none);
+  and `state` `open` / `merged`, plus `draft` for an open one when GitHub says; GitHub only,
+  omitted when there are none; a missing `draft` on an open link counts as a draft);
+- Work progress (`workProgress`, on every snapshot result: the full snapshot, a delta, a
+  not-modified result and the load more and blocker results): a map from ticket ref to
+  `in-progress` or `ready-to-close`, decided by the host for every ticket in its own snapshot.
+  Refs with no value are left out. The panel replaces its previous map with each one it gets, never
+  merges, and the host never stores it;
 - Snapshot level: repository identity, backend, instance host, fetch time, loaded and total counts,
   whether blockers are final, the signed-in user (`viewer`, null when it cannot be identified; the
   people filter relies on it to know who "me" is), and the hierarchy capability source (`hierarchy`:
