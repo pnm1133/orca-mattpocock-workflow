@@ -350,3 +350,69 @@ export const HOVER_CARD_FOOTER_STYLE: CSSProperties = {
   fontSize: 11,
   lineHeight: '16px',
 }
+
+/** Action group: the wrapper of one header and its compact rows. */
+export const GROUP_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+}
+
+/** Action group header: small caps-free label plus count, quieter than a row title. */
+export const GROUP_HEADER_STYLE: CSSProperties = {
+  display: 'flex',
+  alignItems: 'baseline',
+  gap: 6,
+  margin: 0,
+  padding: '6px 2px 0',
+  color: COLORS.secondary,
+  fontSize: 12,
+  fontWeight: 600,
+  lineHeight: '16px',
+}
+
+/** The count next to a group name. */
+export const GROUP_COUNT_STYLE: CSSProperties = {
+  color: COLORS.tertiary,
+  fontWeight: 400,
+  fontVariantNumeric: 'tabular-nums',
+}
+
+/** The rows of one group. */
+export const GROUP_ROWS_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+}
+
+/** Compact row: the card with less padding so more tickets fit in the sidebar. */
+export const COMPACT_ROW_STYLE: CSSProperties = {
+  padding: '5px 8px 6px',
+}
+
+/** The next-step line under a compact title. */
+export const NEXT_STEP_STYLE: CSSProperties = {
+  color: COLORS.secondary,
+  fontSize: 12,
+  lineHeight: '16px',
+  minWidth: 0,
+  overflowWrap: 'anywhere',
+}
+
+/** Next-step line and pull request button share one wrapping line. */
+export const COMPACT_META_STYLE: CSSProperties = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: 8,
+  rowGap: 2,
+  minWidth: 0,
+}
+
+/** Command and Relationships buttons side by side, top-aligned with the title. */
+export const COMPACT_ACTIONS_STYLE: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 4,
+  flex: 'none',
+}

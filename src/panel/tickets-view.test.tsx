@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { act } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -157,6 +158,17 @@ function view(
   )
 }
 
+/** Picks a sort key in the toolbar; the default status sort shows grouped compact rows. */
+async function chooseSort(key: string): Promise<void> {
+  const select = mustFind('sort-key') as HTMLSelectElement
+  const setValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set
+  await act(async () => {
+    setValue?.call(select, key)
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await flush()
+}
+
 describe('行内显示菜单', () => {
   beforeEach(() => {
     setupDom()
@@ -169,6 +181,7 @@ describe('行内显示菜单', () => {
 
   it('默认显示创建人与创建时间，浮层里四个开关状态正确', async () => {
     await mount(view())
+    await chooseSort('updated')
 
     expect(mustFind('ticket-age').textContent).toBe('31 天前')
     expect(find('ticket-assignees')).toBeNull()
@@ -186,6 +199,7 @@ describe('行内显示菜单', () => {
 
   it('打开更新时间与分配人后各自出现，创建人不受影响', async () => {
     await mount(view())
+    await chooseSort('updated')
     await click(button('display-settings'))
 
     await click(button('display-updated'))
@@ -205,6 +219,7 @@ describe('行内显示菜单', () => {
 
   it('关闭创建人后时间带「创建」前缀，关闭创建时间后时间区消失', async () => {
     await mount(view())
+    await chooseSort('updated')
     await click(button('display-settings'))
 
     await click(button('display-author'))
@@ -345,6 +360,7 @@ describe('行内显示菜单', () => {
     })
 
     await mount(view())
+    await chooseSort('updated')
     await flush()
     await click(button('display-settings'))
     await click(button('display-updated'))
@@ -355,6 +371,7 @@ describe('行内显示菜单', () => {
     setupDom()
     await mount(view())
     await flush()
+    await chooseSort('updated')
 
     await click(button('display-settings'))
     expect(button('display-updated').getAttribute('aria-pressed')).toBe('true')
