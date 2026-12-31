@@ -74,7 +74,9 @@ export function groupTickets(
   const buckets = new Map<ActionGroup, TicketSnapshot[]>()
   for (const ticket of visible) {
     const group = actionGroupOf(ticket, map?.[ticket.ref])
-    buckets.set(group, [...(buckets.get(group) ?? []), ticket])
+    const bucket = buckets.get(group)
+    if (bucket === undefined) buckets.set(group, [ticket])
+    else bucket.push(ticket)
   }
   const order = direction === 'asc' ? ACTION_GROUP_ORDER : [...ACTION_GROUP_ORDER].reverse()
   return order.flatMap((group) => {
