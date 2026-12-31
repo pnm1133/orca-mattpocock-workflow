@@ -20,43 +20,38 @@ The Matt Pocock skills are small and composable, and leave the user in control o
   composable skills that do not own the process.
 - The project has two parts:
   - **Skill set**: a plugin of skills that is installed on the machine.
-  - **App**: an app server that holds the logic and the database, and a frontend that the user works
-    in. It is not called "backend", because that word means the ticket backend here (GitHub, GitLab,
-    Gitea or local Markdown).
-- The app server takes over from the Orca plugin worker. It is an MCP server that runs without Orca. The
-  frontend reaches it through MCP, so the logic and the database have no hard dependency
-  on Orca.
-- For now the frontend stays where it is: a panel of the Orca plugin. A local web page or MCP Apps can
-  come later on the same app server.
-- The database holds only the basic data the app needs. Tickets stay in the ticket backend.
+  - **App**: the Orca plugin as it is today, a panel and its worker.
+- There is no app server. An earlier version of this ADR moved the logic and the data into an MCP server
+  that runs without Orca. The Owner dropped that on 2026-12-31, before any code was written.
+- The logic stays free of the Orca API, so that a standalone app
+  ([#12](https://github.com/pnm1133/orca-mattpocock-workflow/issues/12)) can use the same code later. This
+  already holds for `src/core`, for `src/adapters`, and for `src/worker` except `main.ts`,
+  `rpc-bridge.ts`, `workspace-resolver.ts` and `log.ts`.
+- Tickets stay in the ticket backend.
 - The boundary guard is dropped, not rewritten. GitHub branch protection stops direct pushes to
   `main`, and each agent CLI uses its own permission settings.
 - The Factory is dropped, with its labels and badges in the panel.
-- In a feature grill, agents answer first. The Owner gets at most three questions, only where a wrong
-  guess is hard to undo, and approves a short summary before the spec is written. The full rules are in
-  [#54](https://github.com/pnm1133/orca-mattpocock-workflow/issues/54).
-- The skill set has four skills: `matt-feature` and `matt-bug` (the renamed `mattwf-dev-*` intake
-  skills), `matt-grill` for the feature grill, and `matt-review`, which has a model from another
-  provider review a branch or pull request and only reports. The build stays with upstream
-  `/implement-spec` and `/implement`, and no skill replaces the `supervise-*` chains. The full rules are
-  in [#55](https://github.com/pnm1133/orca-mattpocock-workflow/issues/55).
+- The Matt Pocock skills do the work. The skills of this project only take the input and start them, as
+  Workflow help in the panel already shows: the plugin owns the first step, and every later step is a
+  Matt Pocock command. There are four:
+  - `matt-feature` and `matt-bug` (the renamed `mattwf-dev-*` intake skills) file a raw ticket. The user
+    then types `/triage`.
+  - `matt-grill` calls `grilling` and `domain-modeling`. Its input says that the agent answers from the
+    code and the documents first, and asks the Owner at most three questions, only where a wrong guess is
+    hard to undo.
+  - `matt-review` calls `code-review` with the branch or pull request to review.
+
+  The build stays with upstream `/implement-spec` and `/implement`, and no skill replaces the
+  `supervise-*` chains. The full rules are in
+  [#54](https://github.com/pnm1133/orca-mattpocock-workflow/issues/54) and
+  [#55](https://github.com/pnm1133/orca-mattpocock-workflow/issues/55).
 - The panel treats a repository that still has `agent-harness` files as a normal repository. It copies the
   Matt Pocock commands and the skills of this project, and no longer detects the harness. Other
   repositories keep their harness files. The full rules are in
   [#56](https://github.com/pnm1133/orca-mattpocock-workflow/issues/56).
-- The app server keeps its data (the ticket cache, the view preferences and the last used skill command
-  style) in plain files, not in SQLite. The full rules are in
-  [#57](https://github.com/pnm1133/orca-mattpocock-workflow/issues/57).
-- The Orca plugin only passes calls on. It sends what only Orca knows (the workspace, its settings, the
-  running agents), and every call names its folder. The app server creates worktrees through the `orca`
-  command. The full rules are in
-  [#58](https://github.com/pnm1133/orca-mattpocock-workflow/issues/58).
-- In the first version only the Orca plugin calls the app server. The skills do not need it, so the plugins
-  for the agent CLIs contain only skills. The full rules are in
-  [#68](https://github.com/pnm1133/orca-mattpocock-workflow/issues/68).
-- One setting in the panel controls the app server: Off, When needed (the default) or With the computer.
-  There is one app server per user account, and only that account can call it. The full rules are in
-  [#60](https://github.com/pnm1133/orca-mattpocock-workflow/issues/60).
+- The app keeps its data where it is today: the ticket cache in plain files
+  ([ADR 0001](0001-directory-snapshot-library.md)), and the view preferences and the last used skill
+  command style in Orca plugin storage. See [#57](https://github.com/pnm1133/orca-mattpocock-workflow/issues/57).
 - The skills and the app do not know about any memory tool. The full rules are in
   [#61](https://github.com/pnm1133/orca-mattpocock-workflow/issues/61).
 - The project follows the latest version of the Matt Pocock skills without a pin. The user installs and
@@ -68,6 +63,15 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 - **Move `agent-harness` into this repository.** It removes the second repository but keeps the
   complexity. It would also publish code from a private repository in this public one.
 - **Keep the pinned plugin.** Every harness release still needs an update and a new install here.
+- **An MCP app server outside Orca.** It frees the logic from Orca, but the panel would be its only caller
+  until a standalone app exists. Its cost comes at once: users need Node on the machine, only macOS is
+  tested, and the server needs its own start, stop and update. The answers in
+  [#58](https://github.com/pnm1133/orca-mattpocock-workflow/issues/58),
+  [#60](https://github.com/pnm1133/orca-mattpocock-workflow/issues/60),
+  [#68](https://github.com/pnm1133/orca-mattpocock-workflow/issues/68) and
+  [#70](https://github.com/pnm1133/orca-mattpocock-workflow/issues/70) belong to this option.
+- **Skills with their own process**, such as a grill or a review by a worker of another provider. They
+  repeat what the Matt Pocock skills do and need their own upkeep.
 
 ## Consequences
 
@@ -79,22 +83,15 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 - Nothing replaces the guard for destructive commands on the machine itself.
 - `factory-claimed` no longer says that a ticket is in progress, so the work progress rule of #42 loses
   that signal.
-- An Orca panel runs in an iframe without network access, so it cannot call the MCP server itself.
-  The plugin worker becomes a thin adapter: it takes the panel's `orca.plugin.request` calls and
-  forwards them over MCP.
-- While the panel is the only frontend, the user still needs Orca to see the app. Only the app server
-  and the skills are free of it, so #12 stays open.
-- While the app server is off, the panel has no tickets to show.
-- The app server needs Node on the machine, because the runtime of Orca cannot start it. It keeps running
-  when Orca quits. Both are tested on macOS only, so the first version is promised for macOS only. See
-  [#70](https://github.com/pnm1133/orca-mattpocock-workflow/issues/70).
+- The user still needs Orca to see the app. #12 stays open for that.
+- No model of another provider looks at the grill or the review. The user can still ask for it.
 - When upstream renames a skill, the command that the panel copies is broken until the next release here.
 
 ## Open questions
 
 This ADR does not settle these. The wayfinder map for #51 does:
 
-- How the skill set and the app server are installed, updated and removed
+- How the skill set is installed, updated and removed
   ([#69](https://github.com/pnm1133/orca-mattpocock-workflow/issues/69)).
 - What goes away with the harness here, and in which order
   ([#71](https://github.com/pnm1133/orca-mattpocock-workflow/issues/71)).
