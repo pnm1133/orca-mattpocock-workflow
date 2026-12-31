@@ -213,7 +213,7 @@ node scripts/release.mjs publish X.Y.Z   # 打标签、跑 pnpm release:check、
 使用者按版本安装：
 
 ```bash
-orca plugin install pnm1133/orca-mattpocock-workflow@v0.17.0
+orca plugin install pnm1133/orca-mattpocock-workflow@v0.18.0
 ```
 
 首次安装会要求批准一次，批准页列出能力与贡献点；新增能力、命令、面板、事件订阅或抬高执行档位
