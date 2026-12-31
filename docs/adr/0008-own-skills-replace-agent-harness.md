@@ -56,6 +56,12 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 - The project follows the latest version of the Matt Pocock skills without a pin. The user installs and
   updates them. The full rules are in
   [#64](https://github.com/pnm1133/orca-mattpocock-workflow/issues/64).
+- The panel installs, updates and removes the skills. It never overwrites or deletes a skill that the user
+  changed without asking. The full rules are in
+  [#69](https://github.com/pnm1133/orca-mattpocock-workflow/issues/69).
+- The harness goes away in four steps: the panel and the worker, the skill set, the protection of `main`
+  on GitHub, and last the harness files. The full rules are in
+  [#71](https://github.com/pnm1133/orca-mattpocock-workflow/issues/71).
 
 ## Considered options
 
@@ -78,19 +84,11 @@ The Matt Pocock skills are small and composable, and leave the user in control o
   change that removes harness support from the panel also marks ADR 0002 as superseded.
 - What the harness provides today, such as worker roles and the integrity checks, goes away unless a
   later decision brings it back.
-- `main` has no protection on GitHub yet (checked on 2026-12-31). It must be on before the guard goes.
+- `main` has no protection on GitHub yet (checked on 2027-01-01). It must be on before the guard goes, and
+  it must apply to administrators, because agents use the account of the Owner.
 - Nothing replaces the guard for destructive commands on the machine itself.
 - `factory-claimed` no longer says that a ticket is in progress, so the work progress rule of #42 loses
-  that signal.
+  that signal. Linked pull requests and branch names stay.
 - The user still needs Orca to see the app. #12 stays open for that.
 - No model of another provider looks at the grill or the review. The user can still ask for it.
 - When upstream renames a skill, the command that the panel copies is broken until the next release here.
-
-## Open questions
-
-This ADR does not settle these. The wayfinder map for #51 does:
-
-- How the skill set is installed, updated and removed
-  ([#69](https://github.com/pnm1133/orca-mattpocock-workflow/issues/69)).
-- What goes away with the harness here, and in which order
-  ([#71](https://github.com/pnm1133/orca-mattpocock-workflow/issues/71)).
