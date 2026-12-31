@@ -45,6 +45,21 @@ The Matt Pocock skills are small and composable, and leave the user in control o
   Matt Pocock commands and the skills of this project, and no longer detects the harness. Other
   repositories keep their harness files. The full rules are in
   [#56](https://github.com/pnm1133/orca-mattpocock-workflow/issues/56).
+- The app server keeps its data (the ticket cache, the view preferences and the last used skill command
+  style) in plain files, not in SQLite. The full rules are in
+  [#57](https://github.com/pnm1133/orca-mattpocock-workflow/issues/57).
+- The Orca plugin only passes calls on. It sends what only Orca knows (the workspace, its settings, the
+  running agents), and every call names its folder. The app server creates worktrees through the `orca`
+  command. The full rules are in
+  [#58](https://github.com/pnm1133/orca-mattpocock-workflow/issues/58).
+- One setting in the panel controls the app server: Off, When needed (the default) or With the computer.
+  There is one app server per user account, and only that account can call it. The full rules are in
+  [#60](https://github.com/pnm1133/orca-mattpocock-workflow/issues/60).
+- The skills only read Light mem and never save to it. The full rules are in
+  [#61](https://github.com/pnm1133/orca-mattpocock-workflow/issues/61).
+- The project follows the latest version of the Matt Pocock skills without a pin. The user installs and
+  updates them. The full rules are in
+  [#64](https://github.com/pnm1133/orca-mattpocock-workflow/issues/64).
 
 ## Considered options
 
@@ -67,17 +82,18 @@ The Matt Pocock skills are small and composable, and leave the user in control o
   forwards them over MCP.
 - While the panel is the only frontend, the user still needs Orca to see the app. Only the app server
   and the skills are free of it, so #12 stays open.
-- Everything the app takes from Orca today needs another source or becomes optional: the current
-  workspace, plugin storage and settings, detection of running agents, and worktree creation.
+- While the app server is off, the panel has no tickets to show.
+- When upstream renames a skill, the command that the panel copies is broken until the next release here.
 
 ## Open questions
 
 This ADR does not settle these. The wayfinder map for #51 does:
 
-- How the skill set is installed, updated and removed on the machine, and for which agent CLIs.
-- How the app server starts and stops, and how it limits access to local callers.
-- Which data counts as basic app data, and whether it needs a database engine. ADR 0001 rejects SQLite
-  and any embedded database for the ticket cache.
-- What the skills save to and read from Light mem.
-- Whether the skills need the MCP server, or also work without the app.
-- The order of the refactor.
+- Which skills call the app server, and what they do without it
+  ([#68](https://github.com/pnm1133/orca-mattpocock-workflow/issues/68)).
+- How the skill set and the app server are installed, updated and removed
+  ([#69](https://github.com/pnm1133/orca-mattpocock-workflow/issues/69)).
+- Whether an app server that is started on demand keeps running on each system
+  ([#70](https://github.com/pnm1133/orca-mattpocock-workflow/issues/70)).
+- What goes away with the harness here, and in which order
+  ([#71](https://github.com/pnm1133/orca-mattpocock-workflow/issues/71)).
