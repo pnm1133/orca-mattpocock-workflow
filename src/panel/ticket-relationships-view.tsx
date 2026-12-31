@@ -15,12 +15,16 @@ import { diagramLoadingStyle, diagramStyle } from './ticket-relationships-styles
 import { coverageText } from './ticket-relationships-text.ts'
 import type { PanelClient } from './transport.ts'
 
+/** The caller must key the view by `workspaceRoot` and `start`: the kept diagram is not checked against them. */
 interface Props {
   client: PanelClient
   workspaceRoot: string
   start: string
   snapshot: WorkspaceSnapshot
+  /** Where to resume; read only when the view mounts. */
   frame: DiagramFrame
+  /** A reply landed for `snapshot`: the caller replaces the diagram in its frame, or drops it without a `result`. */
+  onRead: (snapshot: WorkspaceSnapshot, result?: TicketRelationships) => void
   onOpen: (ref: string, frame: DiagramFrame) => void
   onBack: () => void
   /** 返回会直接回到列表（图是从列表打开的）；按钮写「返回列表」。 */
@@ -41,13 +45,19 @@ interface Read {
  * so the diagram stays on screen. A failed reply counts only for its own snapshot, and nothing
  * older comes back after it. Undefined means there is nothing to draw yet.
  */
-function useRemote({ client, workspaceRoot, start, snapshot, frame }: Props): Read | undefined {
+function useRemote(props: Props): Read | undefined {
+  const { client, workspaceRoot, start, snapshot, onRead } = props
+  // The frame of the mount: `onRead` changes the prop, and that must not start another read.
+  const [frame] = React.useState(props.frame)
   const [response, setResponse] = React.useState<Read>()
   React.useEffect(() => {
-    if (snapshot.backend !== 'github' || (frame.snapshot === snapshot && frame.result)) return
+    if (snapshot.backend !== 'github') return
+    if (frame.snapshot === snapshot && frame.result && !frame.reread) return
     let active = true
     void client.getRelationships(workspaceRoot, start).then((reply) => {
-      if (active) setResponse({ snapshot, reply })
+      if (!active) return
+      setResponse({ snapshot, reply })
+      onRead(snapshot, reply.ok ? reply.result : undefined)
     })
     return () => {
       active = false

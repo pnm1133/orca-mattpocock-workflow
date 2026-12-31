@@ -283,6 +283,7 @@ function TicketsPane(props: {
           snapshot={snapshot}
           start={open.target.ref}
           frame={open.diagram}
+          onRead={props.navigation.keepDiagramRead}
           onOpen={(ref, frame) => props.navigation.openBlocker(ref, snapshot, frame)}
           onBack={props.navigation.back}
           backToList={props.backRef === null}
