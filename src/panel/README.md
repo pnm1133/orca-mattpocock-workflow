@@ -34,6 +34,12 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   window loses focus or the ticket changes, and drops those prompts.
 - `clipboard.ts`: the two-level clipboard write path (Clipboard API → hidden textarea +
   `execCommand('copy')`), shared by prompt, command and ticket-link copies.
+- Work progress: the host sends one `workProgress` map with every result. `snapshot-request.ts`
+  replaces the panel's map each time (full, delta, not-modified, load more) and never merges it; a
+  result without a map clears it, a failed refresh keeps it. `ticket-view.ts` `rowBadgeOf` picks the
+  row badge (Closed, Blocked, Ready to close, In progress, ticket status) and `offersCommand` hides
+  the command button on Ready to close rows. After a successful "Create worktree" the panel asks for
+  one normal refresh.
 - `worktree-action.tsx`: the "Create worktree" entry on ticket list rows and the detail header, plus
   inline creation results. Availability comes from the verdict already in the snapshot; local
   Markdown and unresolved workspaces get no entry.

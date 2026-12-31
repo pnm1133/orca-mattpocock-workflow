@@ -7,7 +7,13 @@ import * as React from 'react'
 
 import type { BackendKind } from '../protocol/backend.ts'
 import { TRIAGE_LABELS } from '../protocol/labels.ts'
-import type { ErrorCode, TicketAuthor, TicketSnapshot } from '../protocol/tracker.ts'
+import type {
+  ErrorCode,
+  TicketAuthor,
+  TicketSnapshot,
+  WorkProgress,
+  WorkProgressMap,
+} from '../protocol/tracker.ts'
 import { authorName } from './author-text.ts'
 import type { HoverAnchor } from './hover-card-position.ts'
 import { useMessages } from './i18n.ts'
@@ -31,7 +37,7 @@ import {
   NUMBER_BADGE_STYLE,
   REF_COPY_BUTTON_STYLE,
   SKILL_BADGE_BUTTON_STYLE,
-  STATUS_BADGES,
+  ROW_BADGES,
   STATUS_DOT_STYLE,
 } from './task-panel-styles.ts'
 import {
@@ -53,7 +59,8 @@ import { CopyFailure, type CopyState } from './ticket-detail-fields.tsx'
 import { useCopyLink } from './ticket-detail-hooks.ts'
 import { VISUALLY_HIDDEN_STYLE } from './ticket-detail-styles.ts'
 import { TicketHoverCard } from './ticket-hover-card.tsx'
-import { STATUS_LABEL_KEYS } from './ticket-visuals.tsx'
+import { offersCommand, rowBadgeOf } from './ticket-view.ts'
+import { ROW_BADGE_LABEL_KEYS } from './ticket-visuals.tsx'
 import type { RowFields } from './view-preference.ts'
 import { UserAvatar } from './user-avatar.tsx'
 import type { TicketLayout, TicketTreeRow } from './ticket-tree.ts'
@@ -102,6 +109,10 @@ export interface TicketListProps {
   readonly manualSkills: ManualSkillsPort
   /** 折叠或展开一张父票的整棵子树。 */
   readonly onToggleCollapse: (ref: string) => void
+  /** The host's work progress map; `undefined` when the result had none. */
+  readonly workProgress?: WorkProgressMap | undefined
+  /** Called after a worktree was created from a row, so the panel can refresh once. */
+  readonly onWorktreeCreated?: (() => void) | undefined
 }
 
 /** 本地 Markdown 路径在卡片里的显示上限；再长就从中间截断。 */
@@ -328,6 +339,8 @@ export function TicketList(props: TicketListProps): React.ReactElement {
             onSkillAction={props.onSkillAction}
             manualSkills={props.manualSkills}
             onToggleCollapse={props.onToggleCollapse}
+            progress={props.workProgress?.[row.ticket.ref]}
+            onWorktreeCreated={props.onWorktreeCreated}
             onHoverStart={openHover}
             onHoverEnd={leaveHover}
           />
@@ -373,6 +386,9 @@ const TicketRow = React.memo(function TicketRow(props: {
   readonly onSkillAction: (ticket: TicketSnapshot) => void
   readonly manualSkills: ManualSkillsPort
   readonly onToggleCollapse: (ref: string) => void
+  /** This row's work progress only, so memo still skips rows whose verdict did not change. */
+  readonly progress: WorkProgress | undefined
+  readonly onWorktreeCreated: (() => void) | undefined
   readonly onHoverStart: (ref: string, anchor: HoverAnchor) => void
   readonly onHoverEnd: (ref: string) => void
 }): React.ReactElement {
@@ -380,7 +396,12 @@ const TicketRow = React.memo(function TicketRow(props: {
   const t = useMessages()
   const display = refDisplay(ticket)
   const link = useCopyLink(ticket.url ?? null)
-  const worktree = useWorktreeCreate(props.client, props.workspaceRoot, ticket)
+  const worktree = useWorktreeCreate(
+    props.client,
+    props.workspaceRoot,
+    ticket,
+    props.onWorktreeCreated,
+  )
   const availability = worktreeAvailability(ticket, props.backend, props.workspaceRoot, t)
   const hierarchy = props.layout === 'hierarchy'
   const indent = hierarchy ? props.row.depth * INDENT_STEP : 0
@@ -419,6 +440,7 @@ const TicketRow = React.memo(function TicketRow(props: {
               rowFields={props.rowFields}
               row={props.row}
               hierarchy={hierarchy}
+              progress={props.progress}
               onHoverStart={props.onHoverStart}
               onHoverEnd={props.onHoverEnd}
               copy={link.copy}
@@ -438,6 +460,7 @@ const TicketRow = React.memo(function TicketRow(props: {
             rowFields={props.rowFields}
             row={props.row}
             hierarchy={hierarchy}
+            progress={props.progress}
             onHoverStart={props.onHoverStart}
             onHoverEnd={props.onHoverEnd}
             copy={link.copy}
@@ -448,12 +471,14 @@ const TicketRow = React.memo(function TicketRow(props: {
           />
         )}
         <div style={ACTION_COLUMN_STYLE}>
-          <SkillActionBadge
-            ticket={ticket}
-            copied={props.copied}
-            onSkillAction={props.onSkillAction}
-            style={CARD_ACTION_BADGE_STYLE}
-          />
+          {offersCommand(props.progress) || ticket.skillAction === 'none' ? (
+            <SkillActionBadge
+              ticket={ticket}
+              copied={props.copied}
+              onSkillAction={props.onSkillAction}
+              style={CARD_ACTION_BADGE_STYLE}
+            />
+          ) : null}
           {ticket.state === 'open' ? (
             <ManualSkillsMenu refText={ticket.ref} port={props.manualSkills} />
           ) : null}
@@ -499,6 +524,7 @@ function RowContent(props: {
   readonly rowFields: RowFields
   readonly row: TicketTreeRow
   readonly hierarchy: boolean
+  readonly progress: WorkProgress | undefined
   readonly copy: CopyState
   readonly onCopy: () => void
   readonly onOpen: () => void
@@ -558,6 +584,7 @@ function RowContent(props: {
         rowFields={props.rowFields}
         row={props.row}
         hierarchy={props.hierarchy}
+        progress={props.progress}
       />
     </div>
   )
@@ -709,9 +736,11 @@ function MetaRow(props: {
   readonly rowFields: RowFields
   readonly row: TicketTreeRow
   readonly hierarchy: boolean
+  readonly progress: WorkProgress | undefined
 }): React.ReactElement {
   const t = useMessages()
   const { ticket } = props
+  const badge = rowBadgeOf(ticket, props.progress)
   const extra = ticket.labels.filter((label) => label !== ticket.category)
   const { shown, hidden } = pickRowLabels(extra, MAX_EXTRA_LABELS)
   const parent = ticket.parent
@@ -723,9 +752,9 @@ function MetaRow(props: {
 
   return (
     <span style={CARD_META_STYLE}>
-      <span style={STATUS_BADGES[ticket.status]}>
+      <span data-testid="row-badge" data-badge={badge} style={ROW_BADGES[badge]}>
         <span style={STATUS_DOT_STYLE} />
-        {t(STATUS_LABEL_KEYS[ticket.status])}
+        {t(ROW_BADGE_LABEL_KEYS[badge])}
       </span>
       {ticket.category === null ? null : (
         <span style={CATEGORY_BADGES[ticket.category]}>{ticket.category}</span>

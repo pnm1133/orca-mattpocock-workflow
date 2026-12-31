@@ -129,3 +129,37 @@ it('requests a scoped diagram and rejects malformed edges', async () => {
   graph.edges.push({ kind: 'mention', from: '#1', to: '#2' })
   expect((await client.getRelationships('/ws', '#1')).ok).toBe(false)
 })
+
+describe('work progress map validation', () => {
+  const map = { '#1': 'in-progress', '#2': 'ready-to-close', '#3': 'odd' }
+  const changed = [ticket()]
+  const meta = () => {
+    const { tickets: _tickets, ...rest } = snapshot()
+    return rest
+  }
+
+  it('accepts a map or no map on a snapshot', async () => {
+    expect((await clientFor(snapshot({ workProgress: map as never })).get('/ws')).ok).toBe(true)
+    expect((await clientFor(snapshot()).get('/ws')).ok).toBe(true)
+  })
+
+  it('rejects a map that is not a plain object', async () => {
+    for (const bad of [null, [], 'x', 3]) {
+      const response = await clientFor(snapshot({ workProgress: bad as never })).get('/ws')
+      expect(response).toMatchObject({ ok: false, error: { code: 'fetch-failed' } })
+    }
+  })
+
+  it('accepts the map on delta and not-modified results, and without it', async () => {
+    const refresh = (result: unknown) => clientFor(result).refresh('/ws', {})
+    const delta = { kind: 'delta', ...meta(), changed, removed: [] }
+    const notModified = { kind: 'not-modified', revision: null, storeRevision: 1, fetchedAt: 2 }
+
+    expect((await refresh(delta)).ok).toBe(true)
+    expect((await refresh({ ...delta, workProgress: map })).ok).toBe(true)
+    expect((await refresh(notModified)).ok).toBe(true)
+    expect((await refresh({ ...notModified, workProgress: map })).ok).toBe(true)
+    expect((await refresh({ ...delta, workProgress: [] })).ok).toBe(false)
+    expect((await refresh({ ...notModified, workProgress: null })).ok).toBe(false)
+  })
+})
