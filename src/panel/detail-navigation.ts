@@ -1,7 +1,7 @@
 /**
  * 详情导航：当前打开的是哪张票、详情返回栈，以及从详情里按引用打开阻塞票。
  *
- * 返回栈保存详情目标与关联图的位置；关联图数据只在同一快照内复用。
+ * 返回栈保存详情目标与关联图的位置；关联图数据只在同一快照内算作最新，快照换了先显示旧图再重读。
  * 从列表打开详情时清空栈；从详情里打开阻塞项时压入当前目标。
  * 按引用打开、快照里没有这张票时也照常打开，只把快照行留空。
  */
@@ -11,12 +11,14 @@ import type { TicketRelationships, TicketSnapshot, WorkspaceSnapshot } from '../
 import type { DetailTarget } from './ticket-detail-view.tsx'
 import { blockerNumber, findSnapshotTicket } from './ticket-ref.ts'
 
-/** 从节点详情返回时恢复关联图的焦点、滚动位置与同一快照的结果。 */
+/** 从节点详情返回时恢复关联图的焦点、滚动位置与读到的结果；`snapshot` 是读 `result` 时的那份快照。 */
 export interface DiagramFrame {
   readonly focus?: string
   readonly scroll?: number
   readonly snapshot?: WorkspaceSnapshot
   readonly result?: TicketRelationships
+  /** `result` 是图还开着时落地的：再次进入时先显示它，但照常重读。 */
+  readonly reread?: boolean
 }
 
 export interface DetailTargetState {
@@ -44,6 +46,8 @@ export interface DetailNavigation {
     snapshot: WorkspaceSnapshot | null,
     diagram?: DiagramFrame,
   ) => void
+  /** 打开着的关联图读完了：成功则换掉帧里的旧图，失败（无 `result`）则清掉；打开帮助再回来时不会显示旧图。 */
+  readonly keepDiagramRead: (snapshot: WorkspaceSnapshot, result?: TicketRelationships) => void
   /** 返回上一层；栈空时回列表。 */
   readonly back: () => void
   /** 清空详情与返回栈（页签栏回列表、切到概览）。 */
@@ -136,6 +140,15 @@ export function useDetailNavigation(workspaceRoot: string | undefined): DetailNa
           },
           stack: [...current.stack, diagram ? { ...from, diagram } : from],
         }
+      })
+    },
+    keepDiagramRead: (snapshot, result) => {
+      setNavigation((current) => {
+        const { open } = current
+        if (!open?.diagram) return current
+        const { result: _outdated, ...place } = open.diagram
+        const diagram = { ...place, snapshot, ...(result && { result, reread: true }) }
+        return { ...current, open: { ...open, diagram } }
       })
     },
     back: () => {

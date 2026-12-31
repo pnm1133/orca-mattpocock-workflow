@@ -9,6 +9,7 @@ import {
   button,
   click,
   find,
+  loadingIcons,
   mustFind,
   render,
   settleWith,
@@ -91,6 +92,50 @@ afterEach(async () => {
   await teardownDom()
 })
 
+describe('the loading state of the ticket detail', () => {
+  const expectLoading = (): void => {
+    expect(mustFind('detail-loading').textContent).toBe(ZH['detail.loading'])
+    expect(loadingIcons()).toHaveLength(1)
+    expect(mustFind('detail-loading').contains(loadingIcons()[0] ?? null)).toBe(true)
+  }
+
+  it('shows the icon above the loading text until the detail arrives', async () => {
+    const reply = deferred<RpcResult<TicketDetail>>()
+    await render(view(clientWith({ getDetail: () => reply.promise })))
+    expectLoading()
+
+    await settleWith(() => reply.resolve(ok(makeDetail())))
+    expect(mustFind('detail-title').textContent).toBe('Ticket 18')
+    expect(find('detail-loading')).toBeNull()
+    expect(loadingIcons()).toHaveLength(0)
+  })
+
+  it('leaves only the error when loading fails, and shows the icon again on retry', async () => {
+    const first = deferred<RpcResult<TicketDetail>>()
+    const second = deferred<RpcResult<TicketDetail>>()
+    const getDetail = vi
+      .fn<PanelClient['getDetail']>()
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise)
+    await render(view(clientWith({ getDetail })))
+    expectLoading()
+
+    await settleWith(() => first.resolve(fail(NOT_FOUND)))
+    expect(mustFind('detail-load-error')).toBeTruthy()
+    expect(find('detail-loading')).toBeNull()
+    expect(loadingIcons()).toHaveLength(0)
+
+    await click(button('detail-retry'))
+    expect(getDetail).toHaveBeenCalledTimes(2)
+    expect(find('detail-load-error')).toBeNull()
+    expectLoading()
+
+    await settleWith(() => second.resolve(ok(makeDetail())))
+    expect(find('detail-loading')).toBeNull()
+    expect(loadingIcons()).toHaveLength(0)
+  })
+})
+
 describe('工单详情刷新按钮', () => {
   it('详情加载完成后出现刷新按钮，名称与悬停说明是「刷新工单」', async () => {
     await render(view(clientWith()))
@@ -147,6 +192,7 @@ describe('工单详情刷新按钮', () => {
 
     expect(getDetail).toHaveBeenCalledTimes(2)
     expect(find('detail-loading')).toBeNull()
+    expect(loadingIcons()).toHaveLength(0)
     expect(mustFind('detail-title').textContent).toBe('旧标题')
     expect(refresh.disabled).toBe(true)
     expect(refresh.getAttribute('aria-label')).toBe(ZH['detail.refreshing'])

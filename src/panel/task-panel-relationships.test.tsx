@@ -3,6 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   typeInto,
   click,
+  find,
+  loadingIcons,
   mustFind,
   render,
   setupDom,
@@ -11,8 +13,9 @@ import {
 } from './dom-test-support.ts'
 import { TaskPanel } from './task-panel.tsx'
 import { clearDetailCache } from './detail-cache.ts'
-import { deferred, makeDetail, makeSnapshot, makeTicket, ok } from './ticket-detail-test-support.ts'
+import { deferred, fail, makeDetail, makeSnapshot, makeTicket, ok } from './ticket-detail-test-support.ts'
 import type { PanelClient } from './transport.ts'
+import { MESSAGES } from '../protocol/i18n.ts'
 import type { TicketRelationships } from '../protocol/tracker.ts'
 
 beforeEach(() => {
@@ -20,6 +23,9 @@ beforeEach(() => {
   clearDetailCache()
 })
 afterEach(teardownDom)
+const LOADING = MESSAGES['zh-CN']['relationships.loading']
+const FAILED = MESSAGES['zh-CN']['relationships.failed']
+type Reply = Awaited<ReturnType<PanelClient['getRelationships']>>
 const start = makeTicket({ ref: '#1', number: 1 })
 const snapshot = makeSnapshot({ tickets: [start] })
 const graph: TicketRelationships = {
@@ -254,4 +260,236 @@ it('lists incoming before outgoing links, merges labels and keeps focus on the h
   expect(reveal.mock.instances).toContain(mustFind('node-#1'))
   expect(document.activeElement).toBe(mustFind('relationship-heading'))
   reveal.mockRestore()
+})
+
+/** Loading: the icon and the loading text, and no diagram. */
+function expectLoading() {
+  expect(mustFind('coverage').textContent).toBe(LOADING)
+  expect(loadingIcons()).toHaveLength(1)
+  expect(find('node-#1')).toBeNull()
+}
+
+it.each([
+  { end: 'content', reply: ok(graph), node: true, message: '分支' },
+  { end: 'failure', reply: fail<TicketRelationships>({ code: 'fetch-failed', message: 'x' }), node: false, message: FAILED },
+])('shows the icon until $end and keeps one mounted live region', async ({ reply, node, message }) => {
+  const first = deferred<Reply>()
+  const read = vi.fn<PanelClient['getRelationships']>(() => first.promise)
+  await enter({ getRelationships: read })
+  expect(read).toHaveBeenCalledTimes(1)
+  expectLoading()
+  const region = mustFind('coverage')
+  expect(region.getAttribute('role')).toBe('status')
+  expect(region.getAttribute('aria-live')).toBe('polite')
+  expect(document.activeElement).toBe(mustFind('relationship-heading'))
+
+  await settleWith(() => first.resolve(reply))
+  expect(loadingIcons()).toHaveLength(0)
+  expect(find('node-#1') !== null).toBe(node)
+  expect(mustFind('coverage')).toBe(region)
+  expect(region.textContent).toContain(message)
+  expect(document.activeElement).toBe(mustFind('relationship-heading'))
+})
+
+/** A `get` that hands out a new snapshot object each time, as a real refresh does. */
+const freshGet: PanelClient['get'] = async () => ok({ ...snapshot })
+const newer: TicketRelationships = {
+  ...graph,
+  nodes: [start, makeTicket({ ref: '#5', title: 'Newer' })],
+  edges: [{ kind: 'blocks', from: '#5', to: '#1' }],
+}
+
+it('keeps the diagram without an icon while a refresh re-reads, then replaces it', async () => {
+  const second = deferred<Reply>()
+  const read = vi
+    .fn<PanelClient['getRelationships']>()
+    .mockResolvedValueOnce(ok(graph))
+    .mockReturnValueOnce(second.promise)
+  const client = await enter({ get: freshGet, getRelationships: read })
+  const card = mustFind('node-#9')
+  const region = mustFind('coverage')
+  const coverage = region.textContent
+  card.focus()
+
+  await render(panel(client, '/ws', 1))
+  expect(read).toHaveBeenCalledTimes(2)
+  expect(mustFind('node-#9')).toBe(card)
+  expect(document.activeElement).toBe(card)
+  expect(loadingIcons()).toHaveLength(0)
+  expect(mustFind('coverage')).toBe(region)
+  expect(region.textContent).toBe(coverage)
+
+  await settleWith(() => second.resolve(ok(newer)))
+  expect(mustFind('node-#5')).toBeTruthy()
+  expect(find('node-#9')).toBeNull()
+  expect(mustFind('coverage')).toBe(region)
+  expect(read).toHaveBeenCalledTimes(2)
+})
+
+it('reads again after a card was opened during a refresh, with the old diagram on screen', async () => {
+  const dropped = deferred<Reply>()
+  const third = deferred<Reply>()
+  const read = vi
+    .fn<PanelClient['getRelationships']>()
+    .mockResolvedValueOnce(ok(graph))
+    .mockReturnValueOnce(dropped.promise)
+    .mockReturnValueOnce(third.promise)
+  const client = await enter({ get: freshGet, getRelationships: read })
+  await render(panel(client, '/ws', 1))
+  expect(read).toHaveBeenCalledTimes(2)
+
+  await click(mustFind('node-#9'))
+  expect(mustFind('detail-ref').textContent).toBe('#9')
+  await click(mustFind('detail-back'))
+  expect(read).toHaveBeenCalledTimes(3)
+  expect(mustFind('node-#9')).toBeTruthy()
+  expect(loadingIcons()).toHaveLength(0)
+
+  await settleWith(() => third.resolve(ok(newer)))
+  expect(mustFind('node-#5')).toBeTruthy()
+  expect(find('node-#9')).toBeNull()
+  expect(read).toHaveBeenCalledTimes(3)
+})
+
+it.each([false, true])(
+  'shows a failed re-read, then the icon on the next refresh (reached by going back: %s)',
+  async (viaCard) => {
+    const third = deferred<Reply>()
+    const read = vi
+      .fn<PanelClient['getRelationships']>()
+      .mockResolvedValueOnce(ok(graph))
+      .mockResolvedValueOnce(fail({ code: 'fetch-failed', message: 'x' }))
+      .mockReturnValueOnce(third.promise)
+    const client = await enter({ get: freshGet, getRelationships: read })
+    if (viaCard) {
+      await click(mustFind('node-#9'))
+      await click(mustFind('detail-back'))
+      expect(read).toHaveBeenCalledTimes(1)
+    }
+    await render(panel(client, '/ws', 1))
+    expect(read).toHaveBeenCalledTimes(2)
+    expect(mustFind('coverage').textContent).toBe(FAILED)
+    expect(find('node-#1')).toBeNull()
+
+    await render(panel(client, '/ws', 2))
+    expect(read).toHaveBeenCalledTimes(3)
+    expectLoading()
+
+    await settleWith(() => third.resolve(ok(graph)))
+    expect(mustFind('node-#9')).toBeTruthy()
+    expect(loadingIcons()).toHaveLength(0)
+  },
+)
+
+/** Opens a card and comes back, so the way back holds the first diagram, then lets one refresh finish. */
+async function refreshAfterCard(second: Reply, third: Promise<Reply>) {
+  const read = vi
+    .fn<PanelClient['getRelationships']>()
+    .mockResolvedValueOnce(ok(graph))
+    .mockResolvedValueOnce(second)
+    .mockReturnValueOnce(third)
+  const client = await enter({ get: freshGet, getRelationships: read })
+  await click(mustFind('node-#9'))
+  await click(mustFind('detail-back'))
+  await render(panel(client, '/ws', 1))
+  expect(read).toHaveBeenCalledTimes(2)
+  return read
+}
+
+async function visitHelp() {
+  await click(mustFind('tips'))
+  expect(find('diagram')).toBeNull()
+  await click(mustFind('help-back'))
+}
+
+it('shows the refreshed diagram, not the one before it, after a visit to Help', async () => {
+  const third = deferred<Reply>()
+  const read = await refreshAfterCard(ok(newer), third.promise)
+  expect(mustFind('node-#5')).toBeTruthy()
+
+  await visitHelp()
+  expect(mustFind('node-#5')).toBeTruthy()
+  expect(find('node-#9')).toBeNull()
+  expect(loadingIcons()).toHaveLength(0)
+  expect(read).toHaveBeenCalledTimes(3)
+
+  await settleWith(() => third.resolve(ok(graph)))
+  expect(mustFind('node-#9')).toBeTruthy()
+  expect(read).toHaveBeenCalledTimes(3)
+})
+
+it('does not bring the old diagram back after a failed refresh and a visit to Help', async () => {
+  const third = deferred<Reply>()
+  const read = await refreshAfterCard(fail({ code: 'fetch-failed', message: 'x' }), third.promise)
+  expect(mustFind('coverage').textContent).toBe(FAILED)
+
+  await visitHelp()
+  expect(read).toHaveBeenCalledTimes(3)
+  expectLoading()
+
+  await settleWith(() => third.resolve(ok(newer)))
+  expect(mustFind('node-#5')).toBeTruthy()
+  expect(loadingIcons()).toHaveLength(0)
+  expect(read).toHaveBeenCalledTimes(3)
+})
+
+it('reads again after a card was opened before the re-read that follows Help replied', async () => {
+  const dropped = deferred<Reply>()
+  const fourth = deferred<Reply>()
+  const read = await refreshAfterCard(ok(newer), dropped.promise)
+  read.mockReturnValueOnce(fourth.promise)
+  await visitHelp()
+  expect(read).toHaveBeenCalledTimes(3)
+
+  await click(mustFind('node-#5'))
+  expect(mustFind('detail-ref').textContent).toBe('#5')
+  await click(mustFind('detail-back'))
+  expect(read).toHaveBeenCalledTimes(4)
+  expect(mustFind('node-#5')).toBeTruthy()
+  expect(loadingIcons()).toHaveLength(0)
+
+  await settleWith(() => fourth.resolve(ok(graph)))
+  expect(mustFind('node-#9')).toBeTruthy()
+  expect(find('node-#5')).toBeNull()
+
+  // That reply is current, so opening a card and coming back does not read once more.
+  await click(mustFind('node-#9'))
+  await click(mustFind('detail-back'))
+  expect(mustFind('node-#9')).toBeTruthy()
+  expect(read).toHaveBeenCalledTimes(4)
+})
+
+it('never shows a kept diagram for another workspace', async () => {
+  const other = deferred<Reply>()
+  const read = vi.fn<PanelClient['getRelationships']>((root) =>
+    root === '/new' ? other.promise : Promise.resolve(ok(graph)),
+  )
+  const client = await enter({ getRelationships: read })
+  expect(mustFind('node-#9')).toBeTruthy()
+
+  await render(panel(client, '/new'))
+  expect(find('diagram')).toBeNull()
+  await click(mustFind('ticket-row'))
+  await click(mustFind('relationships'))
+  expect(read).toHaveBeenLastCalledWith('/new', '#1')
+  expectLoading()
+  expect(find('node-#9')).toBeNull()
+})
+
+it('never shows a kept diagram for another starting ticket', async () => {
+  const other = deferred<Reply>()
+  const read = vi.fn<PanelClient['getRelationships']>((_root, ref) =>
+    ref === '#9' ? other.promise : Promise.resolve(ok(graph)),
+  )
+  await enter({ getRelationships: read })
+  await click(mustFind('node-#9'))
+  await click(mustFind('relationships'))
+  expect(read).toHaveBeenLastCalledWith('/ws', '#9')
+  expectLoading()
+
+  // Back through #9's detail, the first diagram is still the one of #1.
+  await click(mustFind('diagram-back'))
+  await click(mustFind('detail-back'))
+  expect(mustFind('node-#1')).toBeTruthy()
+  expect(loadingIcons()).toHaveLength(0)
 })

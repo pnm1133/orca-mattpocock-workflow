@@ -387,3 +387,21 @@ export function RelationshipsIcon(): React.ReactElement {
     </svg>
   )
 }
+
+/** Loading: a quarter arc on a faint ring. `PANEL_SHEET` rotates it through `data-spin`. */
+export function LoadingIcon(): React.ReactElement {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      data-spin=""
+      style={{ flex: 'none' }}
+    >
+      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.4" opacity="0.25" />
+      <path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  )
+}
