@@ -45,6 +45,8 @@ var ZH_CN = {
   "status.blocked": "\u963B\u585E",
   "status.open": "\u5F00\u653E",
   "status.closed": "\u5DF2\u5173\u95ED",
+  "workProgress.inProgress": "\u8FDB\u884C\u4E2D",
+  "workProgress.readyToClose": "\u5F85\u5173\u95ED",
   "category.bug": "bug",
   "category.enhancement": "enhancement",
   "category.untriaged": "\u672A\u5B9A\u7EA7",
@@ -502,6 +504,25 @@ var ZH_CN = {
   "avatar.unnamed": "\u672A\u7F72\u540D",
   "avatar.label": "{role}\uFF1A{name}",
   "author.title": "{name}\uFF08@{login}\uFF09",
+  // ── 行动分组 ───────────────────────────────────────────────────────────
+  "actionGroup.needsYou": "\u5F85\u4F60\u5904\u7406",
+  "actionGroup.inProgress": "\u8FDB\u884C\u4E2D",
+  "actionGroup.ready": "\u53EF\u63A5",
+  "actionGroup.blocked": "\u963B\u585E",
+  "actionGroup.closed": "\u5DF2\u5173\u95ED",
+  "actionGroup.label": "{group}\uFF0C{count} \u5F20",
+  "nextStep.blocked": "\u88AB {n} \u5F20\u5DE5\u5355\u963B\u585E",
+  "nextStep.reviewMerge": "\u5BA1\u67E5\u5E76\u5408\u5E76 PR #{n}",
+  "nextStep.mergedClose": "PR #{n} \u5DF2\u5408\u5E76\uFF0C\u8BF7\u5173\u95ED\u5DE5\u5355",
+  "nextStep.draftPr": "\u8349\u7A3F PR #{n}",
+  "nextStep.factoryRunning": "Factory \u5904\u7406\u4E2D",
+  "nextStep.worktree": "\u6B63\u5728 worktree \u4E2D\u8FDB\u884C",
+  "nextStep.wontfix": "\u6309 wontfix \u5173\u95ED",
+  "nextStep.byHand": "\u9700\u4EBA\u5DE5\u5B9E\u73B0",
+  "nextStep.triage": "\u5148 triage \u8FD9\u5F20\u5DE5\u5355",
+  "nextStep.needsInfo": "\u7B49\u5F85\u8865\u5145\u4FE1\u606F",
+  "nextStep.factoryQueued": "\u5728 Factory \u961F\u5217\u4E2D",
+  "nextStep.readyForAgent": "\u53EF\u4EA4\u7ED9 agent",
   // ── 技能动作与 worktree ─────────────────────────────────────────────────
   "skill.action.closed": "\u5DF2\u5173\u95ED",
   "skill.action.blocked": "\u963B\u585E {n}",
@@ -819,6 +840,8 @@ var EN = {
   "status.blocked": "Blocked",
   "status.open": "Open",
   "status.closed": "Closed",
+  "workProgress.inProgress": "In progress",
+  "workProgress.readyToClose": "Ready to close",
   "category.bug": "bug",
   "category.enhancement": "enhancement",
   "category.untriaged": "Untriaged",
@@ -1267,6 +1290,24 @@ var EN = {
   "avatar.unnamed": "Unnamed",
   "avatar.label": "{role}: {name}",
   "author.title": "{name} (@{login})",
+  "actionGroup.needsYou": "Needs you",
+  "actionGroup.inProgress": "In progress",
+  "actionGroup.ready": "Ready",
+  "actionGroup.blocked": "Blocked",
+  "actionGroup.closed": "Closed",
+  "actionGroup.label": "{group}, {count} tickets",
+  "nextStep.blocked": "Blocked by {n}",
+  "nextStep.reviewMerge": "Review and merge PR #{n}",
+  "nextStep.mergedClose": "PR #{n} merged, close the ticket",
+  "nextStep.draftPr": "Draft PR #{n}",
+  "nextStep.factoryRunning": "Factory running",
+  "nextStep.worktree": "Work in a worktree",
+  "nextStep.wontfix": "Close as won't fix",
+  "nextStep.byHand": "Do this by hand",
+  "nextStep.triage": "Triage this ticket",
+  "nextStep.needsInfo": "Waiting for details",
+  "nextStep.factoryQueued": "In the Factory queue",
+  "nextStep.readyForAgent": "Ready for an agent",
   "skill.action.closed": "Closed",
   "skill.action.blocked": "Blocked {n}",
   "skill.action.wontfix": "wontfix",
@@ -1675,6 +1716,184 @@ import {
 import { homedir as homedir2, tmpdir } from "node:os";
 import { join } from "node:path";
 
+// src/core/json.ts
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// src/core/worktree.ts
+var WORKTREE_CREATE_TIMEOUT_MS = 12e4;
+var WORKTREE_SLUG_LIMIT = 40;
+function worktreeSlug(title) {
+  const collapsed = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-+/g, "-").slice(0, WORKTREE_SLUG_LIMIT);
+  return collapsed.replace(/^-+|-+$/g, "");
+}
+function worktreeBranchName(number, title, category) {
+  const kind = category === "bug" ? "bugfix" : "feat";
+  const slug = worktreeSlug(title);
+  return slug.length === 0 ? `${kind}/${String(number)}` : `${kind}/${String(number)}-${slug}`;
+}
+function worktreeDisplayName(title) {
+  return title.replace(/\s+/g, " ").trim();
+}
+var PUBLIC_REFERENCE_HOSTS = {
+  "github.com": "github",
+  "gitlab.com": "gitlab",
+  "codeberg.org": "gitea",
+  "bitbucket.org": "bitbucket",
+  "dev.azure.com": "azure-devops",
+  "linear.app": "linear"
+};
+function isOrcaReferenceUrl(reference, kind) {
+  if (kind === "markdown") return false;
+  let url;
+  try {
+    url = new URL(reference.trim());
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:" || url.username.length > 0 || url.password.length > 0) {
+    return false;
+  }
+  const host = stripWww(url.hostname);
+  const pathname = url.pathname.replace(/\/+$/, "");
+  return routeProvider(host, pathname) === kind;
+}
+function stripWww(host) {
+  const bare = host.startsWith("www.") ? host.slice(4) : host;
+  return PUBLIC_REFERENCE_HOSTS[bare] === void 0 ? host : bare;
+}
+function routeProvider(host, pathname) {
+  const known = PUBLIC_REFERENCE_HOSTS[host];
+  const gitlab = /^(\/.+)\/-\/(merge_requests|issues)\/(\d+)(?:\/.*)?$/.exec(pathname);
+  if (gitlab !== null && host !== "github.com" && host !== "linear.app") {
+    if (!isPositiveNumber(gitlab[3])) return null;
+    return known === void 0 || known === "gitlab" ? "gitlab" : null;
+  }
+  const git = /^(\/[^/]+\/[^/]+)\/(pull|pulls|issues)\/(\d+)(?:\/.*)?$/.exec(pathname);
+  if (git === null || host === "linear.app" || host === "gitlab.com") return null;
+  if (!isPositiveNumber(git[3])) return null;
+  const provider = host === "github.com" || git[2] === "pull" ? "github" : host === "codeberg.org" || git[2] === "pulls" ? "gitea" : null;
+  if (provider === null) return null;
+  if (git[2] === "pulls" && provider !== "gitea" || git[2] === "pull" && provider !== "github") {
+    return null;
+  }
+  return known === void 0 || known === provider ? provider : null;
+}
+function isPositiveNumber(raw) {
+  if (raw === void 0) return false;
+  const value = Number(raw);
+  return Number.isSafeInteger(value) && value > 0;
+}
+function worktreeComment(ticketRef, title, reference) {
+  const comment = `${ticketRef} ${worktreeDisplayName(title)}`;
+  const url = reference?.trim() ?? "";
+  return url.length === 0 ? comment : `${comment}
+${url}`;
+}
+function planWorktree(input) {
+  const branch = worktreeBranchName(input.number, input.title, input.category);
+  const attachable = isOrcaReferenceUrl(input.reference, input.kind);
+  return {
+    name: branch,
+    branch,
+    reference: attachable ? input.reference : null,
+    comment: worktreeComment(
+      `#${String(input.number)}`,
+      input.title,
+      attachable ? null : input.reference
+    )
+  };
+}
+function worktreeCreateArgs(plan) {
+  return [
+    "worktree",
+    "create",
+    "--name",
+    plan.name,
+    "--branch",
+    plan.branch,
+    ...plan.reference === null ? [] : ["--reference", plan.reference],
+    "--comment",
+    plan.comment,
+    "--activate",
+    "--json"
+  ];
+}
+function worktreeCurrentArgs() {
+  return ["worktree", "current", "--json"];
+}
+function worktreeListArgs(repoId) {
+  return ["worktree", "list", "--repo", `id:${repoId}`, "--json"];
+}
+function normalizeBranch(branch) {
+  return branch.startsWith("refs/heads/") ? branch.slice("refs/heads/".length) : branch;
+}
+function parseWorktreeListOutput(stdout) {
+  const payload = parseJson(stdout);
+  if (payload === void 0) return void 0;
+  const result = resultOf(payload);
+  const list = result["worktrees"];
+  if (!Array.isArray(list)) return void 0;
+  const records = [];
+  for (const entry of list) {
+    const record = readWorktree(entry);
+    if (record !== void 0) records.push(record);
+  }
+  return records;
+}
+function parseWorktreeCurrentOutput(stdout) {
+  const payload = parseJson(stdout);
+  if (payload === void 0) return void 0;
+  const record = readWorktree(resultOf(payload)["worktree"]);
+  if (record === void 0 || record.repoId === null) return void 0;
+  return {
+    id: record.id,
+    path: record.path,
+    branch: record.branch,
+    displayName: record.displayName,
+    repoId: record.repoId
+  };
+}
+function parseWorktreeCreateOutput(stdout) {
+  const payload = parseJson(stdout);
+  if (payload === void 0) return void 0;
+  return readWorktree(resultOf(payload)["worktree"]);
+}
+function findWorktreeByBranch(records, branch) {
+  const target = normalizeBranch(branch);
+  return records.find((record) => normalizeBranch(record.branch) === target);
+}
+function resultOf(payload) {
+  return isRecord(payload["result"]) ? payload["result"] : payload;
+}
+function parseJson(stdout) {
+  try {
+    const value = JSON.parse(stdout);
+    return isRecord(value) ? value : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function readWorktree(value) {
+  if (!isRecord(value)) return void 0;
+  const id = value["id"];
+  const path = value["path"];
+  const branch = value["branch"];
+  if (typeof id !== "string" || typeof path !== "string" || typeof branch !== "string") {
+    return void 0;
+  }
+  const displayName = value["displayName"];
+  const repoId = value["repoId"];
+  return {
+    id,
+    path,
+    branch,
+    displayName: typeof displayName === "string" ? displayName : "",
+    repoId: typeof repoId === "string" ? repoId : null
+  };
+}
+
 // src/core/repository-scope.ts
 var WORKTREE_PREFIX = "worktree ";
 function parseWorktreeRoots(stdout) {
@@ -1688,6 +1907,18 @@ function parseWorktreeRoots(stdout) {
   }
   return roots;
 }
+var BRANCH_PREFIX = "branch ";
+function parseWorktreeBranches(stdout) {
+  const branches = [];
+  for (const raw of stdout.split("\n")) {
+    const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
+    if (!line.startsWith(BRANCH_PREFIX)) continue;
+    const branch = normalizeBranch(line.slice(BRANCH_PREFIX.length));
+    if (branch.length === 0 || branches.includes(branch)) continue;
+    branches.push(branch);
+  }
+  return branches;
+}
 async function pickExistingRoot(roots, exists) {
   for (const root of roots) {
     if (await exists(root)) return root;
@@ -1699,11 +1930,6 @@ function scopedKeysOf(scopeRoot, workspaceRoot) {
 }
 function storeKeyOf(kind, scopeRoot, workspaceRoot) {
   return kind === "markdown" ? workspaceRoot : scopeRoot;
-}
-
-// src/core/json.ts
-function isRecord(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 // src/core/snapshot-store.ts
@@ -2023,7 +2249,8 @@ function readLinkedPullRequests(value) {
     if (number === void 0 || url === void 0 || state !== "open" && state !== "merged") {
       return void 0;
     }
-    pullRequests.push({ number, url, state });
+    const draft = typeof item.draft === "boolean" ? { draft: item.draft } : {};
+    pullRequests.push({ number, url, state, ...draft });
   }
   return pullRequests.length === 0 ? void 0 : pullRequests;
 }
@@ -3006,7 +3233,7 @@ function parseApiResponse(stdout, stderr) {
   return { status: readStatus(stderr), total: readTotal(stderr), body: stdout };
 }
 function parseIssuesPage(body, avatarBaseUrl2) {
-  const payload = parseJson(body);
+  const payload = parseJson2(body);
   if (!Array.isArray(payload)) throw invalid(problem("notArray", named("tickets")));
   const issues = [];
   for (const [index, value] of payload.entries()) {
@@ -3016,7 +3243,7 @@ function parseIssuesPage(body, avatarBaseUrl2) {
   return issues;
 }
 function parseDependencies(body) {
-  const payload = parseJson(body);
+  const payload = parseJson2(body);
   if (!Array.isArray(payload)) throw invalid(problem("notArray", named("dependencies")));
   let open = 0;
   const refs = [];
@@ -3121,7 +3348,7 @@ function readClosedAt(value, number) {
   }
   return value;
 }
-function parseJson(body) {
+function parseJson2(body) {
   try {
     return JSON.parse(body);
   } catch (error) {
@@ -3352,19 +3579,19 @@ var GITLAB_AUTHOR_FIELDS = {
   avatarUrl: "avatar_url"
 };
 function parseIssuesPage2(output) {
-  const payload = parseJson2(output);
+  const payload = parseJson3(output);
   if (!Array.isArray(payload)) throw invalid2(problem("notArray", named("tickets")));
   return payload.map((value, index) => parseIssue2(value, index));
 }
 function hasNativeBlockingLinks(output) {
-  const payload = parseJson2(output);
+  const payload = parseJson3(output);
   if (!Array.isArray(payload)) throw invalid2(problem("notArray", named("links")));
   return payload.some(
     (link) => isRecord(link) && typeof link.link_type === "string" && (link.link_type === "is_blocked_by" || link.link_type === "blocks")
   );
 }
 function parseNativeBlockers(output) {
-  const payload = parseJson2(output);
+  const payload = parseJson3(output);
   const links = Array.isArray(payload) ? payload : readLinksField(payload);
   if (links === void 0) throw invalid2(problem("notArray", named("links")));
   let open = 0;
@@ -3380,7 +3607,7 @@ function parseNativeBlockers(output) {
   return { open, refs };
 }
 function parseBlockedByCounts(output) {
-  const payload = parseJson2(output);
+  const payload = parseJson3(output);
   if (!isRecord(payload)) throw invalid2(problem("notObject", named("blockedCounts")));
   const errors = payload.errors;
   if (Array.isArray(errors) && errors.length > 0) {
@@ -3410,7 +3637,7 @@ function parseBlockedByCounts(output) {
   return counts;
 }
 function parseWorkItemHierarchy(output) {
-  const payload = parseJson2(output);
+  const payload = parseJson3(output);
   if (!isRecord(payload)) throw invalid2(problem("notObject", named("hierarchy")));
   const errors = payload.errors;
   if (Array.isArray(errors) && errors.length > 0) {
@@ -3543,7 +3770,7 @@ function readClosedAt2(value, iid) {
   }
   return value;
 }
-function parseJson2(output) {
+function parseJson3(output) {
   try {
     return JSON.parse(output);
   } catch (error) {
@@ -4596,7 +4823,7 @@ async function readGiteaDeletePermission(deps, workspaceRoot) {
     `/repos/${repository.owner}/${repository.name}`
   );
   ensureSuccess(response, { id: "error.gitea.readPermission" });
-  const payload = parseJson3(response.body, named("repositoryPermission"));
+  const payload = parseJson4(response.body, named("repositoryPermission"));
   if (!isRecord(payload)) throw invalidPermission(problem("notObject", named("repositoryPermission")));
   return isRecord(payload.permissions) && payload.permissions.admin === true;
 }
@@ -4618,7 +4845,7 @@ async function deleteGiteaTicket(deps, workspaceRoot, reference) {
   }
   ensureSuccess(response, { id: "error.gitea.deleteTicket" });
 }
-function parseJson3(body, field) {
+function parseJson4(body, field) {
   try {
     return JSON.parse(body);
   } catch (error) {
@@ -4762,7 +4989,7 @@ function ensureDetailSuccess(response, action) {
   ensureSuccess(response, action);
 }
 function parseIssue3(body, avatarBaseUrl2) {
-  const payload = parseJson4(body);
+  const payload = parseJson5(body);
   if (!isRecord(payload)) throw invalidDetail(problem("notObject", named("detail")));
   return {
     title: readRequiredString(payload.title, named("title")),
@@ -4777,7 +5004,7 @@ function parseIssue3(body, avatarBaseUrl2) {
   };
 }
 function parseCommentsPage(body, avatarBaseUrl2) {
-  const payload = parseJson4(body);
+  const payload = parseJson5(body);
   if (!Array.isArray(payload)) throw invalidDetail(problem("notArray", named("comments")));
   const comments = [];
   for (const entry of payload) {
@@ -4804,7 +5031,7 @@ function readState4(value) {
   if (value === "closed") return "closed";
   throw invalidDetail({ id: "error.reason.notState", params: { field: named("state"), open: "open", closed: "closed" } });
 }
-function parseJson4(body) {
+function parseJson5(body) {
   try {
     return JSON.parse(body);
   } catch (error) {
@@ -4848,7 +5075,7 @@ async function readAssignees(deps, workspaceRoot, repository) {
     `/repos/${repository.owner}/${repository.name}/assignees`
   );
   ensureSuccess(response, { id: "error.gitea.readAssignees" });
-  const payload = parseJson5(response.body, named("assignees"));
+  const payload = parseJson6(response.body, named("assignees"));
   if (!Array.isArray(payload)) throw invalidOptions(problem("notArray", named("assignees")));
   const assignees = [];
   for (const entry of payload) {
@@ -4860,7 +5087,7 @@ async function readAssignees(deps, workspaceRoot, repository) {
   return dedupeBy(assignees, (assignee) => assignee.username);
 }
 function parseLabels(body) {
-  const payload = parseJson5(body, named("labels"));
+  const payload = parseJson6(body, named("labels"));
   if (!Array.isArray(payload)) throw invalidOptions(problem("notArray", named("labels")));
   const labels = [];
   for (const entry of payload) {
@@ -4875,7 +5102,7 @@ function parseLabels(body) {
   }
   return labels;
 }
-function parseJson5(body, field) {
+function parseJson6(body, field) {
   try {
     return JSON.parse(body);
   } catch (error) {
@@ -5278,14 +5505,14 @@ function commandStderr(error) {
 
 // src/adapters/github/graphql.ts
 var GITHUB_USER_FIELDS = "login avatarUrl ... on User { name }";
-var GITHUB_LINKED_PULL_REQUEST_FIELDS = "closedByPullRequestsReferences(first: 10) { nodes { number url state } }";
+var GITHUB_LINKED_PULL_REQUEST_FIELDS = "closedByPullRequestsReferences(first: 10) { nodes { number url state isDraft } }";
 var AUTHOR_FIELDS = {
   login: "login",
   displayName: "name",
   avatarUrl: "avatarUrl"
 };
 function parseIssueGraphql(output) {
-  const payload = parseJson6(output, { id: "error.notJson", params: { source: "gh" } });
+  const payload = parseJson7(output, { id: "error.notJson", params: { source: "gh" } });
   const repository = readRepository3(payload);
   const repositoryName = readRepositoryName(repository);
   const issues = readIssues2(repository);
@@ -5302,7 +5529,7 @@ function parseIssueGraphql(output) {
   return nextCursor === void 0 ? { total, tickets, viewer, revision } : { total, tickets, viewer, revision, nextCursor };
 }
 function parseIssueChangesGraphql(output) {
-  const payload = parseJson6(output, { id: "error.notJson", params: { source: "gh" } });
+  const payload = parseJson7(output, { id: "error.notJson", params: { source: "gh" } });
   const repository = readRepository3(payload);
   const repositoryName = readRepositoryName(repository);
   const issues = readIssues2(repository);
@@ -5321,7 +5548,7 @@ function parseIssueChangesGraphql(output) {
   };
 }
 function parseLinkedGraphql(output) {
-  const payload = parseJson6(output, { id: "error.notJson", params: { source: "gh" } });
+  const payload = parseJson7(output, { id: "error.notJson", params: { source: "gh" } });
   const linked = readLinkedPage(readRepository3(payload).linked);
   if (linked === void 0) throw invalid3(missing(named("repository"), "issues"));
   return linked;
@@ -5426,7 +5653,8 @@ function readLinkedPullRequests2(value) {
     const { number, url } = node;
     const state = node.state === "OPEN" ? "open" : node.state === "MERGED" ? "merged" : void 0;
     if (typeof number !== "number" || typeof url !== "string" || state === void 0) continue;
-    pullRequests.push({ number, url, state });
+    const draft = typeof node.isDraft === "boolean" ? { draft: node.isDraft } : {};
+    pullRequests.push({ number, url, state, ...draft });
   }
   return pullRequests;
 }
@@ -5512,7 +5740,7 @@ function readClosedAt3(value, number) {
   }
   return value;
 }
-function parseJson6(output, message) {
+function parseJson7(output, message) {
   try {
     return JSON.parse(output);
   } catch (error) {
@@ -5523,10 +5751,10 @@ function invalid3(reason) {
   return new TrackerError("fetch-failed", { id: "error.badTickets", params: { reason } });
 }
 function parseIssueCore(output) {
-  return readIssueCore(readIssuePayload(parseJson6(output, { id: "error.notJson", params: { source: "gh" } })));
+  return readIssueCore(readIssuePayload(parseJson7(output, { id: "error.notJson", params: { source: "gh" } })));
 }
 function parseIssueDetailPage(output) {
-  const issue = readIssuePayload(parseJson6(output, { id: "error.notJson", params: { source: "gh" } }));
+  const issue = readIssuePayload(parseJson7(output, { id: "error.notJson", params: { source: "gh" } }));
   const pageInfo = readCommentPageInfo(issue.comments);
   const linkedPullRequests = readLinkedPullRequests2(issue.closedByPullRequestsReferences);
   return {
@@ -5934,7 +6162,7 @@ async function readGithubOptions(deps, workspaceRoot) {
   };
 }
 function parseLabels2(output) {
-  const payload = parseJson7(output, named("labels"));
+  const payload = parseJson8(output, named("labels"));
   if (!Array.isArray(payload)) throw invalidOptions2(problem("notArray", named("labels")));
   const labels = [];
   for (const entry of payload) {
@@ -5950,7 +6178,7 @@ function parseLabels2(output) {
   return dedupeBy(labels, (label) => label.name);
 }
 function parseAssignees(output) {
-  const payload = parseJson7(output, named("assignees"));
+  const payload = parseJson8(output, named("assignees"));
   if (!Array.isArray(payload)) throw invalidOptions2(problem("notArray", named("assignees")));
   const users = payload.flatMap(
     (page) => Array.isArray(page) ? page : []
@@ -5964,7 +6192,7 @@ function parseAssignees(output) {
   }
   return dedupeBy(assignees, (assignee) => assignee.username);
 }
-function parseJson7(output, field) {
+function parseJson8(output, field) {
   try {
     return JSON.parse(output);
   } catch (error) {
@@ -6266,14 +6494,14 @@ var NOT_FOUND6 = /404 Not Found|404 page not found|Not Found/i;
 var NO_PERMISSION2 = /HTTP 403|403 Forbidden|Forbidden|permission|not allowed/i;
 async function readGitlabDeletePermission(deps, workspaceRoot) {
   const project = await readProjectPath(deps.run, workspaceRoot);
-  const payload = parseJson8(
+  const payload = parseJson9(
     await callGlabApi(deps.run, workspaceRoot, projectEndpoint(project)),
     named("projectPermission")
   );
   if (!isRecord(payload)) throw invalidPermission2(problem("notObject", named("projectPermission")));
   const highest = highestAccessLevel(payload.permissions);
   if (highest !== null && highest >= OWNER_ACCESS_LEVEL) return true;
-  const user = parseJson8(await callGlabApi(deps.run, workspaceRoot, "user"), named("currentUser"));
+  const user = parseJson9(await callGlabApi(deps.run, workspaceRoot, "user"), named("currentUser"));
   return isRecord(user) && user.is_admin === true;
 }
 async function deleteGitlabTicket(deps, workspaceRoot, reference) {
@@ -6318,7 +6546,7 @@ function mapDeleteError2(error) {
 function commandStderr2(error) {
   return error instanceof TrackerError && error.cause instanceof CommandError ? error.cause.stderr : "";
 }
-function parseJson8(body, field) {
+function parseJson9(body, field) {
   try {
     return JSON.parse(body);
   } catch (error) {
@@ -6597,7 +6825,7 @@ async function callGlabForDetail(run, workspaceRoot, endpoint2) {
   }
 }
 function parseIssue4(output) {
-  const payload = parseJson9(output);
+  const payload = parseJson10(output);
   if (!isRecord(payload)) throw invalidDetail(problem("notObject", named("detail")));
   return {
     title: readRequiredString(payload.title, named("title")),
@@ -6612,7 +6840,7 @@ function parseIssue4(output) {
   };
 }
 function parseNotesPage(output) {
-  const payload = parseJson9(output);
+  const payload = parseJson10(output);
   if (!Array.isArray(payload)) throw invalidDetail(problem("notArray", named("comments")));
   const comments = [];
   for (const note of payload) {
@@ -6633,7 +6861,7 @@ function readState6(value) {
   if (value === "closed") return "closed";
   throw invalidDetail({ id: "error.reason.notState", params: { field: named("state"), open: "opened", closed: "closed" } });
 }
-function parseJson9(output) {
+function parseJson10(output) {
   try {
     return JSON.parse(output);
   } catch (error) {
@@ -6660,7 +6888,7 @@ async function readPages(deps, workspaceRoot, endpoint2, parse) {
   }
 }
 function parseLabels3(body) {
-  const payload = parseJson10(body, named("labels"));
+  const payload = parseJson11(body, named("labels"));
   if (!Array.isArray(payload)) throw invalidOptions3(problem("notArray", named("labels")));
   const labels = [];
   for (const entry of payload) {
@@ -6676,7 +6904,7 @@ function parseLabels3(body) {
   return { items: dedupeBy(labels, (label) => label.name), received: payload.length };
 }
 function parseMembers(body) {
-  const payload = parseJson10(body, named("assignees"));
+  const payload = parseJson11(body, named("assignees"));
   if (!Array.isArray(payload)) throw invalidOptions3(problem("notArray", named("assignees")));
   const assignees = [];
   for (const entry of payload) {
@@ -6688,7 +6916,7 @@ function parseMembers(body) {
   }
   return { items: dedupeBy(assignees, (assignee) => assignee.username), received: payload.length };
 }
-function parseJson10(body, field) {
+function parseJson11(body, field) {
   try {
     return JSON.parse(body);
   } catch (error) {
@@ -9380,6 +9608,39 @@ function blocked(reason) {
   return { skillAction: "none", skillActionReason: reason };
 }
 
+// src/core/work-progress.ts
+function isOpenDraft(pullRequest) {
+  return pullRequest.state === "open" && pullRequest.draft !== false;
+}
+var BRANCH_PATTERNS = [
+  /^(?:bugfix|feat)\/(\d+)(?:-.+)?$/,
+  /^.+\/issue-(\d+)(?:-.+)?$/
+];
+function branchNamesTicket(branch, number) {
+  const digits = String(number);
+  return BRANCH_PATTERNS.some((pattern) => pattern.exec(branch)?.[1] === digits);
+}
+function workProgressOf(ticket, branches) {
+  if (ticket.status === "closed" || ticket.status === "blocked") return void 0;
+  const pullRequests = ticket.linkedPullRequests ?? [];
+  if (pullRequests.some(isOpenDraft)) return "in-progress";
+  if (pullRequests.length > 0) return "ready-to-close";
+  if (ticket.labels.includes(FACTORY_LABELS.claimed)) return "in-progress";
+  const { number } = ticket;
+  if (number !== null) {
+    for (const branch of branches) if (branchNamesTicket(branch, number)) return "in-progress";
+  }
+  return void 0;
+}
+function workProgressMap(tickets, branches) {
+  const map = {};
+  for (const ticket of tickets) {
+    const progress = workProgressOf(ticket, branches);
+    if (progress !== void 0) map[ticket.ref] = progress;
+  }
+  return map;
+}
+
 // src/worker/refresh-guard.ts
 function createRefreshGuard(options = {}) {
   const baseMs = options.baseMs ?? 5e3;
@@ -9935,6 +10196,28 @@ function createSnapshotService(deps) {
   const paging = /* @__PURE__ */ new Map();
   const refreshing = /* @__PURE__ */ new Map();
   const guard = createRefreshGuard();
+  async function route(method, params, target) {
+    if (method === RPC_METHODS.snapshotGet) {
+      return getSnapshot(deps, cache, loading, target);
+    }
+    if (method === RPC_METHODS.snapshotResolveBlockers) {
+      return resolveBlockers(deps, cache, loading, target);
+    }
+    if (method === RPC_METHODS.snapshotLoadMore) {
+      return loadMore(deps, cache, loading, paging, target, guard);
+    }
+    const request = readRefreshRequest(params);
+    const flightKey = refreshKey(target, request);
+    const running = refreshing.get(flightKey);
+    if (running !== void 0) return running;
+    const task = refreshSnapshot(deps, cache, target, request, guard);
+    refreshing.set(flightKey, task);
+    const clear = () => {
+      if (refreshing.get(flightKey) === task) refreshing.delete(flightKey);
+    };
+    void task.then(clear, clear);
+    return task;
+  }
   return {
     async handle(method, params) {
       if (!isSnapshotMethod(method)) {
@@ -9945,26 +10228,9 @@ function createSnapshotService(deps) {
         return failure4(ERROR_CODES.invalidParams, { id: "error.missingParams", params: { params: "workspaceRoot" } });
       }
       const target = { scopeRoot: await scopeOf(deps, workspaceRoot), workspaceRoot };
-      if (method === RPC_METHODS.snapshotGet) {
-        return getSnapshot(deps, cache, loading, target);
-      }
-      if (method === RPC_METHODS.snapshotResolveBlockers) {
-        return resolveBlockers(deps, cache, loading, target);
-      }
-      if (method === RPC_METHODS.snapshotLoadMore) {
-        return loadMore(deps, cache, loading, paging, target, guard);
-      }
-      const request = readRefreshRequest(params);
-      const flightKey = refreshKey(target, request);
-      const running = refreshing.get(flightKey);
-      if (running !== void 0) return running;
-      const task = refreshSnapshot(deps, cache, target, request, guard);
-      refreshing.set(flightKey, task);
-      const clear = () => {
-        if (refreshing.get(flightKey) === task) refreshing.delete(flightKey);
-      };
-      void task.then(clear, clear);
-      return task;
+      const result = await route(method, params, target);
+      if (!result.ok) return result;
+      return { ok: true, result: await withWorkProgress(deps, cachedWorkspace(cache, target), target, result.result) };
     },
     cache(params) {
       if (readWorkspaceRoot2(params) === void 0) {
@@ -9976,6 +10242,24 @@ function createSnapshotService(deps) {
       return cacheInfo(deps, cache, params);
     }
   };
+}
+async function withWorkProgress(deps, entry, target, result) {
+  const tickets = entry?.snapshot.tickets ?? ticketsOf(result);
+  const workProgress = workProgressMap(tickets, await branchesFor(deps, target));
+  if (!("kind" in result)) return { ...result, workProgress };
+  if (result.kind === "snapshot") return { kind: "snapshot", snapshot: { ...result.snapshot, workProgress } };
+  return { ...result, workProgress };
+}
+function ticketsOf(result) {
+  if (!("kind" in result)) return result.tickets;
+  return result.kind === "snapshot" ? result.snapshot.tickets : [];
+}
+async function branchesFor(deps, target) {
+  try {
+    return await deps.branches?.(target.workspaceRoot) ?? /* @__PURE__ */ new Set();
+  } catch {
+    return /* @__PURE__ */ new Set();
+  }
 }
 function isSnapshotMethod(method) {
   return method === RPC_METHODS.snapshotGet || method === RPC_METHODS.snapshotRefresh || method === RPC_METHODS.snapshotLoadMore || method === RPC_METHODS.snapshotResolveBlockers;
@@ -10900,179 +11184,6 @@ function failure5(code, message) {
   return { ok: false, error: errorBody(code, message) };
 }
 
-// src/core/worktree.ts
-var WORKTREE_CREATE_TIMEOUT_MS = 12e4;
-var WORKTREE_SLUG_LIMIT = 40;
-function worktreeSlug(title) {
-  const collapsed = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-+/g, "-").slice(0, WORKTREE_SLUG_LIMIT);
-  return collapsed.replace(/^-+|-+$/g, "");
-}
-function worktreeBranchName(number, title, category) {
-  const kind = category === "bug" ? "bugfix" : "feat";
-  const slug = worktreeSlug(title);
-  return slug.length === 0 ? `${kind}/${String(number)}` : `${kind}/${String(number)}-${slug}`;
-}
-function worktreeDisplayName(title) {
-  return title.replace(/\s+/g, " ").trim();
-}
-var PUBLIC_REFERENCE_HOSTS = {
-  "github.com": "github",
-  "gitlab.com": "gitlab",
-  "codeberg.org": "gitea",
-  "bitbucket.org": "bitbucket",
-  "dev.azure.com": "azure-devops",
-  "linear.app": "linear"
-};
-function isOrcaReferenceUrl(reference, kind) {
-  if (kind === "markdown") return false;
-  let url;
-  try {
-    url = new URL(reference.trim());
-  } catch {
-    return false;
-  }
-  if (url.protocol !== "http:" && url.protocol !== "https:" || url.username.length > 0 || url.password.length > 0) {
-    return false;
-  }
-  const host = stripWww(url.hostname);
-  const pathname = url.pathname.replace(/\/+$/, "");
-  return routeProvider(host, pathname) === kind;
-}
-function stripWww(host) {
-  const bare = host.startsWith("www.") ? host.slice(4) : host;
-  return PUBLIC_REFERENCE_HOSTS[bare] === void 0 ? host : bare;
-}
-function routeProvider(host, pathname) {
-  const known = PUBLIC_REFERENCE_HOSTS[host];
-  const gitlab = /^(\/.+)\/-\/(merge_requests|issues)\/(\d+)(?:\/.*)?$/.exec(pathname);
-  if (gitlab !== null && host !== "github.com" && host !== "linear.app") {
-    if (!isPositiveNumber(gitlab[3])) return null;
-    return known === void 0 || known === "gitlab" ? "gitlab" : null;
-  }
-  const git = /^(\/[^/]+\/[^/]+)\/(pull|pulls|issues)\/(\d+)(?:\/.*)?$/.exec(pathname);
-  if (git === null || host === "linear.app" || host === "gitlab.com") return null;
-  if (!isPositiveNumber(git[3])) return null;
-  const provider = host === "github.com" || git[2] === "pull" ? "github" : host === "codeberg.org" || git[2] === "pulls" ? "gitea" : null;
-  if (provider === null) return null;
-  if (git[2] === "pulls" && provider !== "gitea" || git[2] === "pull" && provider !== "github") {
-    return null;
-  }
-  return known === void 0 || known === provider ? provider : null;
-}
-function isPositiveNumber(raw) {
-  if (raw === void 0) return false;
-  const value = Number(raw);
-  return Number.isSafeInteger(value) && value > 0;
-}
-function worktreeComment(ticketRef, title, reference) {
-  const comment = `${ticketRef} ${worktreeDisplayName(title)}`;
-  const url = reference?.trim() ?? "";
-  return url.length === 0 ? comment : `${comment}
-${url}`;
-}
-function planWorktree(input) {
-  const branch = worktreeBranchName(input.number, input.title, input.category);
-  const attachable = isOrcaReferenceUrl(input.reference, input.kind);
-  return {
-    name: branch,
-    branch,
-    reference: attachable ? input.reference : null,
-    comment: worktreeComment(
-      `#${String(input.number)}`,
-      input.title,
-      attachable ? null : input.reference
-    )
-  };
-}
-function worktreeCreateArgs(plan) {
-  return [
-    "worktree",
-    "create",
-    "--name",
-    plan.name,
-    "--branch",
-    plan.branch,
-    ...plan.reference === null ? [] : ["--reference", plan.reference],
-    "--comment",
-    plan.comment,
-    "--activate",
-    "--json"
-  ];
-}
-function worktreeCurrentArgs() {
-  return ["worktree", "current", "--json"];
-}
-function worktreeListArgs(repoId) {
-  return ["worktree", "list", "--repo", `id:${repoId}`, "--json"];
-}
-function normalizeBranch(branch) {
-  return branch.startsWith("refs/heads/") ? branch.slice("refs/heads/".length) : branch;
-}
-function parseWorktreeListOutput(stdout) {
-  const payload = parseJson11(stdout);
-  if (payload === void 0) return void 0;
-  const result = resultOf(payload);
-  const list = result["worktrees"];
-  if (!Array.isArray(list)) return void 0;
-  const records = [];
-  for (const entry of list) {
-    const record = readWorktree(entry);
-    if (record !== void 0) records.push(record);
-  }
-  return records;
-}
-function parseWorktreeCurrentOutput(stdout) {
-  const payload = parseJson11(stdout);
-  if (payload === void 0) return void 0;
-  const record = readWorktree(resultOf(payload)["worktree"]);
-  if (record === void 0 || record.repoId === null) return void 0;
-  return {
-    id: record.id,
-    path: record.path,
-    branch: record.branch,
-    displayName: record.displayName,
-    repoId: record.repoId
-  };
-}
-function parseWorktreeCreateOutput(stdout) {
-  const payload = parseJson11(stdout);
-  if (payload === void 0) return void 0;
-  return readWorktree(resultOf(payload)["worktree"]);
-}
-function findWorktreeByBranch(records, branch) {
-  const target = normalizeBranch(branch);
-  return records.find((record) => normalizeBranch(record.branch) === target);
-}
-function resultOf(payload) {
-  return isRecord(payload["result"]) ? payload["result"] : payload;
-}
-function parseJson11(stdout) {
-  try {
-    const value = JSON.parse(stdout);
-    return isRecord(value) ? value : void 0;
-  } catch {
-    return void 0;
-  }
-}
-function readWorktree(value) {
-  if (!isRecord(value)) return void 0;
-  const id = value["id"];
-  const path = value["path"];
-  const branch = value["branch"];
-  if (typeof id !== "string" || typeof path !== "string" || typeof branch !== "string") {
-    return void 0;
-  }
-  const displayName = value["displayName"];
-  const repoId = value["repoId"];
-  return {
-    id,
-    path,
-    branch,
-    displayName: typeof displayName === "string" ? displayName : "",
-    repoId: typeof repoId === "string" ? repoId : null
-  };
-}
-
 // src/worker/ticket-worktree-service.ts
 function createTicketWorktreeService(deps) {
   return {
@@ -11501,6 +11612,22 @@ function readCandidate(value) {
   };
 }
 
+// src/worker/worktree-branches.ts
+var GIT_TIMEOUT_MS = 5e3;
+function createWorktreeBranchReader(deps) {
+  return async (workspaceRoot) => {
+    try {
+      const { stdout } = await deps.run("git", ["worktree", "list", "--porcelain"], {
+        cwd: workspaceRoot,
+        timeoutMs: GIT_TIMEOUT_MS
+      });
+      return new Set(parseWorktreeBranches(stdout));
+    } catch {
+      return /* @__PURE__ */ new Set();
+    }
+  };
+}
+
 // src/worker/main.ts
 var REFRESH_COMMAND_ID = "mattwf-dev.refresh";
 var OPEN_WORKSPACE_COMMAND_ID = "mattwf-dev.open-workspace";
@@ -11522,7 +11649,15 @@ function activate(orca) {
       reason: error instanceof Error ? error.message : String(error)
     });
   });
-  const snapshot = createSnapshotService({ resolve: resolve2, scope, now, labels: TRACKER_LABELS, log, store });
+  const snapshot = createSnapshotService({
+    resolve: resolve2,
+    scope,
+    now,
+    labels: TRACKER_LABELS,
+    log,
+    store,
+    branches: createWorktreeBranchReader({ run })
+  });
   const ticket = createTicketService({ resolve: resolve2, scope, now, log, store });
   const worktree = createTicketWorktreeService({ resolve: resolve2, run, now, log });
   const avatar = createAvatarService();
@@ -11636,3 +11771,4 @@ export {
   activate as default,
   refreshWorkspace
 };
+//# sourceMappingURL=main.mjs.map
