@@ -196,4 +196,27 @@ describe('linked pull requests in a ticket file', () => {
 
     expect(parseSnapshotTicket(raw)).toEqual(ticket())
   })
+
+  it('round-trips the draft flag, true and false', () => {
+    for (const draft of [true, false]) {
+      const original = ticket({ linkedPullRequests: [{ ...linked, state: 'open', draft }] })
+
+      expect(parseSnapshotTicket(serializeSnapshotTicket(original))).toEqual(original)
+    }
+  })
+
+  it('reads an old file without the draft flag', () => {
+    const raw = JSON.stringify({ ...ticket(), linkedPullRequests: [{ ...linked, state: 'open' }] })
+
+    const read = parseSnapshotTicket(raw)
+
+    expect(read?.linkedPullRequests).toEqual([{ ...linked, state: 'open' }])
+    expect(read?.linkedPullRequests?.[0]).not.toHaveProperty('draft')
+  })
+
+  it('drops a draft flag that is not a boolean without voiding the list', () => {
+    const raw = JSON.stringify({ ...ticket(), linkedPullRequests: [{ ...linked, draft: 'yes' }] })
+
+    expect(parseSnapshotTicket(raw)?.linkedPullRequests).toEqual([linked])
+  })
 })

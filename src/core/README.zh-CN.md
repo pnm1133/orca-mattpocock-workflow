@@ -41,6 +41,9 @@
   与缓存键：托管后端按仓库归并，本地 Markdown 按工作区隔离；
 - `orca-cli.ts` 决定 Orca 命令行的候选顺序并校验 `--version` 输出，Linux 上同名读屏软件会被排除。
 
+工作进展（`work-progress.ts`）：按关联 PR 与 `factory-claimed` 标签判定一张票是 `in-progress` 还是
+`ready-to-close`（本地分支名集合稍后接入）。规则是纯的，只在这里实现；宿主下发结果，面板不再重复判定。
+
 技能命令写法（`skill-command.ts`）：判定面板复制出去的手势用哪种前缀。规则是纯的——手动设置
 优先，其次是探测到的写法，再次是上次记住的写法，最后是 Claude Code 默认写法。agent 类型到写法的
 对应也在这里：认不出的类型不投票，同时跑着两种写法算歧义。

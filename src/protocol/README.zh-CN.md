@@ -77,7 +77,11 @@ worktree 另有两个错误码：`orca-missing`（找不到 Orca 命令行，属
   能给才给；GitHub 列表查询没有依赖边）、分配人登录名（`assignees`，没有分配人时为空数组）、父级引用
   （`parent`，能给才给；跨仓库父票是 `owner/name#编号`，GitLab epic 是 `&iid`）、页面地址
   （`url`，后端给才给；本地 Markdown 没有远端链接）与关联 PR（`linkedPullRequests`，每项含
-  `number`、`url` 与 `state`（`open` / `merged`）；只有 GitHub 提供，没有时省略）；
+  `number`、`url` 与 `state`（`open` / `merged`）；开放的 PR 在 GitHub 给出时还带 `draft`；只有
+  GitHub 提供，没有时省略；开放 PR 缺少 `draft` 时按草稿处理）；
+- 工作进展（`workProgress`，随每个快照结果下发：整份快照、增量、not-modified，以及加载更多与阻塞补齐的结果）：
+  工单引用到 `in-progress` / `ready-to-close` 的映射，由宿主对自己快照里的每一张票判定，没有值的引用不出现。
+  面板每次收到都整张替换，不合并；宿主不落盘；
 - 快照级：仓库标识、后端、实例主机、拉取时间、已加载数与总数、阻塞是否定稿、当前登录用户
   （`viewer`，识别不出时为 null；人员筛选靠它判断「我」是谁），以及父子能力来源
   （`hierarchy`：`native` / `convention` / `none`）。`none` 时面板禁用父子布局并说明，
