@@ -33,16 +33,15 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 - The Factory is dropped, with its labels and badges in the panel.
 - The Matt Pocock skills do the work. The skills of this project only take the input and start them, as
   Workflow help in the panel already shows: the plugin owns the first step, and every later step is a
-  Matt Pocock command. There are four:
+  Matt Pocock command. There are three:
   - `matt-feature` and `matt-bug` (the renamed `mattwf-dev-*` intake skills) file a raw ticket. The user
     then types `/triage`.
   - `matt-grill` calls `grilling` and `domain-modeling`. Its input says that the agent answers from the
     code and the documents first, and asks the Owner at most three questions, only where a wrong guess is
     hard to undo.
-  - `matt-review` calls `code-review` with the branch or pull request to review.
 
-  The build stays with upstream `/implement-spec` and `/implement`, and no skill replaces the
-  `supervise-*` chains. The full rules are in
+  The build and the review stay with upstream: `/implement-spec` and `/implement` already run
+  `code-review` at the end. No skill replaces the `supervise-*` chains. The full rules are in
   [#54](https://github.com/pnm1133/orca-mattpocock-workflow/issues/54) and
   [#55](https://github.com/pnm1133/orca-mattpocock-workflow/issues/55).
 - The panel treats a repository that still has `agent-harness` files as a normal repository. It copies the
