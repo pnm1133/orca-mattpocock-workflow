@@ -50,7 +50,7 @@ describe('LoadingState', () => {
 })
 
 describe('the loading icon rotation in the panel style sheet', () => {
-  /** The declarations that apply to the icon, split by whether motion is reduced. */
+  /** The declarations that apply to the icon in the given part of the sheet. */
   const rules = (sheet: string): string[] =>
     [...sheet.matchAll(/([^{}]*\[data-spin\][^{}]*)\{([^{}]*)\}/g)].map((match) => match[2] ?? '')
   const start = PANEL_SHEET.indexOf('@media (prefers-reduced-motion: reduce)')
