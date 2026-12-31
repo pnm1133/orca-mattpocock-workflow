@@ -5,7 +5,7 @@ Before exploring this repository's code, read the domain docs by these rules.
 ## Read before starting
 
 - **`GLOSSARY.zh-CN.md`** at the repository root (the Chinese glossary, used by Chinese-speaking agents; `GLOSSARY.md` is the canonical English version; single-context layout, so there is no `GLOSSARY-MAP.md`);
-- The ADRs in **`docs/adr/`** that touch your area. Currently only `0001-directory-snapshot-library.md` (Chinese: `0001-directory-snapshot-library.zh-CN.md`; directory layout, commit ordering and rollback semantics). With no relevant ADR, skip quietly: do not announce the gap and do not propose writing one. ADRs grow only when genuinely needed — when a decision first gets recorded.
+- The ADRs in **`docs/adr/`** that touch your area. List the folder and pick by title. With no relevant ADR, skip quietly: do not announce the gap and do not propose writing one. ADRs grow only when genuinely needed — when a decision first gets recorded.
 
 ## File layout
 

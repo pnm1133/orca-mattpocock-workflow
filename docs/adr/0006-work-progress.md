@@ -47,8 +47,8 @@ received. So a value carried on each row cannot change when only a worktree was 
   apply, and no error banner appears.
 - The panel only renders the value. The row badge order is Closed > Blocked > Ready to close >
   In progress > the ticket status (Ready / Open). A ticket with no map entry shows its ticket
-  status, as before. How the default list groups and orders tickets is in
-  [ADR 0007](0007-action-groups.md).
+  status, as before. How the default list groups tickets is under **Action group** in
+  [GLOSSARY](../../GLOSSARY.md#action-group).
 - After a successful "Create worktree" (not a failure and not "already exists"), the panel asks for
   one normal refresh, so the row turns In progress right away.
 
@@ -80,7 +80,7 @@ the panel with a map in its input.
 ## Consequences
 
 - `TicketStatus`, filter segments, counts, statistics and the overview do not change. No new filter
-  segment is added; the default list groups tickets as ADR 0007 says.
+  segment is added; the default list groups tickets by Action group (GLOSSARY).
 - Every refresh runs one extra local `git worktree list --porcelain` and sends one small map.
 - GitLab, Gitea and local Markdown have no linked pull requests: their tickets can be In progress
   (worktree or `factory-claimed`) but never Ready to close.

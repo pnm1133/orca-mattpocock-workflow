@@ -1,5 +1,5 @@
 /**
- * The grouped list's pieces: one action group section and its compact rows (ADR 0007).
+ * The grouped list's pieces: one action group section and its compact rows (#42).
  */
 import * as React from 'react'
 

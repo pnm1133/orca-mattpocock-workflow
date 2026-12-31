@@ -303,7 +303,7 @@ Who has to act next on a ticket, used to group the default ticket list: **Needs 
 **In progress**, **Ready**, **Blocked** and **Closed**, in that order. Closed and blocked come
 first in the rule; then work progress (Ready to close is Needs you); then the labels
 (`ready-for-agent` is Ready, every other open ticket is Needs you). It changes no ticket status,
-count or filter. See [ADR 0007](docs/adr/0007-action-groups.md). Introduced in #42.
+count or filter. Introduced in #42.
 
 _Avoid_: "status group" or "stage" — the group says who acts, not what state the ticket is in.
 

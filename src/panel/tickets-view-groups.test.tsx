@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * The grouped default list (ADR 0007): which sort and layout show it, the group headers and
+ * The grouped default list (#42): which sort and layout show it, the group headers and
  * counts, the compact row, and the behaviours the grouped list shares with the full rows.
  */
 import { act, type ReactElement } from 'react'

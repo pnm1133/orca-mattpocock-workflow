@@ -1,5 +1,5 @@
 /**
- * Action groups: the default ticket list is grouped by who has to act next (ADR 0007). Pure
+ * Action groups: the default ticket list is grouped by who has to act next (#42). Pure
  * presentation of verdicts the host already sent (status, work progress, skill action reason).
  */
 import type { TicketSnapshot, WorkProgress, WorkProgressMap } from '../protocol/tracker.ts'
