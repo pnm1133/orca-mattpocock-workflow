@@ -36,6 +36,15 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 - In a feature grill, agents answer first. The Owner gets at most three questions, only where a wrong
   guess is hard to undo, and approves a short summary before the spec is written. The full rules are in
   [#54](https://github.com/pnm1133/orca-mattpocock-workflow/issues/54).
+- The skill set has four skills: `matt-feature` and `matt-bug` (the renamed `mattwf-dev-*` intake
+  skills), `matt-grill` for the feature grill, and `matt-review`, which has a model from another
+  provider review a branch or pull request and only reports. The build stays with upstream
+  `/implement-spec` and `/implement`, and no skill replaces the `supervise-*` chains. The full rules are
+  in [#55](https://github.com/pnm1133/orca-mattpocock-workflow/issues/55).
+- The panel treats a repository that still has `agent-harness` files as a normal repository. It copies the
+  Matt Pocock commands and the skills of this project, and no longer detects the harness. Other
+  repositories keep their harness files. The full rules are in
+  [#56](https://github.com/pnm1133/orca-mattpocock-workflow/issues/56).
 
 ## Considered options
 
@@ -65,12 +74,10 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 
 This ADR does not settle these. The wayfinder map for #51 does:
 
-- Which new skills to write, and what each one does.
 - How the skill set is installed, updated and removed on the machine, and for which agent CLIs.
 - How the app server starts and stops, and how it limits access to local callers.
 - Which data counts as basic app data, and whether it needs a database engine. ADR 0001 rejects SQLite
   and any embedded database for the ticket cache.
 - What the skills save to and read from Light mem.
 - Whether the skills need the MCP server, or also work without the app.
-- What happens to other projects that use `agent-harness`, and to the panel's behaviour in them.
 - The order of the refactor.
