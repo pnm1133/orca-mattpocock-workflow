@@ -44,10 +44,10 @@ received. So a value carried on each row cannot change when only a worktree was 
   scope result. The map is never written to the local snapshot library.
 - When git fails, no ticket gets the worktree signal. The pull request and label signals still
   apply, and no error banner appears.
-- The panel only maps the value to a badge and a sort rank. The row badge order is Closed > Blocked
-  > Ready to close > In progress > the ticket status (Ready / Open). A ticket with no map entry shows
-  its ticket status, as before. The status sort orders the groups Ready to close,
-  In progress, Ready, Blocked, Open, Closed.
+- The panel only renders the value. The row badge order is Closed > Blocked > Ready to close >
+  In progress > the ticket status (Ready / Open). A ticket with no map entry shows its ticket
+  status, as before. How the default list groups and orders tickets is in
+  [ADR 0007](0007-action-groups.md).
 - After a successful "Create worktree" (not a failure and not "already exists"), the panel asks for
   one normal refresh, so the row turns In progress right away.
 
