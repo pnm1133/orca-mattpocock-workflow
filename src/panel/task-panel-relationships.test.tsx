@@ -433,6 +433,32 @@ it('does not bring the old diagram back after a failed refresh and a visit to He
   expect(read).toHaveBeenCalledTimes(3)
 })
 
+it('reads again after a card was opened before the re-read that follows Help replied', async () => {
+  const dropped = deferred<Reply>()
+  const fourth = deferred<Reply>()
+  const read = await refreshAfterCard(ok(newer), dropped.promise)
+  read.mockReturnValueOnce(fourth.promise)
+  await visitHelp()
+  expect(read).toHaveBeenCalledTimes(3)
+
+  await click(mustFind('node-#5'))
+  expect(mustFind('detail-ref').textContent).toBe('#5')
+  await click(mustFind('detail-back'))
+  expect(read).toHaveBeenCalledTimes(4)
+  expect(mustFind('node-#5')).toBeTruthy()
+  expect(loadingIcons()).toHaveLength(0)
+
+  await settleWith(() => fourth.resolve(ok(graph)))
+  expect(mustFind('node-#9')).toBeTruthy()
+  expect(find('node-#5')).toBeNull()
+
+  // That reply is current, so opening a card and coming back does not read once more.
+  await click(mustFind('node-#9'))
+  await click(mustFind('detail-back'))
+  expect(mustFind('node-#9')).toBeTruthy()
+  expect(read).toHaveBeenCalledTimes(4)
+})
+
 it('never shows a kept diagram for another workspace', async () => {
   const other = deferred<Reply>()
   const read = vi.fn<PanelClient['getRelationships']>((root) =>
