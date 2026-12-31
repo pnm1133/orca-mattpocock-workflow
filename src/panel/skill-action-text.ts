@@ -20,6 +20,7 @@ const ACTION_HINTS: Readonly<Record<TicketActionReason, MessageId>> = {
   'needs-info': 'skill.hint.needsInfo',
   bug: 'skill.hint.bug',
   'ready-for-agent': 'skill.hint.readyForAgent',
+  wayfinder: 'skill.hint.wayfinder',
   untriaged: 'skill.hint.untriaged',
 }
 
@@ -47,6 +48,8 @@ export function actionBadgeLabel(ticket: TicketSnapshot, t: Translate): string {
     case 'needs-info':
     case 'untriaged':
       return SKILL_ACTION_SKILLS.triage
+    case 'wayfinder':
+      return SKILL_ACTION_SKILLS.wayfinder
     case 'bug':
       return SKILL_ACTION_SKILLS.diagnose
     case 'ready-for-agent':

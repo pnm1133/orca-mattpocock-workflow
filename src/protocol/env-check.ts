@@ -195,4 +195,5 @@ export const SKILL_ACTION_SKILLS = {
   implement: PANEL_SKILLS.implement,
   diagnose: PANEL_SKILLS.diagnosingBugs,
   triage: PANEL_SKILLS.triage,
+  wayfinder: PANEL_SKILLS.wayfinder,
 } as const satisfies Record<InjectableSkillAction, string>

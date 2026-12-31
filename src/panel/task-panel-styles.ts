@@ -678,7 +678,7 @@ const MARKDOWN_SHEET = `
 `
 
 /**
- * 判定依据对应的颜色：不可开工的原因用中性/警告色，三个技能分别用实现（强调）、
+ * 判定依据对应的颜色：不可开工的原因用中性/警告色，四个技能分别用实现与 wayfinder（强调）、
  * 诊断（错误）、分流（警告）色。原因徽标与技能按钮共用这一份色相。
  */
 export const ACTION_TONES: Record<TicketActionReason, string> = {
@@ -690,6 +690,7 @@ export const ACTION_TONES: Record<TicketActionReason, string> = {
   'factory-queued': COLORS.secondary,
   'needs-triage': COLORS.warn,
   'needs-info': COLORS.warn,
+  wayfinder: COLORS.accent,
   untriaged: COLORS.warn,
   bug: COLORS.error,
   'ready-for-agent': COLORS.accent,
@@ -705,6 +706,7 @@ export const ACTION_BADGE_STYLES: Record<TicketActionReason, CSSProperties> = {
   'factory-queued': { ...BADGE_STYLE, color: ACTION_TONES['factory-queued'] },
   'needs-triage': { ...BADGE_STYLE, color: ACTION_TONES['needs-triage'] },
   'needs-info': { ...BADGE_STYLE, color: ACTION_TONES['needs-info'] },
+  wayfinder: { ...BADGE_STYLE, color: ACTION_TONES.wayfinder },
   untriaged: { ...BADGE_STYLE, color: ACTION_TONES.untriaged },
   bug: { ...BADGE_STYLE, color: ACTION_TONES.bug },
   'ready-for-agent': { ...BADGE_STYLE, color: ACTION_TONES['ready-for-agent'] },

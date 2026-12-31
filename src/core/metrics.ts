@@ -17,7 +17,7 @@ import type {
   PressureTier,
   SnapshotMetrics,
 } from '../protocol/tracker.ts'
-import type { ClassifiedTicket } from './classify.ts'
+import { isWayfinderTicket, type ClassifiedTicket } from './classify.ts'
 import type { TicketLabelNames } from './ticket.ts'
 
 /** 压力判档阈值。初稿来自通用经验，调整只改这一处，判定逻辑与界面都不动。 */
@@ -83,7 +83,9 @@ export function computeMetrics(input: MetricsInput): SnapshotMetrics {
   const readyCapacity = open.filter((ticket) => ticket.status === 'ready').length
   const blocked = open.filter((ticket) => ticket.status === 'blocked').length
   const blockedRatio = openBacklog === 0 ? 0 : blocked / openBacklog
-  const needsTriage = open.filter((ticket) => ticket.category === null).length
+  const needsTriage = open.filter(
+    (ticket) => ticket.category === null && !isWayfinderTicket(ticket.labels),
+  ).length
   const stalled = open.filter((ticket) => ticket.status === 'open').length
 
   const staleTickets = input.timestamps

@@ -30,6 +30,12 @@ export const FACTORY_LABELS = {
   claimed: 'factory-claimed',
 } as const
 
+/**
+ * Every wayfinder ticket carries one label with this prefix (`wayfinder:map`, `wayfinder:grilling`, …)
+ * and never a triage label. The names are fixed by the wayfinder skill, so they are not configurable.
+ */
+export const WAYFINDER_LABEL_PREFIX = 'wayfinder:'
+
 /** 标签名的形状，供需要按名查找标签的调用方约束参数。 */
 export interface TrackerLabelNames {
   readonly readyForAgent: string
@@ -54,7 +60,7 @@ export const TRIAGE_LABELS: readonly string[] = [
 ]
 
 /** 由工单标签推导出的技能动作；`none` 表示不提供注入入口。 */
-export const TICKET_SKILL_ACTIONS = ['implement', 'diagnose', 'triage', 'none'] as const
+export const TICKET_SKILL_ACTIONS = ['implement', 'diagnose', 'triage', 'wayfinder', 'none'] as const
 
 /** 技能动作的联合类型。 */
 export type TicketSkillAction = (typeof TICKET_SKILL_ACTIONS)[number]
@@ -77,6 +83,7 @@ export const TICKET_ACTION_REASONS = [
   'needs-info',
   'bug',
   'ready-for-agent',
+  'wayfinder',
   'untriaged',
 ] as const
 

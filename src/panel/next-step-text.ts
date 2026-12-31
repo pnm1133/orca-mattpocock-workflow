@@ -71,6 +71,8 @@ function reasonStep(ticket: TicketSnapshot): NextStep | null {
     case 'needs-triage':
     case 'untriaged':
       return { id: 'nextStep.triage' }
+    case 'wayfinder':
+      return { id: 'nextStep.wayfinder' }
     case 'needs-info':
       return { id: 'nextStep.needsInfo' }
     case 'factory-queued':
