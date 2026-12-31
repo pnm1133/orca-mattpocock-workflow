@@ -1,6 +1,6 @@
 # ADR 0003: show a connected ticket diagram with GitHub relationships on demand
 
-- Status: accepted for #3 (owner choices 1B, 2B, 3B); card order and connector layout revised for #21; list-row entry added for #22
+- Status: accepted for #3 (owner choices 1B, 2B, 3B); card order and connector layout revised for #21; list-row entry added for #22; refresh behaviour revised for #41
 
 ## Context
 
@@ -88,6 +88,13 @@ heading.
 
 Refresh on snapshot replacement while open and discard stale responses. A GitHub issue
 outside the loaded list remains valid if the relationship read resolves it.
+
+On GitHub, keep the last diagram on screen while a refresh re-reads the relationships, drawn from
+the snapshot it was read for, so its titles and statuses stay old until the reply arrives. A failed
+re-read replaces the diagram with the error and drops it for good: the next refresh shows the
+loading state. Leaving the view and coming back, such as through Help, follows the same rule and
+never shows a diagram older than the last reply. Keep a diagram only for its own workspace and
+starting ticket.
 
 Colocate adapter, RPC, projection and DOM tests with their modules. Exercise navigation
 through task panel tests. Verify branching, cycles, missing refs, long translated titles,
