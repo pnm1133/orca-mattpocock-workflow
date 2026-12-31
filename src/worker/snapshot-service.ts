@@ -41,6 +41,7 @@ import {
   type SnapshotMetrics,
   type SnapshotRefreshResult,
   type SnapshotSource,
+  type TicketSnapshot,
   type WorkspaceSnapshot,
   type RpcErrorBody,
 } from '../protocol/tracker.ts'
@@ -201,13 +202,21 @@ async function withWorkProgress(
   target: Target,
   result: SnapshotServiceResult,
 ): Promise<SnapshotServiceResult> {
-  const own = 'kind' in result ? (result.kind === 'snapshot' ? result.snapshot.tickets : []) : result.tickets
-  const tickets = entry?.snapshot.tickets ?? own
+  const tickets = entry?.snapshot.tickets ?? ticketsOf(result)
   const workProgress = workProgressMap(tickets, await branchesFor(deps, target))
 
   if (!('kind' in result)) return { ...result, workProgress }
   if (result.kind === 'snapshot') return { kind: 'snapshot', snapshot: { ...result.snapshot, workProgress } }
   return { ...result, workProgress }
+}
+
+/**
+ * The tickets a result carries: a plain result has `tickets`, a `snapshot` result holds them in
+ * its snapshot, and any other kind has none.
+ */
+function ticketsOf(result: SnapshotServiceResult): readonly TicketSnapshot[] {
+  if (!('kind' in result)) return result.tickets
+  return result.kind === 'snapshot' ? result.snapshot.tickets : []
 }
 
 /** Local branch names for the work progress rule; a failed or absent reader is an empty set. */
