@@ -6,13 +6,13 @@
 # or "<agent>" for that agent's default model. List them with `orca agent installed` and `orca agent models`.
 # An empty role uses `default`. An empty `default` inherits the agent and model of the supervisor.
 default = ""
-architect = ""
-builder = ""
-fe_dev = ""
-reviewer = ""
-pm = ""
+architect = "claude/claude-opus-5-5"
+builder = "claude/claude-sonnet-5-5"
+fe_dev = "claude/claude-sonnet-5-5"
+reviewer = "claude/claude-sonnet-5-5"
+pm = "claude/claude-haiku-5-5"
 # The second spec reviewer needs a model that no builder uses. Empty: the supervisor picks a strong one.
-second_spec_reviewer = ""
+second_spec_reviewer = "antigravity/gemini-4-hydrogen"
 
 [concurrency]
 # Default cap for parallel writing workers on child worktrees.
