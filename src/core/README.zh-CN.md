@@ -38,7 +38,7 @@
 - `worktree.ts` 推导 worktree 的分支名、工作区名与注释（工作区名与分支名同值），按 Orca 的 URL 路由表判定工单链接能否挂载
   （自建 Gitea / GitHub 的 `/issues/<n>` 不挂，链接补进注释），拼装 Orca 命令行参数，并解析它的 JSON 输出；
 - `repository-scope.ts` 解析 `git worktree list --porcelain`，给出仓库作用域（主 worktree 根目录）
-  与缓存键：托管后端按仓库归并，本地 Markdown 按工作区隔离；
+  与缓存键：托管后端按仓库归并，本地 Markdown 按工作区隔离；`parseWorktreeBranches` 读出全部 worktree 的本地分支名，供工作进度规则使用；
 - `orca-cli.ts` 决定 Orca 命令行的候选顺序并校验 `--version` 输出，Linux 上同名读屏软件会被排除。
 
 工作进展（`work-progress.ts`）：按关联 PR 与 `factory-claimed` 标签判定一张票是 `in-progress` 还是

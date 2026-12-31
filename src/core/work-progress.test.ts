@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { TicketStatus } from './classify.ts'
 import type { LinkedPullRequest } from './ticket.ts'
-import { workProgressMap, workProgressOf, type WorkProgressTicket } from './work-progress.ts'
+import { branchNamesTicket, workProgressMap, workProgressOf, type WorkProgressTicket } from './work-progress.ts'
 
 const NONE: ReadonlySet<string> = new Set()
 
@@ -85,5 +85,51 @@ describe('workProgressMap', () => {
     )
     expect(map).toEqual({ '#1': 'in-progress', '#2': 'ready-to-close' })
     expect(Object.keys(map)).not.toContain('#3')
+  })
+})
+
+describe('branchNamesTicket', () => {
+  it('accepts the four branch shapes', () => {
+    expect(branchNamesTicket('feat/29', 29)).toBe(true)
+    expect(branchNamesTicket('bugfix/29-fix-x', 29)).toBe(true)
+    expect(branchNamesTicket('pnm1133/issue-29', 29)).toBe(true)
+    expect(branchNamesTicket('pnm1133/issue-29-loading-spinner', 29)).toBe(true)
+  })
+
+  it('rejects look-alikes', () => {
+    expect(branchNamesTicket('feat/29', 2)).toBe(false)
+    expect(branchNamesTicket('feat/290-x', 29)).toBe(false)
+    expect(branchNamesTicket('feat/029', 29)).toBe(false)
+    expect(branchNamesTicket('feat/29x', 29)).toBe(false)
+    expect(branchNamesTicket('issue-29-x', 29)).toBe(false)
+    expect(branchNamesTicket('feat/issue-x', 29)).toBe(false)
+  })
+})
+
+describe('workProgressOf with worktrees', () => {
+  const FEAT = new Set(['feat/29-x'])
+
+  it('a matching branch and no pull request is in progress', () => {
+    expect(workProgressOf(ticket(), FEAT)).toBe('in-progress')
+    expect(workProgressOf(ticket([]), FEAT)).toBe('in-progress')
+  })
+
+  it('a ready pull request stays ready to close', () => {
+    expect(workProgressOf(ticket([pr('open', false)]), FEAT)).toBe('ready-to-close')
+    expect(workProgressOf(ticket([pr('merged')]), FEAT)).toBe('ready-to-close')
+  })
+
+  it('closed and blocked tickets give nothing', () => {
+    for (const status of ['closed', 'blocked'] as const) {
+      expect(workProgressOf(ticket(undefined, { status }), FEAT)).toBeUndefined()
+    }
+  })
+
+  it('a local markdown ticket never matches', () => {
+    expect(workProgressOf(ticket(undefined, { number: null }), new Set(['feat/null', 'feat/0']))).toBeUndefined()
+  })
+
+  it('a branch of another ticket gives nothing', () => {
+    expect(workProgressOf(ticket(), new Set(['feat/290-x', 'main']))).toBeUndefined()
   })
 })

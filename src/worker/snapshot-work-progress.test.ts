@@ -5,10 +5,11 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { createNodeSnapshotStore } from '../adapters/fs/snapshot-store.ts'
-import type { LinkedPullRequest, Ticket, Tracker, TrackerChanges, TrackerSnapshot } from '../core/ticket.ts'
+import type { CommandRunner, LinkedPullRequest, Ticket, Tracker, TrackerChanges, TrackerSnapshot } from '../core/ticket.ts'
 import { TRACKER_LABELS } from '../protocol/labels.ts'
 import { RPC_METHODS, type SnapshotRefreshResult, type WorkProgressMap } from '../protocol/tracker.ts'
 import type { ResolvedBackend } from './backend-resolver.ts'
+import { createWorktreeBranchReader } from './worktree-branches.ts'
 import { createSnapshotService, type SnapshotServiceResult } from './snapshot-service.ts'
 
 const NOW = 1_700_000_000_000
@@ -65,6 +66,7 @@ interface Options {
   readonly pages?: readonly (readonly Ticket[])[]
   readonly links?: () => TrackerChanges['linkedPullRequests']
   readonly blockers?: ReadonlyMap<string, number>
+  readonly run?: CommandRunner
 }
 
 /** A fresh service over the same store directory, like a restarted worker. */
@@ -116,6 +118,7 @@ function service(tickets: readonly Ticket[], options: Options = {}) {
     labels: TRACKER_LABELS,
     log: () => {},
     store: createNodeSnapshotStore({ root }),
+    ...(options.run === undefined ? {} : { branches: createWorktreeBranchReader({ run: options.run }) }),
   })
   const call = async (method: string, extra: object = {}): Promise<SnapshotServiceResult> => {
     const result = await snapshots.handle(method, { workspaceRoot: ROOT, ...extra })
@@ -240,5 +243,86 @@ describe('work progress on snapshot results', () => {
     for (const file of files.filter((entry) => entry.isFile())) {
       expect(await readFile(join(file.parentPath, file.name), 'utf8')).not.toContain('workProgress')
     }
+  })
+})
+
+/** A fake git whose `worktree list` answer can change between calls. */
+function fakeGit() {
+  const state = { output: '', fail: false, calls: [] as { args: readonly string[]; cwd: string | undefined }[] }
+  const run: CommandRunner = (_command, args, options) => {
+    state.calls.push({ args, cwd: options?.cwd })
+    if (state.fail) return Promise.reject(new Error('not a git repository'))
+    return Promise.resolve({ stdout: state.output, stderr: '' })
+  }
+  return { state, run }
+}
+
+const record = (branch: string): string => `worktree /w/${branch}\nHEAD 1\nbranch refs/heads/${branch}\n\n`
+
+describe('work progress from local worktrees', () => {
+  it('changes on a not-modified result when only the worktrees change', async () => {
+    const git = fakeGit()
+    const running = service(TICKETS, { run: git.run })
+    const first = await running.get()
+    if ('kind' in first) throw new Error('expected a snapshot')
+    expect(first.workProgress).toEqual(EXPECTED)
+
+    git.state.output = record('pnm1133/issue-1-spinner')
+    const refreshed = await running.refresh(first.storeRevision)
+
+    expect(refreshed).toMatchObject({ kind: 'not-modified', workProgress: { ...EXPECTED, '#1': 'in-progress' } })
+  })
+
+  it('changes on a delta when only the worktrees change', async () => {
+    const git = fakeGit()
+    const running = service(TICKETS, { run: git.run, links: () => new Map([['#2', [pr(12, 'open', false)]]]) })
+    const first = await running.get()
+    if ('kind' in first) throw new Error('expected a snapshot')
+
+    git.state.output = record('feat/1')
+    const refreshed = await running.refresh(first.storeRevision)
+
+    expect(refreshed.kind).toBe('delta')
+    expect(refreshed).toMatchObject({ workProgress: { '#1': 'in-progress', '#2': 'ready-to-close' } })
+  })
+
+  it('reads git once per result, in the request workspace', async () => {
+    const git = fakeGit()
+    const running = service(TICKETS, { run: git.run })
+    const first = await running.get()
+    expect(git.state.calls).toHaveLength(1)
+    await running.get()
+    expect(git.state.calls).toHaveLength(2)
+    if ('kind' in first) throw new Error('expected a snapshot')
+    await running.refresh(first.storeRevision)
+
+    expect(git.state.calls).toHaveLength(3)
+    for (const call of git.state.calls) {
+      expect(call.args).toEqual(['worktree', 'list', '--porcelain'])
+      expect(call.cwd).toBe(ROOT)
+    }
+  })
+
+  it('ignores a detached worktree', async () => {
+    const git = fakeGit()
+    git.state.output = 'worktree /w/d\nHEAD 1\ndetached\n\n'
+    const result = await service(TICKETS, { run: git.run }).get()
+
+    expect(result).toMatchObject({ workProgress: EXPECTED })
+  })
+
+  it('keeps pull request and label signals, without an error, when git fails', async () => {
+    const git = fakeGit()
+    git.state.fail = true
+    const running = service(TICKETS, { run: git.run })
+    const first = await running.get()
+    if ('kind' in first) throw new Error('expected a snapshot')
+    expect(first.workProgress).toEqual(EXPECTED)
+
+    const refreshed = await running.refresh(first.storeRevision)
+
+    expect(refreshed).toMatchObject({ kind: 'not-modified', workProgress: EXPECTED })
+    expect(JSON.stringify(refreshed)).not.toContain('refreshError":"')
+    expect(refreshed).not.toHaveProperty('refreshError', expect.any(String))
   })
 })

@@ -8,6 +8,7 @@
  * core 不做 IO。
  */
 import type { BackendKind } from '../protocol/backend.ts'
+import { normalizeBranch } from './worktree.ts'
 
 /** porcelain 里一条 worktree 记录的行首。 */
 const WORKTREE_PREFIX = 'worktree '
@@ -31,6 +32,28 @@ export function parseWorktreeRoots(stdout: string): readonly string[] {
     roots.push(root)
   }
   return roots
+}
+
+/** porcelain 里一条 worktree 记录的分支行首；detached 记录没有这一行。 */
+const BRANCH_PREFIX = 'branch '
+
+/**
+ * 从 `git worktree list --porcelain` 的输出里读出全部 worktree 的本地分支名。
+ *
+ * 去掉 `refs/heads/`，按 git 给出的顺序去重；detached 与 bare 记录没有分支行，自然被忽略。
+ * @param stdout - 命令的标准输出。
+ * @returns 本地分支名。
+ */
+export function parseWorktreeBranches(stdout: string): readonly string[] {
+  const branches: string[] = []
+  for (const raw of stdout.split('\n')) {
+    const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw
+    if (!line.startsWith(BRANCH_PREFIX)) continue
+    const branch = normalizeBranch(line.slice(BRANCH_PREFIX.length))
+    if (branch.length === 0 || branches.includes(branch)) continue
+    branches.push(branch)
+  }
+  return branches
 }
 
 /**

@@ -48,7 +48,8 @@ Ticket details:
   builds the Orca CLI arguments, and parses its JSON output.
 - `repository-scope.ts` parses `git worktree list --porcelain` and yields the repository scope (the
   main worktree root) and cache keys: managed backends group by repository, local Markdown is isolated
-  by workspace.
+  by workspace. `parseWorktreeBranches` reads the local branch names of all worktrees for the work
+  progress rule.
 - `orca-cli.ts` decides the Orca CLI candidate order and validates the `--version` output; on Linux a
   same-named screen reader is excluded.
 
