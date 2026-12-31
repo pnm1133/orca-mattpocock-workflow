@@ -294,9 +294,9 @@ describe('compact row', () => {
       'next-step',
       'linked-prs',
       'linked-pr',
-      'action-reason',
     ])
     for (const absent of [
+      'action-reason',
       'row-badge',
       'ticket-label',
       'ticket-author-group',
@@ -309,6 +309,25 @@ describe('compact row', () => {
     }
     expect(item.textContent).not.toContain('bug')
     expect(item.textContent).not.toContain('Alice')
+  })
+
+  it('never shows the reason badge in a compact row, even when the ticket offers no command', async () => {
+    const reasons = ['ready-for-human', 'factory-claimed', 'blocked', 'closed'] as const
+    const none = reasons.map((reason, index) =>
+      makeTicket({
+        ref: `#${String(10 + index)}`,
+        number: 10 + index,
+        title: `No command ${reason}`,
+        state: reason === 'closed' ? 'closed' : 'open',
+        status: reason === 'blocked' || reason === 'closed' ? reason : 'ready',
+        skillAction: 'none',
+        skillActionReason: reason,
+      }),
+    )
+    await mountAll(view({ tickets: [...tickets(), ...none] }))
+
+    expect(document.querySelectorAll('[data-testid="action-reason"]')).toHaveLength(0)
+    expect(document.querySelectorAll('[data-compact="true"]')).toHaveLength(tickets().length + none.length)
   })
 
   it('shows the next-step line, and the review line on every Ready to close row', async () => {

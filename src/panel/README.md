@@ -117,9 +117,13 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   of the "Loaded" row and does not take up the filter toolbar; the icon buttons' accessible names state
   both the action and the source. The hierarchy capability only affects layout and takes no part in
   verdicts or statistics.
-- `ticket-list.tsx`: list rows. Given action groups it renders a header (name and count) and a
-  compact row per ticket: number, title, next-step line, linked pull request button, command button
-  (none on Ready to close) and Relationships, and nothing else; status, category, labels, people,
+- `ticket-compact-row.tsx`: the grouped list's pieces: the action group section (name and count)
+  and the compact row. A compact row has the number, title, next-step line, linked pull request
+  button, command button (none on Ready to close, and none when the ticket offers no command, so
+  never the reason badge) and Relationships, and nothing else.
+- `ticket-row-parts.tsx`: pieces both row kinds share: the hover handlers, the title button, the
+  number (copy button) and the Relationships button.
+- `ticket-list.tsx`: list rows. Given action groups it renders `ticket-compact-row.tsx`; status, category, labels, people,
   times, Manual skills and Create worktree live in the detail, and the row-display toggles only
   affect the full rows. Focus return, scroll restore, the overview highlight, the hover card and the
   copy failure box serve both row kinds. The tree layout adds the collapse button, indentation, child count and
