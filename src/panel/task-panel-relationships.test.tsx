@@ -381,6 +381,58 @@ it.each([false, true])(
   },
 )
 
+/** Opens a card and comes back, so the way back holds the first diagram, then lets one refresh finish. */
+async function refreshAfterCard(second: Reply, third: Promise<Reply>) {
+  const read = vi
+    .fn<PanelClient['getRelationships']>()
+    .mockResolvedValueOnce(ok(graph))
+    .mockResolvedValueOnce(second)
+    .mockReturnValueOnce(third)
+  const client = await enter({ get: freshGet, getRelationships: read })
+  await click(mustFind('node-#9'))
+  await click(mustFind('detail-back'))
+  await render(panel(client, '/ws', 1))
+  expect(read).toHaveBeenCalledTimes(2)
+  return read
+}
+
+async function visitHelp() {
+  await click(mustFind('tips'))
+  expect(find('diagram')).toBeNull()
+  await click(mustFind('help-back'))
+}
+
+it('shows the refreshed diagram, not the one before it, after a visit to Help', async () => {
+  const third = deferred<Reply>()
+  const read = await refreshAfterCard(ok(newer), third.promise)
+  expect(mustFind('node-#5')).toBeTruthy()
+
+  await visitHelp()
+  expect(mustFind('node-#5')).toBeTruthy()
+  expect(find('node-#9')).toBeNull()
+  expect(loadingIcons()).toHaveLength(0)
+  expect(read).toHaveBeenCalledTimes(3)
+
+  await settleWith(() => third.resolve(ok(graph)))
+  expect(mustFind('node-#9')).toBeTruthy()
+  expect(read).toHaveBeenCalledTimes(3)
+})
+
+it('does not bring the old diagram back after a failed refresh and a visit to Help', async () => {
+  const third = deferred<Reply>()
+  const read = await refreshAfterCard(fail({ code: 'fetch-failed', message: 'x' }), third.promise)
+  expect(mustFind('coverage').textContent).toBe(FAILED)
+
+  await visitHelp()
+  expect(read).toHaveBeenCalledTimes(3)
+  expectLoading()
+
+  await settleWith(() => third.resolve(ok(newer)))
+  expect(mustFind('node-#5')).toBeTruthy()
+  expect(loadingIcons()).toHaveLength(0)
+  expect(read).toHaveBeenCalledTimes(3)
+})
+
 it('never shows a kept diagram for another workspace', async () => {
   const other = deferred<Reply>()
   const read = vi.fn<PanelClient['getRelationships']>((root) =>

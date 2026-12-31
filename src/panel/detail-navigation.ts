@@ -17,6 +17,8 @@ export interface DiagramFrame {
   readonly scroll?: number
   readonly snapshot?: WorkspaceSnapshot
   readonly result?: TicketRelationships
+  /** `result` 是图还开着时落地的：再次进入时先显示它，但照常重读。 */
+  readonly reread?: boolean
 }
 
 export interface DetailTargetState {
@@ -44,6 +46,8 @@ export interface DetailNavigation {
     snapshot: WorkspaceSnapshot | null,
     diagram?: DiagramFrame,
   ) => void
+  /** 打开着的关联图读完了：成功则换掉帧里的旧图，失败（无 `result`）则清掉；打开帮助再回来时不会显示旧图。 */
+  readonly keepDiagramRead: (snapshot: WorkspaceSnapshot, result?: TicketRelationships) => void
   /** 返回上一层；栈空时回列表。 */
   readonly back: () => void
   /** 清空详情与返回栈（页签栏回列表、切到概览）。 */
@@ -136,6 +140,15 @@ export function useDetailNavigation(workspaceRoot: string | undefined): DetailNa
           },
           stack: [...current.stack, diagram ? { ...from, diagram } : from],
         }
+      })
+    },
+    keepDiagramRead: (snapshot, result) => {
+      setNavigation((current) => {
+        const { open } = current
+        if (!open?.diagram) return current
+        const { result: _outdated, ...place } = open.diagram
+        const diagram = { ...place, snapshot, ...(result && { result, reread: true }) }
+        return { ...current, open: { ...open, diagram } }
       })
     },
     back: () => {
