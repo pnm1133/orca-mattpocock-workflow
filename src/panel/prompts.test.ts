@@ -82,9 +82,39 @@ describe('面板提示词', () => {
   it.each([
     ['implement', '/supervise-feature #40'],
     ['diagnose', '/supervise-bug #40'],
-    ['triage', '/triage #40'],
   ] as const)('harness repo: %s copies %s', (skillAction, expected) => {
     expect(ticketPrompt({ ref: '#40', skillAction }, 'claude', true)).toBe(expected)
+  })
+
+  it.each([
+    ['bug', '/supervise-bug #40 triage'],
+    ['enhancement', '/supervise-feature #40 triage'],
+    [null, '/supervise-intake #40 triage'],
+  ] as const)('harness repo: triage of a %s ticket copies %s', (category, expected) => {
+    expect(ticketPrompt({ ref: '#40', skillAction: 'triage', category }, 'claude', true)).toBe(
+      expected,
+    )
+  })
+
+  it('harness repo: triage without a category in the target is an intake', () => {
+    expect(ticketPrompt({ ref: '#40', skillAction: 'triage' }, 'claude', true)).toBe(
+      '/supervise-intake #40 triage',
+    )
+  })
+
+  it('harness repo: triage keeps the client prefix and the plugin namespace', () => {
+    const target = { ref: '#40', skillAction: 'triage', category: 'bug' } as const
+    expect(ticketPrompt(target, 'codex', true)).toBe('$supervise-bug #40 triage')
+    expect(ticketPrompt(target, 'omp', true)).toBe('/skill:supervise-bug #40 triage')
+    expect(ticketPrompt(target, 'codex', true, ['agent-harness'])).toBe(
+      '$agent-harness:supervise-bug #40 triage',
+    )
+  })
+
+  it('a repository without the harness keeps /triage', () => {
+    expect(ticketPrompt({ ref: '#40', skillAction: 'triage', category: 'bug' }, 'claude')).toBe(
+      '/triage #40',
+    )
   })
 
   it('a harness with the feature chain starts supervise-feature for a new feature', () => {

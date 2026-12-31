@@ -35108,6 +35108,11 @@ ${String(target.number)}`;
     implement: HARNESS_SKILLS.feature,
     diagnose: HARNESS_SKILLS.bug
   };
+  var HARNESS_TRIAGE_SKILLS = {
+    bug: HARNESS_SKILLS.bug,
+    enhancement: HARNESS_SKILLS.feature,
+    none: HARNESS_SKILLS.intake
+  };
   function skillGesture(skill, style, plugins) {
     const plugin = SKILL_PLUGINS.get(skill);
     const name = plugin !== void 0 && plugins.includes(plugin) ? `${plugin}:${skill}` : skill;
@@ -35115,6 +35120,10 @@ ${String(target.number)}`;
   }
   function ticketPrompt(ticket, style, harness = false, plugins = []) {
     if (ticket.skillAction === "none") return null;
+    if (harness && ticket.skillAction === "triage") {
+      const skill2 = HARNESS_TRIAGE_SKILLS[ticket.category ?? "none"];
+      return skillPrompt(`${ticket.ref} triage`, skill2, style, plugins);
+    }
     const harnessSkill = harness ? HARNESS_ACTION_SKILLS[ticket.skillAction] : void 0;
     const skill = harnessSkill ?? SKILL_ACTION_SKILLS[ticket.skillAction];
     return skillPrompt(ticket.ref, skill, style, plugins);
