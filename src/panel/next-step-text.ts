@@ -7,11 +7,20 @@ import type { MessageId } from '../protocol/i18n.ts'
 import type { Translate } from './i18n.ts'
 import type { LinkedPullRequest, TicketSnapshot, WorkProgress } from '../protocol/tracker.ts'
 
-/** A message id with its placeholders; absent `params` means the text has none. */
-export interface NextStep {
-  readonly id: MessageId
-  readonly params?: { readonly n: number }
-}
+/** Next-step texts with an `{n}` placeholder: a blocker count or a pull request number. */
+type CountedStepId =
+  | 'nextStep.blocked'
+  | 'nextStep.reviewMerge'
+  | 'nextStep.mergedClose'
+  | 'nextStep.draftPr'
+
+/** Next-step texts with no placeholder. */
+type PlainStepId = Exclude<Extract<MessageId, `nextStep.${string}`>, CountedStepId>
+
+/** A message id with its parameters. The compiler pairs a counted id with `{ n }` and a plain id with none. */
+export type NextStep =
+  | { readonly id: CountedStepId; readonly params: { readonly n: number } }
+  | { readonly id: PlainStepId; readonly params?: undefined }
 
 /** The first linked pull request the backend lists that passes `pick`. */
 function firstPullRequest(
@@ -78,13 +87,19 @@ function reasonStep(ticket: TicketSnapshot): NextStep | null {
 }
 
 /**
- * Renders a next-step line. Each id declares its own parameters in `MessageParams`, and
- * `nextStepOf` only pairs an id with `{ n }` where the text has `{n}`, so the loose call is safe.
+ * Renders a next-step line.
  * @param step - The line from `nextStepOf`.
  * @param t - The translator of the active language.
  * @returns The text to show.
  */
 export function nextStepText(step: NextStep, t: Translate): string {
-  const loose = t as unknown as (id: MessageId, params?: { readonly n: number }) => string
-  return loose(step.id, step.params)
+  switch (step.id) {
+    case 'nextStep.blocked':
+    case 'nextStep.reviewMerge':
+    case 'nextStep.mergedClose':
+    case 'nextStep.draftPr':
+      return t(step.id, step.params)
+    default:
+      return t(step.id)
+  }
 }
