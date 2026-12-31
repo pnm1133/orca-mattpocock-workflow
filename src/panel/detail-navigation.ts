@@ -1,7 +1,7 @@
 /**
  * 详情导航：当前打开的是哪张票、详情返回栈，以及从详情里按引用打开阻塞票。
  *
- * 返回栈保存详情目标与关联图的位置；关联图数据只在同一快照内复用。
+ * 返回栈保存详情目标与关联图的位置；关联图数据只在同一快照内算作最新，快照换了先显示旧图再重读。
  * 从列表打开详情时清空栈；从详情里打开阻塞项时压入当前目标。
  * 按引用打开、快照里没有这张票时也照常打开，只把快照行留空。
  */
@@ -11,7 +11,7 @@ import type { TicketRelationships, TicketSnapshot, WorkspaceSnapshot } from '../
 import type { DetailTarget } from './ticket-detail-view.tsx'
 import { blockerNumber, findSnapshotTicket } from './ticket-ref.ts'
 
-/** 从节点详情返回时恢复关联图的焦点、滚动位置与同一快照的结果。 */
+/** 从节点详情返回时恢复关联图的焦点、滚动位置与读到的结果；`snapshot` 是读 `result` 时的那份快照。 */
 export interface DiagramFrame {
   readonly focus?: string
   readonly scroll?: number

@@ -10,6 +10,12 @@ export const diagramStyle: CSSProperties = {
   color: 'var(--mwf-text)',
   lineHeight: 1.5,
 }
+/** Only while loading: as a column all the time, the heading margins would stop collapsing. */
+export const diagramLoadingStyle: CSSProperties = {
+  ...diagramStyle,
+  display: 'flex',
+  flexDirection: 'column',
+}
 export const cardStyle: CSSProperties = {
   display: 'block',
   width: '100%',
