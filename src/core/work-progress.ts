@@ -26,13 +26,15 @@ function isOpenDraft(pullRequest: LinkedPullRequest): boolean {
 const BRANCH_PATTERNS: readonly RegExp[] = [
   /^(?:bugfix|feat)\/(\d+)(?:-.+)?$/,
   /^.+\/issue-(\d+)(?:-.+)?$/,
+  /^(?:.+\/)?ticket-(\d+)(?:-.+)?$/,
 ]
 
 /**
  * Does this branch name the ticket? Digits are compared as text, so `feat/029` is not ticket 29.
  * @param branch - A local branch name.
  * @param number - The ticket number.
- * @returns True when the branch is `<bugfix|feat>/<n>[-slug]` or `<prefix>/issue-<n>[-slug]`.
+ * @returns True when the branch is `<bugfix|feat>/<n>[-slug]`, `<prefix>/issue-<n>[-slug]`, or
+ *   `ticket-<n>[-slug]` with or without a prefix.
  */
 export function branchNamesTicket(branch: string, number: number): boolean {
   const digits = String(number)
