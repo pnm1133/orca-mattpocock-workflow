@@ -32838,7 +32838,11 @@ ${String(target.number)}`;
       };
     }, [client2, workspaceRoot, start, snapshot, frame]);
     const saved = React22.useMemo(
-      () => frame.snapshot && frame.result ? { snapshot: frame.snapshot, reply: { ok: true, result: frame.result } } : void 0,
+      () => frame.snapshot && frame.result ? {
+        snapshot: frame.snapshot,
+        reply: { ok: true, result: frame.result },
+        ...frame.reread && { reread: true }
+      } : void 0,
       [frame]
     );
     const last = response ?? saved;
@@ -32951,7 +32955,9 @@ ${String(target.number)}`;
                 scroll: root.current?.scrollTop ?? 0,
                 // Never the newer snapshot: a kept reply must not count as current on return.
                 snapshot: basis,
-                ...remote && { result: remote }
+                ...remote && { result: remote },
+                // The pending re-read is dropped with this view, so the way back must start it again.
+                ...read?.reread && { reread: true }
               })
             }
           )
