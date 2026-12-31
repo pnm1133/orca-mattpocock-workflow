@@ -36,6 +36,8 @@ interface Props {
 interface Read {
   readonly snapshot: WorkspaceSnapshot
   readonly reply: RpcResult<TicketRelationships>
+  /** Taken from a frame that must be read again; a reply that lands here never has it. */
+  readonly reread?: boolean
 }
 
 /**
@@ -66,7 +68,11 @@ function useRemote(props: Props): Read | undefined {
   const saved = React.useMemo<Read | undefined>(
     () =>
       frame.snapshot && frame.result
-        ? { snapshot: frame.snapshot, reply: { ok: true, result: frame.result } }
+        ? {
+            snapshot: frame.snapshot,
+            reply: { ok: true, result: frame.result },
+            ...(frame.reread && { reread: true }),
+          }
         : undefined,
     [frame],
   )
@@ -195,6 +201,8 @@ export function TicketRelationshipsView(props: Props) {
               // Never the newer snapshot: a kept reply must not count as current on return.
               snapshot: basis,
               ...(remote && { result: remote }),
+              // The pending re-read is dropped with this view, so the way back must start it again.
+              ...(read?.reread && { reread: true }),
             })
           }
         />
