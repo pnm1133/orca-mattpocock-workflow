@@ -279,7 +279,8 @@ It has two values, and every other ticket has none:
   not a draft, and no linked pull request that is an open draft.
 - **In progress**: the ticket has a linked pull request that is an open draft; or it has no linked
   pull request and a local worktree is on a branch that names the ticket (`<bugfix|feat>/<number>`
-  or `<bugfix|feat>/<number>-<slug>`, the branch model in `AGENTS.md`), or it carries
+  or `<bugfix|feat>/<number>-<slug>`, the branch model in `AGENTS.md`; or
+  `<prefix>/issue-<number>[-<slug>]`, the shape of hand-made Orca worktrees), or it carries
   `factory-claimed`.
 
 Order on the row: Closed > Blocked > Ready to close > In progress > the ticket status (Ready / Open).
@@ -288,7 +289,7 @@ A blocked ticket stays Blocked whatever its pull requests say.
 It never changes the ticket status: filter segments, counts, statistics and the overview still use
 the status. It is derived, so it is never stored. Only GitHub has linked pull requests, so on other
 backends a ticket can be In progress but never Ready to close. A worktree is seen only on this
-machine, and a worktree on a branch of another shape (such as `<user>/issue-<number>-<slug>`) gives
+machine, and a worktree on a branch of another shape (such as `issue-<number>` with no prefix) gives
 no signal. See [ADR 0006](docs/adr/0006-work-progress.md). Introduced in #42.
 
 _Avoid_: "status", "stage" or "state" — those mean the ticket status (ready / blocked / open /

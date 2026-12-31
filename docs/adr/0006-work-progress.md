@@ -25,7 +25,9 @@ received. So a value carried on each row cannot change when only a worktree was 
     no linked pull request that is an open draft.
   - In progress: an open draft linked pull request; or no linked pull request and either a local
     branch `<bugfix|feat>/<number>` or `<bugfix|feat>/<number>-<slug>` (the `AGENTS.md` branch
-    model), or the label `factory-claimed`. A leftover matching worktree does not turn Ready to
+    model), or `<prefix>/issue-<number>` or `<prefix>/issue-<number>-<slug>` with any prefix (the
+    shape of hand-made Orca worktrees; the Owner chose this at the #42 gate), or the label
+    `factory-claimed`. A leftover matching worktree does not turn Ready to
     close back into In progress.
   - Closed and blocked tickets have no work progress.
 - The GitHub query reads the draft flag of each linked pull request and stores it as raw backend
@@ -44,7 +46,8 @@ received. So a value carried on each row cannot change when only a worktree was 
   apply, and no error banner appears.
 - The panel only maps the value to a badge and a sort rank. The row badge order is Closed > Blocked
   > Ready to close > In progress > the ticket status (Ready / Open). A ticket with no map entry shows
-  its ticket status, as before.
+  its ticket status, as before. The status sort orders the groups Ready to close,
+  In progress, Ready, Blocked, Open, Closed.
 - After a successful "Create worktree" (not a failure and not "already exists"), the panel asks for
   one normal refresh, so the row turns In progress right away.
 
@@ -81,6 +84,7 @@ the panel with a map in its input.
 - GitLab, Gitea and local Markdown have no linked pull requests: their tickets can be In progress
   (worktree or `factory-claimed`) but never Ready to close.
 - A worktree is seen only on this machine. A worktree on a branch of another shape, such as
-  `pnm1133/issue-29-loading-spinner`, gives no signal; that ticket relies on its pull requests.
+  `issue-29-loading-spinner` with no prefix, gives no signal; that ticket relies on its pull
+  requests.
 - The ticket detail header keeps its current status display. Closing tickets and changing labels
   from the panel stay out of scope.
