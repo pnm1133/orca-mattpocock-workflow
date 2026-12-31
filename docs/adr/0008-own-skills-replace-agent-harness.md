@@ -28,8 +28,7 @@ The Matt Pocock skills are small and composable, and leave the user in control o
   on Orca.
 - For now the frontend stays where it is: a panel of the Orca plugin. A local web page or MCP Apps can
   come later on the same app server.
-- The database holds only the basic data the app needs. Tickets stay in the ticket backend. Memory
-  belongs to Light mem (`lm`), not to the database.
+- The database holds only the basic data the app needs. Tickets stay in the ticket backend.
 - The boundary guard is dropped, not rewritten. GitHub branch protection stops direct pushes to
   `main`, and each agent CLI uses its own permission settings.
 - The Factory is dropped, with its labels and badges in the panel.
@@ -55,7 +54,7 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 - One setting in the panel controls the app server: Off, When needed (the default) or With the computer.
   There is one app server per user account, and only that account can call it. The full rules are in
   [#60](https://github.com/pnm1133/orca-mattpocock-workflow/issues/60).
-- The skills only read Light mem and never save to it. The full rules are in
+- The skills and the app do not know about any memory tool. The full rules are in
   [#61](https://github.com/pnm1133/orca-mattpocock-workflow/issues/61).
 - The project follows the latest version of the Matt Pocock skills without a pin. The user installs and
   updates them. The full rules are in
