@@ -33,6 +33,9 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 - The boundary guard is dropped, not rewritten. GitHub branch protection stops direct pushes to
   `main`, and each agent CLI uses its own permission settings.
 - The Factory is dropped, with its labels and badges in the panel.
+- In a feature grill, agents answer first. The Owner gets at most three questions, only where a wrong
+  guess is hard to undo, and approves a short summary before the spec is written. The full rules are in
+  [#54](https://github.com/pnm1133/orca-mattpocock-workflow/issues/54).
 
 ## Considered options
 
@@ -63,7 +66,6 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 This ADR does not settle these. The wayfinder map for #51 does:
 
 - Which new skills to write, and what each one does.
-- Who answers the grill questions: the Owner, or agents that ask each other.
 - How the skill set is installed, updated and removed on the machine, and for which agent CLIs.
 - How the app server starts and stops, and how it limits access to local callers.
 - Which data counts as basic app data, and whether it needs a database engine. ADR 0001 rejects SQLite
