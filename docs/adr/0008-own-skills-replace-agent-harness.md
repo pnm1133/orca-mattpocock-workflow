@@ -1,0 +1,63 @@
+# ADR 0008: replace agent-harness with skills of this plugin
+
+- Status: accepted on 2026-12-31, not implemented
+
+## Context
+
+This repository depends on `agent-harness`, a separate repository with its own releases. It brings a
+plugin that each clone and worktree installs, vendored files that copier updates, and a manifest that
+pins both. The panel also has its own detection and flows for harness repositories
+([ADR 0002](0002-harness-repo-commands.md)). The Owner finds this dependency too complex to manage.
+
+The Matt Pocock skills are small and composable, and leave the user in control of the process.
+
+## Decision
+
+- This project stops using `agent-harness` completely.
+- A new skill set, written for this plugin and kept in this repository, replaces it. The
+  `agent-harness` skills are not moved or copied here.
+- The project is a wrapper around the Matt Pocock skills and follows their philosophy: small,
+  composable skills that do not own the process.
+- The project has two parts:
+  - **Skill set**: a plugin of skills that is installed on the machine.
+  - **App**: a backend that holds the logic and the database, and a frontend that the user works in.
+- The backend moves out of the Orca plugin worker into an MCP server that runs without Orca. The
+  frontend and the skills reach it through MCP, so the logic and the database have no hard dependency
+  on Orca.
+- For now the frontend stays where it is: a panel of the Orca plugin. A local web page or MCP Apps can
+  come later on the same backend.
+
+## Considered options
+
+- **Move `agent-harness` into this repository.** It removes the second repository but keeps the
+  complexity. It would also publish code from a private repository in this public one.
+- **Keep the pinned plugin.** Every harness release still needs an update and a new install here.
+
+## Consequences
+
+- Until the replacement is built, the current harness files, checks and ADR 0002 stay in force. The
+  change that removes harness support from the panel also marks ADR 0002 as superseded.
+- What the harness provides today, such as worker roles, the boundary guard and the integrity checks,
+  goes away unless a later decision brings it back.
+- An Orca panel runs in an iframe without network access, so it cannot call the MCP server itself.
+  The plugin worker becomes a thin adapter: it takes the panel's `orca.plugin.request` calls and
+  forwards them over MCP.
+- While the panel is the only frontend, the user still needs Orca to see the app. Only the backend and
+  the skills are free of it, so #12 stays open.
+- Everything the app takes from Orca today needs another source or becomes optional: the current
+  workspace, plugin storage and settings, detection of running agents, and worktree creation.
+
+## Open questions
+
+This ADR does not settle these. A later grill does:
+
+- Which new skills to write, and what each one does.
+- Who answers the grill questions: the Owner, or agents that ask each other.
+- Whether anything replaces the boundary guard, mainly for Codex and agy.
+- How the skill set is installed, updated and removed on the machine, and for which agent CLIs.
+- How the backend starts and stops, and how it limits access to local callers.
+- What the database stores. Tickets live in the issue tracker today, and the plugin keeps only a cache
+  and view preferences.
+- Whether the skills need the MCP server, or also work without the app.
+- What happens to other projects that use `agent-harness`, and to the panel's behaviour in them.
+- The order of the refactor.
