@@ -24,7 +24,7 @@ The Matt Pocock skills are small and composable, and leave the user in control o
     in. It is not called "backend", because that word means the ticket backend here (GitHub, GitLab,
     Gitea or local Markdown).
 - The app server takes over from the Orca plugin worker. It is an MCP server that runs without Orca. The
-  frontend and the skills reach it through MCP, so the logic and the database have no hard dependency
+  frontend reaches it through MCP, so the logic and the database have no hard dependency
   on Orca.
 - For now the frontend stays where it is: a panel of the Orca plugin. A local web page or MCP Apps can
   come later on the same app server.
@@ -51,6 +51,9 @@ The Matt Pocock skills are small and composable, and leave the user in control o
   running agents), and every call names its folder. The app server creates worktrees through the `orca`
   command. The full rules are in
   [#58](https://github.com/pnm1133/orca-mattpocock-workflow/issues/58).
+- In the first version only the Orca plugin calls the app server. The skills do not need it, so the plugins
+  for the agent CLIs contain only skills. The full rules are in
+  [#68](https://github.com/pnm1133/orca-mattpocock-workflow/issues/68).
 - One setting in the panel controls the app server: Off, When needed (the default) or With the computer.
   There is one app server per user account, and only that account can call it. The full rules are in
   [#60](https://github.com/pnm1133/orca-mattpocock-workflow/issues/60).
@@ -88,8 +91,6 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 
 This ADR does not settle these. The wayfinder map for #51 does:
 
-- Which skills call the app server, and what they do without it
-  ([#68](https://github.com/pnm1133/orca-mattpocock-workflow/issues/68)).
 - How the skill set and the app server are installed, updated and removed
   ([#69](https://github.com/pnm1133/orca-mattpocock-workflow/issues/69)).
 - Whether an app server that is started on demand keeps running on each system
