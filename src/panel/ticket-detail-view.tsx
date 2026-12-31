@@ -131,6 +131,8 @@ export interface TicketDetailViewProps {
   readonly onWritten?: ((ref: string, patch: TicketPatch) => void) | undefined
   /** 当前列表快照的版本基线；没有快照时为 null。 */
   readonly baseline: SnapshotBaseline | null
+  /** One normal panel refresh after the detail created a worktree. */
+  readonly onWorktreeCreated?: (() => void) | undefined
   /** 建 worktree 失败属于环境问题时，跳到环境检查。 */
   readonly onOpenEnvCheck: (code: ErrorCode) => void
 }
@@ -186,7 +188,7 @@ export function TicketDetailView(props: TicketDetailViewProps): React.ReactEleme
   })
   const options = useTicketOptions(client, workspaceRoot, detail?.capabilities.labels === true)
   const actions = useTicketActions(workspaceRoot, props.copy, client)
-  const worktree = useWorktreeCreate(client, workspaceRoot, ticket)
+  const worktree = useWorktreeCreate(client, workspaceRoot, ticket, props.onWorktreeCreated)
   const worktreeState =
     detail === null || ticket === null
       ? { visible: false, enabled: false, reason: null }

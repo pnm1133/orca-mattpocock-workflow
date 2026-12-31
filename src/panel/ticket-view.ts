@@ -2,7 +2,33 @@
  * 面板的展示逻辑：统计、过滤、排序。纯函数，不依赖宿主，也不重复判定规则——
  * 每张票的 `status` 已由宿主附上。
  */
-import type { TicketSnapshot, TicketStatus } from '../protocol/tracker.ts'
+import type { TicketSnapshot, TicketStatus, WorkProgress } from '../protocol/tracker.ts'
+
+/** What a row's badge shows: a work progress verdict or the ticket status. */
+export type RowBadge = TicketStatus | WorkProgress
+
+/**
+ * Picks the row badge. Precedence: Closed, Blocked, Ready to close, In progress, ticket status.
+ * Only the two known progress strings count; anything else falls back to the status.
+ * @param ticket - The row's ticket.
+ * @param progress - The host's verdict for this ticket, if any.
+ * @returns The badge to show.
+ */
+export function rowBadgeOf(ticket: TicketSnapshot, progress: WorkProgress | undefined): RowBadge {
+  if (ticket.status === 'closed') return 'closed'
+  if (ticket.status === 'blocked') return 'blocked'
+  if (progress === 'ready-to-close' || progress === 'in-progress') return progress
+  return ticket.status
+}
+
+/**
+ * Whether a row offers its command button. Finished work is not started again.
+ * @param progress - The host's verdict for this ticket, if any.
+ * @returns False on a Ready to close row.
+ */
+export function offersCommand(progress: WorkProgress | undefined): boolean {
+  return progress !== 'ready-to-close'
+}
 
 /** 过滤条件。`open` 包含可接、阻塞和其他开放。 */
 export type TicketFilter = 'all' | 'open' | 'closed' | 'blocked' | 'ready'

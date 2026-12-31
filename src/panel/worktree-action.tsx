@@ -86,12 +86,15 @@ export interface WorktreeCreateState {
  * @param client - 面板客户端。
  * @param workspaceRoot - 当前工作区。
  * @param ticket - 要建 worktree 的工单。
+ * @param onCreated - Called once after a worktree was really created (not on failure, not when it
+ *   already existed, not for a stale response).
  * @returns 请求状态与创建入口。
  */
 export function useWorktreeCreate(
   client: PanelClient,
   workspaceRoot: string | undefined,
   ticket: TicketSnapshot | null,
+  onCreated?: () => void,
 ): WorktreeCreateState {
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<RpcErrorBody | null>(null)
@@ -123,6 +126,7 @@ export function useWorktreeCreate(
         if (generation.current !== request) return
         if (response.ok) {
           setResult(response.result)
+          if (response.result.created) onCreated?.()
           return
         }
         setError(response.error)

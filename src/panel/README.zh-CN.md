@@ -26,6 +26,10 @@ Orca 右侧栏里的 MattWorkflow 面板（`ui: "html"`，独立 frame 里跑的
   窗口失焦或换工单时菜单收起，这批提示词作废。
 - `clipboard.ts`：剪贴板写入的两级路径（剪贴板 API → 隐藏 textarea + `execCommand('copy')`），
   提示词、命令与工单链接的复制共用。
+- 工作进度：宿主在每次结果里带一份 `workProgress` 映射。`snapshot-request.ts` 每次整份替换（整份、delta、
+  not-modified、加载更多），从不合并；结果没带映射就清空，刷新失败则保留。`ticket-view.ts` 的 `rowBadgeOf`
+  决定行徽标（已关闭、阻塞、待关闭、进行中、票的状态），`offersCommand` 让「待关闭」行不再显示命令按钮。
+  「Create worktree」成功后面板会再请求一次普通刷新。
 - `worktree-action.tsx`：工单列表行与详情头部的「建 worktree」入口，以及创建结果的原地回报；
   可用性只看快照里已有的判定，本地 Markdown 与未确定工作区不提供入口。
 - `injection.ts` + `prompt-copy.tsx`：提示词出口。Orca 没有「填会话输入框」与「开新会话」，

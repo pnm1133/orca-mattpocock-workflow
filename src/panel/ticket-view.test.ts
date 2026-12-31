@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
 import type { TicketAuthor, TicketSnapshot, TicketStatus } from '../protocol/tracker.ts'
-import { countByFilter, countTickets, filterTickets, viewTickets, type PeopleFilter } from './ticket-view.ts'
+import {
+  countByFilter,
+  countTickets,
+  filterTickets,
+  offersCommand,
+  rowBadgeOf,
+  viewTickets,
+  type PeopleFilter,
+} from './ticket-view.ts'
 
 const NONE: PeopleFilter = { assignedToMe: false, createdByMe: false }
 const ASSIGNED: PeopleFilter = { assignedToMe: true, createdByMe: false }
@@ -244,5 +252,34 @@ describe('关键词搜索', () => {
     ]
 
     expect(viewTickets(tickets, query('all', NONE, 'me', 'alice')).visible).toEqual([])
+  })
+})
+
+describe('rowBadgeOf', () => {
+  it('follows Closed > Blocked > Ready to close > In progress > ticket status', () => {
+    const open = ticket(1, { status: 'open' })
+    const ready = ticket(2, { status: 'ready' })
+    const blocked = ticket(3, { status: 'blocked' })
+    const closed = ticket(4, { status: 'closed' })
+
+    expect(rowBadgeOf(closed, 'ready-to-close')).toBe('closed')
+    expect(rowBadgeOf(blocked, 'ready-to-close')).toBe('blocked')
+    expect(rowBadgeOf(blocked, 'in-progress')).toBe('blocked')
+    expect(rowBadgeOf(ready, 'ready-to-close')).toBe('ready-to-close')
+    expect(rowBadgeOf(ready, 'in-progress')).toBe('in-progress')
+    expect(rowBadgeOf(ready, undefined)).toBe('ready')
+    expect(rowBadgeOf(open, undefined)).toBe('open')
+  })
+
+  it('ignores a progress value it does not know', () => {
+    expect(rowBadgeOf(ticket(1, { status: 'ready' }), 'odd' as never)).toBe('ready')
+  })
+})
+
+describe('offersCommand', () => {
+  it('hides the command only on Ready to close', () => {
+    expect(offersCommand('ready-to-close')).toBe(false)
+    expect(offersCommand('in-progress')).toBe(true)
+    expect(offersCommand(undefined)).toBe(true)
   })
 })

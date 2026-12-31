@@ -290,6 +290,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement | null 
             onSkillAction={actions.onSkillAction}
             onToggleCollapse={toggleCollapse}
             onLayout={setLayout}
+            onWorktreeCreated={refresh}
           />
         </>
       ) : phase === 'loading' ? (
@@ -370,6 +371,8 @@ function TicketRows(props: {
   readonly onSkillAction: (ticket: TicketSnapshot) => void
   readonly onToggleCollapse: (ref: string) => void
   readonly onLayout: (layout: TicketLayout) => void
+  /** One normal refresh after a worktree was created from a row. */
+  readonly onWorktreeCreated: () => void
 }): React.ReactElement {
   const t = useMessages()
   // 搜索模式：列表头控件组整体换成输入壳，行高与列表位置不变。
@@ -441,6 +444,8 @@ function TicketRows(props: {
         onPick={props.onPick}
         onSkillAction={props.onSkillAction}
         onToggleCollapse={props.onToggleCollapse}
+        workProgress={props.snapshot.workProgress}
+        onWorktreeCreated={props.onWorktreeCreated}
       />
       {/* 翻页入口贴在列表下沿：滚到列表底部就能看到，不随内容滚走。 */}
       {props.snapshot.hasMore ? (

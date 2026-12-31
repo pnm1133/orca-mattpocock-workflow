@@ -309,6 +309,7 @@ function TicketsPane(props: {
           onWritten={props.request.applyWrite}
           baseline={snapshotBaselineOf(snapshot)}
           onOpenEnvCheck={props.onOpenEnvCheck}
+          onWorktreeCreated={props.request.refresh}
         />
       )
     }
