@@ -21,6 +21,7 @@ import { useMessages } from './i18n.ts'
 import { FolderIcon, PeopleIcon, PlusIcon, RefreshIcon } from './icons.tsx'
 import type { PromptCopy } from './injection.ts'
 import { LayoutToggle } from './layout-toggle.tsx'
+import { LoadingState } from './loading-state.tsx'
 import { SegmentedGroup } from './segmented-control.tsx'
 import { newBugPrompt, newFeaturePrompt } from './prompts.ts'
 import { useMissingIntakeSkills } from './skill-command.ts'
@@ -45,7 +46,6 @@ import {
   BUTTON_STYLE,
   CHIP_ACTIVE_STYLE,
   COLORS,
-  EMPTY_STYLE,
   FEATURE_ACTION_STYLE,
   FILTERS,
   FILTER_CHIP_STYLE,
@@ -293,9 +293,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement | null 
           />
         </>
       ) : phase === 'loading' ? (
-        <div data-testid="loading" style={EMPTY_STYLE}>
-          {t('common.loadingTickets')}
-        </div>
+        <LoadingState testId="loading">{t('common.loadingTickets')}</LoadingState>
       ) : null}
       <PromptCopyArea state={actions.copyState} onDismiss={actions.dismiss} />
     </div>

@@ -3,11 +3,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { EnvCheckReport } from '../protocol/env-check.ts'
 import type { RpcResult, SnapshotCacheInfo } from '../protocol/tracker.ts'
-import { click, find, mustFind, render, setupDom, teardownDom } from './dom-test-support.ts'
+import {
+  button,
+  click,
+  find,
+  loadingIcons,
+  mustFind,
+  render,
+  settleWith,
+  setupDom,
+  teardownDom,
+} from './dom-test-support.ts'
 import { EnvCheckView } from './env-check-view.tsx'
 import { createTranslator } from './i18n.ts'
 import type { PromptCopy } from './injection.ts'
-import { ok } from './ticket-detail-test-support.ts'
+import { deferred, fail, ok } from './ticket-detail-test-support.ts'
 import type { PanelClient } from './transport.ts'
 
 const COPY: PromptCopy = {
@@ -176,5 +186,59 @@ describe('环境检查视图的账号提示', () => {
     const text = document.body.textContent
     expect(text).toContain('home, other')
     expect(text).toContain('gh auth login')
+  })
+})
+
+describe('the loading state of the environment check', () => {
+  const REPORT: EnvCheckReport = {
+    checkedAt: Date.now(),
+    backend: 'github',
+    repository: 'acme/repo',
+    items: [],
+    capabilities: [],
+  }
+  const show = async (envCheck: PanelClient['envCheck']): Promise<void> => {
+    const client = { envCheck, cache: async () => ok(CACHE_INFO) } as unknown as PanelClient
+    await render(
+      <EnvCheckView client={client} workspaceRoot="/ws" copy={COPY} clientCapabilities={() => []} />,
+    )
+  }
+
+  it('shows the icon above the loading text until the report arrives', async () => {
+    const reply = deferred<RpcResult<EnvCheckReport>>()
+    await show(() => reply.promise)
+    expect(mustFind('env-loading').textContent).toBe(createTranslator('zh-CN')('env.loading'))
+    expect(loadingIcons()).toHaveLength(1)
+    expect(mustFind('env-loading').contains(loadingIcons()[0] ?? null)).toBe(true)
+
+    await settleWith(() => reply.resolve(ok(REPORT)))
+    expect(find('env-checked-at')).not.toBeNull()
+    expect(find('env-loading')).toBeNull()
+    expect(loadingIcons()).toHaveLength(0)
+  })
+
+  it('leaves only the error when the check fails', async () => {
+    const reply = deferred<RpcResult<EnvCheckReport>>()
+    await show(() => reply.promise)
+    expect(loadingIcons()).toHaveLength(1)
+
+    await settleWith(() => reply.resolve(fail({ code: 'fetch-failed', message: 'down' })))
+    expect(document.querySelector('[role="alert"]')).not.toBeNull()
+    expect(find('env-loading')).toBeNull()
+    expect(loadingIcons()).toHaveLength(0)
+  })
+
+  it('keeps the report without an icon while a recheck is pending', async () => {
+    const envCheck = vi
+      .fn<PanelClient['envCheck']>()
+      .mockResolvedValueOnce(ok(REPORT))
+      .mockReturnValueOnce(deferred<RpcResult<EnvCheckReport>>().promise)
+    await show(envCheck)
+    await click(button('env-recheck'))
+
+    expect(envCheck).toHaveBeenCalledTimes(2)
+    expect(find('env-checked-at')).not.toBeNull()
+    expect(find('env-loading')).toBeNull()
+    expect(loadingIcons()).toHaveLength(0)
   })
 })

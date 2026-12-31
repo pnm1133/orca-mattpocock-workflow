@@ -38,9 +38,10 @@ import { errorText } from './error-text.ts'
 import { useMessages, type Translate } from './i18n.ts'
 import { InstallPoolSkillsAction, RemedySection, type RemedyHandlers } from './env-remedy-view.tsx'
 import type { PromptCopy } from './injection.ts'
+import { LoadingState } from './loading-state.tsx'
 import { formatRelativeTime } from './relative-time.ts'
 import type { PanelClient } from './transport.ts'
-import { BUTTON_STYLE, COLORS, EMPTY_STYLE, ERROR_STYLE } from './task-panel-styles.ts'
+import { BUTTON_STYLE, COLORS, ERROR_STYLE } from './task-panel-styles.ts'
 
 /** 本地快照库小节：跟检查项卡片同一种边框，只是排成纵向。 */
 const ENV_CACHE_SECTION_STYLE: React.CSSProperties = {
@@ -146,9 +147,7 @@ export function EnvCheckView(props: EnvCheckViewProps): React.ReactElement {
         />
       )}
       {report === null && phase === 'loading' ? (
-        <div data-testid="env-loading" style={EMPTY_STYLE}>
-          {t('env.loading')}
-        </div>
+        <LoadingState testId="env-loading">{t('env.loading')}</LoadingState>
       ) : null}
       {report === null ? null : (
         <div style={ENV_BODY_STYLE}>

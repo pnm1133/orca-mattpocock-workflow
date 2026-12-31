@@ -8,10 +8,12 @@ import {
   type RpcResult,
   type SnapshotRefreshResult,
   type TicketDetail,
+  type WorkspaceSnapshot,
 } from '../protocol/tracker.ts'
 import {
   click,
   find,
+  loadingIcons,
   mustFind,
   render,
   settle,
@@ -24,6 +26,7 @@ import type { PromptCopy } from './injection.ts'
 import { TaskPanel } from './task-panel.tsx'
 import {
   deferred,
+  fail,
   full,
   makeDetail,
   makeSnapshot,
@@ -288,5 +291,88 @@ describe('标题的键盘入口', () => {
 
     expect(getDetail).toHaveBeenCalled()
     expect(find('ticket-detail')).not.toBeNull()
+  })
+})
+
+describe.each([
+  { name: 'ticket list', tab: null, loading: 'loading', content: 'ticket-list', refresh: 'refresh' },
+  {
+    name: 'Overview',
+    tab: 'view-overview',
+    loading: 'overview-loading',
+    content: 'overview-loaded',
+    refresh: 'overview-refresh',
+  },
+])('the loading state of the $name', ({ tab, loading, content, refresh: refreshButton }) => {
+  const snapshot = makeSnapshot({ tickets: [makeTicket()] })
+  const open = async (options: Partial<PanelClientOptions>): Promise<void> => {
+    const client = clientWith({
+      get: async () => ok(snapshot),
+      getDetail: async () => ok(makeDetail()),
+      refresh: async () => ok(full(snapshot)),
+      ...options,
+    })
+    await render(<TaskPanel client={client} workspaceRoot="/ws" copy={COPY} />)
+    if (tab !== null) await click(mustFind(tab))
+  }
+
+  it('shows the icon above the loading text until content arrives', async () => {
+    const reply = deferred<RpcResult<WorkspaceSnapshot>>()
+    await open({ get: () => reply.promise })
+    expect(mustFind(loading).textContent).toBe(ZH['common.loadingTickets'])
+    expect(loadingIcons()).toHaveLength(1)
+    expect(mustFind(loading).contains(loadingIcons()[0] ?? null)).toBe(true)
+
+    await settleWith(() => reply.resolve(ok(snapshot)))
+    expect(mustFind(content)).toBeTruthy()
+    expect(find(loading)).toBeNull()
+    expect(loadingIcons()).toHaveLength(0)
+  })
+
+  it('leaves only the error when loading fails', async () => {
+    const reply = deferred<RpcResult<WorkspaceSnapshot>>()
+    await open({ get: () => reply.promise })
+    expect(loadingIcons()).toHaveLength(1)
+
+    await settleWith(() => reply.resolve(fail({ code: 'fetch-failed', message: 'down' })))
+    expect(mustFind('error')).toBeTruthy()
+    expect(find(loading)).toBeNull()
+    expect(loadingIcons()).toHaveLength(0)
+  })
+
+  it('keeps the content without an icon while a manual refresh is pending', async () => {
+    const pending = deferred<RpcResult<SnapshotRefreshResult>>()
+    const refresh = vi.fn<PanelClient['refresh']>(() => pending.promise)
+    await open({ refresh })
+    await click(mustFind(refreshButton))
+
+    expect(refresh).toHaveBeenCalledTimes(1)
+    expect(mustFind(content)).toBeTruthy()
+    expect(find(loading)).toBeNull()
+    expect(loadingIcons()).toHaveLength(0)
+  })
+
+  it('keeps the content without an icon while a pushed refresh is pending', async () => {
+    const pending = deferred<RpcResult<WorkspaceSnapshot>>()
+    const get = vi
+      .fn<PanelClient['get']>()
+      .mockResolvedValueOnce(ok(snapshot))
+      .mockReturnValueOnce(pending.promise)
+    const client = clientWith({
+      get,
+      getDetail: async () => ok(makeDetail()),
+      refresh: async () => ok(full(snapshot)),
+    })
+    const panel = (token: number) => (
+      <TaskPanel client={client} workspaceRoot="/ws" copy={COPY} refreshToken={token} />
+    )
+    await render(panel(0))
+    if (tab !== null) await click(mustFind(tab))
+    await render(panel(1))
+
+    expect(get).toHaveBeenCalledTimes(2)
+    expect(mustFind(content)).toBeTruthy()
+    expect(find(loading)).toBeNull()
+    expect(loadingIcons()).toHaveLength(0)
   })
 })

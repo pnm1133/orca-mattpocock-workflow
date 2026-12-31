@@ -427,10 +427,28 @@ export const LOADED_STYLE: CSSProperties = {
   fontVariantNumeric: 'tabular-nums',
 }
 
-/** 加载与空状态的提示：左边与列表、工具栏同在 12px 页边距上。 */
+/** 空状态的提示：左边与列表、工具栏同在 12px 页边距上。 */
 export const EMPTY_STYLE: CSSProperties = {
   padding: '16px 12px',
   color: COLORS.secondary,
+}
+
+/**
+ * Full-area loading state (`loading-state.tsx`): fills the free height of a flex column and
+ * centers in it. It never shrinks below its content, so a short panel scrolls instead of clipping.
+ */
+export const LOADING_STATE_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 8,
+  flex: '1 0 auto',
+  minWidth: 0,
+  padding: '16px 12px',
+  color: COLORS.secondary,
+  textAlign: 'center',
+  overflowWrap: 'anywhere',
 }
 
 /**
@@ -715,7 +733,7 @@ export const SKILL_BADGE_BUTTON_STYLE: CSSProperties = {
 }
 
 /**
- * 内联样式写不了伪类，这里集中放悬停、焦点和过渡。只作用于面板根节点之内；
+ * 内联样式写不了伪类，这里集中放悬停、焦点、过渡和加载图标的旋转。只作用于面板根节点之内；
  * 按钮的默认底色也放在这里，这样内联的选中态底色能覆盖它，悬停又能覆盖默认值。
  */
 export const PANEL_SHEET = `
@@ -749,7 +767,9 @@ export const PANEL_SHEET = `
 [data-mattwf-panel] a:focus { outline: none; }
 [data-mattwf-panel] a:focus-visible { outline: 2px solid ${COLORS.accent}; outline-offset: 1px; border-radius: 2px; }
 ${MARKDOWN_SHEET}
-@media (prefers-reduced-motion: reduce) { [data-mattwf-panel] button, [data-mattwf-panel] [data-hover="card"], [data-mattwf-panel] input { transition: none; } }
+@keyframes mattwf-spin { to { transform: rotate(360deg); } }
+[data-mattwf-panel] [data-spin] { animation: mattwf-spin 900ms linear infinite; }
+@media (prefers-reduced-motion: reduce) { [data-mattwf-panel] button, [data-mattwf-panel] [data-hover="card"], [data-mattwf-panel] input { transition: none; } [data-mattwf-panel] [data-spin] { animation: none; } }
 `
 
 export const ERROR_STYLE: CSSProperties = {
