@@ -14,6 +14,7 @@ import { backendLabel } from './backend-label.ts'
 import { ErrorBanner } from './error-banner.tsx'
 import { useMessages } from './i18n.ts'
 import { FolderIcon, RefreshIcon } from './icons.tsx'
+import { LoadingState } from './loading-state.tsx'
 import { updateAgeBuckets, weeklyFlow } from './overview-chart-data.ts'
 import { CHART_CAPTION_STYLE, CHART_CARD_STYLE } from './overview-chart-styles.ts'
 import { AgeHistogram, FlowChart, SegmentedBar } from './overview-charts.tsx'
@@ -54,7 +55,6 @@ import {
   AGE_STYLE,
   BACKEND_BADGE_STYLE,
   COLORS,
-  EMPTY_STYLE,
   REFRESH_BUTTON_STYLE,
   REPO_CHIP_STYLE,
   REPO_HOST_STYLE,
@@ -106,9 +106,7 @@ export function OverviewView(props: OverviewViewProps): React.ReactElement {
       {error === null ? null : <ErrorBanner error={error} onOpenEnvCheck={props.onOpenEnvCheck} />}
       {snapshot === null ? (
         phase === 'loading' ? (
-          <div data-testid="overview-loading" style={EMPTY_STYLE}>
-            {t('common.loadingTickets')}
-          </div>
+          <LoadingState testId="overview-loading">{t('common.loadingTickets')}</LoadingState>
         ) : null
       ) : (
         <div style={OVERVIEW_STYLE}>

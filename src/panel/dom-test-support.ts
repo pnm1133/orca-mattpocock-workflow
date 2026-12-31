@@ -54,6 +54,11 @@ export function mustFind(testId: string): HTMLElement {
   return element
 }
 
+/** The loading icons on screen, anywhere in the panel. */
+export function loadingIcons(): readonly Element[] {
+  return [...requireDom().container.querySelectorAll('[data-spin]')]
+}
+
 /** 按 testid 找按钮；不是按钮也直接失败。 */
 export function button(testId: string): HTMLButtonElement {
   const element = mustFind(testId)

@@ -34,6 +34,7 @@ import { useMessages } from './i18n.ts'
 import { LinkedPullRequests } from './linked-pull-requests.tsx'
 import { ChevronLeftIcon, RefreshIcon } from './icons.tsx'
 import type { PromptCopy, PromptCopyState } from './injection.ts'
+import { LoadingState } from './loading-state.tsx'
 import { PromptCopyArea } from './prompt-copy.tsx'
 import type { PanelClient } from './transport.ts'
 import { SkillActionBadge } from './skill-action-badge.tsx'
@@ -42,7 +43,6 @@ import { ManualSkillsMenu } from './manual-skills.tsx'
 import {
   BACKEND_BADGE_STYLE,
   BUTTON_STYLE,
-  EMPTY_STYLE,
   ERROR_STYLE,
   STATUS_DOT_STYLE,
 } from './task-panel-styles.ts'
@@ -303,9 +303,7 @@ export function TicketDetailView(props: TicketDetailViewProps): React.ReactEleme
       ) : request.phase === 'error' ? (
         <LoadError error={request.error} onRetry={request.reload} />
       ) : (
-        <div data-testid="detail-loading" style={EMPTY_STYLE}>
-          {t('detail.loading')}
-        </div>
+        <LoadingState testId="detail-loading">{t('detail.loading')}</LoadingState>
       )}
     </div>
   )

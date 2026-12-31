@@ -78,6 +78,8 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   links (incoming first, equal labels on one line). The layout module plans connectors: edges
   between neighbouring cards are short connectors in the gap, only edges that skip cards use the
   left gutter, at least 8px apart for up to 6 overlapping edges and evenly squeezed beyond that.
+  On GitHub, `ticket-relationships-view.tsx` reads the relationships again for every new snapshot and
+  keeps the last diagram on screen until the reply arrives; a failed read replaces it with the error.
 - `ticket-ref.ts`: pure helpers to find a snapshot row by ref and to turn a blocker ref into a
   numeric number; shared by the list, detail and back stack.
 - `detail-navigation.ts`: detail target and back stack. Opening from the list clears the stack; `openDiagramFromList` opens the relationships diagram straight from a list row (empty stack, so Back and Esc return to the list and its Back button reads "Back to list"),
@@ -131,6 +133,11 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   by default where they previously showed no time; turn the created-time toggle off per repository
   to restore the old look. The popover closes on an outside click and on Esc (returning focus to the
   trigger); toggling a field never changes filters, sorting or loaded rows.
+- `loading-state.tsx`: the one component for a full-area loading state: a rotating icon with the loading
+  text below it, centered in the space that is left. The ticket list, Overview, ticket detail,
+  environment check and Relationships use it. It has no live region of its own; Relationships passes
+  its region as the children and switches `active`, so the region stays mounted. The rotation lives in
+  `PANEL_SHEET` and stops under `prefers-reduced-motion`.
 - `capabilities.ts`: panel-side capability diagnostics (panel bridge, clipboard, worker
   reachability), merged for display with the worker-side capabilities in the environment check.
 - `i18n.ts`: UI language. Resolves the `language` setting (`auto` / `zh-CN` / `en`) and the host's

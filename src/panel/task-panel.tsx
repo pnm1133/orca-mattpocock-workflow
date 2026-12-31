@@ -276,6 +276,8 @@ function TicketsPane(props: {
     if (open.diagram && snapshot) {
       detail = (
         <TicketRelationshipsView
+          // The view keeps its last diagram, which must not outlive its workspace or starting ticket.
+          key={JSON.stringify([props.workspaceRoot, open.target.ref])}
           client={props.client}
           workspaceRoot={props.workspaceRoot}
           snapshot={snapshot}
