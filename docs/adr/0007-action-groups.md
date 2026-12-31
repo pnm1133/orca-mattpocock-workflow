@@ -31,6 +31,10 @@ that wait on them. The variant with groups by next actor and compact rows was mu
   the linked pull request button, the command button and the Relationships button. Status, category,
   labels, people, times, Manual skills and Create worktree are in the ticket detail.
 - A Ready to close row has no command button, in both views: its work is already done.
+- In the tree layout the status sort keeps its order by ticket status; work progress changes only
+  the badge.
+- When a next-step line names a pull request and several fit, it names the first one the backend
+  lists.
 - Filters run before grouping. Group counts cover the loaded tickets only.
 - The group is a presentation of verdicts the host already sends (ticket status, work progress and
   skill action reason). The panel adds no new rule about the ticket itself.
