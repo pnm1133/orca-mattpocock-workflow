@@ -9614,7 +9614,8 @@ function isOpenDraft(pullRequest) {
 }
 var BRANCH_PATTERNS = [
   /^(?:bugfix|feat)\/(\d+)(?:-.+)?$/,
-  /^.+\/issue-(\d+)(?:-.+)?$/
+  /^.+\/issue-(\d+)(?:-.+)?$/,
+  /^(?:.+\/)?ticket-(\d+)(?:-.+)?$/
 ];
 function branchNamesTicket(branch, number) {
   const digits = String(number);
