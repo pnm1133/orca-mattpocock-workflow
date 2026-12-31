@@ -57,7 +57,7 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   on the author (see the list bullet). Old saves without people, row-display or layout fields fall
   back field by field (people, updated time and assignees off, author and created time on, flat
   layout); invalid fields or unavailable storage take the same defaults.
-- `action-group.ts` / `next-step-text.ts`: the grouped default list (ADR 0007). `actionGroupOf` places
+- `action-group.ts` / `next-step-text.ts`: the grouped default list (#42). `actionGroupOf` places
   a ticket in Needs you, In progress, Ready, Blocked or Closed from verdicts the host sent (`status`,
   the work progress map, `skillActionReason`); `groupTickets` orders the groups, orders by number
   inside a group, flips both with the sort direction and leaves empty groups out. `nextStepOf` picks

@@ -43,7 +43,7 @@ Orca 右侧栏里的 MattWorkflow 面板（`ui: "html"`，独立 frame 里跑的
   本地 Markdown 的行会多出一行创建时间，因为时间区不再依附创建人（见列表条目）。
   旧存档没有人员、行内显示或布局字段、字段非法或存储不可用时逐字段回退：创建人 / 创建时间按打开，
   其余按关闭，布局按平铺。
-- `action-group.ts` / `next-step-text.ts`：默认的分组列表（ADR 0007）。`actionGroupOf` 只读宿主已给的
+- `action-group.ts` / `next-step-text.ts`：默认的分组列表（#42）。`actionGroupOf` 只读宿主已给的
   结论（`status`、工作进度映射、`skillActionReason`），把票放进「待你处理 / 进行中 / 可接 / 阻塞 / 已关闭」；
   `groupTickets` 排组序、组内按编号排序，排序方向同时翻转两者，空组不出现。`nextStepOf` 给每行挑一句
   「下一步」（有多个 PR 时取后端列出的第一个）。
