@@ -85,6 +85,9 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 - While the panel is the only frontend, the user still needs Orca to see the app. Only the app server
   and the skills are free of it, so #12 stays open.
 - While the app server is off, the panel has no tickets to show.
+- The app server needs Node on the machine, because the runtime of Orca cannot start it. It keeps running
+  when Orca quits. Both are tested on macOS only, so the first version is promised for macOS only. See
+  [#70](https://github.com/pnm1133/orca-mattpocock-workflow/issues/70).
 - When upstream renames a skill, the command that the panel copies is broken until the next release here.
 
 ## Open questions
@@ -93,7 +96,5 @@ This ADR does not settle these. The wayfinder map for #51 does:
 
 - How the skill set and the app server are installed, updated and removed
   ([#69](https://github.com/pnm1133/orca-mattpocock-workflow/issues/69)).
-- Whether an app server that is started on demand keeps running on each system
-  ([#70](https://github.com/pnm1133/orca-mattpocock-workflow/issues/70)).
 - What goes away with the harness here, and in which order
   ([#71](https://github.com/pnm1133/orca-mattpocock-workflow/issues/71)).
