@@ -21,6 +21,7 @@ format changes.
 | triage badge, bug ticket | `/triage` | `/supervise-bug <ref> triage` |
 | triage badge, enhancement ticket | `/triage` | `/supervise-feature <ref> triage` |
 | triage badge, ticket with no category | `/triage` | `/supervise-intake <ref> triage` |
+| wayfinder badge | `/wayfinder` | `/wayfinder` |
 | + bug, Manual skills | unchanged | unchanged |
 
 Badge labels stay the same; only the copied text changes.
@@ -39,6 +40,11 @@ decision to leave the triage badge unchanged.
 The implement and diagnose badges copy the skill and the ticket without a step, because the skill reads the ticket and picks
 the step itself. agent-harness 0.13.0 removed `/supervise-implement`, so the panel no longer copies it
 (#34). There is no fallback for a harness older than 0.12.0: update the repository instead.
+
+A ticket with a `wayfinder:*` label and no triage label gets the wayfinder badge, because the
+wayfinder skill never puts triage labels on its tickets. It copies `/wayfinder` in a harness
+repository too: `/supervise-interview` keeps its state per requirement ticket, so a call with a child
+ticket has no run to continue and would chart a new map.
 
 ## Workflow help
 

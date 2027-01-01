@@ -3,11 +3,11 @@
  * 规则只在这里实现一次，宿主把结果附在快照上，界面不再重复判定。
  */
 import { FACTORY_LABELS } from '../protocol/labels.ts'
-import { categorize, classify, type ClassifiableTicket } from './classify.ts'
+import { categorize, classify, isWayfinderTicket, type ClassifiableTicket } from './classify.ts'
 import type { TicketLabelNames } from './ticket.ts'
 
 /** 可注入的技能动作；`none` 表示不提供注入入口。 */
-export const SKILL_ACTIONS = ['implement', 'diagnose', 'triage', 'none'] as const
+export const SKILL_ACTIONS = ['implement', 'diagnose', 'triage', 'wayfinder', 'none'] as const
 
 /** 技能动作的联合类型。 */
 export type SkillAction = (typeof SKILL_ACTIONS)[number]
@@ -27,6 +27,7 @@ export const SKILL_ACTION_REASONS = [
   'needs-info',
   'bug',
   'ready-for-agent',
+  'wayfinder',
   'untriaged',
 ] as const
 
@@ -44,7 +45,8 @@ export interface SkillActionDecision {
  *
  * 顺序即优先级：已关闭与阻塞先排除；`wontfix` / `ready-for-human` 不交给 agent；
  * 状态标签决定 `triage`；可接的票按分类分到 `diagnose` 或 `implement`。
- * 没有 triage 标签的开放票（如本地 Markdown 工单）落到 `triage`。
+ * 没有 triage 标签但带 `wayfinder:` 标签的票是决策票，走 `wayfinder`。
+ * 其余没有 triage 标签的开放票（如本地 Markdown 工单）落到 `triage`。
  * 关闭/阻塞优先级复用 {@link classify}，分类优先级复用 {@link categorize}，
  * 规则不会和状态、分类判定分叉。
  * @param ticket - 状态、标签与未关闭阻塞数。
@@ -73,6 +75,9 @@ export function decideSkillAction(
     return categorize(ticket.labels, names) === 'bug'
       ? { skillAction: 'diagnose', skillActionReason: 'bug' }
       : { skillAction: 'implement', skillActionReason: 'ready-for-agent' }
+  }
+  if (isWayfinderTicket(ticket.labels)) {
+    return { skillAction: 'wayfinder', skillActionReason: 'wayfinder' }
   }
   return { skillAction: 'triage', skillActionReason: 'untriaged' }
 }

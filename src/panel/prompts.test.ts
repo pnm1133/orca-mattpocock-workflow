@@ -27,6 +27,15 @@ describe('面板提示词', () => {
     expect(ticketPrompt({ ref: '#40', skillAction: 'implement' }, 'codex')).toBe('$implement #40')
   })
 
+  it('a wayfinder ticket copies the wayfinder skill, also in a harness repo', () => {
+    const target = { ref: '#58', skillAction: 'wayfinder' } as const
+    expect(ticketPrompt(target, 'claude')).toBe('/wayfinder #58')
+    expect(ticketPrompt(target, 'claude', true)).toBe('/wayfinder #58')
+    expect(ticketPrompt(target, 'codex', false, ['mattpocock-skills'])).toBe(
+      '$mattpocock-skills:wayfinder #58',
+    )
+  })
+
   it('不可开工的票没有提示词', () => {
     expect(ticketPrompt({ ref: '#40', skillAction: 'none' }, 'omp')).toBeNull()
   })

@@ -24483,6 +24483,7 @@
     "nextStep.wontfix": "\u6309 wontfix \u5173\u95ED",
     "nextStep.byHand": "\u9700\u4EBA\u5DE5\u5B9E\u73B0",
     "nextStep.triage": "\u5148 triage \u8FD9\u5F20\u5DE5\u5355",
+    "nextStep.wayfinder": "\u7528 wayfinder \u505A\u51B3\u7B56",
     "nextStep.needsInfo": "\u7B49\u5F85\u8865\u5145\u4FE1\u606F",
     "nextStep.factoryQueued": "\u5728 Factory \u961F\u5217\u4E2D",
     "nextStep.readyForAgent": "\u53EF\u4EA4\u7ED9 agent",
@@ -24503,6 +24504,7 @@
     "skill.hint.needsInfo": "\u5E26 needs-info\uFF0C\u5148\u8FFD\u95EE\u7F3A\u5931\u4FE1\u606F",
     "skill.hint.bug": "\u5E26 ready-for-agent \u4E14\u5206\u7C7B\u4E3A bug\uFF0C\u5148\u5EFA\u7ACB\u590D\u73B0\u56DE\u8DEF\u518D\u5B9A\u4F4D\u6839\u56E0",
     "skill.hint.readyForAgent": "\u5E26 ready-for-agent\uFF0C\u6309\u89C4\u683C\u5B9E\u73B0",
+    "skill.hint.wayfinder": "\u5E26 wayfinder \u6807\u7B7E\uFF1A\u8FD9\u662F\u51B3\u7B56\u7968\uFF0C\u4E0D\u8D70 triage\uFF0C\u7528 wayfinder \u5904\u7406",
     "skill.hint.untriaged": "\u6CA1\u6709 triage \u72B6\u6001\u6807\u7B7E\uFF0C\u5148\u6309\u72B6\u6001\u673A\u5206\u7C7B",
     "skill.badge.aria": "{label}\uFF1A{hint}",
     "skill.badge.copiedHint": "{hint}\uFF1B\u63D0\u793A\u8BCD\u5DF2\u590D\u5236",
@@ -25268,6 +25270,7 @@
     "nextStep.wontfix": "Close as won't fix",
     "nextStep.byHand": "Do this by hand",
     "nextStep.triage": "Triage this ticket",
+    "nextStep.wayfinder": "Decide this with wayfinder",
     "nextStep.needsInfo": "Waiting for details",
     "nextStep.factoryQueued": "In the Factory queue",
     "nextStep.readyForAgent": "Ready for an agent",
@@ -25287,6 +25290,7 @@
     "skill.hint.needsInfo": "Carries needs-info; ask for the missing information first.",
     "skill.hint.bug": "Ready-for-agent and classified as bug; build a reproduction before locating the root cause.",
     "skill.hint.readyForAgent": "Carries ready-for-agent; implement to spec.",
+    "skill.hint.wayfinder": "Carries a wayfinder label: a decision ticket that skips triage. Work it with wayfinder.",
     "skill.hint.untriaged": "No triage status label; classify it with the state machine first.",
     "skill.badge.aria": "{label}: {hint}",
     "skill.badge.copiedHint": "{hint}; prompt copied",
@@ -25791,7 +25795,7 @@
     TRACKER_LABELS.readyForHuman,
     TRACKER_LABELS.wontfix
   ];
-  var TICKET_SKILL_ACTIONS = ["implement", "diagnose", "triage", "none"];
+  var TICKET_SKILL_ACTIONS = ["implement", "diagnose", "triage", "wayfinder", "none"];
   var TICKET_ACTION_REASONS = [
     "closed",
     "blocked",
@@ -25803,6 +25807,7 @@
     "needs-info",
     "bug",
     "ready-for-agent",
+    "wayfinder",
     "untriaged"
   ];
 
@@ -26947,6 +26952,7 @@
     "factory-queued": COLORS.secondary,
     "needs-triage": COLORS.warn,
     "needs-info": COLORS.warn,
+    wayfinder: COLORS.accent,
     untriaged: COLORS.warn,
     bug: COLORS.error,
     "ready-for-agent": COLORS.accent
@@ -26960,6 +26966,7 @@
     "factory-queued": { ...BADGE_STYLE, color: ACTION_TONES["factory-queued"] },
     "needs-triage": { ...BADGE_STYLE, color: ACTION_TONES["needs-triage"] },
     "needs-info": { ...BADGE_STYLE, color: ACTION_TONES["needs-info"] },
+    wayfinder: { ...BADGE_STYLE, color: ACTION_TONES.wayfinder },
     untriaged: { ...BADGE_STYLE, color: ACTION_TONES.untriaged },
     bug: { ...BADGE_STYLE, color: ACTION_TONES.bug },
     "ready-for-agent": { ...BADGE_STYLE, color: ACTION_TONES["ready-for-agent"] }
@@ -27619,7 +27626,8 @@ ${MARKDOWN_SHEET}
   var SKILL_ACTION_SKILLS = {
     implement: PANEL_SKILLS.implement,
     diagnose: PANEL_SKILLS.diagnosingBugs,
-    triage: PANEL_SKILLS.triage
+    triage: PANEL_SKILLS.triage,
+    wayfinder: PANEL_SKILLS.wayfinder
   };
 
   // src/panel/env-remedy-text.ts
@@ -33169,6 +33177,7 @@ ${String(target.number)}`;
     "needs-info": "skill.hint.needsInfo",
     bug: "skill.hint.bug",
     "ready-for-agent": "skill.hint.readyForAgent",
+    wayfinder: "skill.hint.wayfinder",
     untriaged: "skill.hint.untriaged"
   };
   function actionBadgeLabel(ticket, t) {
@@ -33189,6 +33198,8 @@ ${String(target.number)}`;
       case "needs-info":
       case "untriaged":
         return SKILL_ACTION_SKILLS.triage;
+      case "wayfinder":
+        return SKILL_ACTION_SKILLS.wayfinder;
       case "bug":
         return SKILL_ACTION_SKILLS.diagnose;
       case "ready-for-agent":
@@ -36282,6 +36293,7 @@ ${String(target.number)}`;
       case "ready-for-human":
       case "needs-triage":
       case "needs-info":
+      case "wayfinder":
       case "untriaged":
         return "needs-you";
       case "factory-claimed":
@@ -36351,6 +36363,8 @@ ${String(target.number)}`;
       case "needs-triage":
       case "untriaged":
         return { id: "nextStep.triage" };
+      case "wayfinder":
+        return { id: "nextStep.wayfinder" };
       case "needs-info":
         return { id: "nextStep.needsInfo" };
       case "factory-queued":

@@ -42,6 +42,7 @@ export function actionGroupOf(
     case 'ready-for-human':
     case 'needs-triage':
     case 'needs-info':
+    case 'wayfinder':
     case 'untriaged':
       return 'needs-you'
     case 'factory-claimed':

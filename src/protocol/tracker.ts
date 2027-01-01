@@ -217,7 +217,7 @@ export interface SnapshotMetrics {
   readonly readyCapacity: number
   /** 阻塞占比：阻塞票 ÷ 开放票；开放票为 0 时按 0 处理。 */
   readonly blockedRatio: number
-  /** 待 triage：开放且没有分类标签的票数。 */
+  /** 待 triage：开放且没有分类标签的票数，不含 wayfinder 票。 */
   readonly needsTriage: number
   /** 停滞票：状态为“其他开放”的票数。 */
   readonly stalled: number

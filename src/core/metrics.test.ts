@@ -67,6 +67,18 @@ function dimension(
   return found
 }
 
+describe('needs triage count', () => {
+  it('counts open tickets with no category, but not wayfinder tickets', () => {
+    const metrics = metricsOf([
+      ticket({ ref: '#1' }),
+      ticket({ ref: '#2', labels: ['wayfinder:map'] }),
+      ticket({ ref: '#3', labels: ['wayfinder:grilling'] }),
+      ticket({ ref: '#4', labels: ['bug'], category: 'bug' }),
+    ])
+    expect(metrics.needsTriage).toBe(1)
+  })
+})
+
 describe('压力档位阈值', () => {
   it.each([
     [9, 'light'],

@@ -106,6 +106,26 @@ describe('技能动作判定', () => {
     })
   })
 
+  it.each(['map', 'research', 'prototype', 'grilling', 'task'])(
+    'a wayfinder:%s ticket goes to wayfinder, not triage',
+    (type) => {
+      expect(decideSkillAction(ticket({ labels: [`wayfinder:${type}`] }), NAMES)).toEqual({
+        skillAction: 'wayfinder',
+        skillActionReason: 'wayfinder',
+      })
+    },
+  )
+
+  it('closed, blocked and explicit triage labels win over a wayfinder label', () => {
+    const reason = (overrides: Partial<Ticket>) =>
+      decideSkillAction(ticket({ labels: ['wayfinder:grilling'], ...overrides }), NAMES)
+        .skillActionReason
+    expect(reason({ state: 'closed' })).toBe('closed')
+    expect(reason({ openBlockers: 1 })).toBe('blocked')
+    expect(reason({ labels: ['wayfinder:grilling', 'needs-triage'] })).toBe('needs-triage')
+    expect(reason({ labels: ['wayfinder:task', 'ready-for-agent'] })).toBe('ready-for-agent')
+  })
+
   it('批量附加动作时保持输入顺序', () => {
     const result = withSkillActions(
       [

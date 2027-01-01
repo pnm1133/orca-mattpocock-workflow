@@ -2,6 +2,7 @@
  * 工单判定规则。可接/阻塞/已关闭/其他开放的规则只在这里实现一次，
  * 宿主把结果附在快照上，界面不再重复判定。
  */
+import { WAYFINDER_LABEL_PREFIX } from '../protocol/labels.ts'
 import type { Ticket, TicketLabelNames } from './ticket.ts'
 
 /** 分类标签，没有分类时为 null。 */
@@ -29,6 +30,15 @@ export function categorize(labels: readonly string[], names: TicketLabelNames): 
   if (labels.includes(names.bug)) return 'bug'
   if (labels.includes(names.enhancement)) return 'enhancement'
   return null
+}
+
+/**
+ * A wayfinder map or one of its decision tickets. These never go through triage.
+ * @param labels - All label names on the ticket.
+ * @returns Whether the ticket belongs to wayfinder.
+ */
+export function isWayfinderTicket(labels: readonly string[]): boolean {
+  return labels.some((label) => label.startsWith(WAYFINDER_LABEL_PREFIX))
 }
 
 /**
