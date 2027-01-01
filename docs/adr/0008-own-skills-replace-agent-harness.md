@@ -33,17 +33,15 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 - The Factory is dropped, with its labels and badges in the panel.
 - The Matt Pocock skills do the work. The skills of this project only take the input and start them, as
   Workflow help in the panel already shows: the plugin owns the first step, and every later step is a
-  Matt Pocock command. There are three:
-  - `matt-feature` and `matt-bug` (the renamed `mattwf-dev-*` intake skills) file a raw ticket. The user
-    then types `/triage`.
-  - `matt-grill` calls `grilling` and `domain-modeling`. Its input says that the agent answers from the
-    code and the documents first, and asks the Owner at most three questions, only where a wrong guess is
-    hard to undo.
-
-  The build and the review stay with upstream: `/implement-spec` and `/implement` already run
-  `code-review` at the end. No skill replaces the `supervise-*` chains. The full rules are in
-  [#54](https://github.com/pnm1133/orca-mattpocock-workflow/issues/54) and
+  Matt Pocock command. There are two, `matt-feature` and `matt-bug` (the renamed `mattwf-dev-*` intake
+  skills). Each files a raw ticket, and the user then types `/triage`.
+- The interview, the build and the review stay with upstream. The panel keeps `/grill-with-docs` for the
+  feature interview, and `/implement-spec` and `/implement` already run `code-review` at the end. No skill
+  replaces the `supervise-*` chains. The full rules are in
   [#55](https://github.com/pnm1133/orca-mattpocock-workflow/issues/55).
+- A third skill, `matt-grill`, is postponed to keep the migration simple. It would let the agent answer
+  first and ask the Owner at most three questions. Its rules are in
+  [#54](https://github.com/pnm1133/orca-mattpocock-workflow/issues/54).
 - The panel treats a repository that still has `agent-harness` files as a normal repository. It copies the
   Matt Pocock commands and the skills of this project, and no longer detects the harness. Other
   repositories keep their harness files. The full rules are in
@@ -90,5 +88,6 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 - `factory-claimed` no longer says that a ticket is in progress, so the work progress rule of #42 loses
   that signal. Linked pull requests and branch names stay.
 - The user still needs Orca to see the app. #12 stays open for that.
-- No model of another provider looks at the grill or the review. The user can still ask for it.
+- The user answers the whole feature interview, because `/grill-with-docs` has no limit on its questions.
+- No model of another provider looks at the interview or the review. The user can still ask for it.
 - When upstream renames a skill, the command that the panel copies is broken until the next release here.
