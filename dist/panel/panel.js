@@ -29272,7 +29272,7 @@ ${MARKDOWN_SHEET}
     manifestVersion: 2,
     id: "mattpocock-workflow-dev",
     name: "MattWorkflow",
-    version: "0.18.0",
+    version: "0.19.0",
     description: "Matt Pocock workflow panel: ticket triage, backlog overview, environment checks, one-click prompt copy, and Orca worktree creation.",
     license: "MIT",
     author: {
