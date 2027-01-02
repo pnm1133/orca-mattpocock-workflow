@@ -24255,6 +24255,7 @@
     "env.detail.pluginVersions": "{installs}",
     "env.detail.pluginFromSkills": "\u672A\u88C5\u63D2\u4EF6\uFF1B\u6280\u80FD\u76EE\u5F55\u91CC\u5DF2\u6709\u5168\u90E8\u5FC5\u9700\u6280\u80FD",
     "env.detail.pluginNotEnabled": "Claude Code \u4E0E Codex \u91CC\u90FD\u6CA1\u6709\u542F\u7528\u8FD9\u4E2A\u63D2\u4EF6",
+    "env.detail.pluginSkillsMissing": "\u672A\u88C5\u63D2\u4EF6\uFF1B\u6280\u80FD\u76EE\u5F55\u91CC\u7F3A\u5C11\u6280\u80FD\uFF1A{skills}",
     "env.detail.pluginMissingSkills": "{installs} \u7684\u63D2\u4EF6\u7F3A\u5C11\u6280\u80FD\uFF1A{skills}",
     "env.detail.pluginFailed": "\u63D2\u4EF6\u63A2\u6D4B\u5931\u8D25",
     "env.detail.localFound": "\u627E\u5230 {n} \u5F20\u672C\u5730\u5DE5\u5355\uFF1A{files}",
@@ -24508,6 +24509,7 @@
     "skill.hint.needsInfo": "\u5E26 needs-info\uFF0C\u5148\u8FFD\u95EE\u7F3A\u5931\u4FE1\u606F",
     "skill.hint.bug": "\u5E26 ready-for-agent \u4E14\u5206\u7C7B\u4E3A bug\uFF0C\u5148\u5EFA\u7ACB\u590D\u73B0\u56DE\u8DEF\u518D\u5B9A\u4F4D\u6839\u56E0",
     "skill.hint.readyForAgent": "\u5E26 ready-for-agent\uFF0C\u6309\u89C4\u683C\u5B9E\u73B0",
+    "skill.hint.implementSpec": "\u5E26 ready-for-agent \u4E14\u6709\u5B50\u5DE5\u5355\uFF0C\u7528 implement-spec \u5B9E\u73B0\u6574\u4EFD\u89C4\u683C",
     "skill.hint.wayfinder": "\u5E26 wayfinder \u6807\u7B7E\uFF1A\u8FD9\u662F\u51B3\u7B56\u7968\uFF0C\u4E0D\u8D70 triage\uFF0C\u7528 wayfinder \u5904\u7406",
     "skill.hint.untriaged": "\u6CA1\u6709 triage \u72B6\u6001\u6807\u7B7E\uFF0C\u5148\u6309\u72B6\u6001\u673A\u5206\u7C7B",
     "skill.badge.aria": "{label}\uFF1A{hint}",
@@ -24713,8 +24715,9 @@
     "flow.command.toTickets.summary": "\u62C6\u6210\u53EF\u63A5\u7684\u5DE5\u5355",
     "flow.command.grillWithDocs.summary": "\u8BBF\u8C08\u9700\u6C42",
     "flow.command.wayfinder.summary": "\u753B\u51B3\u7B56\u5730\u56FE",
-    "flow.command.diagnosingBugs.summary": "\u8BCA\u65AD\u96BE\u67E5\u7684\u7F3A\u9677",
+    "flow.command.diagnosingBugs.summary": "\u8BCA\u65AD\u5E76\u4FEE\u590D\u6839\u56E0\u672A\u660E\u7684\u7F3A\u9677",
     "flow.command.implement.summary": "\u6309\u89C4\u683C\u5B9E\u73B0",
+    "flow.command.implementSpec.summary": "\u5B9E\u73B0\u5E26\u5B50\u5DE5\u5355\u7684\u6574\u4EFD\u89C4\u683C",
     "flow.command.codeReview.summary": "\u4E24\u8F74\u8BC4\u5BA1\u6539\u52A8",
     "flow.command.pr.summary": "\u5199 PR \u6B63\u6587",
     "flow.command.intakeBug.description": "\u628A\u7F3A\u9677\u62A5\u544A\u5199\u6210\u539F\u59CB\u5DE5\u5355\uFF1B\u53EA\u5165\u6C60\uFF0C\u4E0D\u5904\u7406\u3002",
@@ -24728,7 +24731,7 @@
     "flow.diagram.feature-chain.title": "\u9700\u6C42\u94FE",
     "flow.diagram.feature-chain.summary": "\u9700\u6C42\u5148\u5165\u6C60\uFF0C\u518D\u6309\u60C5\u51B5\u8D70\u5B9A\u6027\u3001\u8BBF\u8C08\u6216\u753B\u56FE\uFF1B\u4E4B\u540E\u5199\u89C4\u683C\u3001\u62C6\u7968\u3001\u5B9E\u73B0\u3002",
     "flow.diagram.bug-chain.title": "\u7F3A\u9677\u94FE",
-    "flow.diagram.bug-chain.summary": "\u7F3A\u9677\u4E00\u5F8B\u5148 triage\uFF1B\u96BE\u67E5\u7684\u518D\u8BCA\u65AD\uFF0C\u6839\u56E0\u6E05\u695A\u7684\u76F4\u63A5\u5B9E\u73B0\u3002",
+    "flow.diagram.bug-chain.summary": "\u7F3A\u9677\u5148\u7ECF triage \u5B9A\u6027\uFF1B\u6839\u56E0\u8FD8\u4E0D\u6E05\u695A\u65F6\u7528 diagnosing-bugs \u67E5\u660E\u5E76\u4FEE\u590D\uFF0C\u6839\u56E0\u5DF2\u7ECF\u6E05\u695A\u65F6\u76F4\u63A5\u7528 implement \u4FEE\u590D\u3002",
     "flow.diagram.choose-interview.title": "\u8BBF\u8C08\u8FD8\u662F\u753B\u56FE",
     "flow.diagram.choose-interview.summary": "\u9700\u6C42\u9700\u8981\u8BA8\u8BBA\u65F6\uFF0C\u6309\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u4E0D\u88C5\u5F97\u4E0B\u6765\u9009\u3002",
     "flow.node.defect": "\u7F3A\u9677",
@@ -24740,19 +24743,21 @@
     "flow.node.feature-chain.grillWithDocs": "\u9700\u6C42\u8FD8\u6A21\u7CCA",
     "flow.node.feature-chain.wayfinder": "\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u4E0D\u4E0B",
     "flow.node.feature-chain.toSpecAfter": "\u8D70\u5B8C\u4E4B\u540E",
+    "flow.node.feature-chain.implementSpec": "\u5E26\u5B50\u5DE5\u5355\u7684\u89C4\u683C",
+    "flow.node.feature-chain.implement": "\u5355\u5F20\u5DE5\u5355",
     "flow.node.bug-chain.intakeBug": "\u4E09\u884C\u69FD\u4F4D",
-    "flow.node.bug-chain.diagnose": "\u786E\u5B9E\u96BE\u67E5",
+    "flow.node.bug-chain.diagnose": "\u6839\u56E0\u8FD8\u4E0D\u6E05\u695A",
     "flow.node.bug-chain.implement": "\u6839\u56E0\u5DF2\u7ECF\u6E05\u695A",
-    "flow.node.bug-chain.implementAfter": "\u8BCA\u65AD\u4E4B\u540E",
     "flow.node.choose-interview.state": "\u9700\u6C42\u9700\u8981\u8BA8\u8BBA",
     "flow.node.choose-interview.grill": "\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u5F97\u4E0B",
     "flow.node.choose-interview.wayfinder": "\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u4E0D\u4E0B",
     "flow.diagram.after-implement.title": "\u5B9E\u73B0\u4E4B\u540E",
-    "flow.diagram.after-implement.summary": "\u5B9E\u73B0\u5B8C\u6210\u540E\u5148\u8BC4\u5BA1\uFF1B\u8BC4\u5BA1\u610F\u89C1\u4FEE\u5B8C\u518D\u5199 PR \u6B63\u6587\uFF0C\u5408\u5E76\u540E\u5173\u7968\u3002",
+    "flow.diagram.after-implement.summary": "implement \u4E0E implement-spec \u5DF2\u81EA\u5E26 code-review\uFF1B\u53EA\u6709\u9700\u8981\u5355\u72EC\u590D\u67E5\u65F6\u624D\u8FD0\u884C code-review\uFF0CPR \u6B63\u6587\u8FD8\u6CA1\u5199\u65F6\u518D\u7528 pr\uFF0C\u5408\u5E76\u540E\u5173\u7968\u3002",
     "flow.node.after-implement.done": "\u5B9E\u73B0\u5B8C\u6210",
-    "flow.node.after-implement.codeReview": "\u4E24\u8F74\u8BC4\u5BA1",
-    "flow.node.after-implement.reviewed": "\u8BC4\u5BA1\u610F\u89C1\u5DF2\u4FEE\u5B8C",
-    "flow.node.after-implement.pr": "\u5199 PR \u6B63\u6587",
+    "flow.node.after-implement.reviewed": "\u5DF2\u542B\u8BC4\u5BA1",
+    "flow.node.after-implement.reviewedBy": "implement \u4E0E implement-spec",
+    "flow.node.after-implement.codeReview": "\u53EF\u9009\uFF1A\u5355\u72EC\u8FD0\u884C",
+    "flow.node.after-implement.pr": "PR \u6B63\u6587\u8FD8\u6CA1\u5199\u65F6",
     "flow.node.after-implement.merged": "\u5DF2\u5408\u5E76\u3001\u7968\u5DF2\u5173\u95ED"
   };
   var EN = {
@@ -25037,6 +25042,7 @@
     "env.detail.pluginVersions": "{installs}",
     "env.detail.pluginFromSkills": "Plugin not installed; the skill directories already have every required skill",
     "env.detail.pluginNotEnabled": "The plugin is not enabled in Claude Code or Codex",
+    "env.detail.pluginSkillsMissing": "Plugin not installed; the skill directories are missing skills: {skills}",
     "env.detail.pluginMissingSkills": "The plugin in {installs} is missing skills: {skills}",
     "env.detail.pluginFailed": "Checking the plugin failed",
     "env.detail.localFound": "Local ticket files found ({n}): {files}",
@@ -25284,6 +25290,7 @@
     "skill.hint.needsInfo": "Carries needs-info; ask for the missing information first.",
     "skill.hint.bug": "Ready-for-agent and classified as bug; build a reproduction before locating the root cause.",
     "skill.hint.readyForAgent": "Carries ready-for-agent; implement to spec.",
+    "skill.hint.implementSpec": "Carries ready-for-agent and has sub-issues; implement the whole spec with implement-spec.",
     "skill.hint.wayfinder": "Carries a wayfinder label: a decision ticket that skips triage. Work it with wayfinder.",
     "skill.hint.untriaged": "No triage status label; classify it with the state machine first.",
     "skill.badge.aria": "{label}: {hint}",
@@ -25485,8 +25492,9 @@
     "flow.command.toTickets.summary": "Split into ready tickets",
     "flow.command.grillWithDocs.summary": "Interview the requirement",
     "flow.command.wayfinder.summary": "Draw the decision map",
-    "flow.command.diagnosingBugs.summary": "Diagnose hard bugs",
+    "flow.command.diagnosingBugs.summary": "Diagnose and fix bugs with an unclear cause",
     "flow.command.implement.summary": "Implement to spec",
+    "flow.command.implementSpec.summary": "Implement a whole spec and its sub-issues",
     "flow.command.codeReview.summary": "Review the change on two axes",
     "flow.command.pr.summary": "Write the PR body",
     "flow.command.intakeBug.description": "Write bug reports as raw tickets; intake only.",
@@ -25500,7 +25508,7 @@
     "flow.diagram.feature-chain.title": "Feature chain",
     "flow.diagram.feature-chain.summary": "A feature enters intake, then goes through triage, interview or mapping as needed; then spec, split and implement.",
     "flow.diagram.bug-chain.title": "Bug chain",
-    "flow.diagram.bug-chain.summary": "Every bug goes through triage first; hard ones are diagnosed, and a clear root cause goes straight to implementation.",
+    "flow.diagram.bug-chain.summary": "Every bug goes through triage first; use diagnosing-bugs to diagnose and fix when the cause is not clear, or implement when it is clear.",
     "flow.diagram.choose-interview.title": "Interview or map",
     "flow.diagram.choose-interview.summary": "When a requirement needs discussion, choose by whether it fits in one session.",
     "flow.node.defect": "Bug",
@@ -25512,19 +25520,21 @@
     "flow.node.feature-chain.grillWithDocs": "Still vague",
     "flow.node.feature-chain.wayfinder": "Too big for one session",
     "flow.node.feature-chain.toSpecAfter": "After the detour",
+    "flow.node.feature-chain.implementSpec": "Spec with sub-issues",
+    "flow.node.feature-chain.implement": "One ticket",
     "flow.node.bug-chain.intakeBug": "Three-line prompt",
-    "flow.node.bug-chain.diagnose": "Genuinely hard",
-    "flow.node.bug-chain.implement": "Root cause clear",
-    "flow.node.bug-chain.implementAfter": "After diagnosis",
+    "flow.node.bug-chain.diagnose": "Cause not clear",
+    "flow.node.bug-chain.implement": "Cause clear",
     "flow.node.choose-interview.state": "Requirement needs discussion",
     "flow.node.choose-interview.grill": "Fits in one session",
     "flow.node.choose-interview.wayfinder": "Too big for one session",
     "flow.diagram.after-implement.title": "After implementation",
-    "flow.diagram.after-implement.summary": "Review first once implementation is done; write the PR body after the review feedback is fixed, then close the ticket once merged.",
+    "flow.diagram.after-implement.summary": "implement and implement-spec already run code-review; run code-review alone only when you want a separate check, use pr if the PR body is not written yet, and merge to close the ticket.",
     "flow.node.after-implement.done": "Implementation done",
-    "flow.node.after-implement.codeReview": "Two-axis review",
-    "flow.node.after-implement.reviewed": "Review feedback fixed",
-    "flow.node.after-implement.pr": "Write the PR body",
+    "flow.node.after-implement.reviewed": "Already reviewed",
+    "flow.node.after-implement.reviewedBy": "implement, implement-spec",
+    "flow.node.after-implement.codeReview": "Optional, run alone",
+    "flow.node.after-implement.pr": "If the PR body is not written yet",
     "flow.node.after-implement.merged": "Merged, ticket closed"
   };
   var MESSAGES = {
@@ -25737,6 +25747,7 @@
     diagnosingBugs: "diagnosing-bugs",
     wayfinder: "wayfinder",
     implement: "implement",
+    implementSpec: "implement-spec",
     codeReview: "code-review",
     pr: "pr",
     research: "research",
@@ -25750,12 +25761,19 @@
     PANEL_SKILLS.toSpec,
     PANEL_SKILLS.toTickets,
     PANEL_SKILLS.triage,
+    PANEL_SKILLS.wayfinder,
     PANEL_SKILLS.diagnosingBugs,
     PANEL_SKILLS.implement,
-    PANEL_SKILLS.codeReview
+    PANEL_SKILLS.implementSpec,
+    PANEL_SKILLS.codeReview,
+    PANEL_SKILLS.research,
+    PANEL_SKILLS.codebaseDesign,
+    PANEL_SKILLS.prototype,
+    PANEL_SKILLS.waitWhat
   ];
   var SKILL_ACTION_SKILLS = {
     implement: PANEL_SKILLS.implement,
+    "implement-spec": PANEL_SKILLS.implementSpec,
     diagnose: PANEL_SKILLS.diagnosingBugs,
     triage: PANEL_SKILLS.triage,
     wayfinder: PANEL_SKILLS.wayfinder
@@ -25800,7 +25818,14 @@
     TRACKER_LABELS.readyForHuman,
     TRACKER_LABELS.wontfix
   ];
-  var TICKET_SKILL_ACTIONS = ["implement", "diagnose", "triage", "wayfinder", "none"];
+  var TICKET_SKILL_ACTIONS = [
+    "implement",
+    "implement-spec",
+    "diagnose",
+    "triage",
+    "wayfinder",
+    "none"
+  ];
   var TICKET_ACTION_REASONS = [
     "closed",
     "blocked",
@@ -26313,7 +26338,7 @@
     return isRpcResult(value, isSkillCommandResolution);
   }
   function isSkillCommandResolution(value) {
-    return isObject(value) && isSkillCommandStyle(value["style"]) && isSkillCommandSource(value["source"]) && (value["harness"] === void 0 || typeof value["harness"] === "boolean") && (value["missingIntakeSkills"] === void 0 || Array.isArray(value["missingIntakeSkills"]) && value["missingIntakeSkills"].every((name) => typeof name === "string")) && (value["plugins"] === void 0 || Array.isArray(value["plugins"]) && value["plugins"].every((plugin) => typeof plugin === "string"));
+    return isObject(value) && isSkillCommandStyle(value["style"]) && isSkillCommandSource(value["source"]) && (value["missingIntakeSkills"] === void 0 || Array.isArray(value["missingIntakeSkills"]) && value["missingIntakeSkills"].every((name) => typeof name === "string")) && (value["plugins"] === void 0 || Array.isArray(value["plugins"]) && value["plugins"].every((plugin) => typeof plugin === "string"));
   }
   function isSkillCommandStyle(value) {
     return SKILL_COMMAND_STYLES.some((style) => style === value);
@@ -29011,6 +29036,11 @@ ${MARKDOWN_SHEET}
       owner: "matt",
       summaryKey: "flow.command.implement.summary"
     },
+    implementSpec: {
+      name: PANEL_SKILLS.implementSpec,
+      owner: "matt",
+      summaryKey: "flow.command.implementSpec.summary"
+    },
     codeReview: {
       name: PANEL_SKILLS.codeReview,
       owner: "matt",
@@ -29157,7 +29187,18 @@ ${MARKDOWN_SHEET}
         { nodes: [{ ...STOPPING_COMMAND_NODE, command: "toTickets", noteKey: null }] },
         {
           nodes: [
-            { ...STOPPING_COMMAND_NODE, command: "implement", noteKey: null, stops: false }
+            {
+              ...STOPPING_COMMAND_NODE,
+              command: "implementSpec",
+              noteKey: "flow.node.feature-chain.implementSpec",
+              stops: false
+            },
+            {
+              ...STOPPING_COMMAND_NODE,
+              command: "implement",
+              noteKey: "flow.node.feature-chain.implement",
+              stops: false
+            }
           ]
         }
       ]
@@ -29192,22 +29233,13 @@ ${MARKDOWN_SHEET}
             {
               ...STOPPING_COMMAND_NODE,
               command: "diagnosingBugs",
-              noteKey: "flow.node.bug-chain.diagnose"
+              noteKey: "flow.node.bug-chain.diagnose",
+              stops: false
             },
             {
+              ...STOPPING_COMMAND_NODE,
               command: "implement",
-              state: null,
               noteKey: "flow.node.bug-chain.implement",
-              stops: false
-            }
-          ]
-        },
-        {
-          nodes: [
-            {
-              command: "implement",
-              state: null,
-              noteKey: "flow.node.bug-chain.implementAfter",
               stops: false
             }
           ]
@@ -29264,19 +29296,15 @@ ${MARKDOWN_SHEET}
         {
           nodes: [
             {
+              command: null,
+              state: { key: "flow.node.after-implement.reviewed" },
+              noteKey: "flow.node.after-implement.reviewedBy",
+              stops: false
+            },
+            {
               ...STOPPING_COMMAND_NODE,
               command: "codeReview",
               noteKey: "flow.node.after-implement.codeReview"
-            }
-          ]
-        },
-        {
-          nodes: [
-            {
-              command: null,
-              state: { key: "flow.node.after-implement.reviewed" },
-              noteKey: null,
-              stops: false
             }
           ]
         },
@@ -32950,6 +32978,7 @@ ${String(target.number)}`;
     untriaged: "skill.hint.untriaged"
   };
   function actionBadgeLabel(ticket, t) {
+    if (ticket.skillAction !== "none") return SKILL_ACTION_SKILLS[ticket.skillAction];
     switch (ticket.skillActionReason) {
       case "closed":
         return t("skill.action.closed");
@@ -32972,6 +33001,7 @@ ${String(target.number)}`;
     }
   }
   function actionHint(ticket, t) {
+    if (ticket.skillAction === "implement-spec") return t("skill.hint.implementSpec");
     return t(ACTION_HINTS[ticket.skillActionReason]);
   }
 

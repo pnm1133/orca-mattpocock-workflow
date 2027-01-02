@@ -78,9 +78,11 @@ export interface Ticket {
   /**
    * 父级引用：同列表里的票（可嵌套）或列表外的父级。
    * 与 {@link Ticket.ref} 同形状；跨仓库父票带 `owner/name#编号`，GitLab epic 带 `&iid`。
-   * 省略表示这张票在顶层。父子关系只用于组织与展示，不参与判定。
+   * 省略表示这张票在顶层。
    */
   readonly parent?: string
+  /** 后端给出的子工单总数（含开闭）；后端不提供时省略。 */
+  readonly subIssueCount?: number
   /**
    * 正文纯文本摘要，最多 240 个字符；后端给不出正文时省略。
    * 只用于列表悬停预览，详情仍读 `TicketDetail.body`。

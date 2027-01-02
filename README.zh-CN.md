@@ -32,7 +32,9 @@ Orca 插件：在右侧栏运行 [mattpocock/skills](https://github.com/mattpoco
 - **环境检查**：逐项检查主目录、后端选择、Orca 命令行、CLI 安装与登录、仓库可达、工作区初始化、
   本地工单目录、Claude Code 或 Codex 是否装了 `mattpocock-skills` 插件（逐个装好的技能也算）；失败项给对应原因的可执行修复方式。`gh` 登录了多个账号时，活动账号看不到的仓库改用能看到它的账号读写
   （[ADR 0004](docs/adr/0004-github-account-fallback.md)），检查项写出正在使用的账号。
-- **流程帮助**：入池与 triage 状态机、需求链、缺陷链、访谈还是画图，以及实现之后的评审与 PR 流程图。
+- **流程帮助**：入池与 triage 状态机、需求链（`/implement-spec` 或 `/implement`）、缺陷链（根因还不清楚走
+  `/diagnosing-bugs`，根因已经清楚走 `/implement`）、访谈还是画图，以及实现之后的 PR 流程图（`/implement`
+  与 `/implement-spec` 已自带 `code-review`，`/code-review` 仅作为可选的单独检查保留）。
 
 ## 能力边界与取舍
 

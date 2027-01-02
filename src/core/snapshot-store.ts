@@ -494,6 +494,14 @@ function readTicket(value: unknown): Ticket | undefined {
   const parent = value.parent
   if (parent !== undefined && (typeof parent !== 'string' || parent.length === 0)) return undefined
 
+  // 旧快照没有子工单总数：按缺席处理，只按父级引用判定；字段损坏时也只丢它。
+  const subIssueCount =
+    typeof value.subIssueCount === 'number' &&
+    Number.isInteger(value.subIssueCount) &&
+    value.subIssueCount >= 0
+      ? value.subIssueCount
+      : undefined
+
   // 旧快照没有链接字段：按「这张票没有链接」处理，整份缓存仍然可用。
   const url = value.url
   if (url !== undefined && (typeof url !== 'string' || url.length === 0)) return undefined
@@ -522,6 +530,7 @@ function readTicket(value: unknown): Ticket | undefined {
     openBlockers,
     ...(closedAt === undefined ? {} : { closedAt }),
     ...(parent === undefined ? {} : { parent }),
+    ...(subIssueCount === undefined ? {} : { subIssueCount }),
     ...(url === undefined ? {} : { url }),
     ...(excerpt === undefined ? {} : { excerpt }),
     ...(commentCount === undefined ? {} : { commentCount }),

@@ -15,9 +15,12 @@ of the environment check.
 Ticket details:
 
 - `ticket.ts` defines the `TicketDetail` / `TicketComment` / `TicketPatch` model shared by adapters and
-  the host. `parent` on `Ticket` is the parent reference, and `hierarchy` on `TrackerSnapshot` /
-  `TrackerChanges` declares the hierarchy capability source (`native` / `convention` / `none`); both
-  are used only for list organization and take no part in verdicts. Creators, comment authors and
+  the host. `parent` on `Ticket` is the parent reference, optional `subIssueCount` is the backend's
+  total sub-issue count (GitHub `subIssuesSummary.total`), and `hierarchy` on `TrackerSnapshot` /
+  `TrackerChanges` declares the hierarchy capability source (`native` / `convention` / `none`).
+  Hierarchy takes no part in ready/blocked/closed verdicts or metrics; `skill-action.ts` uses
+  `subIssueCount > 0` or any loaded ticket naming a ready non-bug ticket as `parent` (open or
+  closed) to choose `implement-spec` over `implement`. Creators, comment authors and
   assignees in details are structured `TicketAuthor` values
   (login / display name / avatar URL); assignee patches on the write side remain login arrays.
 - `author.ts` is the only entry point for remote users: `readAuthor` / `readAuthors` read fields by

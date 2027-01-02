@@ -553,13 +553,8 @@ describe('intake skill warning', () => {
 
   it.each([
     [{}, '/matt-feature', '/matt-bug'],
-    [{ harness: true }, '/matt-feature', '/matt-bug'],
-    [{ harness: true, featureChain: true }, '/matt-feature', '/matt-bug'],
-    [
-      { style: 'codex', harness: true, featureChain: true, plugins: ['agent-harness'] },
-      '$matt-feature',
-      '$matt-bug',
-    ],
+    [{ style: 'codex' }, '$matt-feature', '$matt-bug'],
+    [{ style: 'codex', plugins: ['mattpocock-skills'] }, '$matt-feature', '$matt-bug'],
   ])('intake buttons with %o copy %s and %s', async (extra, featureCommand, bugCommand) => {
     const copied: string[] = []
     await mount(view({ request: resolution(extra), onCopy: (text) => copied.push(text) }))
@@ -595,6 +590,13 @@ describe('ticket badge commands', () => {
       number: 1,
       category: 'enhancement',
       skillAction: 'implement',
+      skillActionReason: 'ready-for-agent',
+    }),
+    menuTicket({
+      ref: '#6',
+      number: 6,
+      category: 'enhancement',
+      skillAction: 'implement-spec',
       skillActionReason: 'ready-for-agent',
     }),
     menuTicket({
@@ -657,11 +659,15 @@ describe('ticket badge commands', () => {
 
     expect(plain).toEqual([
       '/implement #1',
+      '/implement-spec #6',
       '/diagnosing-bugs #2',
       '/triage #3',
       '/triage #4',
       '/triage #5',
     ])
+    expect(badgeOf('#6').textContent).toContain('implement-spec')
+    expect(badgeOf('#1').textContent).toContain('implement')
+    expect(badgeOf('#1').textContent).not.toContain('implement-spec')
     expect(withHarness).toEqual(plain)
     for (const command of withHarness) {
       expect(command).not.toContain('supervise-')
@@ -672,12 +678,11 @@ describe('ticket badge commands', () => {
     [
       {
         style: 'codex',
-        harness: true,
-        featureChain: true,
-        plugins: ['mattpocock-skills', 'agent-harness'],
+        plugins: ['mattpocock-skills'],
       },
       [
         '$mattpocock-skills:implement #1',
+        '$mattpocock-skills:implement-spec #6',
         '$mattpocock-skills:diagnosing-bugs #2',
         '$mattpocock-skills:triage #3',
         '$mattpocock-skills:triage #4',
@@ -685,8 +690,15 @@ describe('ticket badge commands', () => {
       ],
     ],
     [
-      { style: 'codex', harness: true, plugins: ['agent-harness'] },
-      ['$implement #1', '$diagnosing-bugs #2', '$triage #3', '$triage #4', '$triage #5'],
+      { style: 'codex', plugins: [] },
+      [
+        '$implement #1',
+        '$implement-spec #6',
+        '$diagnosing-bugs #2',
+        '$triage #3',
+        '$triage #4',
+        '$triage #5',
+      ],
     ],
   ])('keeps the Codex prefix and plugin namespace for %o', async (extra, expected) => {
     expect(await copyAllBadges(extra)).toEqual(expected)

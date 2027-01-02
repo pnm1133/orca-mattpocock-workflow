@@ -1742,3 +1742,129 @@ describe('当前用户与分配人的快照传播', () => {
     expect(snapshot.viewer).toBe('other')
   })
 })
+
+describe('规格票的 implement-spec 判定', () => {
+  it('未加载子工单但带 subIssueCount > 0 的可接票直接判为 implement-spec；旧缓存缺字段时等子票加载后翻成 implement-spec', async () => {
+    const store = memoryStore()
+    const specWithCount = ticket(51, { labels: ['ready-for-agent'], subIssueCount: 2 })
+    const specWithoutCount = ticket(60, { labels: ['ready-for-agent'] })
+    const closedChild = ticket(61, { state: 'closed', parent: '#60' })
+    const { tracker } = pagedTracker(
+      new Map([
+        ['', page([specWithCount, specWithoutCount], { total: 3, nextCursor: 'cursor-2' })],
+        ['cursor-2', page([closedChild], { total: 3 })],
+      ]),
+    )
+    const snapshots = service(tracker, store)
+
+    const first = resultOf(
+      await snapshots.handle(RPC_METHODS.snapshotGet, { workspaceRoot: ROOT }),
+    )
+    expect(first.tickets.find((item) => item.ref === '#51')?.skillAction).toBe('implement-spec')
+    expect(first.tickets.find((item) => item.ref === '#60')?.skillAction).toBe('implement')
+
+    const more = resultOf(
+      await snapshots.handle(RPC_METHODS.snapshotLoadMore, { workspaceRoot: ROOT }),
+    )
+    expect(more.tickets.find((item) => item.ref === '#60')?.skillAction).toBe('implement-spec')
+  })
+
+  it('增量回包里，父票自身变更时仍看到未变更的子票并保持 implement-spec', async () => {
+    const store = memoryStore()
+    const parent = ticket(51, { labels: ['ready-for-agent'] })
+    const child = ticket(52, { parent: '#51', labels: ['ready-for-agent'] })
+    const { tracker } = pagedTracker(
+      new Map([['', page([parent, child], { total: 2 })]]),
+      () => ({
+        tickets: [ticket(51, { labels: ['ready-for-agent'], title: '改了标题', updatedAt: '2026-12-01T00:00:00Z' })],
+        truncated: false,
+        total: 2,
+        hierarchy: 'native',
+        revision: { id: 'v2', total: 2 },
+      }),
+    )
+    const snapshots = service(tracker, store)
+    const first = resultOf(
+      await snapshots.handle(RPC_METHODS.snapshotGet, { workspaceRoot: ROOT }),
+    )
+    expect(first.tickets.find((item) => item.ref === '#51')?.skillAction).toBe('implement-spec')
+
+    const refreshed = await snapshots.handle(RPC_METHODS.snapshotRefresh, {
+      workspaceRoot: ROOT,
+      storeRevision: first.storeRevision,
+    })
+    expect(refreshed.ok).toBe(true)
+    if (!refreshed.ok || !('kind' in refreshed.result) || refreshed.result.kind !== 'delta') {
+      throw new Error('expected delta result')
+    }
+    expect(refreshed.result.changed.find((item) => item.ref === '#51')?.skillAction).toBe(
+      'implement-spec',
+    )
+  })
+
+  it('增量回包里，新增子票或删掉最后一张子票时同步带回父票的新 skillAction', async () => {
+    const store = memoryStore()
+    const parent = ticket(51, { labels: ['ready-for-agent'] })
+    const child = ticket(52, { parent: '#51', labels: ['ready-for-agent'] })
+    let phase = 0
+    const tracker: Tracker = {
+      fetchSnapshot: () => {
+        phase += 1
+        if (phase === 1) return Promise.resolve(page([parent], { total: 1 }))
+        if (phase === 2) return Promise.resolve(page([parent, child], { total: 2 }))
+        return Promise.resolve(page([parent], { total: 1 }))
+      },
+      fetchChanges: () => {
+        if (phase === 1) {
+          return Promise.resolve({
+            tickets: [child],
+            truncated: false,
+            total: 2,
+            hierarchy: 'native',
+            revision: { id: 'v2', total: 2 },
+          })
+        }
+        return Promise.resolve({
+          tickets: [],
+          truncated: false,
+          total: 1,
+          hierarchy: 'native',
+          revision: { id: 'v3', total: 1 },
+        })
+      },
+    }
+    const snapshots = service(tracker, store)
+
+    const first = resultOf(
+      await snapshots.handle(RPC_METHODS.snapshotGet, { workspaceRoot: ROOT }),
+    )
+    expect(first.tickets.find((item) => item.ref === '#51')?.skillAction).toBe('implement')
+
+    // 新增子票 #52：父票 #51 自身未改，delta 仍要带上 #51 的新动作 implement-spec。
+    const added = await snapshots.handle(RPC_METHODS.snapshotRefresh, {
+      workspaceRoot: ROOT,
+      storeRevision: first.storeRevision,
+    })
+    expect(added.ok).toBe(true)
+    if (!added.ok || !('kind' in added.result) || added.result.kind !== 'delta') {
+      throw new Error('expected delta after adding child')
+    }
+    expect(added.result.changed.find((item) => item.ref === '#51')?.skillAction).toBe(
+      'implement-spec',
+    )
+
+    // 删掉唯一子票 #52：父票 #51 自身未改，delta 仍要带上 #51 退回 implement。
+    const removed = await snapshots.handle(RPC_METHODS.snapshotRefresh, {
+      workspaceRoot: ROOT,
+      storeRevision: added.result.storeRevision,
+    })
+    expect(removed.ok).toBe(true)
+    if (!removed.ok || !('kind' in removed.result) || removed.result.kind !== 'delta') {
+      throw new Error('expected delta after removing child')
+    }
+    expect(removed.result.removed).toEqual(['#52'])
+    expect(removed.result.changed.find((item) => item.ref === '#51')?.skillAction).toBe(
+      'implement',
+    )
+  })
+})

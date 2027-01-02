@@ -60,6 +60,11 @@ export const FLOW_COMMANDS = {
     owner: 'matt',
     summaryKey: 'flow.command.implement.summary',
   },
+  implementSpec: {
+    name: PANEL_SKILLS.implementSpec,
+    owner: 'matt',
+    summaryKey: 'flow.command.implementSpec.summary',
+  },
   codeReview: {
     name: PANEL_SKILLS.codeReview,
     owner: 'matt',
@@ -263,7 +268,18 @@ export const FLOW_DIAGRAMS: readonly FlowDiagram[] = [
       { nodes: [{ ...STOPPING_COMMAND_NODE, command: 'toTickets', noteKey: null }] },
       {
         nodes: [
-          { ...STOPPING_COMMAND_NODE, command: 'implement', noteKey: null, stops: false },
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: 'implementSpec',
+            noteKey: 'flow.node.feature-chain.implementSpec',
+            stops: false,
+          },
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: 'implement',
+            noteKey: 'flow.node.feature-chain.implement',
+            stops: false,
+          },
         ],
       },
     ],
@@ -299,21 +315,12 @@ export const FLOW_DIAGRAMS: readonly FlowDiagram[] = [
             ...STOPPING_COMMAND_NODE,
             command: 'diagnosingBugs',
             noteKey: 'flow.node.bug-chain.diagnose',
-          },
-          {
-            command: 'implement',
-            state: null,
-            noteKey: 'flow.node.bug-chain.implement',
             stops: false,
           },
-        ],
-      },
-      {
-        nodes: [
           {
+            ...STOPPING_COMMAND_NODE,
             command: 'implement',
-            state: null,
-            noteKey: 'flow.node.bug-chain.implementAfter',
+            noteKey: 'flow.node.bug-chain.implement',
             stops: false,
           },
         ],
@@ -370,19 +377,15 @@ export const FLOW_DIAGRAMS: readonly FlowDiagram[] = [
       {
         nodes: [
           {
+            command: null,
+            state: { key: 'flow.node.after-implement.reviewed' },
+            noteKey: 'flow.node.after-implement.reviewedBy',
+            stops: false,
+          },
+          {
             ...STOPPING_COMMAND_NODE,
             command: 'codeReview',
             noteKey: 'flow.node.after-implement.codeReview',
-          },
-        ],
-      },
-      {
-        nodes: [
-          {
-            command: null,
-            state: { key: 'flow.node.after-implement.reviewed' },
-            noteKey: null,
-            stops: false,
           },
         ],
       },

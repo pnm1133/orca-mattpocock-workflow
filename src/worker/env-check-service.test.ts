@@ -4,10 +4,13 @@ import type { EnvCommandProbe, ProbeOutcome } from '../core/env-check.ts'
 import type { CommandRunner, Tracker } from '../core/ticket.ts'
 import { RPC_METHODS, type RpcResult } from '../protocol/tracker.ts'
 import {
+  PANEL_SKILLS,
   REQUIRED_SKILLS,
+  SKILL_ACTION_SKILLS,
   type EnvCheckReport,
   type InstalledSkillEntry,
 } from '../protocol/env-check.ts'
+import { MANUAL_SKILLS } from '../protocol/flow.ts'
 import type { AgentPlugin } from './agent-plugins.ts'
 import type { ResolvedBackend } from './backend-resolver.ts'
 import {
@@ -285,6 +288,23 @@ describe('技能插件检查', () => {
     const { items, capability } = await check({ skillsOnDisk: false, plugins: [] })
     expect(items[0]).toMatchObject({
       status: 'fail',
+      detail: { id: 'env.detail.pluginNotEnabled' },
+      remedy: { code: 'install-plugin', subject: 'mattpocock-skills' },
+    })
+    expect(capability).toBe('missing')
+  })
+
+  it('没装插件但技能目录里只缺 implement-spec 时点名报告缺失', async () => {
+    const { items, capability } = await check({
+      skillsOnDisk: REQUIRED_SKILLS.filter((name) => name !== 'implement-spec'),
+      plugins: [],
+    })
+    expect(items[0]).toMatchObject({
+      status: 'fail',
+      detail: {
+        id: 'env.detail.pluginSkillsMissing',
+        params: { skills: ['implement-spec'] },
+      },
       remedy: { code: 'install-plugin', subject: 'mattpocock-skills' },
     })
     expect(capability).toBe('missing')
@@ -306,6 +326,38 @@ describe('技能插件检查', () => {
       id: 'env.detail.pluginMissingSkills',
       params: { installs: ['Claude Code 1.0.0'], skills: ['code-review'] },
     })
+  })
+
+  it('缺少 implement-spec 时点名报告缺失', async () => {
+    const { items, capability } = await check({
+      skillsOnDisk: false,
+      plugins: [
+        {
+          agent: 'claude',
+          version: '1.3.2',
+          skills: REQUIRED_SKILLS.filter((name) => name !== 'implement-spec'),
+        },
+      ],
+    })
+    expect(items[0]?.status).toBe('fail')
+    expect(items[0]?.detail).toEqual({
+      id: 'env.detail.pluginMissingSkills',
+      params: { installs: ['Claude Code 1.3.2'], skills: ['implement-spec'] },
+    })
+    expect(capability).toBe('missing')
+  })
+
+  it('必需技能覆盖面板会复制的每一个 Matt Pocock 技能，且不收从不复制的技能', () => {
+    const copied = [
+      PANEL_SKILLS.setup,
+      ...Object.values(SKILL_ACTION_SKILLS),
+      ...Object.values(MANUAL_SKILLS).map((skill) => skill.name),
+    ]
+    for (const skill of copied) {
+      expect(REQUIRED_SKILLS).toContain(skill)
+    }
+    expect(REQUIRED_SKILLS).toContain('implement-spec')
+    expect(REQUIRED_SKILLS).not.toContain(PANEL_SKILLS.pr)
   })
 })
 
