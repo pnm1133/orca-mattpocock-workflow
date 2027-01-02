@@ -5580,12 +5580,15 @@ function parseLinkedGraphql(output) {
 function readLinkedPage(value) {
   if (!isRecord(value) || !Array.isArray(value.nodes)) return void 0;
   const links = [];
+  const openBlockers = [];
   for (const node of value.nodes) {
     if (!isRecord(node) || typeof node.number !== "number") continue;
-    links.push([`#${String(node.number)}`, readLinkedPullRequests2(node.closedByPullRequestsReferences)]);
+    const ref = `#${String(node.number)}`;
+    links.push([ref, readLinkedPullRequests2(node.closedByPullRequestsReferences)]);
+    openBlockers.push([ref, readOpenBlockers(node.issueDependenciesSummary)]);
   }
   const nextCursor = readNextCursor(value);
-  return { links, ...nextCursor === void 0 ? {} : { nextCursor } };
+  return { links, openBlockers, ...nextCursor === void 0 ? {} : { nextCursor } };
 }
 function readLatestRevision(repository) {
   const latest = repository.latest;
@@ -6275,7 +6278,7 @@ var ISSUE_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $after:
   }
 }`;
 var LINKED_SELECTION = `pageInfo { hasNextPage endCursor }
-      nodes { number ${GITHUB_LINKED_PULL_REQUEST_FIELDS} }`;
+      nodes { number issueDependenciesSummary { blockedBy } ${GITHUB_LINKED_PULL_REQUEST_FIELDS} }`;
 var LINKED_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $after: String!) {
   repository(owner: $owner, name: $name) {
     linked: issues(first: $limit, after: $after, orderBy: { field: UPDATED_AT, direction: DESC }) {
@@ -6326,7 +6329,7 @@ function createGithubTracker(deps) {
     async fetchChanges(workspaceRoot, since, loaded = 0) {
       const { repository, run } = await openRepository(deps, workspaceRoot);
       const changes = await readChanges(run, workspaceRoot, repository, limit, since);
-      const linkedPullRequests = changes.linked === void 0 || changes.truncated ? void 0 : await readLinks(
+      const reread = changes.linked === void 0 || changes.truncated ? void 0 : await readLinkedPages(
         run,
         workspaceRoot,
         repository,
@@ -6335,7 +6338,7 @@ function createGithubTracker(deps) {
         loaded + changes.tickets.length
       );
       return {
-        ...linkedPullRequests === void 0 ? {} : { linkedPullRequests },
+        ...reread,
         tickets: await cleanup(run, workspaceRoot, repository, changes.tickets),
         truncated: changes.truncated,
         viewer: changes.viewer,
@@ -6388,8 +6391,9 @@ async function readChanges(run, workspaceRoot, repository, limit, since) {
   ];
   return parseIssueChangesGraphql(await callGh(run, workspaceRoot, args));
 }
-async function readLinks(run, workspaceRoot, repository, limit, first, wanted) {
+async function readLinkedPages(run, workspaceRoot, repository, limit, first, wanted) {
   const links = new Map(first.links);
+  const openBlockers = new Map(first.openBlockers);
   let cursor = first.nextCursor;
   while (cursor !== void 0 && links.size < wanted) {
     const page = parseLinkedGraphql(
@@ -6409,9 +6413,10 @@ async function readLinks(run, workspaceRoot, repository, limit, first, wanted) {
       ])
     );
     for (const [ref, pullRequests] of page.links) links.set(ref, pullRequests);
+    for (const [ref, count] of page.openBlockers) openBlockers.set(ref, count);
     cursor = page.nextCursor === cursor ? void 0 : page.nextCursor;
   }
-  return links;
+  return { linkedPullRequests: links, openBlockers };
 }
 function normalizeLimit(limit) {
   if (!Number.isFinite(limit)) return DEFAULT_LIMIT;
@@ -7028,9 +7033,13 @@ function createGitlabTracker(deps) {
       );
       const workItems = await readWorkItemHierarchy(deps, workspaceRoot, project.path, issues);
       const login = await viewer;
+      const states = /* @__PURE__ */ new Map();
+      for (const issue of issues) {
+        if (issue.ticket.number !== null) states.set(issue.ticket.number, issue.ticket.state);
+      }
       return {
         tickets: issues.map(
-          (issue) => withParent(issue.ticket, parentOf2(issue, workItems.parents))
+          (issue) => withParent(withOpenBlockers(issue, states), parentOf2(issue, workItems.parents))
         ),
         truncated,
         // 身份查询失败时省略，宿主沿用基准数据里的身份。
@@ -9747,6 +9756,34 @@ function mergeNativeBlockers(tickets, native) {
     };
   });
 }
+var NO_NATIVE_BLOCKERS = { open: /* @__PURE__ */ new Map(), blockedBy: /* @__PURE__ */ new Map() };
+function recountBlockers(tickets) {
+  const states = new Map(tickets.map((ticket) => [ticket.ref, ticket.state]));
+  return tickets.map((ticket) => {
+    if (ticket.state !== "open" || ticket.blockedBy === void 0 || ticket.blockedBy.length === 0) {
+      return ticket;
+    }
+    const openBlockers = ticket.blockedBy.filter((ref) => states.get(ref) !== "closed").length;
+    return { ...ticket, openBlockers };
+  });
+}
+function refsBlockedBy(native, changed) {
+  const refs = /* @__PURE__ */ new Set();
+  for (const [ref, blockers] of native.blockedBy) {
+    if (blockers.some((blocker) => changed.has(blocker))) refs.add(ref);
+  }
+  for (const [ref, count] of native.open) {
+    if (count > 0 && !native.blockedBy.has(ref)) refs.add(ref);
+  }
+  return [...refs];
+}
+function replaceNativeBlockers(previous, read, fresh) {
+  const combine = (before, after) => new Map([...[...before].filter(([ref]) => !read.has(ref)), ...after]);
+  return {
+    open: combine(previous.open, fresh.open),
+    blockedBy: combine(previous.blockedBy, fresh.blockedBy)
+  };
+}
 
 // src/core/classify.ts
 function categorize(labels, names) {
@@ -9798,6 +9835,13 @@ function withLinkedPullRequests(tickets, links) {
     if (current === void 0) return ticket;
     const { linkedPullRequests: _previous, ...rest } = ticket;
     return current.length === 0 ? rest : { ...rest, linkedPullRequests: current };
+  });
+}
+function withOpenBlockerCounts(tickets, counts) {
+  if (counts === void 0) return tickets;
+  return tickets.map((ticket) => {
+    const openBlockers = counts.get(ticket.ref);
+    return openBlockers === void 0 ? ticket : { ...ticket, openBlockers };
   });
 }
 function isNewer(candidate, current) {
@@ -9869,10 +9913,11 @@ function branchNamesTicket(branch, number) {
   return BRANCH_PATTERNS.some((pattern) => pattern.exec(branch)?.[1] === digits);
 }
 function workProgressOf(ticket, branches) {
-  if (ticket.status === "closed" || ticket.status === "blocked") return void 0;
+  if (ticket.status === "closed") return void 0;
   const pullRequests = ticket.linkedPullRequests ?? [];
-  if (pullRequests.some(isOpenDraft)) return "in-progress";
-  if (pullRequests.length > 0) return "ready-to-close";
+  const hasDraft = pullRequests.some(isOpenDraft);
+  if (hasDraft && ticket.status !== "blocked") return "in-progress";
+  if (!hasDraft && pullRequests.length > 0) return "ready-to-close";
   const { number } = ticket;
   if (number !== null) {
     for (const branch of branches) if (branchNamesTicket(branch, number)) return "in-progress";
@@ -10359,6 +10404,8 @@ function storedEntry(stored, resolved2, snapshot) {
     resolver: resolved2?.tracker.resolveBlockers ?? null,
     // 从库里恢复时不知道上次增量只补了哪些票：按全部开放票补齐。
     blockerTargets: null,
+    native: NO_NATIVE_BLOCKERS,
+    blockersFailed: false,
     pending: null
   };
 }
@@ -10742,9 +10789,14 @@ async function mergeIncremental(deps, cache, target, resolved2, base, request, s
     logIncrementalFallback(deps, resolved2.kind, "total", startedAt);
     return void 0;
   }
-  const merged = withLinkedPullRequests(
-    mergeTickets(base.tickets, changes.tickets),
-    changes.linkedPullRequests
+  const merged = recountBlockers(
+    withOpenBlockerCounts(
+      withLinkedPullRequests(
+        mergeTickets(base.tickets, changes.tickets),
+        changes.linkedPullRequests
+      ),
+      changes.openBlockers
+    )
   );
   if (merged.length > total) {
     logIncrementalFallback(deps, resolved2.kind, "drift", startedAt);
@@ -10779,7 +10831,13 @@ async function mergeIncremental(deps, cache, target, resolved2, base, request, s
   }
   const cachedBefore = cachedWorkspace(cache, target);
   const previouslyUnfinalized = cachedBefore === void 0 || !cachedBefore.snapshot.blockersFinalized;
-  const changedOpenRefs = changes.tickets.filter((ticket) => ticket.state === "open").map((ticket) => ticket.ref);
+  const native = cachedBefore?.native ?? NO_NATIVE_BLOCKERS;
+  const changedRefs = changes.tickets.map((ticket) => ticket.ref);
+  const rereadRefs = [
+    ...changedRefs,
+    ...refsBlockedBy(native, new Set(changedRefs)),
+    ...cachedBefore?.blockersFailed === true ? cachedBefore.blockerTargets ?? [] : []
+  ];
   const published = await publish(
     deps,
     cache,
@@ -10788,7 +10846,8 @@ async function mergeIncremental(deps, cache, target, resolved2, base, request, s
     raw,
     startedAt,
     "incremental",
-    previouslyUnfinalized || changes.tickets.length === 0 ? void 0 : changedOpenRefs
+    previouslyUnfinalized || changes.tickets.length === 0 ? void 0 : rereadRefs,
+    { native }
   );
   if (!published.ok) {
     guard.noteFailure(target.workspaceRoot, deps.now());
@@ -11026,7 +11085,11 @@ async function fetchAndCache(deps, cache, target) {
   }
 }
 async function publish(deps, cache, target, resolved2, raw, startedAt, mode, blockerTargets, options) {
-  const tickets = withSkillActions(classifyTickets(raw.tickets, deps.labels), deps.labels);
+  const native = options?.native ?? NO_NATIVE_BLOCKERS;
+  const tickets = withSkillActions(
+    classifyTickets(mergeNativeBlockers(raw.tickets, native), deps.labels),
+    deps.labels
+  );
   const resolver = resolved2.tracker.resolveBlockers ?? null;
   const repositoryHost = resolved2.kind === "markdown" ? null : resolved2.address?.host ?? null;
   const scope = blockerTargets === void 0 ? null : new Set(blockerTargets);
@@ -11063,6 +11126,8 @@ async function publish(deps, cache, target, resolved2, raw, startedAt, mode, blo
     snapshot,
     resolver,
     blockerTargets: pendingBlockerRefs,
+    native,
+    blockersFailed: false,
     pending: null
   });
   if (options?.skipWrite !== true) {
@@ -11130,9 +11195,14 @@ async function finalize(deps, cache, target, entry, resolver) {
   const wanted = entry.blockerTargets === null ? null : new Set(entry.blockerTargets);
   const targets = entry.snapshot.tickets.filter((ticket) => ticket.state === "open" && (wanted === null || wanted.has(ticket.ref))).map((ticket) => ({ ref: ticket.ref, number: ticket.number }));
   let settled;
+  let native = entry.native;
   let failure7 = null;
   try {
-    const native = await resolver(target.workspaceRoot, targets);
+    native = replaceNativeBlockers(
+      entry.native,
+      new Set(targets.map((ticket) => ticket.ref)),
+      await resolver(target.workspaceRoot, targets)
+    );
     const tickets = withSkillActions(
       classifyTickets(mergeNativeBlockers(entry.raw.tickets, native), deps.labels),
       deps.labels
@@ -11162,6 +11232,8 @@ async function finalize(deps, cache, target, entry, resolver) {
   const stale = cache.get(key) !== entry;
   if (!stale) {
     entry.snapshot = settled;
+    entry.native = native;
+    entry.blockersFailed = failure7 !== null;
     entry.pending = null;
   }
   deps.log(failure7 === null ? "info" : "warn", LOG_EVENTS.snapshot, {
