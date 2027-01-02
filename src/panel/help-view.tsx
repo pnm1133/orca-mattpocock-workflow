@@ -2,25 +2,15 @@
  * 流程帮助视图：按场景分页签，每次只看一张竖向排版的 SVG 流程图，
  * 讲清入池、triage 状态机、需求链、缺陷链、访谈与画图的取舍，以及实现之后的收尾。
  *
- * A workspace whose harness has the feature chain gets the four harness flows instead (docs/adr/0002).
- *
  * 图里的命令、归属与交接关系全部来自 protocol 的流程定义；图本身不可点击。
  * 颜色走面板的主题变量，深色/浅色主题都能读。
  */
 import * as React from 'react'
 
 import manifest from '../../orca-plugin.json' with { type: 'json' }
-import {
-  FLOW_COMMANDS,
-  FLOW_DIAGRAMS,
-  HARNESS_FLOW_DIAGRAMS,
-  type FlowCommand,
-  type FlowDiagram,
-  type FlowNode,
-} from '../protocol/flow.ts'
+import { FLOW_COMMANDS, FLOW_DIAGRAMS, type FlowDiagram, type FlowNode } from '../protocol/flow.ts'
 import { useMessages, type Translate } from './i18n.ts'
 import { ManualSkillsHelp } from './manual-skills.tsx'
-import { useFeatureChain, type SkillCommandClient } from './skill-command.ts'
 import {
   BUTTON_STYLE,
   CHIP_ACTIVE_STYLE,
@@ -32,9 +22,6 @@ import {
 
 /** 帮助视图依赖。 */
 export interface HelpViewProps {
-  readonly client: SkillCommandClient
-  /** The open workspace; its harness decides which flows to show. */
-  readonly workspaceRoot: string | undefined
   /** 返回打开帮助前所在的面板视图。 */
   readonly onBack: () => void
   /** 初始打开的场景 id；默认是第一张图。 */
@@ -44,8 +31,6 @@ export interface HelpViewProps {
 const SVG_WIDTH = 300
 const PADDING = 10
 const NODE_HEIGHT = 38
-/** Skill name, step and note on three lines. */
-const TALL_NODE_HEIGHT = 50
 const NODE_GAP = 8
 const LINE_GAP = 8
 const ROW_GAP = 24
@@ -104,15 +89,15 @@ const FLOW_PANEL_ID = 'flow-diagrams'
 
 /**
  * 流程帮助视图根组件。
- * @param props - 面板客户端、当前工作区与返回入口。
+ * @param props - 返回入口。
  * @returns 返回按钮、场景页签、当前场景的流程图与图例。
  */
 export function HelpView(props: HelpViewProps): React.ReactElement {
   const t = useMessages()
-  const harness = useFeatureChain(props.client, props.workspaceRoot)
-  const diagrams = harness ? HARNESS_FLOW_DIAGRAMS : FLOW_DIAGRAMS
-  const [activeId, setActiveId] = React.useState(props.initialDiagramId)
-  const active = diagrams.find((diagram) => diagram.id === activeId) ?? diagrams[0]
+  const [activeId, setActiveId] = React.useState(
+    props.initialDiagramId ?? FLOW_DIAGRAMS[0]?.id ?? '',
+  )
+  const active = FLOW_DIAGRAMS.find((diagram) => diagram.id === activeId) ?? FLOW_DIAGRAMS[0]
 
   return (
     <div
@@ -150,10 +135,9 @@ export function HelpView(props: HelpViewProps): React.ReactElement {
         }}
       >
         <p style={{ margin: 0, color: COLORS.secondary, fontSize: 12, lineHeight: 1.6 }}>
-          {t(harness ? 'help.harness.intro' : 'help.intro')}
+          {t('help.intro')}
         </p>
         <ScenarioTabs
-          diagrams={diagrams}
           activeId={active?.id}
           onSelect={(id) => {
             setActiveId(id)
@@ -175,7 +159,7 @@ export function HelpView(props: HelpViewProps): React.ReactElement {
             }}
           >
             <Diagram key={active.id} diagram={active} />
-            <Legend harness={harness} />
+            <Legend />
           </div>
         )}
         <ManualSkillsHelp />
@@ -186,7 +170,6 @@ export function HelpView(props: HelpViewProps): React.ReactElement {
 
 /** 场景与技能页签：每个场景一张图，最后是技能清单，一次只看一个。 */
 function ScenarioTabs(props: {
-  readonly diagrams: readonly FlowDiagram[]
   readonly activeId: string | undefined
   readonly onSelect: (id: string) => void
 }): React.ReactElement {
@@ -197,7 +180,7 @@ function ScenarioTabs(props: {
       aria-label={t('help.tabsAria')}
       style={{ ...SEGMENTED_STYLE, alignSelf: 'flex-start' }}
     >
-      {props.diagrams.map((diagram) => {
+      {FLOW_DIAGRAMS.map((diagram) => {
         const selected = diagram.id === props.activeId
         return (
           <button
@@ -222,7 +205,7 @@ function ScenarioTabs(props: {
   )
 }
 
-function Legend(props: { readonly harness: boolean }): React.ReactElement {
+function Legend(): React.ReactElement {
   const t = useMessages()
   return (
     <div
@@ -238,23 +221,14 @@ function Legend(props: { readonly harness: boolean }): React.ReactElement {
         fontSize: 11,
       }}
     >
-      {props.harness ? (
-        <span data-testid="legend-harness" style={LEGEND_ITEM_STYLE}>
-          <Swatch color={COLORS.accent} filled />
-          {t('help.legend.harness')}
-        </span>
-      ) : (
-        <>
-          <span data-testid="legend-plugin" style={LEGEND_ITEM_STYLE}>
-            <Swatch color={COLORS.accent} filled />
-            {t('help.legend.plugin')}
-          </span>
-          <span data-testid="legend-matt" style={LEGEND_ITEM_STYLE}>
-            <Swatch color={COLORS.borderStrong} />
-            {t('help.legend.matt')}
-          </span>
-        </>
-      )}
+      <span data-testid="legend-plugin" style={LEGEND_ITEM_STYLE}>
+        <Swatch color={COLORS.accent} filled />
+        {t('help.legend.plugin')}
+      </span>
+      <span data-testid="legend-matt" style={LEGEND_ITEM_STYLE}>
+        <Swatch color={COLORS.borderStrong} />
+        {t('help.legend.matt')}
+      </span>
       <span data-testid="legend-stop" style={LEGEND_ITEM_STYLE}>
         <span style={STOP_DOT_STYLE} />
         {t('help.legend.stop')}
@@ -446,14 +420,12 @@ function NodeShape(props: { readonly placed: PlacedNode }): React.ReactElement {
   const t = useMessages()
   const { placed } = props
   const { node } = placed
-  const command = nodeCommand(node)
-  const step = command?.step
+  const command = node.command === null ? null : FLOW_COMMANDS[node.command]
   const centerX = placed.x + placed.width / 2
   const label = nodeLabel(node, t)
   const note = node.noteKey === null ? null : t(node.noteKey)
   const summary = command === null ? null : t(command.summaryKey)
-  // The two legend entries with a filled swatch: plugin commands and harness commands.
-  const accented = command?.owner === 'plugin' || command?.owner === 'harness'
+  const plugin = command?.owner === 'plugin'
 
   return (
     <g
@@ -468,14 +440,14 @@ function NodeShape(props: { readonly placed: PlacedNode }): React.ReactElement {
         width={placed.width}
         height={placed.height}
         rx={7}
-        fill={accented ? COLORS.surfaceActive : COLORS.surface}
-        stroke={accented ? COLORS.accent : COLORS.borderStrong}
+        fill={plugin ? COLORS.surfaceActive : COLORS.surface}
+        stroke={plugin ? COLORS.accent : COLORS.borderStrong}
         strokeWidth={1.2}
         strokeDasharray={command === null ? '3 3' : undefined}
       />
       <text
         x={centerX}
-        y={placed.y + (note === null && step === undefined ? 23 : 17)}
+        y={placed.y + (note === null ? 23 : 17)}
         textAnchor="middle"
         fontFamily={MONO_FONT}
         fontSize={command === null ? 9.5 : placed.width < 100 ? 8.5 : 10}
@@ -483,23 +455,10 @@ function NodeShape(props: { readonly placed: PlacedNode }): React.ReactElement {
       >
         {label}
       </text>
-      {step === undefined ? null : (
-        <text
-          x={centerX}
-          y={placed.y + 30}
-          textAnchor="middle"
-          fontFamily={MONO_FONT}
-          fontSize={10}
-          fontWeight={600}
-          fill={COLORS.text}
-        >
-          {step}
-        </text>
-      )}
       {note === null ? null : (
         <text
           x={centerX}
-          y={placed.y + (step === undefined ? 31 : 43)}
+          y={placed.y + 31}
           textAnchor="middle"
           fontSize={8.5}
           fill={COLORS.secondary}
@@ -527,32 +486,21 @@ function nodeLabel(node: FlowNode, t: Translate): string {
   return 'label' in node.state ? node.state.label : t(node.state.key)
 }
 
-function nodeCommand(node: FlowNode): FlowCommand | null {
-  return node.command === null ? null : FLOW_COMMANDS[node.command]
-}
-
-/** 一行里节点同高；有节点要写三行字时整行加高。 */
-function rowNodeHeight(nodes: readonly FlowNode[]): number {
-  const tall = nodes.some((node) => node.noteKey !== null && nodeCommand(node)?.step !== undefined)
-  return tall ? TALL_NODE_HEIGHT : NODE_HEIGHT
-}
-
 function layoutDiagram(diagram: FlowDiagram): DiagramLayout {
   let y = PADDING
   const rows: PlacedRow[] = []
 
   for (const row of diagram.rows) {
     const lines: readonly (readonly FlowNode[])[] = splitLines(row.nodes)
-    const nodeHeight = rowNodeHeight(row.nodes)
-    const rowHeight = lines.length * nodeHeight + (lines.length - 1) * LINE_GAP
+    const rowHeight = lines.length * NODE_HEIGHT + (lines.length - 1) * LINE_GAP
     const placedLines = lines.map((lineNodes, lineIndex) => {
       const width = (SVG_WIDTH - PADDING * 2 - NODE_GAP * (lineNodes.length - 1)) / lineNodes.length
       return lineNodes.map((node, nodeIndex) => ({
         node,
         x: PADDING + nodeIndex * (width + NODE_GAP),
-        y: y + lineIndex * (nodeHeight + LINE_GAP),
+        y: y + lineIndex * (NODE_HEIGHT + LINE_GAP),
         width,
-        height: nodeHeight,
+        height: NODE_HEIGHT,
       }))
     })
 
