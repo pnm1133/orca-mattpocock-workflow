@@ -431,6 +431,15 @@ var ZH_CN = {
   "env.skills.update.changed": "{folder} \u5728\u68C0\u67E5\u540E\u5DF2\u53D1\u751F\u53D8\u5316\uFF0C\u672A\u66FF\u6362\u6587\u4EF6\u3002",
   "env.skills.update.failedSummary": "\u66F4\u65B0 {folder} \u5931\u8D25\uFF1A{failed} \u4E2A\u6587\u4EF6\u65E0\u6CD5\u5199\u5165\u3002",
   "env.skills.update.failed": "\u66F4\u65B0\u5931\u8D25\uFF1A{detail}",
+  "env.skills.remove": "\u79FB\u9664",
+  "env.skills.removing": "\u79FB\u9664\u4E2D\u2026",
+  "env.skills.remove.confirmTitle": "\u5220\u9664 {folder} \u4E2D\u7684\u4E24\u4E2A\u6280\u80FD\u6587\u4EF6\uFF1F",
+  "env.skills.remove.confirmBody": "\u5C06\u5220\u9664 {folder} \u4E2D\u7684 SKILL.md \u4E0E agents/openai.yaml\uFF0C\u5E76\u5728\u4E3A\u7A7A\u65F6\u79FB\u9664 agents \u4E0E\u6280\u80FD\u76EE\u5F55\uFF1B\u76EE\u5F55\u91CC\u7684\u5176\u4ED6\u6587\u4EF6\u4FDD\u6301\u4E0D\u53D8\u3002",
+  "env.skills.remove.confirm": "\u5220\u9664",
+  "env.skills.remove.summary": "\u5DF2\u4ECE {folder} \u79FB\u9664\u6280\u80FD\u3002",
+  "env.skills.remove.changed": "{folder} \u5728\u68C0\u67E5\u540E\u5DF2\u53D1\u751F\u53D8\u5316\uFF0C\u672A\u5220\u9664\u6587\u4EF6\u3002",
+  "env.skills.remove.failedSummary": "\u79FB\u9664 {folder} \u5931\u8D25\uFF1A{failed} \u9879\u65E0\u6CD5\u5220\u9664\u3002",
+  "env.skills.remove.failed": "\u79FB\u9664\u5931\u8D25\uFF1A{detail}",
   // ── 工单详情 ────────────────────────────────────────────────────────────
   "detail.loading": "\u6B63\u5728\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5\u2026",
   "relationships.title": "\u5173\u8054\u5DE5\u5355",
@@ -641,6 +650,7 @@ var ZH_CN = {
   "error.skillSourceMissing": "\u63D2\u4EF6\u76EE\u5F55\u91CC\u627E\u4E0D\u5230 skills \u6E90\u6587\u4EF6",
   "error.skillWriteSymlink": "\u62D2\u7EDD\u901A\u8FC7\u7B26\u53F7\u94FE\u63A5\u5199\u5165\u6280\u80FD\u6587\u4EF6",
   "error.skillSkippedAfterFailure": "\u56E0\u4E3A {file} \u5199\u5165\u5931\u8D25\uFF0C\u672A\u5199\u5165\u6B64\u6587\u4EF6",
+  "error.skillDeleteSkippedAfterFailure": "\u56E0\u4E3A {file} \u5220\u9664\u5931\u8D25\uFF0C\u672A\u5220\u9664\u6B64\u6587\u4EF6",
   "error.worktreeNoUrl": "\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\uFF08{backend}\uFF09\u3002",
   "error.worktreeLocalTicket": "\u672C\u5730\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\u3002",
   "error.worktreeNoNumber": "\u5DE5\u5355\u6CA1\u6709\u7F16\u53F7\uFF0C\u65E0\u6CD5\u63A8\u5BFC\u5206\u652F\u540D\u3002",
@@ -1225,6 +1235,15 @@ var EN = {
   "env.skills.update.changed": "The skill in {folder} changed after it was checked, so it was not replaced.",
   "env.skills.update.failedSummary": "Could not update {folder}: {failed} files could not be written.",
   "env.skills.update.failed": "Update failed: {detail}",
+  "env.skills.remove": "Remove",
+  "env.skills.removing": "Removing\u2026",
+  "env.skills.remove.confirmTitle": "Remove the two skill files in {folder}?",
+  "env.skills.remove.confirmBody": "This deletes SKILL.md and agents/openai.yaml in {folder}, and removes empty agents and skill folders. Other files in the folder stay as they are.",
+  "env.skills.remove.confirm": "Remove",
+  "env.skills.remove.summary": "Removed skill from {folder}.",
+  "env.skills.remove.changed": "The skill in {folder} changed after it was checked, so no files were deleted.",
+  "env.skills.remove.failedSummary": "Could not remove {folder}: {failed} items could not be removed.",
+  "env.skills.remove.failed": "Remove failed: {detail}",
   "detail.loading": "Loading ticket details\u2026",
   "relationships.title": "Relationships",
   "relationships.start": "Start",
@@ -1429,6 +1448,7 @@ var EN = {
   "error.skillSourceMissing": "The skill source files were not found in the plugin directory",
   "error.skillWriteSymlink": "Refused to write a skill file through a symbolic link",
   "error.skillSkippedAfterFailure": "Not written because writing {file} failed",
+  "error.skillDeleteSkippedAfterFailure": "Not deleted because deleting {file} failed",
   "error.worktreeNoUrl": "The ticket has no remote link, so it cannot be attached to a worktree ({backend}).",
   "error.worktreeLocalTicket": "Local tickets have no remote link, so they cannot be attached to a worktree.",
   "error.worktreeNoNumber": "The ticket has no number, so a branch name cannot be derived.",
@@ -7902,7 +7922,7 @@ var OutputCollector = class {
 
 // src/worker/skill-installer.ts
 import { createHash as createHash2, randomBytes } from "node:crypto";
-import { constants as constants3, copyFile, lstat, mkdir as mkdir2, readFile as readFile4, rename as rename2, stat as stat7, unlink, writeFile as writeFile2 } from "node:fs/promises";
+import { constants as constants3, copyFile, lstat, mkdir as mkdir2, readFile as readFile4, rename as rename2, rmdir, stat as stat7, unlink, writeFile as writeFile2 } from "node:fs/promises";
 import { homedir as homedir5 } from "node:os";
 import { dirname, isAbsolute, join as join5, relative, resolve, sep } from "node:path";
 
@@ -8309,52 +8329,65 @@ async function updatePoolSkill(request, options = {}) {
       file: join5(request.directory, request.skill, relFile),
       reason: { id: "error.skillSourceMissing" }
     }));
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: "failed",
-      failed: failed2,
-      states: []
-    };
+    return skillActionResult(request, "failed", [], failed2);
   }
-  const matchedDirectory = isPoolSkillName(request.skill) ? targets.find((dir) => resolve(dir) === resolve(request.directory)) : void 0;
+  const matchedDirectory = matchPoolTarget(request.skill, request.directory, targets);
   if (matchedDirectory === void 0) {
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: "not-different",
-      failed: [],
-      states: await inspectEntries(source, targets, home)
-    };
+    return skillActionResult(request, "not-different", () => inspectEntries(source, targets, home));
   }
   const snapshot = await inspectSkillSnapshot(source, request.skill, matchedDirectory, home);
   if (snapshot.state !== "different") {
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: "not-different",
-      failed: [],
-      states: await inspectEntries(source, targets, home)
-    };
+    return skillActionResult(request, "not-different", () => inspectEntries(source, targets, home));
   }
   if (request.digest.length === 0 || snapshot.digest !== request.digest) {
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: "changed",
-      failed: [],
-      states: await inspectEntries(source, targets, home)
-    };
+    return skillActionResult(request, "changed", () => inspectEntries(source, targets, home));
   }
   const failed = await replaceSkillFiles(source, request.skill, matchedDirectory, home);
-  const states = await inspectEntries(source, targets, home);
+  return skillActionResult(
+    request,
+    failed.length > 0 ? "failed" : "updated",
+    () => inspectEntries(source, targets, home),
+    failed
+  );
+}
+async function removePoolSkill(request, options = {}) {
+  const { home, targets, source } = await resolveInstallContext(options);
+  if (source === void 0) {
+    const failed2 = WORKFLOW_SKILL_DELETE_FILES.map((relFile) => ({
+      skill: request.skill,
+      directory: request.directory,
+      file: join5(request.directory, request.skill, relFile),
+      reason: { id: "error.skillSourceMissing" }
+    }));
+    return skillActionResult(request, "failed", [], failed2);
+  }
+  const matchedDirectory = matchPoolTarget(request.skill, request.directory, targets);
+  if (matchedDirectory === void 0 || request.state !== "current" && request.state !== "different") {
+    return skillActionResult(request, "not-removable", () => inspectEntries(source, targets, home));
+  }
+  const snapshot = await inspectSkillSnapshot(source, request.skill, matchedDirectory, home);
+  if (snapshot.state === "missing" || snapshot.state === "managed" || snapshot.state !== request.state || request.state === "different" && (typeof request.digest !== "string" || request.digest.length === 0 || snapshot.digest !== request.digest)) {
+    return skillActionResult(request, "changed", () => inspectEntries(source, targets, home));
+  }
+  const failed = await deleteSkillFiles(request.skill, matchedDirectory, home);
+  return skillActionResult(
+    request,
+    failed.length > 0 ? "failed" : "removed",
+    () => inspectEntries(source, targets, home),
+    failed
+  );
+}
+async function skillActionResult(request, status, states, failed = []) {
   return {
     skill: request.skill,
     directory: request.directory,
-    status: failed.length > 0 ? "failed" : "updated",
+    status,
     failed,
-    states
+    states: typeof states === "function" ? await states() : states
   };
+}
+function matchPoolTarget(skill, directory, targets) {
+  return isPoolSkillName(skill) ? targets.find((dir) => resolve(dir) === resolve(directory)) : void 0;
 }
 function isPoolSkillName(name) {
   return POOL_SKILL_NAMES.includes(name);
@@ -8525,6 +8558,93 @@ async function ensureSkillDirectories(folder, relFile) {
   for (let i = 0; i < parts.length - 1; i += 1) {
     current = join5(current, parts[i]);
     await ensureDirectory(current);
+  }
+}
+var WORKFLOW_SKILL_DELETE_FILES = [...WORKFLOW_SKILL_FILES].reverse();
+async function deleteSkillFiles(skill, targetDirectory, home) {
+  const folder = join5(targetDirectory, skill);
+  for (let index = 0; index < WORKFLOW_SKILL_DELETE_FILES.length; index += 1) {
+    const relFile = WORKFLOW_SKILL_DELETE_FILES[index];
+    const targetFile = join5(folder, relFile);
+    try {
+      if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) {
+        return await reportDeleteFailedAndSkipped(skill, targetDirectory, index, {
+          id: "error.skillWriteSymlink"
+        });
+      }
+      await unlink(targetFile);
+    } catch (error) {
+      const code = error.code;
+      if (code === "ENOENT" || code === "ENOTDIR") continue;
+      return await reportDeleteFailedAndSkipped(
+        skill,
+        targetDirectory,
+        index,
+        error instanceof Error ? error.message : String(error)
+      );
+    }
+  }
+  const failures = [];
+  const agentsFailure = await removeEmptyDirectory(
+    requestSkillFolderFailure(skill, targetDirectory, join5(folder, "agents"))
+  );
+  if (agentsFailure !== void 0) failures.push(agentsFailure);
+  const folderFailure = await removeEmptyDirectory(
+    requestSkillFolderFailure(skill, targetDirectory, folder)
+  );
+  if (folderFailure !== void 0) failures.push(folderFailure);
+  return failures;
+}
+function requestSkillFolderFailure(skill, directory, path) {
+  return { skill, directory, path };
+}
+async function reportDeleteFailedAndSkipped(skill, directory, failedIndex, reason) {
+  const failedRel = WORKFLOW_SKILL_DELETE_FILES[failedIndex];
+  const failures = [
+    {
+      skill,
+      directory,
+      file: join5(directory, skill, failedRel),
+      reason
+    }
+  ];
+  for (let i = failedIndex + 1; i < WORKFLOW_SKILL_DELETE_FILES.length; i += 1) {
+    const relFile = WORKFLOW_SKILL_DELETE_FILES[i];
+    const filePath = join5(directory, skill, relFile);
+    if (await pathExists(filePath)) {
+      failures.push({
+        skill,
+        directory,
+        file: filePath,
+        reason: { id: "error.skillDeleteSkippedAfterFailure", params: { file: failedRel } }
+      });
+    }
+  }
+  return failures;
+}
+async function removeEmptyDirectory(target) {
+  try {
+    await rmdir(target.path);
+    return void 0;
+  } catch (error) {
+    const code = error.code;
+    if (code === "ENOENT" || code === "ENOTDIR" || code === "ENOTEMPTY" || code === "EEXIST") {
+      return void 0;
+    }
+    return {
+      skill: target.skill,
+      directory: target.directory,
+      file: target.path,
+      reason: error instanceof Error ? error.message : String(error)
+    };
+  }
+}
+async function pathExists(path) {
+  try {
+    await lstat(path);
+    return true;
+  } catch {
+    return false;
   }
 }
 function reportFailedAndSkipped(skill, directory, failedIndex, reason) {
@@ -9292,6 +9412,7 @@ function resetWorkspaceCandidatesReport() {
 var SNAPSHOT_REFRESHED_EVENT = "snapshot.refreshed";
 var SKILL_INSTALL_REQUEST = "skills.install";
 var SKILL_UPDATE_REQUEST = "skills.update";
+var SKILL_REMOVE_REQUEST = "skills.remove";
 var OPEN_WORKSPACE_REQUEST = "workspace.open";
 var WORKSPACE_CURRENT_REQUEST = "workspace.current";
 function registerRpcHandlers(orca, deps) {
@@ -9345,6 +9466,30 @@ function registerRpcHandlers(orca, deps) {
     }
     try {
       const result = await (deps.updateSkill ?? updatePoolSkill)(parsed);
+      return { ok: true, result };
+    } catch (error) {
+      return {
+        ok: false,
+        error: {
+          code: ERROR_CODES.internal,
+          message: error instanceof Error ? error.message : String(error)
+        }
+      };
+    }
+  });
+  orca.panels.handle(SKILL_REMOVE_REQUEST, async (input) => {
+    const parsed = readSkillRemoveParams(input);
+    if (parsed === void 0) {
+      return {
+        ok: false,
+        error: errorBody(ERROR_CODES.invalidParams, {
+          id: "error.missingParams",
+          params: { params: "skill, directory, state" }
+        })
+      };
+    }
+    try {
+      const result = await (deps.removeSkill ?? removePoolSkill)(parsed);
       return { ok: true, result };
     } catch (error) {
       return {
@@ -9484,6 +9629,23 @@ function readSkillUpdateParams(input) {
   if (typeof directory !== "string" || directory.length === 0) return void 0;
   if (typeof digest !== "string") return void 0;
   return { skill, directory, digest };
+}
+function readSkillRemoveParams(input) {
+  if (!isRecord(input)) return void 0;
+  const skill = input["skill"];
+  const directory = input["directory"];
+  const state = input["state"];
+  const digest = input["digest"];
+  if (typeof skill !== "string" || skill.length === 0) return void 0;
+  if (typeof directory !== "string" || directory.length === 0) return void 0;
+  if (state !== "current" && state !== "different") return void 0;
+  if (state === "different" && typeof digest !== "string") return void 0;
+  return {
+    skill,
+    directory,
+    state,
+    ...typeof digest === "string" ? { digest } : {}
+  };
 }
 
 // src/core/skill-command.ts

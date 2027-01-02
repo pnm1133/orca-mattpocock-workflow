@@ -24394,6 +24394,15 @@
     "env.skills.update.changed": "{folder} \u5728\u68C0\u67E5\u540E\u5DF2\u53D1\u751F\u53D8\u5316\uFF0C\u672A\u66FF\u6362\u6587\u4EF6\u3002",
     "env.skills.update.failedSummary": "\u66F4\u65B0 {folder} \u5931\u8D25\uFF1A{failed} \u4E2A\u6587\u4EF6\u65E0\u6CD5\u5199\u5165\u3002",
     "env.skills.update.failed": "\u66F4\u65B0\u5931\u8D25\uFF1A{detail}",
+    "env.skills.remove": "\u79FB\u9664",
+    "env.skills.removing": "\u79FB\u9664\u4E2D\u2026",
+    "env.skills.remove.confirmTitle": "\u5220\u9664 {folder} \u4E2D\u7684\u4E24\u4E2A\u6280\u80FD\u6587\u4EF6\uFF1F",
+    "env.skills.remove.confirmBody": "\u5C06\u5220\u9664 {folder} \u4E2D\u7684 SKILL.md \u4E0E agents/openai.yaml\uFF0C\u5E76\u5728\u4E3A\u7A7A\u65F6\u79FB\u9664 agents \u4E0E\u6280\u80FD\u76EE\u5F55\uFF1B\u76EE\u5F55\u91CC\u7684\u5176\u4ED6\u6587\u4EF6\u4FDD\u6301\u4E0D\u53D8\u3002",
+    "env.skills.remove.confirm": "\u5220\u9664",
+    "env.skills.remove.summary": "\u5DF2\u4ECE {folder} \u79FB\u9664\u6280\u80FD\u3002",
+    "env.skills.remove.changed": "{folder} \u5728\u68C0\u67E5\u540E\u5DF2\u53D1\u751F\u53D8\u5316\uFF0C\u672A\u5220\u9664\u6587\u4EF6\u3002",
+    "env.skills.remove.failedSummary": "\u79FB\u9664 {folder} \u5931\u8D25\uFF1A{failed} \u9879\u65E0\u6CD5\u5220\u9664\u3002",
+    "env.skills.remove.failed": "\u79FB\u9664\u5931\u8D25\uFF1A{detail}",
     // ── 工单详情 ────────────────────────────────────────────────────────────
     "detail.loading": "\u6B63\u5728\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5\u2026",
     "relationships.title": "\u5173\u8054\u5DE5\u5355",
@@ -24604,6 +24613,7 @@
     "error.skillSourceMissing": "\u63D2\u4EF6\u76EE\u5F55\u91CC\u627E\u4E0D\u5230 skills \u6E90\u6587\u4EF6",
     "error.skillWriteSymlink": "\u62D2\u7EDD\u901A\u8FC7\u7B26\u53F7\u94FE\u63A5\u5199\u5165\u6280\u80FD\u6587\u4EF6",
     "error.skillSkippedAfterFailure": "\u56E0\u4E3A {file} \u5199\u5165\u5931\u8D25\uFF0C\u672A\u5199\u5165\u6B64\u6587\u4EF6",
+    "error.skillDeleteSkippedAfterFailure": "\u56E0\u4E3A {file} \u5220\u9664\u5931\u8D25\uFF0C\u672A\u5220\u9664\u6B64\u6587\u4EF6",
     "error.worktreeNoUrl": "\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\uFF08{backend}\uFF09\u3002",
     "error.worktreeLocalTicket": "\u672C\u5730\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\u3002",
     "error.worktreeNoNumber": "\u5DE5\u5355\u6CA1\u6709\u7F16\u53F7\uFF0C\u65E0\u6CD5\u63A8\u5BFC\u5206\u652F\u540D\u3002",
@@ -25188,6 +25198,15 @@
     "env.skills.update.changed": "The skill in {folder} changed after it was checked, so it was not replaced.",
     "env.skills.update.failedSummary": "Could not update {folder}: {failed} files could not be written.",
     "env.skills.update.failed": "Update failed: {detail}",
+    "env.skills.remove": "Remove",
+    "env.skills.removing": "Removing\u2026",
+    "env.skills.remove.confirmTitle": "Remove the two skill files in {folder}?",
+    "env.skills.remove.confirmBody": "This deletes SKILL.md and agents/openai.yaml in {folder}, and removes empty agents and skill folders. Other files in the folder stay as they are.",
+    "env.skills.remove.confirm": "Remove",
+    "env.skills.remove.summary": "Removed skill from {folder}.",
+    "env.skills.remove.changed": "The skill in {folder} changed after it was checked, so no files were deleted.",
+    "env.skills.remove.failedSummary": "Could not remove {folder}: {failed} items could not be removed.",
+    "env.skills.remove.failed": "Remove failed: {detail}",
     "detail.loading": "Loading ticket details\u2026",
     "relationships.title": "Relationships",
     "relationships.start": "Start",
@@ -25392,6 +25411,7 @@
     "error.skillSourceMissing": "The skill source files were not found in the plugin directory",
     "error.skillWriteSymlink": "Refused to write a skill file through a symbolic link",
     "error.skillSkippedAfterFailure": "Not written because writing {file} failed",
+    "error.skillDeleteSkippedAfterFailure": "Not deleted because deleting {file} failed",
     "error.worktreeNoUrl": "The ticket has no remote link, so it cannot be attached to a worktree ({backend}).",
     "error.worktreeLocalTicket": "Local tickets have no remote link, so they cannot be attached to a worktree.",
     "error.worktreeNoNumber": "The ticket has no number, so a branch name cannot be derived.",
@@ -25756,6 +25776,7 @@
   // src/protocol/env-check.ts
   var INSTALLED_SKILL_STATES = ["missing", "current", "different", "managed"];
   var SKILL_UPDATE_STATUSES = ["updated", "changed", "not-different", "failed"];
+  var SKILL_REMOVE_STATUSES = ["removed", "changed", "not-removable", "failed"];
   var MATT_PLUGIN = "mattpocock-skills";
   var PANEL_SKILLS = {
     setup: "setup-matt-pocock-skills",
@@ -25933,6 +25954,7 @@
   var WORKSPACE_CURRENT_METHOD = "workspace.current";
   var SKILLS_INSTALL_METHOD = "skills.install";
   var SKILLS_UPDATE_METHOD = "skills.update";
+  var SKILLS_REMOVE_METHOD = "skills.remove";
   function createPanelClient(request = defaultRequest) {
     return {
       get: (workspaceRoot) => call(request, RPC_METHODS.snapshotGet, { workspaceRoot }, isSnapshotResult),
@@ -26007,6 +26029,9 @@
   }
   function updateSkill(params, request = defaultRequest) {
     return call(request, SKILLS_UPDATE_METHOD, params, isSkillsUpdateResult);
+  }
+  function removeSkill(params, request = defaultRequest) {
+    return call(request, SKILLS_REMOVE_METHOD, params, isSkillsRemoveResult);
   }
   function requestOpenLink(url, destination, request = defaultRequest) {
     const params = { url, destination };
@@ -26352,16 +26377,28 @@
     return true;
   }
   function isSkillsUpdateResult(value) {
-    return isRpcResult(value, isSkillsUpdateResultPayload);
+    return isRpcResult(
+      value,
+      (payload) => isSkillActionResultPayload(payload, isSkillUpdateStatus)
+    );
+  }
+  function isSkillsRemoveResult(value) {
+    return isRpcResult(
+      value,
+      (payload) => isSkillActionResultPayload(payload, isSkillRemoveStatus)
+    );
   }
   function isSkillUpdateStatus(value) {
     return SKILL_UPDATE_STATUSES.some((status) => status === value);
   }
-  function isSkillsUpdateResultPayload(value) {
+  function isSkillRemoveStatus(value) {
+    return SKILL_REMOVE_STATUSES.some((status) => status === value);
+  }
+  function isSkillActionResultPayload(value, isStatus) {
     if (!isObject(value)) return false;
     if (typeof value["skill"] !== "string" || value["skill"].length === 0) return false;
     if (typeof value["directory"] !== "string" || value["directory"].length === 0) return false;
-    if (!isSkillUpdateStatus(value["status"])) return false;
+    if (!isStatus(value["status"])) return false;
     if (!Array.isArray(value["failed"]) || !value["failed"].every(isSkillWriteFailure)) {
       return false;
     }
@@ -28111,13 +28148,38 @@ ${MARKDOWN_SHEET}
   }
   function SkillUpdateNotice(props) {
     const t = useMessages();
-    const failures = props.outcome.ok ? props.outcome.result.failed : [];
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      SkillFolderActionNotice,
+      {
+        summary: updateSummary(props.folder, props.outcome, t),
+        failures: props.outcome.ok ? props.outcome.result.failed : [],
+        resultTestId: "env-skill-update-result",
+        failuresTestId: "env-skill-update-failures",
+        failureTestId: "env-skill-update-failure"
+      }
+    );
+  }
+  function SkillRemoveNotice(props) {
+    const t = useMessages();
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      SkillFolderActionNotice,
+      {
+        summary: removeSummary(props.folder, props.outcome, t),
+        failures: props.outcome.ok ? props.outcome.result.failed : [],
+        resultTestId: "env-skill-remove-result",
+        failuresTestId: "env-skill-remove-failures",
+        failureTestId: "env-skill-remove-failure"
+      }
+    );
+  }
+  function SkillFolderActionNotice(props) {
+    const t = useMessages();
     return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: ENV_INSTALL_WRAP_STYLE, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { role: "status", "data-testid": "env-skill-update-result", style: ENV_REMEDY_NOTICE_STYLE, children: updateSummary(props.folder, props.outcome, t) }),
-      failures.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ul", { "data-testid": "env-skill-update-failures", style: ENV_INSTALL_FAILURES_STYLE, children: failures.map((entry, index) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { role: "status", "data-testid": props.resultTestId, style: ENV_REMEDY_NOTICE_STYLE, children: props.summary }),
+      props.failures.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ul", { "data-testid": props.failuresTestId, style: ENV_INSTALL_FAILURES_STYLE, children: props.failures.map((entry, index) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         "li",
         {
-          "data-testid": "env-skill-update-failure",
+          "data-testid": props.failureTestId,
           style: ENV_INSTALL_FAILURE_ITEM_STYLE,
           children: t("env.remedy.installFailureItem", {
             file: entry.file,
@@ -28138,6 +28200,21 @@ ${MARKDOWN_SHEET}
         return t("env.skills.update.changed", { folder });
       case "failed":
         return t("env.skills.update.failedSummary", {
+          folder,
+          failed: outcome.result.failed.length
+        });
+    }
+  }
+  function removeSummary(folder, outcome, t) {
+    if (!outcome.ok) return t("env.skills.remove.failed", { detail: errorText(outcome.error, t) });
+    switch (outcome.result.status) {
+      case "removed":
+        return t("env.skills.remove.summary", { folder });
+      case "changed":
+      case "not-removable":
+        return t("env.skills.remove.changed", { folder });
+      case "failed":
+        return t("env.skills.remove.failedSummary", {
           folder,
           failed: outcome.result.failed.length
         });
@@ -28987,9 +29064,10 @@ ${MARKDOWN_SHEET}
     const t = useMessages();
     const [skills, setSkills] = React9.useState(props.skills);
     const [confirming, setConfirming] = React9.useState(null);
-    const [updatingKey, setUpdatingKey] = React9.useState(null);
+    const [busyKey, setBusyKey] = React9.useState(null);
+    const [busyAction, setBusyAction] = React9.useState(null);
     const [installing, setInstalling] = React9.useState(false);
-    const [updateOutcome, setUpdateOutcome] = React9.useState(null);
+    const [actionOutcome, setActionOutcome] = React9.useState(null);
     React9.useEffect(() => {
       setSkills(props.skills);
       setConfirming(null);
@@ -28998,13 +29076,35 @@ ${MARKDOWN_SHEET}
       setSkills(result.states);
       setConfirming(null);
     }, []);
+    const runRemove = React9.useCallback(
+      (entry, key, expectedState, digest) => {
+        setConfirming(null);
+        setBusyKey(key);
+        setBusyAction("remove");
+        setActionOutcome(null);
+        void removeSkill({
+          skill: entry.skill,
+          directory: entry.directory,
+          state: expectedState,
+          ...digest === void 0 ? {} : { digest }
+        }).then((outcome) => {
+          setBusyKey(null);
+          setBusyAction(null);
+          setConfirming(null);
+          setActionOutcome({ kind: "remove", folder: entry.folder, outcome });
+          if (outcome.ok) setSkills(outcome.result.states);
+        });
+      },
+      []
+    );
     const hasMissing = skills.some((entry) => entry.state === "missing");
-    const actionBusy = installing || updatingKey !== null;
+    const actionBusy = installing || busyKey !== null;
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { "data-testid": "env-skills", style: ENV_SKILLS_SECTION_STYLE, children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: ENV_TITLE_STYLE, children: t("env.skills.title") }),
       skills.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { "data-testid": "env-skills-empty", style: ENV_DETAIL_STYLE, children: t("env.skills.noFolders") }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { role: "list", "data-testid": "env-skill-list", style: ENV_SKILL_LIST_STYLE, children: skills.map((entry) => {
         const key = `${entry.directory}\0${entry.skill}`;
         const isConfirming = confirming?.key === key && entry.state === "different";
+        const isRemovingThis = busyKey === key && busyAction === "remove";
         return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
           "div",
           {
@@ -29036,10 +29136,27 @@ ${MARKDOWN_SHEET}
                       "data-testid": "env-skill-update",
                       disabled: actionBusy,
                       onClick: () => {
-                        setConfirming({ key, digest: entry.digest ?? "" });
+                        setConfirming({ key, action: "update", digest: entry.digest ?? "" });
                       },
                       style: BUTTON_STYLE,
                       children: t("env.skills.update")
+                    }
+                  ) : null,
+                  entry.state === "current" || entry.state === "different" && !isConfirming ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+                    "button",
+                    {
+                      type: "button",
+                      "data-testid": "env-skill-remove",
+                      disabled: actionBusy,
+                      onClick: () => {
+                        if (entry.state === "current") {
+                          runRemove(entry, key, "current");
+                        } else {
+                          setConfirming({ key, action: "remove", digest: entry.digest ?? "" });
+                        }
+                      },
+                      style: BUTTON_STYLE,
+                      children: isRemovingThis ? t("env.skills.removing") : t("env.skills.remove")
                     }
                   ) : null
                 ] })
@@ -29049,26 +29166,42 @@ ${MARKDOWN_SHEET}
               isConfirming ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
                 SkillFolderConfirm,
                 {
-                  title: t("env.skills.update.confirmTitle", { folder: entry.folder }),
-                  body: t("env.skills.update.confirmBody", { folder: entry.folder }),
-                  confirmLabel: t("env.skills.update.confirm"),
-                  busyLabel: t("env.skills.updating"),
-                  busy: updatingKey === key,
+                  title: t(
+                    confirming.action === "update" ? "env.skills.update.confirmTitle" : "env.skills.remove.confirmTitle",
+                    { folder: entry.folder }
+                  ),
+                  body: t(
+                    confirming.action === "update" ? "env.skills.update.confirmBody" : "env.skills.remove.confirmBody",
+                    { folder: entry.folder }
+                  ),
+                  confirmLabel: t(
+                    confirming.action === "update" ? "env.skills.update.confirm" : "env.skills.remove.confirm"
+                  ),
+                  busyLabel: t(
+                    confirming.action === "update" ? "env.skills.updating" : "env.skills.removing"
+                  ),
+                  busy: busyKey === key,
                   onCancel: () => {
-                    if (updatingKey === null) setConfirming(null);
+                    if (busyKey === null) setConfirming(null);
                   },
                   onConfirm: () => {
                     const digest = confirming.digest;
-                    setUpdatingKey(key);
-                    setUpdateOutcome(null);
+                    if (confirming.action === "remove") {
+                      runRemove(entry, key, "different", digest);
+                      return;
+                    }
+                    setBusyKey(key);
+                    setBusyAction("update");
+                    setActionOutcome(null);
                     void updateSkill({
                       skill: entry.skill,
                       directory: entry.directory,
                       digest
                     }).then((outcome) => {
-                      setUpdatingKey(null);
+                      setBusyKey(null);
+                      setBusyAction(null);
                       setConfirming(null);
-                      setUpdateOutcome({ folder: entry.folder, outcome });
+                      setActionOutcome({ kind: "update", folder: entry.folder, outcome });
                       if (outcome.ok) setSkills(outcome.result.states);
                     });
                   }
@@ -29079,12 +29212,12 @@ ${MARKDOWN_SHEET}
           key
         );
       }) }),
-      updateOutcome === null ? null : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(SkillUpdateNotice, { folder: updateOutcome.folder, outcome: updateOutcome.outcome }),
+      actionOutcome === null ? null : actionOutcome.kind === "update" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(SkillUpdateNotice, { folder: actionOutcome.folder, outcome: actionOutcome.outcome }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(SkillRemoveNotice, { folder: actionOutcome.folder, outcome: actionOutcome.outcome }),
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
         InstallPoolSkillsAction,
         {
           showButton: hasMissing,
-          disabled: updatingKey !== null,
+          disabled: busyKey !== null,
           onBusyChange: setInstalling,
           onInstalled: handleInstalled
         }
