@@ -216,17 +216,42 @@ describe('外链打开服务', () => {
     ])
   })
 
+  it('destination=orca 保持与之前一致，将 URL 解析清理后的换行与 DEL 传给 tab create', async () => {
+    for (const [raw, normalized] of [
+      ['https://example.com/a\nb', 'https://example.com/ab'],
+      ['https://example.com/a\u007fb', 'https://example.com/a%7Fb'],
+    ] as const) {
+      const { service, calls } = makeService()
+
+      const result = await service.handle({ url: raw, destination: 'orca' })
+
+      expect(result).toEqual({ ok: true, result: { opened: true, destination: 'orca' } })
+      expect(calls.map((call) => [call.command, call.args])).toEqual([
+        ['orca', ['--version']],
+        [
+          'orca',
+          [
+            'tab',
+            'create',
+            '--url',
+            normalized,
+            '--worktree',
+            `path:${WORKSPACE}`,
+            '--focus',
+            '--json',
+          ],
+        ],
+      ])
+    }
+  })
+
   it('拒绝解析后仍含空白或控制字符的外链，各平台均不启动进程', async () => {
     for (const platform of ['darwin', 'linux', 'win32'] as const) {
       const { service, calls } = makeService({ platform })
 
       for (const url of [
         'mailto:a b@example.com',
-        'mailto:a\tb@example.com',
-        'mailto:a\nb@example.com',
-        'mailto:a\u0000b@example.com',
-        'https://example.com/a\r\nb',
-        'https://example.com/a\u007fb',
+        'mailto:first last@example.com?subject=hi',
       ]) {
         const result = await service.handle({ url, destination: 'external' })
 
@@ -243,27 +268,21 @@ describe('外链打开服务', () => {
     }
   })
 
-  it('允许解析后已百分号编码掉空格的正常外链', async () => {
+  it('允许 URL 解析器清理掉空白或控制字符后的正常外链', async () => {
     const { service, calls } = makeService({ platform: 'win32' })
 
-    const httpResult = await service.handle({
-      url: '  https://example.com/a b  ',
-      destination: 'external',
-    })
-    const mailtoResult = await service.handle({
-      url: 'mailto:dev@example.com?subject=hello world',
-      destination: 'external',
-    })
-
-    expect(httpResult.ok).toBe(true)
-    expect(mailtoResult.ok).toBe(true)
-    expect(calls.map((call) => [call.command, call.args])).toEqual([
-      ['rundll32.exe', ['url.dll,FileProtocolHandler', 'https://example.com/a%20b']],
-      [
-        'rundll32.exe',
-        ['url.dll,FileProtocolHandler', 'mailto:dev@example.com?subject=hello%20world'],
-      ],
-    ])
+    for (const [raw, normalized] of [
+      ['  https://example.com/a b  ', 'https://example.com/a%20b'],
+      ['mailto:dev@example.com?subject=hello world', 'mailto:dev@example.com?subject=hello%20world'],
+      ['mailto:a\tb@example.com', 'mailto:ab@example.com'],
+      ['https://example.com/a\nb', 'https://example.com/ab'],
+      ['https://example.com/a\u007fb', 'https://example.com/a%7Fb'],
+    ] as const) {
+      const result = await service.handle({ url: raw, destination: 'external' })
+      expect(result).toEqual({ ok: true, result: { opened: true, destination: 'external' } })
+      expect(calls.at(-1)?.command).toBe('rundll32.exe')
+      expect(calls.at(-1)?.args).toEqual(['url.dll,FileProtocolHandler', normalized])
+    }
   })
 
   it('拒绝非法 URL 与 mailto 的 Orca 标签页', async () => {

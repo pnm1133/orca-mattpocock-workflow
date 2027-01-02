@@ -22,9 +22,6 @@ export const LINK_OPEN_TIMEOUT_MS = 15_000
 /** 链接长度上限，与 Orca host 的 shell.openExternal 校验保持一致。 */
 const MAX_URL_LENGTH = 8192
 
-/** ASCII 与 Unicode 控制字符（C0、DEL、C1），不允许出现在链接正文里。 */
-const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/
-
 /** 解析后仍不得残留的空白或控制字符（例如 `mailto:` 不透明路径中的空格）。 */
 const UNSAFE_URL_CHARS = /[\u0000-\u001f\u007f-\u009f\s]/
 
@@ -94,14 +91,13 @@ function normalizeUrl(raw: unknown, destination: LinkOpenDestination): string | 
   if (typeof raw !== 'string') return undefined
   const trimmed = raw.trim()
   if (trimmed.length === 0 || trimmed.length > MAX_URL_LENGTH) return undefined
-  if (CONTROL_CHARS.test(trimmed)) return undefined
   let parsed: URL
   try {
     parsed = new URL(trimmed)
   } catch {
     return undefined
   }
-  if (UNSAFE_URL_CHARS.test(parsed.href)) return undefined
+  if (destination === 'external' && UNSAFE_URL_CHARS.test(parsed.href)) return undefined
   if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href
   if (destination === 'external' && parsed.protocol === 'mailto:') return parsed.href
   return undefined
