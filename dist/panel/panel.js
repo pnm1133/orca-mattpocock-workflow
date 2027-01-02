@@ -24679,7 +24679,7 @@
     "help.intro": "\u5165\u6C60\u53EA\u5EFA\u7968\u3001\u4E0D\u5904\u7406\uFF1B\u5904\u7406\u4ECE\u7968\u51FA\u53D1\uFF0C\u6BCF\u4E00\u6B65\u90FD\u5728\u547D\u4EE4\u4E4B\u95F4\u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4\u3002",
     "help.harness.intro": "\u8FD9\u4E2A\u5DE5\u4F5C\u533A\u4F7F\u7528 agent-harness\u3002\u6BCF\u6B21\u8C03\u7528 supervise \u547D\u4EE4\u53EA\u8D70\u4E00\u6B65\uFF0C\u7136\u540E\u505C\u4E0B\u7B49\u4F60\uFF1B\u8282\u70B9\u7B2C\u4E8C\u884C\u662F\u6B65\u9AA4\u53C2\u6570\uFF0C\u5199\u5728\u5DE5\u5355\u540E\u9762\uFF1Bfile \u4E0D\u9700\u8981\u5DE5\u5355\uFF0C\u76F4\u63A5\u5199\u4F60\u7684\u8BDD\u3002PR \u7531\u4F60\u5408\u5E76\u3002",
     "help.tabsAria": "\u573A\u666F",
-    "help.legend.plugin": "mattwf-dev- \u63D2\u4EF6\u547D\u4EE4",
+    "help.legend.plugin": "matt- \u63D2\u4EF6\u547D\u4EE4",
     "help.legend.matt": "matt \u6280\u80FD",
     "help.legend.harness": "agent-harness \u547D\u4EE4\u4E0E\u6B65\u9AA4",
     "help.legend.stop": "agent \u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4",
@@ -25455,7 +25455,7 @@
     "help.intro": "Intake only files tickets. Work starts from a ticket and stops between commands, waiting for your next command.",
     "help.harness.intro": "This workspace uses agent-harness. Each call of a supervise command runs one step, then stops for you. The second line of a node is the step to write after the ticket; file needs no ticket, only your words. You merge the pull request.",
     "help.tabsAria": "Scenarios",
-    "help.legend.plugin": "mattwf-dev- plugin commands",
+    "help.legend.plugin": "matt- plugin commands",
     "help.legend.matt": "matt skills",
     "help.legend.harness": "agent-harness command and step",
     "help.legend.stop": "The agent stops and waits for your next command",
@@ -28845,12 +28845,12 @@ ${MARKDOWN_SHEET}
   // src/protocol/flow.ts
   var FLOW_COMMANDS = {
     intakeBug: {
-      name: "mattwf-dev-bug",
+      name: "matt-bug",
       owner: "plugin",
       summaryKey: "flow.command.intakeBug.summary"
     },
     intakeFeature: {
-      name: "mattwf-dev-feature",
+      name: "matt-feature",
       owner: "plugin",
       summaryKey: "flow.command.intakeFeature.summary"
     },
@@ -35325,10 +35325,9 @@ ${String(target.number)}`;
       ])
     );
   }
-  function newFeaturePrompt(t, style, featureChain = false, plugins = []) {
+  function newFeaturePrompt(t, style) {
     const { command, slots } = INTAKE_COMMANDS.feature;
-    const skill = featureChain ? HARNESS_SKILLS.feature : FLOW_COMMANDS[command].name;
-    return intakePrompt(skillGesture(skill, style, plugins), slots, t, style);
+    return intakePrompt(skillGesture(FLOW_COMMANDS[command].name, style, []), slots, t, style);
   }
   function newBugPrompt(t, style) {
     const { command, slots } = INTAKE_COMMANDS.bug;
@@ -35349,11 +35348,8 @@ ${String(target.number)}`;
       setCopied(null);
     }, [workspaceRoot]);
     const copyPrompt = async (build) => {
-      const { style, harness, plugins, featureChain } = await resolveSkillCommandContext(
-        client2,
-        workspaceRoot
-      );
-      await copy(build(style, harness, plugins, featureChain));
+      const { style } = await resolveSkillCommandContext(client2, workspaceRoot);
+      await copy(build(style));
     };
     const onSkillAction = (ticket) => {
       void (async () => {
@@ -37989,9 +37985,7 @@ ${String(target.number)}`;
       });
     };
     const newFeature = () => {
-      void actions.copyPrompt(
-        (style, _harness, plugins, featureChain) => newFeaturePrompt(t, style, featureChain, plugins)
-      );
+      void actions.copyPrompt((style) => newFeaturePrompt(t, style));
     };
     const newBug = () => {
       void actions.copyPrompt((style) => newBugPrompt(t, style));
