@@ -4677,12 +4677,17 @@ function descriptionBlockerNumbers(description) {
   }
   return numbers;
 }
-function countOpenBlockers(numbers, states) {
+function countOpenBlockers(blockers, states) {
   let count = 0;
-  for (const number of numbers) {
-    if (states.get(number) !== "closed") count += 1;
+  for (const blocker of blockers) {
+    if (states.get(blocker) !== "closed") count += 1;
   }
   return count;
+}
+function statesByNumber(issues) {
+  const states = /* @__PURE__ */ new Map();
+  for (const { ticket } of issues) if (ticket.number !== null) states.set(ticket.number, ticket.state);
+  return states;
 }
 function hasDescriptionBlockers(description) {
   return BLOCKED_BY2.test(preambleOf2(description));
@@ -5156,10 +5161,7 @@ function createGiteaTracker(deps) {
       const viewer = readCurrentViewer(deps, workspaceRoot);
       const repositoryUpdatedAt = readRepositoryUpdatedAt(deps, workspaceRoot, repository);
       const issues = await readIssues(deps, workspaceRoot, repository, pageSize);
-      const states = /* @__PURE__ */ new Map();
-      for (const issue of issues.items) {
-        if (issue.ticket.number !== null) states.set(issue.ticket.number, issue.ticket.state);
-      }
+      const states = statesByNumber(issues.items);
       const tickets = issues.items.map((issue) => ({
         ...issue.ticket,
         ...resolveOpenBlockers({
@@ -5239,10 +5241,7 @@ async function readGiteaChanges(deps, workspaceRoot, pageSize, since) {
     readIssues(deps, workspaceRoot, repository, pageSize, since),
     readGiteaCount(deps, workspaceRoot, repository)
   ]);
-  const states = /* @__PURE__ */ new Map();
-  for (const issue of issues.items) {
-    if (issue.ticket.number !== null) states.set(issue.ticket.number, issue.ticket.state);
-  }
+  const states = statesByNumber(issues.items);
   const resolvedTickets = issues.items.map((issue) => ({
     ...issue.ticket,
     ...resolveOpenBlockers({
@@ -6996,10 +6995,7 @@ function createGitlabTracker(deps) {
       const viewer = readCurrentViewer2(deps, workspaceRoot);
       const revision = readGitlabRevision(deps, workspaceRoot, project.path);
       const issues = await readIssues3(deps, workspaceRoot, project.path, pageSize);
-      const states = /* @__PURE__ */ new Map();
-      for (const issue of issues) {
-        if (issue.ticket.number !== null) states.set(issue.ticket.number, issue.ticket.state);
-      }
+      const states = statesByNumber(issues);
       hints.set(workspaceRoot, blockerHint(project, issues));
       const workItems = await readWorkItemHierarchy(deps, workspaceRoot, project.path, issues);
       const tickets = issues.map(
@@ -7033,10 +7029,7 @@ function createGitlabTracker(deps) {
       );
       const workItems = await readWorkItemHierarchy(deps, workspaceRoot, project.path, issues);
       const login = await viewer;
-      const states = /* @__PURE__ */ new Map();
-      for (const issue of issues) {
-        if (issue.ticket.number !== null) states.set(issue.ticket.number, issue.ticket.state);
-      }
+      const states = statesByNumber(issues);
       return {
         tickets: issues.map(
           (issue) => withParent(withOpenBlockers(issue, states), parentOf2(issue, workItems.parents))
@@ -9763,17 +9756,19 @@ function recountBlockers(tickets) {
     if (ticket.state !== "open" || ticket.blockedBy === void 0 || ticket.blockedBy.length === 0) {
       return ticket;
     }
-    const openBlockers = ticket.blockedBy.filter((ref) => states.get(ref) !== "closed").length;
-    return { ...ticket, openBlockers };
+    return { ...ticket, openBlockers: countOpenBlockers(ticket.blockedBy, states) };
   });
 }
-function refsBlockedBy(native, changed) {
+function refsBlockedBy(native, changed, loaded) {
   const refs = /* @__PURE__ */ new Set();
   for (const [ref, blockers] of native.blockedBy) {
     if (blockers.some((blocker) => changed.has(blocker))) refs.add(ref);
   }
   for (const [ref, count] of native.open) {
-    if (count > 0 && !native.blockedBy.has(ref)) refs.add(ref);
+    const blockers = native.blockedBy.get(ref);
+    if (count > 0 && (blockers === void 0 || blockers.some((blocker) => !loaded.has(blocker)))) {
+      refs.add(ref);
+    }
   }
   return [...refs];
 }
@@ -10831,11 +10826,17 @@ async function mergeIncremental(deps, cache, target, resolved2, base, request, s
   }
   const cachedBefore = cachedWorkspace(cache, target);
   const previouslyUnfinalized = cachedBefore === void 0 || !cachedBefore.snapshot.blockersFinalized;
-  const native = cachedBefore?.native ?? NO_NATIVE_BLOCKERS;
+  const native = cachedBefore?.repositoryKey === base.repositoryKey ? cachedBefore.native : NO_NATIVE_BLOCKERS;
+  const closedBefore = new Set(
+    base.tickets.filter((ticket) => ticket.state === "closed").map((ticket) => ticket.ref)
+  );
+  const reopened = changes.tickets.some(
+    (ticket) => ticket.state === "open" && closedBefore.has(ticket.ref)
+  );
   const changedRefs = changes.tickets.map((ticket) => ticket.ref);
   const rereadRefs = [
     ...changedRefs,
-    ...refsBlockedBy(native, new Set(changedRefs)),
+    ...refsBlockedBy(native, new Set(changedRefs), new Set(merged.map((ticket) => ticket.ref))),
     ...cachedBefore?.blockersFailed === true ? cachedBefore.blockerTargets ?? [] : []
   ];
   const published = await publish(
@@ -10846,7 +10847,7 @@ async function mergeIncremental(deps, cache, target, resolved2, base, request, s
     raw,
     startedAt,
     "incremental",
-    previouslyUnfinalized || changes.tickets.length === 0 ? void 0 : rereadRefs,
+    previouslyUnfinalized || reopened || changes.tickets.length === 0 ? void 0 : rereadRefs,
     { native }
   );
   if (!published.ok) {
@@ -10864,7 +10865,9 @@ async function mergeIncremental(deps, cache, target, resolved2, base, request, s
   );
 }
 async function respondUnchanged(deps, cache, target, resolved2, base, raw, storeRevision, startedAt, guard) {
-  if (storeRevision !== void 0 && storeRevision === base.storeRevision) {
+  const before = cachedWorkspace(cache, target);
+  const failedBefore = before?.repositoryKey === base.repositoryKey && before.blockersFailed ? before : void 0;
+  if (storeRevision !== void 0 && storeRevision === base.storeRevision && failedBefore === void 0) {
     const revision = raw.revision?.id ?? base.revision?.id ?? null;
     const checkedAt = deps.now();
     const cached = cachedWorkspace(cache, target);
@@ -10898,17 +10901,27 @@ async function respondUnchanged(deps, cache, target, resolved2, base, raw, store
       }
     };
   }
-  const previous = cachedWorkspace(cache, target)?.snapshot;
-  const published = await publish(deps, cache, target, resolved2, raw, startedAt, "full", void 0, {
-    skipWrite: true,
-    versionFallback: base.storeRevision
-  });
+  const published = await publish(
+    deps,
+    cache,
+    target,
+    resolved2,
+    raw,
+    startedAt,
+    "full",
+    failedBefore?.blockerTargets ?? void 0,
+    {
+      skipWrite: true,
+      versionFallback: base.storeRevision,
+      ...failedBefore === void 0 ? {} : { native: failedBefore.native }
+    }
+  );
   if (!published.ok) {
     guard.noteFailure(target.workspaceRoot, deps.now());
     return asFull(published);
   }
   guard.noteSuccess(target.workspaceRoot);
-  return await shapeRefresh(deps, target, resolved2, published.result, storeRevision, previous);
+  return await shapeRefresh(deps, target, resolved2, published.result, storeRevision, before?.snapshot);
 }
 async function shapeRefresh(deps, target, resolved2, snapshot, storeRevision, previous) {
   const delta = await deltaSince(deps, target, resolved2, snapshot, storeRevision, previous);
