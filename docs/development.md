@@ -217,6 +217,10 @@ and leave `pull.rebase` off so pulls do not rewrite branch commits. After the pu
 merged on GitHub, update your local `main` (`git switch main && git pull --ff-only`) and delete the
 short-lived branch (`git branch -d bugfix/12-gitlab`).
 
+GitHub Actions checks every pull request (`.github/workflows/check.yml`): type checking, all tests,
+and that the committed `dist/` matches `src/`. When you change `src/`, run `pnpm build:release` and
+commit `dist/` in the same pull request.
+
 Pull requests merge into `main` with a merge commit (GitHub's "Create a merge commit"), never
 squash or rebase merge. Dependent tickets are built as a chain of branches: a merge commit keeps
 earlier commits intact so Git does not apply the same change twice (two branches changing the same
