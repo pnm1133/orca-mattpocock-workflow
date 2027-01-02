@@ -27,14 +27,27 @@ describe('面板提示词', () => {
     expect(ticketPrompt({ ref: '#40', skillAction: 'implement' }, 'codex')).toBe('$implement #40')
   })
 
-  it('a wayfinder ticket copies the wayfinder skill, also in a harness repo', () => {
+  it('a wayfinder ticket copies the wayfinder skill', () => {
     const target = { ref: '#58', skillAction: 'wayfinder' } as const
     expect(ticketPrompt(target, 'claude')).toBe('/wayfinder #58')
-    expect(ticketPrompt(target, 'claude', true)).toBe('/wayfinder #58')
-    expect(ticketPrompt(target, 'codex', false, ['mattpocock-skills'])).toBe(
+    expect(ticketPrompt(target, 'codex', ['mattpocock-skills'])).toBe(
       '$mattpocock-skills:wayfinder #58',
     )
   })
+
+  it.each([
+    ['implement', '/implement #40', '/skill:implement #40', '$implement #40'],
+    ['diagnose', '/diagnosing-bugs #40', '/skill:diagnosing-bugs #40', '$diagnosing-bugs #40'],
+    ['triage', '/triage #40', '/skill:triage #40', '$triage #40'],
+  ] as const)(
+    '%s copies the Matt Pocock command for every client style',
+    (skillAction, claude, omp, codex) => {
+      const target = { ref: '#40', skillAction } as const
+      expect(ticketPrompt(target, 'claude')).toBe(claude)
+      expect(ticketPrompt(target, 'omp')).toBe(omp)
+      expect(ticketPrompt(target, 'codex')).toBe(codex)
+    },
+  )
 
   it('不可开工的票没有提示词', () => {
     expect(ticketPrompt({ ref: '#40', skillAction: 'none' }, 'omp')).toBeNull()
@@ -94,60 +107,20 @@ describe('面板提示词', () => {
     expect(newFeaturePrompt(t, 'codex').split('\n')[0]).toBe('$matt-feature')
     expect(newBugPrompt(t, 'codex').split('\n')[0]).toBe('$matt-bug')
   })
-
-  it.each([
-    ['implement', '/supervise-feature #40'],
-    ['diagnose', '/supervise-bug #40'],
-  ] as const)('harness repo: %s copies %s', (skillAction, expected) => {
-    expect(ticketPrompt({ ref: '#40', skillAction }, 'claude', true)).toBe(expected)
-  })
-
-  it.each([
-    ['bug', '/supervise-bug #40 triage'],
-    ['enhancement', '/supervise-feature #40 triage'],
-    [null, '/supervise-intake #40 triage'],
-  ] as const)('harness repo: triage of a %s ticket copies %s', (category, expected) => {
-    expect(ticketPrompt({ ref: '#40', skillAction: 'triage', category }, 'claude', true)).toBe(
-      expected,
-    )
-  })
-
-  it('harness repo: triage without a category in the target is an intake', () => {
-    expect(ticketPrompt({ ref: '#40', skillAction: 'triage' }, 'claude', true)).toBe(
-      '/supervise-intake #40 triage',
-    )
-  })
-
-  it('harness repo: triage keeps the client prefix and the plugin namespace', () => {
-    const target = { ref: '#40', skillAction: 'triage', category: 'bug' } as const
-    expect(ticketPrompt(target, 'codex', true)).toBe('$supervise-bug #40 triage')
-    expect(ticketPrompt(target, 'omp', true)).toBe('/skill:supervise-bug #40 triage')
-    expect(ticketPrompt(target, 'codex', true, ['agent-harness'])).toBe(
-      '$agent-harness:supervise-bug #40 triage',
-    )
-  })
-
-  it('a repository without the harness keeps /triage', () => {
-    expect(ticketPrompt({ ref: '#40', skillAction: 'triage', category: 'bug' }, 'claude')).toBe(
-      '/triage #40',
-    )
-  })
-
-  it('harness repo: keeps the client prefix', () => {
-    expect(ticketPrompt({ ref: '#40', skillAction: 'implement' }, 'codex', true)).toBe(
-      '$supervise-feature #40',
-    )
-  })
 })
 
 describe('插件命名空间', () => {
   const plugins = ['mattpocock-skills', 'agent-harness']
 
-  it('matt 与 harness 技能各带自己的插件名', () => {
-    const ticket = { ref: '#40', skillAction: 'implement' } as const
-    expect(ticketPrompt(ticket, 'codex', false, plugins)).toBe('$mattpocock-skills:implement #40')
-    expect(ticketPrompt(ticket, 'codex', true, plugins)).toBe(
-      '$agent-harness:supervise-feature #40',
+  it('matt 技能带 mattpocock-skills 插件名，不带 agent-harness 前缀', () => {
+    expect(ticketPrompt({ ref: '#40', skillAction: 'implement' }, 'codex', plugins)).toBe(
+      '$mattpocock-skills:implement #40',
+    )
+    expect(ticketPrompt({ ref: '#40', skillAction: 'diagnose' }, 'codex', plugins)).toBe(
+      '$mattpocock-skills:diagnosing-bugs #40',
+    )
+    expect(ticketPrompt({ ref: '#40', skillAction: 'triage' }, 'codex', plugins)).toBe(
+      '$mattpocock-skills:triage #40',
     )
     expect(manualSkillPrompt(t, '#40', 'research', 'codex', plugins)).toBe(
       '$mattpocock-skills:research #40',
@@ -158,8 +131,14 @@ describe('插件命名空间', () => {
   })
 
   it('没装成插件的技能保持裸名', () => {
-    expect(
-      ticketPrompt({ ref: '#40', skillAction: 'triage' }, 'codex', false, ['agent-harness']),
-    ).toBe('$triage #40')
+    expect(ticketPrompt({ ref: '#40', skillAction: 'triage' }, 'codex', ['agent-harness'])).toBe(
+      '$triage #40',
+    )
+    expect(ticketPrompt({ ref: '#40', skillAction: 'implement' }, 'codex', ['agent-harness'])).toBe(
+      '$implement #40',
+    )
+    expect(ticketPrompt({ ref: '#40', skillAction: 'diagnose' }, 'codex', ['agent-harness'])).toBe(
+      '$diagnosing-bugs #40',
+    )
   })
 })

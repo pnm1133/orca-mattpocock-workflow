@@ -301,7 +301,7 @@ The style is decided in this order:
 4. The default Claude Code style, matching the upstream matt skills, so existing users see no
    change.
 
-Codex does not load a plugin's skill by its bare name. When `mattpocock-skills` or `agent-harness` is
+Codex does not load a plugin's skill by its bare name. When `mattpocock-skills` is
 installed as a Codex plugin, the gesture carries the plugin name, for example
 `$mattpocock-skills:implement #40`. Claude Code accepts both, so its gestures stay bare.
 
