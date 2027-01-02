@@ -335,6 +335,7 @@ const ZH_CN = {
   'env.detail.pluginVersions': '{installs}',
   'env.detail.pluginFromSkills': '未装插件；技能目录里已有全部必需技能',
   'env.detail.pluginNotEnabled': 'Claude Code 与 Codex 里都没有启用这个插件',
+  'env.detail.pluginSkillsMissing': '未装插件；技能目录里缺少技能：{skills}',
   'env.detail.pluginMissingSkills': '{installs} 的插件缺少技能：{skills}',
   'env.detail.pluginFailed': '插件探测失败',
   'env.detail.localFound': '找到 {n} 张本地工单：{files}',
@@ -607,6 +608,7 @@ const ZH_CN = {
   'skill.hint.needsInfo': '带 needs-info，先追问缺失信息',
   'skill.hint.bug': '带 ready-for-agent 且分类为 bug，先建立复现回路再定位根因',
   'skill.hint.readyForAgent': '带 ready-for-agent，按规格实现',
+  'skill.hint.implementSpec': '带 ready-for-agent 且有子工单，用 implement-spec 实现整份规格',
   'skill.hint.wayfinder': '带 wayfinder 标签：这是决策票，不走 triage，用 wayfinder 处理',
   'skill.hint.untriaged': '没有 triage 状态标签，先按状态机分类',
   'skill.badge.aria': '{label}：{hint}',
@@ -825,6 +827,7 @@ const ZH_CN = {
   'flow.command.wayfinder.summary': '画决策地图',
   'flow.command.diagnosingBugs.summary': '诊断难查的缺陷',
   'flow.command.implement.summary': '按规格实现',
+  'flow.command.implementSpec.summary': '实现带子工单的整份规格',
   'flow.command.codeReview.summary': '两轴评审改动',
   'flow.command.pr.summary': '写 PR 正文',
   'flow.command.intakeBug.description': '把缺陷报告写成原始工单；只入池，不处理。',
@@ -851,6 +854,8 @@ const ZH_CN = {
   'flow.node.feature-chain.grillWithDocs': '需求还模糊',
   'flow.node.feature-chain.wayfinder': '一个会话装不下',
   'flow.node.feature-chain.toSpecAfter': '走完之后',
+  'flow.node.feature-chain.implementSpec': '带子工单的规格',
+  'flow.node.feature-chain.implement': '单张工单',
   'flow.node.bug-chain.intakeBug': '三行槽位',
   'flow.node.bug-chain.diagnose': '确实难查',
   'flow.node.bug-chain.implement': '根因已经清楚',
@@ -1179,6 +1184,8 @@ const EN = {
   'env.detail.pluginFromSkills':
     'Plugin not installed; the skill directories already have every required skill',
   'env.detail.pluginNotEnabled': 'The plugin is not enabled in Claude Code or Codex',
+  'env.detail.pluginSkillsMissing':
+    'Plugin not installed; the skill directories are missing skills: {skills}',
   'env.detail.pluginMissingSkills': 'The plugin in {installs} is missing skills: {skills}',
   'env.detail.pluginFailed': 'Checking the plugin failed',
   'env.detail.localFound': 'Local ticket files found ({n}): {files}',
@@ -1462,6 +1469,8 @@ const EN = {
   'skill.hint.needsInfo': 'Carries needs-info; ask for the missing information first.',
   'skill.hint.bug': 'Ready-for-agent and classified as bug; build a reproduction before locating the root cause.',
   'skill.hint.readyForAgent': 'Carries ready-for-agent; implement to spec.',
+  'skill.hint.implementSpec':
+    'Carries ready-for-agent and has sub-issues; implement the whole spec with implement-spec.',
   'skill.hint.wayfinder': 'Carries a wayfinder label: a decision ticket that skips triage. Work it with wayfinder.',
   'skill.hint.untriaged': 'No triage status label; classify it with the state machine first.',
   'skill.badge.aria': '{label}: {hint}',
@@ -1689,6 +1698,7 @@ const EN = {
   'flow.command.wayfinder.summary': 'Draw the decision map',
   'flow.command.diagnosingBugs.summary': 'Diagnose hard bugs',
   'flow.command.implement.summary': 'Implement to spec',
+  'flow.command.implementSpec.summary': 'Implement a whole spec and its sub-issues',
   'flow.command.codeReview.summary': 'Review the change on two axes',
   'flow.command.pr.summary': 'Write the PR body',
   'flow.command.intakeBug.description': 'Write bug reports as raw tickets; intake only.',
@@ -1717,6 +1727,8 @@ const EN = {
   'flow.node.feature-chain.grillWithDocs': 'Still vague',
   'flow.node.feature-chain.wayfinder': 'Too big for one session',
   'flow.node.feature-chain.toSpecAfter': 'After the detour',
+  'flow.node.feature-chain.implementSpec': 'Spec with sub-issues',
+  'flow.node.feature-chain.implement': 'One ticket',
   'flow.node.bug-chain.intakeBug': 'Three-line prompt',
   'flow.node.bug-chain.diagnose': 'Genuinely hard',
   'flow.node.bug-chain.implement': 'Root cause clear',
@@ -1839,6 +1851,7 @@ export interface MessageParams {
   'env.detail.fileExists': { readonly path: string }
   'env.detail.fileMissing': { readonly path: string }
   'env.detail.pluginVersions': { readonly installs: string }
+  'env.detail.pluginSkillsMissing': { readonly skills: string }
   'env.detail.pluginMissingSkills': { readonly installs: string; readonly skills: string }
   'env.detail.localFound': { readonly n: number; readonly files: string }
   'env.detail.localFoundMore': { readonly n: number; readonly files: string }

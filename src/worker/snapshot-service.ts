@@ -552,13 +552,21 @@ async function refreshSnapshot(
         guard,
       )
     }
+    const previous = cachedWorkspace(cache, target)?.snapshot
     const published = await publish(deps, cache, target, resolved, raw, startedAt, 'full')
     if (!published.ok) {
       guard.noteFailure(target.workspaceRoot, deps.now())
       return asFull(published)
     }
     guard.noteSuccess(target.workspaceRoot)
-    return await shapeRefresh(deps, target, resolved, published.result, request.storeRevision)
+    return await shapeRefresh(
+      deps,
+      target,
+      resolved,
+      published.result,
+      request.storeRevision,
+      previous,
+    )
   } catch (error) {
     return await failWith(mapError(error))
   }
@@ -768,7 +776,14 @@ async function mergeIncremental(
     return asFull(published)
   }
   guard.noteSuccess(target.workspaceRoot)
-  return await shapeRefresh(deps, target, resolved, published.result, request.storeRevision)
+  return await shapeRefresh(
+    deps,
+    target,
+    resolved,
+    published.result,
+    request.storeRevision,
+    cachedBefore?.snapshot,
+  )
 }
 
 /**
@@ -835,6 +850,7 @@ async function respondUnchanged(
   }
 
   // 数据没变：更新内存与界面，但不写库、不升版本。
+  const previous = cachedWorkspace(cache, target)?.snapshot
   const published = await publish(deps, cache, target, resolved, raw, startedAt, 'full', undefined, {
     skipWrite: true,
     versionFallback: base.storeRevision,
@@ -844,7 +860,7 @@ async function respondUnchanged(
     return asFull(published)
   }
   guard.noteSuccess(target.workspaceRoot)
-  return await shapeRefresh(deps, target, resolved, published.result, storeRevision)
+  return await shapeRefresh(deps, target, resolved, published.result, storeRevision, previous)
 }
 
 /**
@@ -863,8 +879,9 @@ async function shapeRefresh(
   resolved: ResolvedBackend,
   snapshot: WorkspaceSnapshot,
   storeRevision: number | undefined,
+  previous?: WorkspaceSnapshot,
 ): Promise<RpcResult<SnapshotRefreshResult>> {
-  const delta = await deltaSince(deps, target, resolved, snapshot, storeRevision)
+  const delta = await deltaSince(deps, target, resolved, snapshot, storeRevision, previous)
   if (delta === undefined) {
     return { ok: true, result: { kind: 'snapshot', snapshot } }
   }
@@ -931,6 +948,7 @@ async function deltaSince(
   resolved: ResolvedBackend,
   snapshot: WorkspaceSnapshot,
   baseline: number | undefined,
+  previous?: WorkspaceSnapshot,
 ): Promise<SnapshotDelta | undefined> {
   if (baseline === undefined || deps.store === undefined) return undefined
   if (baseline >= snapshot.storeRevision) return undefined
@@ -944,10 +962,41 @@ async function deltaSince(
   }
   if (changes === undefined || changes.revision !== snapshot.storeRevision) return undefined
 
-  const changed = withSkillActions(
-    classifyTickets(changes.tickets, deps.labels),
-    deps.labels,
-  )
+  // 每张变化行直接取整份快照里已算好的结果：父子关系跨票判定，不能只看局部 changes.tickets。
+  const byRef = new Map(snapshot.tickets.map((ticket) => [ticket.ref, ticket] as const))
+  const changedRefs = new Set(changes.tickets.map((ticket) => ticket.ref))
+  if (previous !== undefined && previous.storeRevision === baseline) {
+    const previousActions = new Map(
+      previous.tickets.map((ticket) => [ticket.ref, ticket.skillAction] as const),
+    )
+    for (const ticket of snapshot.tickets) {
+      if (previousActions.get(ticket.ref) !== ticket.skillAction) {
+        changedRefs.add(ticket.ref)
+      }
+    }
+  } else {
+    // 缺少同版内存基线时，无法确认被删票或改过父级的票是否让某张可接票失去子工单；
+    // 存在可能受影响的票时退回整份快照，避免界面残留旧的 implement-spec。
+    if (
+      (changes.removed.length > 0 || changes.tickets.length > 0) &&
+      snapshot.tickets.some((ticket) => ticket.skillAction === 'implement')
+    ) {
+      return undefined
+    }
+    for (const ticket of changes.tickets) {
+      if (
+        ticket.parent !== undefined &&
+        byRef.get(ticket.parent)?.skillAction === 'implement-spec'
+      ) {
+        changedRefs.add(ticket.parent)
+      }
+    }
+  }
+
+  const changed = [...changedRefs].flatMap((ref) => {
+    const ticket = byRef.get(ref)
+    return ticket === undefined ? [] : [ticket]
+  })
   return {
     kind: 'delta',
     backend: snapshot.backend,
@@ -966,7 +1015,7 @@ async function deltaSince(
     source: snapshot.source,
     stale: snapshot.stale,
     refreshError: snapshot.refreshError,
-    changed: ticketSnapshotsOf(changed),
+    changed,
     removed: changes.removed,
   }
 }

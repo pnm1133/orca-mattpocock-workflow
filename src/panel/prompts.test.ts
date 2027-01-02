@@ -37,6 +37,12 @@ describe('面板提示词', () => {
 
   it.each([
     ['implement', '/implement #40', '/skill:implement #40', '$implement #40'],
+    [
+      'implement-spec',
+      '/implement-spec #40',
+      '/skill:implement-spec #40',
+      '$implement-spec #40',
+    ],
     ['diagnose', '/diagnosing-bugs #40', '/skill:diagnosing-bugs #40', '$diagnosing-bugs #40'],
     ['triage', '/triage #40', '/skill:triage #40', '$triage #40'],
   ] as const)(
@@ -116,6 +122,9 @@ describe('插件命名空间', () => {
     expect(ticketPrompt({ ref: '#40', skillAction: 'implement' }, 'codex', plugins)).toBe(
       '$mattpocock-skills:implement #40',
     )
+    expect(ticketPrompt({ ref: '#40', skillAction: 'implement-spec' }, 'codex', plugins)).toBe(
+      '$mattpocock-skills:implement-spec #40',
+    )
     expect(ticketPrompt({ ref: '#40', skillAction: 'diagnose' }, 'codex', plugins)).toBe(
       '$mattpocock-skills:diagnosing-bugs #40',
     )
@@ -137,6 +146,9 @@ describe('插件命名空间', () => {
     expect(ticketPrompt({ ref: '#40', skillAction: 'implement' }, 'codex', ['agent-harness'])).toBe(
       '$implement #40',
     )
+    expect(
+      ticketPrompt({ ref: '#40', skillAction: 'implement-spec' }, 'codex', ['agent-harness']),
+    ).toBe('$implement-spec #40')
     expect(ticketPrompt({ ref: '#40', skillAction: 'diagnose' }, 'codex', ['agent-harness'])).toBe(
       '$diagnosing-bugs #40',
     )

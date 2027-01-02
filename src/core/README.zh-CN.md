@@ -12,8 +12,11 @@
 工单详情相关：
 
 - `ticket.ts` 里的 `TicketDetail` / `TicketComment` / `TicketPatch` 是适配器与宿主共用的模型；
-  `Ticket` 上的 `parent` 是父级引用，`TrackerSnapshot` / `TrackerChanges` 的 `hierarchy`
-  声明父子能力来源（`native` / `convention` / `none`）；两者只用于列表组织，不参与判定；
+  `Ticket` 上的 `parent` 是父级引用，可选的 `subIssueCount` 是后端给出的子工单总数
+  （GitHub 的 `subIssuesSummary.total`），`TrackerSnapshot` / `TrackerChanges` 的 `hierarchy`
+  声明父子能力来源（`native` / `convention` / `none`）。层级不参与可接/阻塞/关闭状态判定或指标；
+  `skill-action.ts` 根据 `subIssueCount > 0` 或快照里是否存在任何以该票为 `parent` 的票（不论开闭），
+  为可接的非缺陷票选择 `implement-spec` 还是 `implement`；
   详情里的创建人、评论作者与分配人都是结构化的 `TicketAuthor`（登录名 / 展示名 / 头像地址），
   写侧的分配人补丁仍是登录名数组；
 - `author.ts` 是远端用户的唯一解析入口：`readAuthor` / `readAuthors` 按各后端字段名取值，

@@ -198,8 +198,8 @@ export const MATT_PLUGIN = 'mattpocock-skills'
 
 /**
  * 面板用到的 mattpocock/skills 技能名。提示词模板、流程定义和必需技能清单都从这里取，
- * 不会写错名字。`REQUIRED_SKILLS` 只列处理阶段的前提；`wayfinder` 与 `pr` 是按需
- * 出现的处理命令，缺装时由流程说明引导用户安装，不参与环境检查。
+ * 不会写错名字。`REQUIRED_SKILLS` 覆盖处理阶段的前提以及面板会复制出去的每一个
+ * Matt Pocock 技能；`pr` 从不由面板复制，按需使用，不参与环境检查。
  */
 export const PANEL_SKILLS = {
   setup: 'setup-matt-pocock-skills',
@@ -210,6 +210,7 @@ export const PANEL_SKILLS = {
   diagnosingBugs: 'diagnosing-bugs',
   wayfinder: 'wayfinder',
   implement: 'implement',
+  implementSpec: 'implement-spec',
   codeReview: 'code-review',
   pr: 'pr',
   research: 'research',
@@ -223,7 +224,8 @@ export type PanelSkill = (typeof PANEL_SKILLS)[keyof typeof PANEL_SKILLS]
 
 /**
  * 插件必须带齐的技能，顺序按工作流：先初始化工作区，再是需求链
- * （访谈 → 规格 → 拆票）、缺陷链（定性 → 诊断）、实现与实现之后的评审。
+ * （访谈 → 规格 → 拆票）、缺陷链（定性 → 决策 → 诊断）、实现（单票与整份规格）、
+ * 评审，以及面板手动技能菜单会复制的技能。
  */
 export const REQUIRED_SKILLS = [
   PANEL_SKILLS.setup,
@@ -231,9 +233,15 @@ export const REQUIRED_SKILLS = [
   PANEL_SKILLS.toSpec,
   PANEL_SKILLS.toTickets,
   PANEL_SKILLS.triage,
+  PANEL_SKILLS.wayfinder,
   PANEL_SKILLS.diagnosingBugs,
   PANEL_SKILLS.implement,
+  PANEL_SKILLS.implementSpec,
   PANEL_SKILLS.codeReview,
+  PANEL_SKILLS.research,
+  PANEL_SKILLS.codebaseDesign,
+  PANEL_SKILLS.prototype,
+  PANEL_SKILLS.waitWhat,
 ] as const
 
 /**
@@ -242,6 +250,7 @@ export const REQUIRED_SKILLS = [
  */
 export const SKILL_ACTION_SKILLS = {
   implement: PANEL_SKILLS.implement,
+  'implement-spec': PANEL_SKILLS.implementSpec,
   diagnose: PANEL_SKILLS.diagnosingBugs,
   triage: PANEL_SKILLS.triage,
   wayfinder: PANEL_SKILLS.wayfinder,
