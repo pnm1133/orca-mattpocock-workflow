@@ -515,24 +515,18 @@ var ZH_CN = {
   "nextStep.reviewMerge": "\u5BA1\u67E5\u5E76\u5408\u5E76 PR #{n}",
   "nextStep.mergedClose": "PR #{n} \u5DF2\u5408\u5E76\uFF0C\u8BF7\u5173\u95ED\u5DE5\u5355",
   "nextStep.draftPr": "\u8349\u7A3F PR #{n}",
-  "nextStep.factoryRunning": "Factory \u5904\u7406\u4E2D",
   "nextStep.worktree": "\u6B63\u5728 worktree \u4E2D\u8FDB\u884C",
   "nextStep.wontfix": "\u6309 wontfix \u5173\u95ED",
   "nextStep.byHand": "\u9700\u4EBA\u5DE5\u5B9E\u73B0",
   "nextStep.triage": "\u5148 triage \u8FD9\u5F20\u5DE5\u5355",
   "nextStep.wayfinder": "\u7528 wayfinder \u505A\u51B3\u7B56",
   "nextStep.needsInfo": "\u7B49\u5F85\u8865\u5145\u4FE1\u606F",
-  "nextStep.factoryQueued": "\u5728 Factory \u961F\u5217\u4E2D",
   "nextStep.readyForAgent": "\u53EF\u4EA4\u7ED9 agent",
   // ── 技能动作与 worktree ─────────────────────────────────────────────────
   "skill.action.closed": "\u5DF2\u5173\u95ED",
   "skill.action.blocked": "\u963B\u585E {n}",
   "skill.action.wontfix": "wontfix",
   "skill.action.readyForHuman": "\u9700\u4EBA\u5DE5\u5B9E\u73B0",
-  "skill.action.factoryClaimed": "Factory \u5904\u7406\u4E2D",
-  "skill.action.factoryQueued": "Factory \u6392\u961F",
-  "skill.hint.factoryClaimed": "\u5E26 factory-claimed\uFF1AFactory Run \u5DF2\u63A5\u624B\uFF0C\u4E0D\u8981\u91CD\u590D\u5F00\u5DE5",
-  "skill.hint.factoryQueued": "\u5E26 factory \u4E0E ready-for-agent\uFF0C\u7B49\u5F85 Factory \u63A5\u624B\uFF1B\u8981\u624B\u52A8\u505A\u5148\u79FB\u9664 factory",
   "skill.hint.closed": "\u5DE5\u5355\u5DF2\u5173\u95ED\uFF0C\u4E0D\u518D\u5F00\u5DE5",
   "skill.hint.blocked": "\u8FD8\u6709\u672A\u5173\u95ED\u7684\u963B\u585E\u5DE5\u5355\uFF0C\u4F9D\u8D56\u89E3\u5F00\u540E\u624D\u5F00\u5DE5",
   "skill.hint.wontfix": "\u5DF2\u6807\u8BB0 wontfix\uFF0C\u4E0D\u518D\u5904\u7406",
@@ -1302,23 +1296,17 @@ var EN = {
   "nextStep.reviewMerge": "Review and merge PR #{n}",
   "nextStep.mergedClose": "PR #{n} merged, close the ticket",
   "nextStep.draftPr": "Draft PR #{n}",
-  "nextStep.factoryRunning": "Factory running",
   "nextStep.worktree": "Work in a worktree",
   "nextStep.wontfix": "Close as won't fix",
   "nextStep.byHand": "Do this by hand",
   "nextStep.triage": "Triage this ticket",
   "nextStep.wayfinder": "Decide this with wayfinder",
   "nextStep.needsInfo": "Waiting for details",
-  "nextStep.factoryQueued": "In the Factory queue",
   "nextStep.readyForAgent": "Ready for an agent",
   "skill.action.closed": "Closed",
   "skill.action.blocked": "Blocked {n}",
   "skill.action.wontfix": "wontfix",
   "skill.action.readyForHuman": "Needs a human",
-  "skill.action.factoryClaimed": "Factory running",
-  "skill.action.factoryQueued": "Factory queue",
-  "skill.hint.factoryClaimed": "Carries factory-claimed: a Factory Run has this ticket. Do not start it again.",
-  "skill.hint.factoryQueued": "Carries factory and ready-for-agent: the Factory will take it. Remove factory to do it by hand.",
   "skill.hint.closed": "The ticket is closed; no work starts.",
   "skill.hint.blocked": "Open blockers remain; work starts after they clear.",
   "skill.hint.wontfix": "Marked wontfix; no further work.",
@@ -4242,10 +4230,6 @@ var TRACKER_LABELS = {
   bug: "bug",
   /** 需求分类。 */
   enhancement: "enhancement"
-};
-var FACTORY_LABELS = {
-  optIn: "factory",
-  claimed: "factory-claimed"
 };
 var WAYFINDER_LABEL_PREFIX = "wayfinder:";
 var TRIAGE_LABELS = [
@@ -9594,7 +9578,6 @@ function timestamp(value) {
 function decideSkillAction(ticket, names) {
   const status = classify(ticket, names);
   if (status === "closed") return blocked("closed");
-  if (ticket.labels.includes(FACTORY_LABELS.claimed)) return blocked("factory-claimed");
   if (status === "blocked") return blocked("blocked");
   if (ticket.labels.includes(names.wontfix)) return blocked("wontfix");
   if (ticket.labels.includes(names.readyForHuman)) return blocked("ready-for-human");
@@ -9605,7 +9588,6 @@ function decideSkillAction(ticket, names) {
     return { skillAction: "triage", skillActionReason: "needs-info" };
   }
   if (status === "ready") {
-    if (ticket.labels.includes(FACTORY_LABELS.optIn)) return blocked("factory-queued");
     return categorize(ticket.labels, names) === "bug" ? { skillAction: "diagnose", skillActionReason: "bug" } : { skillAction: "implement", skillActionReason: "ready-for-agent" };
   }
   if (isWayfinderTicket(ticket.labels)) {
@@ -9638,7 +9620,6 @@ function workProgressOf(ticket, branches) {
   const pullRequests = ticket.linkedPullRequests ?? [];
   if (pullRequests.some(isOpenDraft)) return "in-progress";
   if (pullRequests.length > 0) return "ready-to-close";
-  if (ticket.labels.includes(FACTORY_LABELS.claimed)) return "in-progress";
   const { number } = ticket;
   if (number !== null) {
     for (const branch of branches) if (branchNamesTicket(branch, number)) return "in-progress";

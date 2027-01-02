@@ -24478,24 +24478,18 @@
     "nextStep.reviewMerge": "\u5BA1\u67E5\u5E76\u5408\u5E76 PR #{n}",
     "nextStep.mergedClose": "PR #{n} \u5DF2\u5408\u5E76\uFF0C\u8BF7\u5173\u95ED\u5DE5\u5355",
     "nextStep.draftPr": "\u8349\u7A3F PR #{n}",
-    "nextStep.factoryRunning": "Factory \u5904\u7406\u4E2D",
     "nextStep.worktree": "\u6B63\u5728 worktree \u4E2D\u8FDB\u884C",
     "nextStep.wontfix": "\u6309 wontfix \u5173\u95ED",
     "nextStep.byHand": "\u9700\u4EBA\u5DE5\u5B9E\u73B0",
     "nextStep.triage": "\u5148 triage \u8FD9\u5F20\u5DE5\u5355",
     "nextStep.wayfinder": "\u7528 wayfinder \u505A\u51B3\u7B56",
     "nextStep.needsInfo": "\u7B49\u5F85\u8865\u5145\u4FE1\u606F",
-    "nextStep.factoryQueued": "\u5728 Factory \u961F\u5217\u4E2D",
     "nextStep.readyForAgent": "\u53EF\u4EA4\u7ED9 agent",
     // ── 技能动作与 worktree ─────────────────────────────────────────────────
     "skill.action.closed": "\u5DF2\u5173\u95ED",
     "skill.action.blocked": "\u963B\u585E {n}",
     "skill.action.wontfix": "wontfix",
     "skill.action.readyForHuman": "\u9700\u4EBA\u5DE5\u5B9E\u73B0",
-    "skill.action.factoryClaimed": "Factory \u5904\u7406\u4E2D",
-    "skill.action.factoryQueued": "Factory \u6392\u961F",
-    "skill.hint.factoryClaimed": "\u5E26 factory-claimed\uFF1AFactory Run \u5DF2\u63A5\u624B\uFF0C\u4E0D\u8981\u91CD\u590D\u5F00\u5DE5",
-    "skill.hint.factoryQueued": "\u5E26 factory \u4E0E ready-for-agent\uFF0C\u7B49\u5F85 Factory \u63A5\u624B\uFF1B\u8981\u624B\u52A8\u505A\u5148\u79FB\u9664 factory",
     "skill.hint.closed": "\u5DE5\u5355\u5DF2\u5173\u95ED\uFF0C\u4E0D\u518D\u5F00\u5DE5",
     "skill.hint.blocked": "\u8FD8\u6709\u672A\u5173\u95ED\u7684\u963B\u585E\u5DE5\u5355\uFF0C\u4F9D\u8D56\u89E3\u5F00\u540E\u624D\u5F00\u5DE5",
     "skill.hint.wontfix": "\u5DF2\u6807\u8BB0 wontfix\uFF0C\u4E0D\u518D\u5904\u7406",
@@ -25265,23 +25259,17 @@
     "nextStep.reviewMerge": "Review and merge PR #{n}",
     "nextStep.mergedClose": "PR #{n} merged, close the ticket",
     "nextStep.draftPr": "Draft PR #{n}",
-    "nextStep.factoryRunning": "Factory running",
     "nextStep.worktree": "Work in a worktree",
     "nextStep.wontfix": "Close as won't fix",
     "nextStep.byHand": "Do this by hand",
     "nextStep.triage": "Triage this ticket",
     "nextStep.wayfinder": "Decide this with wayfinder",
     "nextStep.needsInfo": "Waiting for details",
-    "nextStep.factoryQueued": "In the Factory queue",
     "nextStep.readyForAgent": "Ready for an agent",
     "skill.action.closed": "Closed",
     "skill.action.blocked": "Blocked {n}",
     "skill.action.wontfix": "wontfix",
     "skill.action.readyForHuman": "Needs a human",
-    "skill.action.factoryClaimed": "Factory running",
-    "skill.action.factoryQueued": "Factory queue",
-    "skill.hint.factoryClaimed": "Carries factory-claimed: a Factory Run has this ticket. Do not start it again.",
-    "skill.hint.factoryQueued": "Carries factory and ready-for-agent: the Factory will take it. Remove factory to do it by hand.",
     "skill.hint.closed": "The ticket is closed; no work starts.",
     "skill.hint.blocked": "Open blockers remain; work starts after they clear.",
     "skill.hint.wontfix": "Marked wontfix; no further work.",
@@ -25784,10 +25772,6 @@
     /** 需求分类。 */
     enhancement: "enhancement"
   };
-  var FACTORY_LABELS = {
-    optIn: "factory",
-    claimed: "factory-claimed"
-  };
   var TRIAGE_LABELS = [
     TRACKER_LABELS.needsTriage,
     TRACKER_LABELS.needsInfo,
@@ -25801,8 +25785,6 @@
     "blocked",
     "wontfix",
     "ready-for-human",
-    "factory-claimed",
-    "factory-queued",
     "needs-triage",
     "needs-info",
     "bug",
@@ -26948,8 +26930,6 @@
     blocked: COLORS.warn,
     wontfix: COLORS.tertiary,
     "ready-for-human": COLORS.secondary,
-    "factory-claimed": COLORS.accent,
-    "factory-queued": COLORS.secondary,
     "needs-triage": COLORS.warn,
     "needs-info": COLORS.warn,
     wayfinder: COLORS.accent,
@@ -26962,8 +26942,6 @@
     blocked: { ...BADGE_STYLE, color: ACTION_TONES.blocked },
     wontfix: { ...BADGE_STYLE, color: ACTION_TONES.wontfix },
     "ready-for-human": { ...BADGE_STYLE, color: ACTION_TONES["ready-for-human"] },
-    "factory-claimed": { ...BADGE_STYLE, color: ACTION_TONES["factory-claimed"] },
-    "factory-queued": { ...BADGE_STYLE, color: ACTION_TONES["factory-queued"] },
     "needs-triage": { ...BADGE_STYLE, color: ACTION_TONES["needs-triage"] },
     "needs-info": { ...BADGE_STYLE, color: ACTION_TONES["needs-info"] },
     wayfinder: { ...BADGE_STYLE, color: ACTION_TONES.wayfinder },
@@ -33171,8 +33149,6 @@ ${String(target.number)}`;
     blocked: "skill.hint.blocked",
     wontfix: "skill.hint.wontfix",
     "ready-for-human": "skill.hint.readyForHuman",
-    "factory-claimed": "skill.hint.factoryClaimed",
-    "factory-queued": "skill.hint.factoryQueued",
     "needs-triage": "skill.hint.needsTriage",
     "needs-info": "skill.hint.needsInfo",
     bug: "skill.hint.bug",
@@ -33190,10 +33166,6 @@ ${String(target.number)}`;
         return t("skill.action.wontfix");
       case "ready-for-human":
         return t("skill.action.readyForHuman");
-      case "factory-claimed":
-        return t("skill.action.factoryClaimed");
-      case "factory-queued":
-        return t("skill.action.factoryQueued");
       case "needs-triage":
       case "needs-info":
       case "untriaged":
@@ -36296,11 +36268,8 @@ ${String(target.number)}`;
       case "wayfinder":
       case "untriaged":
         return "needs-you";
-      case "factory-claimed":
-        return "in-progress";
       case "ready-for-agent":
       case "bug":
-      case "factory-queued":
         return "ready";
       case "closed":
         return "closed";
@@ -36351,7 +36320,6 @@ ${String(target.number)}`;
   function inProgressStep(ticket) {
     const draft = firstPullRequest(ticket, (pr) => pr.state === "open" && pr.draft !== false);
     if (draft !== void 0) return { id: "nextStep.draftPr", params: { n: draft.number } };
-    if (ticket.labels.includes(FACTORY_LABELS.claimed)) return { id: "nextStep.factoryRunning" };
     return { id: "nextStep.worktree" };
   }
   function reasonStep(ticket) {
@@ -36367,13 +36335,9 @@ ${String(target.number)}`;
         return { id: "nextStep.wayfinder" };
       case "needs-info":
         return { id: "nextStep.needsInfo" };
-      case "factory-queued":
-        return { id: "nextStep.factoryQueued" };
       case "ready-for-agent":
       case "bug":
         return { id: "nextStep.readyForAgent" };
-      case "factory-claimed":
-        return { id: "nextStep.factoryRunning" };
       case "closed":
       case "blocked":
         return null;
