@@ -18,8 +18,11 @@ import { TRACKER_LABELS, type TrackerLabelNames } from '../protocol/labels.ts'
 /** 技能正文用英文目录渲染：技能是给 agent 读的规约，不随界面语言变化。 */
 const EN = MESSAGES['en']
 
-/** 一个入池技能随插件分发的文件（相对技能目录）。 */
-export const WORKFLOW_SKILL_FILES = ['SKILL.md', 'agents/openai.yaml'] as const
+/**
+ * 一个入池技能随插件分发的文件（相对技能目录）。
+ * 先写 `agents/openai.yaml` 再写 `SKILL.md`：前者失败时不留下能被 Codex 隐式触发的 `SKILL.md`。
+ */
+export const WORKFLOW_SKILL_FILES = ['agents/openai.yaml', 'SKILL.md'] as const
 
 /** 一个入池技能的定义。 */
 export interface WorkflowSkillDefinition {

@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -103,6 +103,20 @@ describe('入池技能安装', () => {
     ])
     expect(result.kept).toEqual([])
     expect(result.failed).toEqual([])
+  })
+
+  it('agents/openai.yaml 写失败时不留下 SKILL.md', async () => {
+    await mkdir(join(target, 'matt-bug'), { recursive: true })
+    await writeFile(join(target, 'matt-bug', 'agents'), 'not a directory')
+
+    const result = await installPoolSkills({ targets: [target] })
+
+    expect(result.failed).toHaveLength(1)
+    expect(result.failed[0]).toMatchObject({ skill: 'matt-bug', directory: target })
+    expect(result.installed).toEqual([{ skill: 'matt-feature', directory: target }])
+    await expect(access(join(target, 'matt-bug', 'SKILL.md'))).rejects.toMatchObject({
+      code: 'ENOENT',
+    })
   })
 
   it('目标目录写不进去时报告失败而不是抛错', async () => {

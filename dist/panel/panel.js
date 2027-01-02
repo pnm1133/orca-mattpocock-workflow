@@ -24372,7 +24372,7 @@
     "env.remedy.installFailed": "\u5B89\u88C5\u5931\u8D25\uFF1A{detail}",
     "env.remedy.installSummary": "\u5DF2\u5B89\u88C5 {count} \u4E2A\u6280\u80FD\u3002",
     "env.remedy.installSummaryPartial": "\u5DF2\u5B89\u88C5 {installed} \u4E2A\u6280\u80FD\uFF0C{failed} \u4E2A\u5931\u8D25\uFF1A{reason}",
-    "env.remedy.installKept": "\u4FDD\u7559\u4E86 {count} \u4E2A\u5185\u5BB9\u4E0D\u540C\u7684\u6587\u4EF6\uFF1A{files}\u3002\u5220\u6389\u6587\u4EF6\u540E\u91CD\u65B0\u5B89\u88C5\u5373\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
+    "env.remedy.installKept": "\u4FDD\u7559\u4E86 {count} \u4E2A\u5185\u5BB9\u4E0D\u540C\u7684\u6280\u80FD\u76EE\u5F55\uFF1A{folders}\u3002\u5220\u6389\u8BE5\u76EE\u5F55\u540E\u91CD\u65B0\u5B89\u88C5\u5373\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
     "env.remedy.unknownReason": "\u672A\u77E5\u539F\u56E0",
     // ── 工单详情 ────────────────────────────────────────────────────────────
     "detail.loading": "\u6B63\u5728\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5\u2026",
@@ -25156,7 +25156,7 @@
     "env.remedy.installFailed": "Installation failed: {detail}",
     "env.remedy.installSummary": "Installed {count} skills.",
     "env.remedy.installSummaryPartial": "Installed {installed} skills; {failed} failed: {reason}",
-    "env.remedy.installKept": "Kept {count} files that differ from the plugin version: {files}. Delete a file and install again to replace it.",
+    "env.remedy.installKept": "Kept {count} skill folders that differ from the plugin version: {folders}. Delete a folder and install again to replace it.",
     "env.remedy.unknownReason": "Unknown reason",
     "detail.loading": "Loading ticket details\u2026",
     "relationships.title": "Relationships",
@@ -27857,8 +27857,8 @@ ${MARKDOWN_SHEET}
     const { kept } = outcome.result;
     const summary = writeSummary(outcome.result, t);
     if (kept.length === 0) return summary;
-    const files = kept.map((entry) => `${entry.directory}/${entry.skill}/SKILL.md`).join(", ");
-    return `${summary} ${t("env.remedy.installKept", { count: kept.length, files })}`;
+    const folders = kept.map((entry) => `${entry.directory}/${entry.skill}`).join(", ");
+    return `${summary} ${t("env.remedy.installKept", { count: kept.length, folders })}`;
   }
   function writeSummary({ installed, failed }, t) {
     if (failed.length === 0) return t("env.remedy.installSummary", { count: installed.length });

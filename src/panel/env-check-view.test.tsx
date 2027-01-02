@@ -103,7 +103,7 @@ describe('入池技能的安装入口', () => {
     expect(find('env-install-pool-skills')).not.toBeNull()
   })
 
-  it('有文件被保留时说出是哪个文件', async () => {
+  it('有技能被保留时说出技能目录而不是单个文件', async () => {
     const request = vi.fn(async () =>
       ok({
         targets: ['/home/me/.claude/skills'],
@@ -117,9 +117,9 @@ describe('入池技能的安装入口', () => {
 
     await click(mustFind('env-install-pool-skills'))
 
-    expect(find('env-remedy-install-result')?.textContent).toContain(
-      '/home/me/.claude/skills/matt-bug/SKILL.md',
-    )
+    const notice = find('env-remedy-install-result')?.textContent
+    expect(notice).toContain('/home/me/.claude/skills/matt-bug')
+    expect(notice).not.toContain('SKILL.md')
   })
 
   it('都装好时不显示', async () => {
