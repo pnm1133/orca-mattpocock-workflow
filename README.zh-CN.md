@@ -48,7 +48,7 @@ Orca 插件的能力由宿主给定，下面是本插件在这些边界内给出
 | 提示词填进新会话 | 不提供 | Orca 的 `agent.launch` 只起终端型 agent，不构成会话草稿 |
 | 注册运行时技能 `/matt-feature`、`/matt-bug` | 技能文件随插件分发，环境检查里一键安装 | Orca 插件不能贡献技能（`contributes.skills` 是保留点） |
 | 插件私有 HTTP 路由 | 面板 ↔ worker 进程内桥（`orca.plugin.request`） | Orca 面板与 worker 同属一个插件，直接用桥 |
-| 宿主数据根下的缓存目录 | `~/.orca-mattpocock-workflow/cache/` | Orca 没有对应数据根 |
+| 宿主数据根下的缓存目录 | `~/.orca-mattpocock-workflow-dev/cache/` | Orca 没有对应数据根 |
 | 浏览器 `localStorage` 记视图偏好 | `orca.storage` | 插件私有存储，按仓库记筛选、排序、人员开关与行内显示开关 |
 | 宿主 `subprocess` 服务 | worker 内 `node:child_process` | worker 是独立 Node 进程 |
 
@@ -65,7 +65,7 @@ Orca 插件的能力由宿主给定，下面是本插件在这些边界内给出
 ## 安装、更新和移除入池技能
 
 除了在插件的「环境检查」里安装，也可以用 [Skills CLI](https://github.com/vercel-labs/skills)
-为当前用户全局安装 `matt-bug` 和 `matt-feature`。需要 Node.js 22.20 或更高版本，且本机 Git 能读取这个私有仓库。
+为当前用户全局安装 `matt-bug` 和 `matt-feature`。需要 Node.js 22.20 或更高版本，且本机 Git 能读取这个仓库。
 
 ```bash
 npx skills add pnm1133/orca-mattpocock-workflow -g --skill matt-bug matt-feature
@@ -133,7 +133,7 @@ GitLab、Gitea 和 Markdown 目前无法确认完成原因，因此保持原标�
 取 `viewer.login` 与 `assignees[].login`，GitLab / Gitea 的列表响应自带分配人、另发一次身份查询。
 本地 Markdown 没有创建人与分配人，因此不显示人员筛选行。
 
-本地快照库（`~/.orca-mattpocock-workflow/cache/`）按缓存键一个目录：写入时保存当前用户与每张票的
+本地快照库（`~/.orca-mattpocock-workflow-dev/cache/`）按缓存键一个目录：写入时保存当前用户与每张票的
 分配人，提交顺序是「票文件 → 变化日志 → meta」。格式版本已升到 4，旧版本条目按没有缓存处理，
 升级后第一次打开会全量重拉一次。身份查询临时失败时沿用同一仓库上一次已知的身份，人员筛选不会
 因为一次抖动整行消失。
@@ -233,7 +233,7 @@ node scripts/release.mjs publish X.Y.Z   # 打标签、跑 pnpm release:check、
 使用者按版本安装：
 
 ```bash
-orca plugin install pnm1133/orca-mattpocock-workflow@v0.20.0
+orca plugin install pnm1133/orca-mattpocock-workflow@v0.21.0
 ```
 
 首次安装会要求批准一次，批准页列出能力与贡献点；新增能力、命令、面板、事件订阅或抬高执行档位
