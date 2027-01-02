@@ -19,10 +19,11 @@ export function formatRelativeTime(value: number | string, now: number, t: Trans
   if (seconds < 60) return t('time.justNow')
 
   const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return t('time.minutesAgo', { n: minutes })
+  if (minutes < 60) return minutes === 1 ? t('time.minuteAgo') : t('time.minutesAgo', { n: minutes })
 
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return t('time.hoursAgo', { n: hours })
+  if (hours < 24) return hours === 1 ? t('time.hourAgo') : t('time.hoursAgo', { n: hours })
 
-  return t('time.daysAgo', { n: Math.floor(hours / 24) })
+  const days = Math.floor(hours / 24)
+  return days === 1 ? t('time.dayAgo') : t('time.daysAgo', { n: days })
 }

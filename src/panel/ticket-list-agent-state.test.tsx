@@ -305,4 +305,32 @@ describe('agent state in ticket list', () => {
     expect(withWaiting).toEqual(withoutAgent)
     expect(withWaiting.groups.find((g) => g.group === 'in-progress')?.refs).toEqual(['#2', '#3'])
   })
+
+  it('uses singular English units for 1 minute, 1 hour and 1 day ago on agent state rows', async () => {
+    const tickets = [
+      makeTicket({ ref: '#1', number: 1 }),
+      makeTicket({ ref: '#2', number: 2 }),
+      makeTicket({ ref: '#3', number: 3 }),
+    ]
+    await mount(
+      makeView({
+        tickets,
+        workProgress: { '#1': 'in-progress', '#2': 'in-progress', '#3': 'in-progress' },
+        agentState: {
+          '#1': { state: 'waiting', lastActivityAt: NOW - 60 * 60 * 1000 },
+          '#2': { state: 'working', lastActivityAt: NOW - 60 * 1000 },
+          '#3': { state: 'stopped', lastActivityAt: NOW - 24 * 60 * 60 * 1000 },
+        },
+        locale: 'en',
+      }),
+    )
+
+    expect(rowOf('#1')?.querySelector('[data-testid="agent-state-time"]')?.textContent).toBe('1 hour ago')
+    expect(rowOf('#2')?.querySelector('[data-testid="agent-state"]')?.textContent).toBe(
+      'Working · 1 minute ago',
+    )
+    expect(rowOf('#3')?.querySelector('[data-testid="agent-state"]')?.textContent).toBe(
+      'Stopped · 1 day ago',
+    )
+  })
 })

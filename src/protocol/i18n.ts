@@ -65,8 +65,11 @@ const ZH_CN = {
 
   // ── 相对时间 ────────────────────────────────────────────────────────────
   'time.justNow': '刚刚',
+  'time.minuteAgo': '1 分钟前',
   'time.minutesAgo': '{n} 分钟前',
+  'time.hourAgo': '1 小时前',
   'time.hoursAgo': '{n} 小时前',
+  'time.dayAgo': '1 天前',
   'time.daysAgo': '{n} 天前',
 
   // ── 后端与状态 ──────────────────────────────────────────────────────────
@@ -939,8 +942,11 @@ const EN = {
   'language.zhCN': '中文',
   'language.en': 'English',
   'time.justNow': 'just now',
+  'time.minuteAgo': '1 minute ago',
   'time.minutesAgo': '{n} minutes ago',
+  'time.hourAgo': '1 hour ago',
   'time.hoursAgo': '{n} hours ago',
+  'time.dayAgo': '1 day ago',
   'time.daysAgo': '{n} days ago',
   'backend.markdown': 'Local',
   'backend.markdownFull': 'Local Markdown',
