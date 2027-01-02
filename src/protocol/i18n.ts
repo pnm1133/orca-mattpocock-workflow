@@ -851,6 +851,7 @@ const ZH_CN = {
   'flow.command.implementSpec.summary': '实现带子工单的整份规格',
   'flow.command.codeReview.summary': '两轴评审改动',
   'flow.command.pr.summary': '写 PR 正文',
+  'flow.command.retro.summary': '回顾这次会话，建议补哪些检查、规范与说明',
   'flow.command.intakeBug.description': '把缺陷报告写成原始工单；只入池，不处理。',
   'flow.command.intakeFeature.description': '把需求写成原始工单；只入池，不处理。',
   'intake.bug.slot1': '现象：',
@@ -861,10 +862,10 @@ const ZH_CN = {
   'flow.diagram.intake-triage.summary': '原始报告先变成池里的票，再由 triage 定性。',
   'flow.diagram.feature-chain.title': '需求链',
   'flow.diagram.feature-chain.summary':
-    '需求先入池，再按情况走定性、访谈或画图；之后写规格、拆票、实现。',
+    '需求先入池，再按情况走定性、访谈或画图；之后写规格、拆票、实现，最后用 retro 回顾。',
   'flow.diagram.bug-chain.title': '缺陷链',
   'flow.diagram.bug-chain.summary':
-    '缺陷先经 triage 定性；根因还不清楚时用 diagnosing-bugs 查明并修复，根因已经清楚时直接用 implement 修复。',
+    '缺陷先经 triage 定性；根因还不清楚时用 diagnosing-bugs 查明并修复，根因已经清楚时直接用 implement 修复。最后用 retro 回顾。',
   'flow.diagram.choose-interview.title': '访谈还是画图',
   'flow.diagram.choose-interview.summary': '需求需要讨论时，按一个会话装不装得下来选。',
   'flow.node.defect': '缺陷',
@@ -886,13 +887,14 @@ const ZH_CN = {
   'flow.node.choose-interview.wayfinder': '一个会话装不下',
   'flow.diagram.after-implement.title': '实现之后',
   'flow.diagram.after-implement.summary':
-    'implement 与 implement-spec 已自带 code-review；只有需要单独复查时才运行 code-review，PR 正文还没写时再用 pr，合并后关票。',
+    'implement 与 implement-spec 已自带 code-review；只有需要单独复查时才运行 code-review，PR 正文还没写时再用 pr，合并后关票，最后用 retro 回顾。',
   'flow.node.after-implement.done': '实现完成',
   'flow.node.after-implement.reviewed': '已含评审',
   'flow.node.after-implement.reviewedBy': 'implement 与 implement-spec',
   'flow.node.after-implement.codeReview': '可选：单独运行',
   'flow.node.after-implement.pr': 'PR 正文还没写时',
   'flow.node.after-implement.merged': '已合并、票已关闭',
+  'flow.node.retro': '清空会话之前，在同一会话里运行',
 } as const satisfies Readonly<Record<string, string>>
 
 /** 面板全部消息 id。 */
@@ -1748,6 +1750,7 @@ const EN = {
   'flow.command.implementSpec.summary': 'Implement a whole spec and its sub-issues',
   'flow.command.codeReview.summary': 'Review the change on two axes',
   'flow.command.pr.summary': 'Write the PR body',
+  'flow.command.retro.summary': 'Look back at the session and suggest better checks, standards and agent instructions',
   'flow.command.intakeBug.description': 'Write bug reports as raw tickets; intake only.',
   'flow.command.intakeFeature.description': 'Write feature requests as raw tickets; intake only.',
   'intake.bug.slot1': 'Symptom:',
@@ -1758,10 +1761,10 @@ const EN = {
   'flow.diagram.intake-triage.summary': 'A raw report becomes a ticket, then triage classifies it.',
   'flow.diagram.feature-chain.title': 'Feature chain',
   'flow.diagram.feature-chain.summary':
-    'A feature enters intake, then goes through triage, interview or mapping as needed; then spec, split and implement.',
+    'A feature enters intake, then goes through triage, interview or mapping as needed; then spec, split and implement. End with retro.',
   'flow.diagram.bug-chain.title': 'Bug chain',
   'flow.diagram.bug-chain.summary':
-    'Every bug goes through triage first; use diagnosing-bugs to diagnose and fix when the cause is not clear, or implement when it is clear.',
+    'Every bug goes through triage first; use diagnosing-bugs to diagnose and fix when the cause is not clear, or implement when it is clear. End with retro.',
   'flow.diagram.choose-interview.title': 'Interview or map',
   'flow.diagram.choose-interview.summary':
     'When a requirement needs discussion, choose by whether it fits in one session.',
@@ -1784,13 +1787,14 @@ const EN = {
   'flow.node.choose-interview.wayfinder': 'Too big for one session',
   'flow.diagram.after-implement.title': 'After implementation',
   'flow.diagram.after-implement.summary':
-    'implement and implement-spec already run code-review; run code-review alone only when you want a separate check, use pr if the PR body is not written yet, and merge to close the ticket.',
+    'implement and implement-spec already run code-review; run code-review alone only when you want a separate check, use pr if the PR body is not written yet, and merge to close the ticket. End with retro.',
   'flow.node.after-implement.done': 'Implementation done',
   'flow.node.after-implement.reviewed': 'Already reviewed',
   'flow.node.after-implement.reviewedBy': 'implement, implement-spec',
   'flow.node.after-implement.codeReview': 'Optional, run alone',
   'flow.node.after-implement.pr': 'If the PR body is not written yet',
   'flow.node.after-implement.merged': 'Merged, ticket closed',
+  'flow.node.retro': 'In the same session, before you clear it',
 } as const satisfies Messages
 
 /**

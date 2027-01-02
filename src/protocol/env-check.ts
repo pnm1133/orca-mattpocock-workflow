@@ -244,7 +244,7 @@ export const MATT_PLUGIN = 'mattpocock-skills'
 /**
  * 面板用到的 mattpocock/skills 技能名。提示词模板、流程定义和必需技能清单都从这里取，
  * 不会写错名字。`REQUIRED_SKILLS` 覆盖处理阶段的前提以及面板会复制出去的每一个
- * Matt Pocock 技能；`pr` 从不由面板复制，按需使用，不参与环境检查。
+ * Matt Pocock 技能；`pr` 与 `retro` 只出现在帮助页，从不由面板复制，不参与环境检查。
  */
 export const PANEL_SKILLS = {
   setup: 'setup-matt-pocock-skills',
@@ -258,6 +258,7 @@ export const PANEL_SKILLS = {
   implementSpec: 'implement-spec',
   codeReview: 'code-review',
   pr: 'pr',
+  retro: 'retro',
   research: 'research',
   codebaseDesign: 'codebase-design',
   prototype: 'prototype',

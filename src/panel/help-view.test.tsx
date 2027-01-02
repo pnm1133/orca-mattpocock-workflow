@@ -217,14 +217,14 @@ describe('流程帮助', () => {
     const specNode = commandNode(markup, 'implement-spec')
     const ticketNode = commandNode(markup, 'implement')
     expect(specNode).toContain('data-owner="matt"')
-    expect(specNode).toContain('data-stops="false"')
+    expect(specNode).toContain('data-stops="true"')
     expect(ticketNode).toContain('data-owner="matt"')
-    expect(ticketNode).toContain('data-stops="false"')
+    expect(ticketNode).toContain('data-stops="true"')
 
     const diagram = FLOW_DIAGRAMS.find((entry) => entry.id === 'feature-chain')
-    const lastRow = diagram?.rows.at(-1)
-    expect(lastRow?.nodes.map((node) => node.command)).toEqual(['implementSpec', 'implement'])
-    for (const node of lastRow?.nodes ?? []) {
+    const buildRow = diagram?.rows.at(-2)
+    expect(buildRow?.nodes.map((node) => node.command)).toEqual(['implementSpec', 'implement'])
+    for (const node of buildRow?.nodes ?? []) {
       expect(node.noteKey).not.toBeNull()
       if (node.noteKey !== null) {
         expect(markup).toContain(ZH[node.noteKey])
@@ -248,14 +248,14 @@ describe('流程帮助', () => {
     const diagnoseNode = commandNode(markup, 'diagnosing-bugs')
     const implementNode = commandNode(markup, 'implement')
     expect(diagnoseNode).toContain('data-owner="matt"')
-    expect(diagnoseNode).toContain('data-stops="false"')
+    expect(diagnoseNode).toContain('data-stops="true"')
     expect(implementNode).toContain('data-owner="matt"')
-    expect(implementNode).toContain('data-stops="false"')
+    expect(implementNode).toContain('data-stops="true"')
 
     const diagram = FLOW_DIAGRAMS.find((entry) => entry.id === 'bug-chain')
-    const lastRow = diagram?.rows.at(-1)
-    expect(lastRow?.nodes.map((node) => node.command)).toEqual(['diagnosingBugs', 'implement'])
-    for (const node of lastRow?.nodes ?? []) {
+    const fixRow = diagram?.rows.at(-2)
+    expect(fixRow?.nodes.map((node) => node.command)).toEqual(['diagnosingBugs', 'implement'])
+    for (const node of fixRow?.nodes ?? []) {
       expect(node.noteKey).not.toBeNull()
       if (node.noteKey !== null) {
         expect(markup).toContain(ZH[node.noteKey])
@@ -265,6 +265,28 @@ describe('流程帮助', () => {
     expect(MESSAGES.en['flow.node.bug-chain.diagnose'].toLowerCase()).toContain('not clear')
     expect(MESSAGES.en['flow.node.bug-chain.implement'].toLowerCase()).toContain('clear')
     expect(MESSAGES.en['flow.node.bug-chain.implement'].toLowerCase()).not.toContain('not clear')
+  })
+
+  it('ends every flow that builds something with retro, and no other flow (#104)', () => {
+    const withRetro = FLOW_DIAGRAMS.filter((diagram) =>
+      shownCommands([diagram]).includes('retro'),
+    ).map((diagram) => diagram.id)
+    expect(withRetro).toEqual(['feature-chain', 'bug-chain', 'after-implement'])
+
+    for (const id of withRetro) {
+      const lastRow = FLOW_DIAGRAMS.find((diagram) => diagram.id === id)?.rows.at(-1)
+      expect(lastRow?.nodes.map((node) => node.command)).toEqual(['retro'])
+
+      const markup = render(id)
+      expect(count(markup, 'data-command="retro"')).toBe(1)
+      const node = commandNode(markup, 'retro')
+      expect(node).toContain('data-owner="matt"')
+      // The flow ends here, so no further command is expected.
+      expect(node).toContain('data-stops="false"')
+      // `/retro` reads the current session, so the help says to run it before clearing.
+      expect(markup).toContain(ZH['flow.node.retro'])
+    }
+    expect(MESSAGES.en['flow.node.retro'].toLowerCase()).toContain('before')
   })
 
   it('旧的 harness 页签 id 回落到第一张存在的图', () => {

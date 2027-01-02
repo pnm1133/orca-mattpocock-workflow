@@ -50,7 +50,7 @@ The interaction is designed around the capabilities Orca plugins actually expose
   `/implement`), bug chain (`/diagnosing-bugs` when the cause is not clear, or `/implement` when it is
   clear), interview vs. diagram, and the PR flow after implementation (`/implement` and
   `/implement-spec` already run `code-review`; `/code-review` stays available as an optional
-  standalone check).
+  standalone check). The feature, bug and PR flows end with `/retro`, which looks back at the session.
 
 ## Capability boundaries and tradeoffs
 
