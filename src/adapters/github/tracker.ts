@@ -7,7 +7,6 @@
  */
 import type {
   CommandRunner,
-  LinkedPullRequest,
   SnapshotPage,
   Ticket,
   Tracker,
@@ -90,11 +89,12 @@ const ISSUE_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $afte
 }`
 
 /**
- * Linked pull requests of the loaded tickets, in the list's order. Linking one does not move the
- * issue's `updatedAt`, so the `since` window cannot see it.
+ * Linked pull requests and open blocker counts of the loaded tickets, in the list's order. Linking a
+ * pull request or closing a blocker does not move the issue's `updatedAt`, so the `since` window
+ * cannot see it.
  */
 const LINKED_SELECTION = `pageInfo { hasNextPage endCursor }
-      nodes { number ${GITHUB_LINKED_PULL_REQUEST_FIELDS} }`
+      nodes { number issueDependenciesSummary { blockedBy } ${GITHUB_LINKED_PULL_REQUEST_FIELDS} }`
 
 const LINKED_QUERY = `query ($owner: String!, $name: String!, $limit: Int!, $after: String!) {
   repository(owner: $owner, name: $name) {
@@ -169,10 +169,10 @@ export function createGithubTracker(deps: GithubTrackerDeps): Tracker {
       const { repository, run } = await openRepository(deps, workspaceRoot)
       const changes = await readChanges(run, workspaceRoot, repository, limit, since)
       // Changed tickets move to the top and push loaded ones down by as many places.
-      const linkedPullRequests =
+      const reread =
         changes.linked === undefined || changes.truncated
           ? undefined
-          : await readLinks(
+          : await readLinkedPages(
               run,
               workspaceRoot,
               repository,
@@ -182,7 +182,7 @@ export function createGithubTracker(deps: GithubTrackerDeps): Tracker {
             )
 
       return {
-        ...(linkedPullRequests === undefined ? {} : { linkedPullRequests }),
+        ...reread,
         tickets: await cleanup(run, workspaceRoot, repository, changes.tickets),
         truncated: changes.truncated,
         viewer: changes.viewer,
@@ -266,15 +266,16 @@ async function readChanges(
 }
 
 /** Follows the `linked` pages until `wanted` tickets are covered: one request per page. */
-async function readLinks(
+async function readLinkedPages(
   run: CommandRunner,
   workspaceRoot: string,
   repository: GithubRepository,
   limit: number,
   first: ParsedLinkedPage,
   wanted: number,
-): Promise<ReadonlyMap<string, readonly LinkedPullRequest[]>> {
+): Promise<Required<Pick<TrackerChanges, 'linkedPullRequests' | 'openBlockers'>>> {
   const links = new Map(first.links)
+  const openBlockers = new Map(first.openBlockers)
   let cursor = first.nextCursor
   while (cursor !== undefined && links.size < wanted) {
     const page = parseLinkedGraphql(
@@ -294,10 +295,11 @@ async function readLinks(
       ]),
     )
     for (const [ref, pullRequests] of page.links) links.set(ref, pullRequests)
+    for (const [ref, count] of page.openBlockers) openBlockers.set(ref, count)
     // A cursor that does not advance would repeat the same page forever.
     cursor = page.nextCursor === cursor ? undefined : page.nextCursor
   }
-  return links
+  return { linkedPullRequests: links, openBlockers }
 }
 
 function normalizeLimit(limit: number): number {

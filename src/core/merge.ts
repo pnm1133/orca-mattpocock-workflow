@@ -63,6 +63,22 @@ export function withLinkedPullRequests(
 }
 
 /**
+ * Sets the open blocker counts the backend re-read, so the result equals what a full fetch would give.
+ * @param tickets - Tickets after {@link mergeTickets}.
+ * @param counts - By `ref`; omitted when the backend has no such data.
+ */
+export function withOpenBlockerCounts(
+  tickets: readonly Ticket[],
+  counts: ReadonlyMap<string, number> | undefined,
+): readonly Ticket[] {
+  if (counts === undefined) return tickets
+  return tickets.map((ticket) => {
+    const openBlockers = counts.get(ticket.ref)
+    return openBlockers === undefined ? ticket : { ...ticket, openBlockers }
+  })
+}
+
+/**
  * 判断一张票是否比另一张更新。时间相同时以增量为准：增量是刚拉回来的，
  * 同一时刻的两份数据以新拉到的这份为准。
  */

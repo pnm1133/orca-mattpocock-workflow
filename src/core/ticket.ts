@@ -174,6 +174,12 @@ export interface TrackerChanges {
    * A ticket absent from the map keeps what it had.
    */
   readonly linkedPullRequests?: ReadonlyMap<string, readonly LinkedPullRequest[]>
+  /**
+   * The current open blocker counts of loaded tickets, by `ref`; 0 means none.
+   * Needed because closing a blocker does not change the `updatedAt` of the ticket it blocks.
+   * A ticket absent from the map keeps what it had.
+   */
+  readonly openBlockers?: ReadonlyMap<string, number>
 }
 
 /**

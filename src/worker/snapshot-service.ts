@@ -23,7 +23,7 @@
 import { mergeNativeBlockers } from '../core/blockers.ts'
 import { classifyTickets, type ClassifiedTicket } from '../core/classify.ts'
 import { isRecord } from '../core/json.ts'
-import { mergeTickets, withLinkedPullRequests } from '../core/merge.ts'
+import { mergeTickets, withLinkedPullRequests, withOpenBlockerCounts } from '../core/merge.ts'
 import { scopedKeysOf, storeKeyOf } from '../core/repository-scope.ts'
 import { withSkillActions, type SkillActionDecision } from '../core/skill-action.ts'
 import type { TicketReference, TrackerChanges, TrackerSnapshot } from '../core/ticket.ts'
@@ -714,9 +714,12 @@ async function mergeIncremental(
 
   // 不按窗口上限裁剪：增量里可能有窗口外的票被更新，它们现在属于最前面；
   // 裁掉尾部会留下一个游标已经越过的空洞，而那些票再也取不回来。
-  const merged = withLinkedPullRequests(
-    mergeTickets(base.tickets, changes.tickets),
-    changes.linkedPullRequests,
+  const merged = withOpenBlockerCounts(
+    withLinkedPullRequests(
+      mergeTickets(base.tickets, changes.tickets),
+      changes.linkedPullRequests,
+    ),
+    changes.openBlockers,
   )
   // 远端删除不产生变更记录：合并后票数超过权威总数，说明缓存里有已删除的票。
   // 增量看不出是哪一张，只能当次退回全量重拉，不发布、不写入不一致的结果。
