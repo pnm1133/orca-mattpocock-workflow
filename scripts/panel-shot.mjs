@@ -31,6 +31,7 @@ const THEMES = {
 const { values } = parseArgs({
   options: {
     click: { type: 'string', default: '' },
+    select: { type: 'string', default: '' },
     out: { type: 'string', default: '.orca/shots/panel.png' },
     theme: { type: 'string', default: 'dark' },
     locale: { type: 'string', default: 'en' },
@@ -64,7 +65,11 @@ try {
 <div id="root"></div><script src="page.js"></script></html>`,
   )
   const url = pathToFileURL(join(work, 'index.html'))
-  url.search = new URLSearchParams({ click: values.click, locale: values.locale }).toString()
+  url.search = new URLSearchParams({
+    click: values.click,
+    select: values.select,
+    locale: values.locale,
+  }).toString()
 
   await mkdir(dirname(out), { recursive: true })
   const { stderr } = await promisify(execFile)(
