@@ -132,7 +132,7 @@ export interface EnvCheckReport {
   /** 宿主侧能力诊断；界面会再合并自己探测到的扩展点。 */
   readonly capabilities: readonly CapabilityDiagnostic[]
   /** 已存在的 CLI 技能目录里两个入池技能的状态与确切目录。 */
-  readonly installedSkills?: readonly InstalledSkillEntry[]
+  readonly installedSkills: readonly InstalledSkillEntry[]
 }
 
 /** 一个入池技能在某个技能目录里的全部可能状态。 */
@@ -162,7 +162,7 @@ export interface SkillInstallTarget {
 /** 写入失败的单个技能文件与原因。 */
 export interface SkillWriteFailure extends SkillInstallTarget {
   /** 未能写入的具体文件路径。 */
-  readonly file?: string
+  readonly file: string
   readonly reason: DisplayText
 }
 
@@ -175,11 +175,11 @@ export interface SkillsInstallResult {
   /** 已有内容不同的技能文件、因此原样保留的技能与目录。 */
   readonly kept: readonly SkillInstallTarget[]
   /** 由其他工具通过符号链接管理、因此原样跳过的技能与目录。 */
-  readonly managed?: readonly SkillInstallTarget[]
-  /** 未能写入的文件与原因；每个写失败的文件一条。 */
+  readonly managed: readonly SkillInstallTarget[]
+  /** 未能写入的文件与原因；每个未写入的文件一条。 */
   readonly failed: readonly SkillWriteFailure[]
   /** 安装完成后各已存在目录里入池技能的最新状态。 */
-  readonly states?: readonly InstalledSkillEntry[]
+  readonly states: readonly InstalledSkillEntry[]
 }
 
 /** `env.check` 的参数。 */

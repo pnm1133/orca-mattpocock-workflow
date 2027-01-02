@@ -181,6 +181,7 @@ describe('installed skill state validation', () => {
       { skill: 'matt-feature', directory: '/h/.codex/skills', folder: '/h/.codex/skills/matt-feature', state: 'managed' },
     ]
     expect((await clientFor({ ...baseReport(), installedSkills }).envCheck('/ws')).ok).toBe(true)
+    expect((await clientFor(baseReport()).envCheck('/ws')).ok).toBe(false)
     expect(
       (
         await clientFor({
@@ -223,6 +224,10 @@ describe('installed skill state validation', () => {
       ],
     }
     expect((await installSkills(async () => ({ ok: true, result: valid }))).ok).toBe(true)
+    const { managed: _m, ...withoutManaged } = valid
+    expect((await installSkills(async () => ({ ok: true, result: withoutManaged }))).ok).toBe(false)
+    const { states: _s, ...withoutStates } = valid
+    expect((await installSkills(async () => ({ ok: true, result: withoutStates }))).ok).toBe(false)
     expect(
       (
         await installSkills(async () => ({

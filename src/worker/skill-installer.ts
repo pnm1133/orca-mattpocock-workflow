@@ -6,7 +6,7 @@
  */
 import { constants, copyFile, lstat, mkdir, readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 import type {
   InstalledSkillEntry,
@@ -20,10 +20,7 @@ import { providerSkillDirectories } from './skill-catalog.ts'
 import { WORKFLOW_SKILL_FILES } from './workflow-skills.ts'
 
 /** 入池技能的名字；与协议里的命令名一致。 */
-const POOL_SKILL_NAMES = [
-  FLOW_COMMANDS.intakeBug.name,
-  FLOW_COMMANDS.intakeFeature.name,
-] as const
+const POOL_SKILL_NAMES = [FLOW_COMMANDS.intakeBug.name, FLOW_COMMANDS.intakeFeature.name] as const
 
 /** 一次安装的结果；与协议共享同一类型。 */
 export type SkillInstallResult = SkillsInstallResult
@@ -38,82 +35,60 @@ export interface SkillInstallOptions {
   readonly source?: string
 }
 
-/** 单个技能文件的检查结果。 */
-type SkillFileState = 'missing' | 'current' | 'different'
-
-/** 一个技能在目标目录里的完整检查事实（内部复用，不暴露给外部）。 */
-interface SkillInspection {
-  readonly state: InstalledSkillState
-  readonly fileStates: ReadonlyMap<string, SkillFileState>
-  /** 是否存在内容不同或非普通文件的已有技能文件。 */
-  readonly hasChangedFile: boolean
-}
-
 /**
  * 判定一个入池技能在某个技能目录里的状态。
  *
- * - `managed`：CLI 技能目录、技能目录、`agents` 子目录或两个技能文件之一是符号链接（含悬空链接）；
+ * - `managed`：主目录以下的父级目录（如 `.claude`）、CLI 技能目录、技能目录、`agents` 子目录
+ *   或两个技能文件之一是符号链接（含悬空链接）；
  * - `missing`：两个技能文件都不存在（目录里的其他文件不影响状态）；
  * - `current`：两个技能文件都存在且字节与插件自带版本一致；
  * - `different`：至少存在一个技能文件但不是 `current`（含内容不同或缺少其中一个文件）。
  *
  * 不依赖 Orca API；Install、Update 与 Remove 共用这一处判定。
- * @param sourceDirectory - 插件自带的 `skills` 根目录。
- * @param skill - 技能名。
- * @param targetDirectory - CLI 技能目录（如 `~/.claude/skills`）。
- * @returns 该技能在此目录里的状态。
  */
 export async function inspectSkillState(
   sourceDirectory: string,
   skill: string,
   targetDirectory: string,
+  home?: string,
 ): Promise<InstalledSkillState> {
-  return (await inspectSkillFiles(sourceDirectory, skill, targetDirectory)).state
+  if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) return 'managed'
+
+  let existingCount = 0
+  let currentCount = 0
+  for (const relFile of WORKFLOW_SKILL_FILES) {
+    const status = await inspectSingleFile(
+      join(sourceDirectory, skill, relFile),
+      join(targetDirectory, skill, relFile),
+    )
+    if (status === 'managed') return 'managed'
+    if (status !== 'missing') existingCount += 1
+    if (status === 'current') currentCount += 1
+  }
+  if (existingCount === 0) return 'missing'
+  return currentCount === WORKFLOW_SKILL_FILES.length ? 'current' : 'different'
 }
 
-/**
- * 读取全部已存在 CLI 技能目录里两个入池技能的状态与确切目录。
- * @param options - 目标目录、主目录或源目录覆盖。
- * @returns 每个已存在目录里每个入池技能的状态条目。
- */
+/** 读取全部已存在 CLI 技能目录里两个入池技能的状态与确切目录。 */
 export async function inspectPoolSkills(
   options: SkillInstallOptions = {},
 ): Promise<readonly InstalledSkillEntry[]> {
-  const targets = await resolveTargetDirectories(options)
-  const source = options.source ?? (await locatePluginSkillsDirectory())
-  if (source === undefined) return []
-
-  const entries: InstalledSkillEntry[] = []
-  for (const directory of targets) {
-    for (const skill of POOL_SKILL_NAMES) {
-      const state = await inspectSkillState(source, skill, directory)
-      entries.push({
-        skill,
-        directory,
-        folder: join(directory, skill),
-        state,
-      })
-    }
-  }
-  return entries
+  const { home, targets, source } = await resolveInstallContext(options)
+  return source === undefined ? [] : await inspectEntries(source, targets, home)
 }
 
 /**
- * 把缺失的入池技能复制进已存在的 provider 技能目录。
+ * 把状态为 `missing` 的入池技能复制进已存在的 provider 技能目录。
  *
- * - 只写已存在的技能目录，不凭空创建不存在的 CLI 目录；
- * - 绝不覆盖内容不同的已有文件，也不往包含已改文件的技能里补写其他文件；
- * - 绝不通过符号链接写入（CLI 目录、技能目录、`agents` 目录或技能文件任一是链接都跳过）；
- * - 只存在部分未改动文件（另一文件缺失）时，沿用现有行为补写缺失文件；
- * - 每个未能写入的文件都单独报告路径与原因。
- * @param options - 目标目录、主目录或源目录覆盖。
- * @returns 安装结果与最新状态。
+ * - 只写状态为 `missing` 的技能；`different`（含只缺一个文件）留给 Update 处理；
+ * - 绝不通过符号链接写入（包括主目录以下的父级链接，如 `~/.claude`）；
+ * - 不使用递归 `mkdir`，不创建缺失的 CLI 技能目录；
+ * - 按 `agents/openai.yaml` → `SKILL.md` 顺序写入，前者失败时不写后者，但两个未写入的文件都会报告。
  */
 export async function installPoolSkills(
   options: SkillInstallOptions = {},
 ): Promise<SkillInstallResult> {
-  const targets = await resolveTargetDirectories(options)
-  const source = options.source ?? (await locatePluginSkillsDirectory())
+  const { home, targets, source } = await resolveInstallContext(options)
   const installed: SkillInstallTarget[] = []
   const kept: SkillInstallTarget[] = []
   const managed: SkillInstallTarget[] = []
@@ -122,12 +97,14 @@ export async function installPoolSkills(
   if (source === undefined) {
     for (const directory of targets) {
       for (const skill of POOL_SKILL_NAMES) {
-        failed.push({
-          skill,
-          directory,
-          file: join(directory, skill, WORKFLOW_SKILL_FILES[0]),
-          reason: { id: 'error.skillSourceMissing' },
-        })
+        for (const relFile of WORKFLOW_SKILL_FILES) {
+          failed.push({
+            skill,
+            directory,
+            file: join(directory, skill, relFile),
+            reason: { id: 'error.skillSourceMissing' },
+          })
+        }
       }
     }
     return { targets, installed, kept, managed, failed, states: [] }
@@ -135,89 +112,63 @@ export async function installPoolSkills(
 
   for (const directory of targets) {
     for (const skill of POOL_SKILL_NAMES) {
-      const inspection = await inspectSkillFiles(source, skill, directory)
-      if (inspection.state === 'managed') {
-        managed.push({ skill, directory })
-        continue
-      }
-      if (inspection.state === 'current') {
-        installed.push({ skill, directory })
-        continue
-      }
-      if (inspection.state === 'different' && inspection.hasChangedFile) {
-        kept.push({ skill, directory })
-        continue
-      }
-
-      const failure = await writeMissingSkillFiles(source, skill, directory, inspection.fileStates)
-      if (failure !== undefined) {
-        failed.push(failure)
-      } else {
-        installed.push({ skill, directory })
+      const state = await inspectSkillState(source, skill, directory, home)
+      if (state === 'managed') managed.push({ skill, directory })
+      else if (state === 'current') installed.push({ skill, directory })
+      else if (state === 'different') kept.push({ skill, directory })
+      else {
+        const failures = await writeSkillFiles(source, skill, directory, home)
+        if (failures.length > 0) failed.push(...failures)
+        else installed.push({ skill, directory })
       }
     }
   }
 
-  const states = await inspectPoolSkills({ targets, source })
+  const states = await inspectEntries(source, targets, home)
   return { targets, installed, kept, managed, failed, states }
 }
 
-/** 逐文件检查一个技能的链接与内容。 */
-async function inspectSkillFiles(
-  sourceDirectory: string,
-  skill: string,
-  targetDirectory: string,
-): Promise<SkillInspection> {
-  const fileStates = new Map<string, SkillFileState>()
-  if (await hasSymbolicLinkInSkill(targetDirectory, skill)) {
-    return { state: 'managed', fileStates, hasChangedFile: false }
-  }
+async function resolveInstallContext(options: SkillInstallOptions): Promise<{
+  readonly home: string | undefined
+  readonly targets: readonly string[]
+  readonly source: string | undefined
+}> {
+  const home = resolveHome(options.home)
+  const targets =
+    options.targets === undefined ? await existingProviderDirectories(home) : options.targets
+  const source = options.source ?? (await locatePluginSkillsDirectory())
+  return { home, targets, source }
+}
 
-  let existingCount = 0
-  let currentCount = 0
-  let hasChangedFile = false
-
-  for (const relFile of WORKFLOW_SKILL_FILES) {
-    const targetFile = join(targetDirectory, skill, relFile)
-    const sourceFile = join(sourceDirectory, skill, relFile)
-    const status = await inspectSingleFile(sourceFile, targetFile)
-    if (status === 'managed') {
-      return { state: 'managed', fileStates: new Map(), hasChangedFile: false }
+async function inspectEntries(
+  source: string,
+  targets: readonly string[],
+  home: string | undefined,
+): Promise<readonly InstalledSkillEntry[]> {
+  const entries: InstalledSkillEntry[] = []
+  for (const directory of targets) {
+    for (const skill of POOL_SKILL_NAMES) {
+      const state = await inspectSkillState(source, skill, directory, home)
+      entries.push({ skill, directory, folder: join(directory, skill), state })
     }
-    fileStates.set(relFile, status)
-    if (status !== 'missing') existingCount += 1
-    if (status === 'current') currentCount += 1
-    if (status === 'different') hasChangedFile = true
   }
-
-  const state: InstalledSkillState =
-    existingCount === 0
-      ? 'missing'
-      : currentCount === WORKFLOW_SKILL_FILES.length
-        ? 'current'
-        : 'different'
-
-  return { state, fileStates, hasChangedFile }
+  return entries
 }
 
 /** 检查单个技能文件与插件版本是否一致；用 lstat 识别符号链接与非普通文件。 */
 async function inspectSingleFile(
   sourceFile: string,
   targetFile: string,
-): Promise<SkillFileState | 'managed'> {
+): Promise<'missing' | 'current' | 'different' | 'managed'> {
   let info
   try {
     info = await lstat(targetFile)
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code
-    if (code === 'ENOENT' || code === 'ENOTDIR') return 'missing'
-    // 读不到元数据但不是不存在：保守当作 different，不覆盖。
-    return 'different'
+    return code === 'ENOENT' || code === 'ENOTDIR' ? 'missing' : 'different'
   }
-
   if (info.isSymbolicLink()) return 'managed'
   if (!info.isFile()) return 'different'
-
   try {
     const [expected, actual] = await Promise.all([readFile(sourceFile), readFile(targetFile)])
     return expected.equals(actual) ? 'current' : 'different'
@@ -226,96 +177,114 @@ async function inspectSingleFile(
   }
 }
 
-/**
- * 列出一个技能需要用 lstat 检查链接的全部路径：
- * CLI 技能目录、技能目录、所有中间子目录（如 `agents`）以及两个技能文件本身。
- */
-function skillLinkCheckPaths(targetDirectory: string, skill: string): readonly string[] {
+/** 检查主目录以下到技能文件的每一段路径是否包含符号链接（含悬空链接）。 */
+async function hasSymbolicLinkInSkill(
+  targetDirectory: string,
+  skill: string,
+  home?: string,
+): Promise<boolean> {
+  const paths = new Set<string>()
+  if (home !== undefined && home.length > 0) {
+    const resolvedHome = resolve(home)
+    const rel = relative(resolvedHome, resolve(targetDirectory))
+    if (rel.length > 0 && !rel.startsWith('..') && !isAbsolute(rel)) {
+      let current = resolvedHome
+      for (const part of rel.split(sep)) {
+        current = join(current, part)
+        paths.add(current)
+      }
+    }
+  }
   const folder = join(targetDirectory, skill)
-  const paths = new Set<string>([targetDirectory, folder])
+  paths.add(targetDirectory)
+  paths.add(folder)
   for (const relFile of WORKFLOW_SKILL_FILES) {
-    const parts = relFile.split('/')
     let current = folder
-    for (const part of parts) {
+    for (const part of relFile.split('/')) {
       current = join(current, part)
       paths.add(current)
     }
   }
-  return [...paths]
-}
-
-/** 只要任一技能相关路径是符号链接（包括悬空链接）就返回 true。 */
-async function hasSymbolicLinkInSkill(targetDirectory: string, skill: string): Promise<boolean> {
-  for (const path of skillLinkCheckPaths(targetDirectory, skill)) {
+  for (const path of paths) {
     if (await isSymbolicLink(path)) return true
   }
   return false
 }
 
-/**
- * 按固定顺序写入缺失的技能文件。
- * 先写 `agents/openai.yaml` 再写 `SKILL.md`；前者写失败时立刻停下，不留下单独的 `SKILL.md`。
- */
-async function writeMissingSkillFiles(
+/** 按固定顺序写入缺失技能的全部文件；非递归创建目录，任一文件失败时报告全部未写入文件。 */
+async function writeSkillFiles(
   sourceDirectory: string,
   skill: string,
   targetDirectory: string,
-  fileStates: ReadonlyMap<string, SkillFileState>,
-): Promise<SkillWriteFailure | undefined> {
-  for (const relFile of WORKFLOW_SKILL_FILES) {
-    if (fileStates.get(relFile) === 'current') continue
-    const from = join(sourceDirectory, skill, relFile)
-    const to = join(targetDirectory, skill, relFile)
+  home?: string,
+): Promise<readonly SkillWriteFailure[]> {
+  const folder = join(targetDirectory, skill)
+  for (let index = 0; index < WORKFLOW_SKILL_FILES.length; index += 1) {
+    const relFile = WORKFLOW_SKILL_FILES[index]!
     try {
       // 写入前再复核一次链接，避免检查与写入之间出现符号链接。
-      if (await hasSymbolicLinkInSkill(targetDirectory, skill)) {
-        return {
-          skill,
-          directory: targetDirectory,
-          file: to,
-          reason: { id: 'error.skillWriteSymlink' },
-        }
+      if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) {
+        return reportFailedAndSkipped(skill, targetDirectory, index, { id: 'error.skillWriteSymlink' })
       }
-      await mkdir(dirname(to), { recursive: true })
-      await copyFile(from, to, constants.COPYFILE_EXCL)
+      await ensureDirectory(folder)
+      const parts = relFile.split('/')
+      let current = folder
+      for (let i = 0; i < parts.length - 1; i += 1) {
+        current = join(current, parts[i]!)
+        await ensureDirectory(current)
+      }
+      await copyFile(join(sourceDirectory, skill, relFile), join(folder, relFile), constants.COPYFILE_EXCL)
     } catch (error) {
-      return {
+      return reportFailedAndSkipped(
         skill,
-        directory: targetDirectory,
-        file: to,
-        reason: error instanceof Error ? error.message : String(error),
-      }
+        targetDirectory,
+        index,
+        error instanceof Error ? error.message : String(error),
+      )
     }
   }
-  return undefined
+  return []
 }
 
-/** 解析目标技能目录：未显式指定时取已存在的 provider 目录；显式指定时跳过不存在（ENOENT）的目录。 */
-async function resolveTargetDirectories(
-  options: SkillInstallOptions,
-): Promise<readonly string[]> {
-  if (options.targets === undefined) {
-    return await existingProviderDirectories(options.home)
+function reportFailedAndSkipped(
+  skill: string,
+  directory: string,
+  failedIndex: number,
+  reason: SkillWriteFailure['reason'],
+): readonly SkillWriteFailure[] {
+  const failedRel = WORKFLOW_SKILL_FILES[failedIndex]!
+  return WORKFLOW_SKILL_FILES.slice(failedIndex).map((relFile, offset) => ({
+    skill,
+    directory,
+    file: join(directory, skill, relFile),
+    reason:
+      offset === 0 ? reason : { id: 'error.skillSkippedAfterFailure', params: { file: failedRel } },
+  }))
+}
+
+/** 创建单层目录（不递归）：目标已是普通目录时放行，父目录不存在则抛 ENOENT。 */
+async function ensureDirectory(path: string): Promise<void> {
+  try {
+    await mkdir(path)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
+    if (!(await lstat(path)).isDirectory()) throw error
   }
-  const existing: string[] = []
-  for (const directory of options.targets) {
-    if (!(await isMissingPath(directory))) existing.push(directory)
+}
+
+function resolveHome(homeOverride?: string): string | undefined {
+  if (homeOverride !== undefined) return homeOverride.length > 0 ? homeOverride : undefined
+  try {
+    const home = homedir()
+    return home.length > 0 ? home : undefined
+  } catch {
+    return undefined
   }
-  return existing
 }
 
 /** 已经存在的 provider 技能目录（包括符号链接与悬空链接，以便标为 managed）。 */
-async function existingProviderDirectories(homeOverride?: string): Promise<readonly string[]> {
-  let home = homeOverride
-  if (home === undefined) {
-    try {
-      home = homedir()
-    } catch {
-      return []
-    }
-  }
-  if (home.length === 0) return []
-
+async function existingProviderDirectories(home: string | undefined): Promise<readonly string[]> {
+  if (home === undefined) return []
   const existing: string[] = []
   for (const directory of providerSkillDirectories(home)) {
     if (await isDirectoryOrLink(directory)) existing.push(directory)
@@ -323,7 +292,6 @@ async function existingProviderDirectories(homeOverride?: string): Promise<reado
   return existing
 }
 
-/** 路径存在且是目录或符号链接（含悬空链接）时为 true。 */
 async function isDirectoryOrLink(path: string): Promise<boolean> {
   try {
     const info = await lstat(path)
@@ -333,17 +301,6 @@ async function isDirectoryOrLink(path: string): Promise<boolean> {
   }
 }
 
-/** 路径本身不存在（ENOENT）时为 true；ENOTDIR / EACCES 等错误返回 false 以便报告失败。 */
-async function isMissingPath(path: string): Promise<boolean> {
-  try {
-    await lstat(path)
-    return false
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === 'ENOENT'
-  }
-}
-
-/** 路径是符号链接（含悬空链接）时为 true。 */
 async function isSymbolicLink(path: string): Promise<boolean> {
   try {
     return (await lstat(path)).isSymbolicLink()
@@ -352,7 +309,6 @@ async function isSymbolicLink(path: string): Promise<boolean> {
   }
 }
 
-/** 路径存在且是普通文件时为 true。 */
 async function isFile(path: string): Promise<boolean> {
   try {
     return (await stat(path)).isFile()
@@ -361,13 +317,7 @@ async function isFile(path: string): Promise<boolean> {
   }
 }
 
-/**
- * 找到插件自带的 `skills` 目录。
- *
- * worker 打包后位于 `<插件根>/dist/worker`，源文件位于 `<插件根>/src/worker`，
- * 两种情况下 `skills` 都在上两级；这里向上多找几层，兼容不同的安装布局。
- * @returns 目录路径；找不到时是 undefined。
- */
+/** 找到插件自带的 `skills` 目录（兼容 `src/worker` 与打包后的 `dist/worker`）。 */
 async function locatePluginSkillsDirectory(): Promise<string | undefined> {
   let current = resolve(import.meta.dirname)
   for (let depth = 0; depth < 6; depth += 1) {
@@ -375,9 +325,7 @@ async function locatePluginSkillsDirectory(): Promise<string | undefined> {
     const hasAllFiles = await Promise.all(
       WORKFLOW_SKILL_FILES.map((file) => isFile(join(candidate, POOL_SKILL_NAMES[0], file))),
     )
-    if (hasAllFiles.every(Boolean)) {
-      return candidate
-    }
+    if (hasAllFiles.every(Boolean)) return candidate
     const parent = dirname(current)
     if (parent === current) break
     current = parent

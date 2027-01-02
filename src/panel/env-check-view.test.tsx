@@ -61,6 +61,7 @@ describe('环境检查视图的检查时刻', () => {
         },
       ],
       capabilities: [],
+      installedSkills: [],
     }
     const client = {
       envCheck: vi.fn<PanelClient['envCheck']>(async () => ok(report)),
@@ -92,6 +93,14 @@ describe('入池技能的安装入口', () => {
       repository: 'acme/repo',
       items: [],
       capabilities: [{ id: 'skill.matt-bug', category: 'host-service', status }],
+      installedSkills: [
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.claude/skills',
+          folder: '/home/me/.claude/skills/matt-bug',
+          state: status === 'missing' ? 'missing' : 'current',
+        },
+      ],
     }
     const client = {
       envCheck: async () => ok(report),
@@ -102,7 +111,7 @@ describe('入池技能的安装入口', () => {
     )
   }
 
-  it('缺入池技能时在能力诊断里给出安装按钮', async () => {
+  it('缺入池技能时给出安装按钮', async () => {
     await show('missing')
     expect(find('env-install-pool-skills')).not.toBeNull()
   })
@@ -113,7 +122,16 @@ describe('入池技能的安装入口', () => {
         targets: ['/home/me/.claude/skills'],
         installed: [],
         kept: [{ skill: 'matt-bug', directory: '/home/me/.claude/skills' }],
+        managed: [],
         failed: [],
+        states: [
+          {
+            skill: 'matt-bug',
+            directory: '/home/me/.claude/skills',
+            folder: '/home/me/.claude/skills/matt-bug',
+            state: 'different',
+          },
+        ],
       }),
     )
     Object.assign(window, { orca: { plugin: { request } } })
@@ -175,6 +193,7 @@ describe('环境检查视图的账号提示', () => {
         },
       ],
       capabilities: [],
+      installedSkills: [],
     }
     const client = {
       envCheck: vi.fn<PanelClient['envCheck']>(async () => ok(report)),
@@ -200,6 +219,7 @@ describe('the loading state of the environment check', () => {
     repository: 'acme/repo',
     items: [],
     capabilities: [],
+    installedSkills: [],
   }
   const show = async (envCheck: PanelClient['envCheck']): Promise<void> => {
     const client = { envCheck, cache: async () => ok(CACHE_INFO) } as unknown as PanelClient

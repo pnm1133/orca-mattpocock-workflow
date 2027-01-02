@@ -55,20 +55,18 @@ describe('入池技能安装', () => {
     expect(result.failed).toEqual([])
   })
 
-  it('只存在当前版本的 SKILL.md 时补写 agents/openai.yaml', async () => {
+  it('只存在当前版本的 SKILL.md 时状态为 different，安装跳过且不补写 agents/openai.yaml', async () => {
     const bug = createWorkflowSkills().find((skill) => skill.name === 'matt-bug')!
     await mkdir(join(target, 'matt-bug'), { recursive: true })
     await writeFile(join(target, 'matt-bug', 'SKILL.md'), renderSkillFile(bug))
 
     const result = await installPoolSkills({ targets: [target] })
 
-    const yaml = await readFile(join(target, 'matt-bug', 'agents', 'openai.yaml'), 'utf8')
-    expect(yaml).toBe(renderOpenAiYaml(bug))
-    expect(result.installed.map((entry) => entry.skill).sort()).toEqual([
-      'matt-bug',
-      'matt-feature',
-    ])
-    expect(result.kept).toEqual([])
+    await expect(access(join(target, 'matt-bug', 'agents', 'openai.yaml'))).rejects.toMatchObject({
+      code: 'ENOENT',
+    })
+    expect(result.kept).toEqual([{ skill: 'matt-bug', directory: target }])
+    expect(result.installed).toEqual([{ skill: 'matt-feature', directory: target }])
     expect(result.failed).toEqual([])
   })
 
@@ -113,14 +111,25 @@ describe('入池技能安装', () => {
     expect(result.failed).toEqual([])
   })
 
-  it('agents/openai.yaml 写失败时不留下 SKILL.md', async () => {
+  it('agents/openai.yaml 写失败时不留下 SKILL.md，并同时报告两个未写入的文件', async () => {
     await mkdir(join(target, 'matt-bug'), { recursive: true })
     await writeFile(join(target, 'matt-bug', 'agents'), 'not a directory')
 
     const result = await installPoolSkills({ targets: [target] })
 
-    expect(result.failed).toHaveLength(1)
-    expect(result.failed[0]).toMatchObject({ skill: 'matt-bug', directory: target })
+    expect(result.failed).toHaveLength(2)
+    expect(result.failed[0]).toMatchObject({
+      skill: 'matt-bug',
+      directory: target,
+      file: join(target, 'matt-bug', 'agents', 'openai.yaml'),
+    })
+    expect(result.failed[0]?.reason).toBeTruthy()
+    expect(result.failed[1]).toEqual({
+      skill: 'matt-bug',
+      directory: target,
+      file: join(target, 'matt-bug', 'SKILL.md'),
+      reason: { id: 'error.skillSkippedAfterFailure', params: { file: 'agents/openai.yaml' } },
+    })
     expect(result.installed).toEqual([{ skill: 'matt-feature', directory: target }])
     await expect(access(join(target, 'matt-bug', 'SKILL.md'))).rejects.toMatchObject({
       code: 'ENOENT',
@@ -134,11 +143,11 @@ describe('入池技能安装', () => {
     const result = await installPoolSkills({ targets: [join(blocker, 'skills')] })
 
     expect(result.installed).toEqual([])
-    expect(result.failed).toHaveLength(2)
+    expect(result.failed).toHaveLength(4)
     expect(result.failed[0]?.reason).toBeTruthy()
   })
 
-  it('只写入已存在的技能目录，不创建缺失的目录', async () => {
+  it('只写入已存在的技能目录；CLI 技能目录缺失时不创建它并报告错误', async () => {
     const home = join(target, 'home')
     const claudeSkills = join(home, '.claude', 'skills')
     const codexSkills = join(home, '.codex', 'skills')
@@ -156,10 +165,71 @@ describe('入池技能安装', () => {
     await expect(access(codexSkills)).rejects.toMatchObject({ code: 'ENOENT' })
     await expect(access(agentsSkills)).rejects.toMatchObject({ code: 'ENOENT' })
 
-    const missingTarget = join(target, 'does-not-exist')
-    const explicit = await installPoolSkills({ targets: [claudeSkills, missingTarget] })
-    expect(explicit.targets).toEqual([claudeSkills])
-    await expect(access(missingTarget)).rejects.toMatchObject({ code: 'ENOENT' })
+    // 显式传入已消失的 CLI 技能目录：绝不用递归 mkdir 重建它，而是报错并列出未写入的文件
+    const goneCliDir = join(target, 'gone-cli', 'skills')
+    const missingResult = await installPoolSkills({ targets: [goneCliDir] })
+    expect(missingResult.installed).toEqual([])
+    expect(missingResult.failed).toHaveLength(4)
+    expect(missingResult.failed.map((entry) => entry.file)).toEqual([
+      join(goneCliDir, 'matt-bug', 'agents', 'openai.yaml'),
+      join(goneCliDir, 'matt-bug', 'SKILL.md'),
+      join(goneCliDir, 'matt-feature', 'agents', 'openai.yaml'),
+      join(goneCliDir, 'matt-feature', 'SKILL.md'),
+    ])
+    await expect(access(goneCliDir)).rejects.toMatchObject({ code: 'ENOENT' })
+  })
+
+  it('主目录以下的父级目录（如 ~/.claude）是符号链接时判为 managed 且绝不写入', async () => {
+    const home = join(target, 'linked-parent-home')
+    const externalClaude = join(target, 'external-claude')
+    await mkdir(home, { recursive: true })
+    await mkdir(join(externalClaude, 'skills'), { recursive: true })
+    await symlink(externalClaude, join(home, '.claude'))
+
+    const claudeSkills = join(home, '.claude', 'skills')
+    expect(await inspectSkillState(pluginSkills, 'matt-bug', claudeSkills, home)).toBe('managed')
+
+    const states = await inspectPoolSkills({ home })
+    expect(states).toEqual([
+      {
+        skill: 'matt-bug',
+        directory: claudeSkills,
+        folder: join(claudeSkills, 'matt-bug'),
+        state: 'managed',
+      },
+      {
+        skill: 'matt-feature',
+        directory: claudeSkills,
+        folder: join(claudeSkills, 'matt-feature'),
+        state: 'managed',
+      },
+    ])
+
+    const result = await installPoolSkills({ home })
+    expect(result.installed).toEqual([])
+    expect(result.managed).toEqual([
+      { skill: 'matt-bug', directory: claudeSkills },
+      { skill: 'matt-feature', directory: claudeSkills },
+    ])
+    expect(result.failed).toEqual([])
+    await expect(access(join(externalClaude, 'skills', 'matt-bug'))).rejects.toMatchObject({
+      code: 'ENOENT',
+    })
+
+    // 主目录之上的符号链接（类似 macOS 的 /var）不算 managed
+    const realRoot = join(target, 'real-root')
+    await mkdir(join(realRoot, 'home', '.claude', 'skills'), { recursive: true })
+    const linkedRoot = join(target, 'linked-root')
+    await symlink(realRoot, linkedRoot)
+    const homeUnderLink = join(linkedRoot, 'home')
+    expect(
+      await inspectSkillState(
+        pluginSkills,
+        'matt-bug',
+        join(homeUnderLink, '.claude', 'skills'),
+        homeUnderLink,
+      ),
+    ).toBe('missing')
   })
 
   it('绝不通过任何符号链接写入（含 CLI 目录、技能目录、agents 目录与单个文件及悬空链接）', async () => {
@@ -242,10 +312,12 @@ describe('入池技能安装', () => {
       const result = await installPoolSkills({ targets: [readOnlyDir] })
 
       expect(result.installed).toEqual([])
-      expect(result.failed).toHaveLength(2)
-      expect(result.failed.map((entry) => entry.file).sort()).toEqual([
+      expect(result.failed).toHaveLength(4)
+      expect(result.failed.map((entry) => entry.file)).toEqual([
         join(readOnlyDir, 'matt-bug', 'agents', 'openai.yaml'),
+        join(readOnlyDir, 'matt-bug', 'SKILL.md'),
         join(readOnlyDir, 'matt-feature', 'agents', 'openai.yaml'),
+        join(readOnlyDir, 'matt-feature', 'SKILL.md'),
       ])
       for (const entry of result.failed) {
         expect(entry.reason).toBeTruthy()

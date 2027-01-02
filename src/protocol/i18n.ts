@@ -693,6 +693,7 @@ const ZH_CN = {
   'error.workspaceNone': '没有可用的工作区。请先在 Orca 里打开一个仓库后重试。',
   'error.skillSourceMissing': '插件目录里找不到 skills 源文件',
   'error.skillWriteSymlink': '拒绝通过符号链接写入技能文件',
+  'error.skillSkippedAfterFailure': '因为 {file} 写入失败，未写入此文件',
   'error.worktreeNoUrl': '工单没有远端链接，无法挂到 worktree（{backend}）。',
   'error.worktreeLocalTicket': '本地工单没有远端链接，无法挂到 worktree。',
   'error.worktreeNoNumber': '工单没有编号，无法推导分支名。',
@@ -1570,6 +1571,7 @@ const EN = {
     'No workspace is available. Open a repository in Orca first, then retry.',
   'error.skillSourceMissing': 'The skill source files were not found in the plugin directory',
   'error.skillWriteSymlink': 'Refused to write a skill file through a symbolic link',
+  'error.skillSkippedAfterFailure': 'Not written because writing {file} failed',
   'error.worktreeNoUrl':
     'The ticket has no remote link, so it cannot be attached to a worktree ({backend}).',
   'error.worktreeLocalTicket':
@@ -1958,6 +1960,7 @@ export interface MessageParams {
   'error.linkOrcaFailed': { readonly detail: string }
   'error.linkExternalFailed': { readonly detail: string }
   'error.workspaceNotInOrca': { readonly path: string }
+  'error.skillSkippedAfterFailure': { readonly file: string }
   'error.worktreeNoUrl': { readonly backend: string }
   'error.worktreeTimeout': { readonly detail: string }
   'error.worktreeFailed': { readonly detail: string }

@@ -122,22 +122,21 @@ function RemedyActionView(props: {
 /** 安装入池技能：交给 worker 装到 agent 扫描的技能目录，并逐文件报告结果与失败原因。 */
 export function InstallPoolSkillsAction(props: {
   /** 是否显示安装按钮；没有缺失技能时隐藏按钮，但保留刚完成那次安装的结果与失败列表。 */
-  readonly showButton?: boolean
+  readonly showButton: boolean
   /** 安装完成后通知外层用最新状态刷新列表。 */
-  readonly onInstalled?: (result: SkillsInstallResult) => void
-} = {}): React.ReactElement | null {
+  readonly onInstalled: (result: SkillsInstallResult) => void
+}): React.ReactElement | null {
   const t = useMessages()
-  const showButton = props.showButton ?? true
   const [busy, setBusy] = React.useState(false)
   const [outcome, setOutcome] = React.useState<RpcResult<SkillsInstallResult> | null>(null)
 
-  if (!showButton && outcome === null) return null
+  if (!props.showButton && outcome === null) return null
 
   const failures = outcome !== null && outcome.ok ? outcome.result.failed : []
 
   return (
     <div style={ENV_INSTALL_WRAP_STYLE}>
-      {showButton ? (
+      {props.showButton ? (
         <button
           type="button"
           data-testid="env-install-pool-skills"
@@ -147,7 +146,7 @@ export function InstallPoolSkillsAction(props: {
             void installSkills().then((next) => {
               setBusy(false)
               setOutcome(next)
-              if (next.ok) props.onInstalled?.(next.result)
+              if (next.ok) props.onInstalled(next.result)
             })
           }}
           style={BUTTON_STYLE}
@@ -162,21 +161,18 @@ export function InstallPoolSkillsAction(props: {
       )}
       {failures.length > 0 ? (
         <ul data-testid="env-install-failures" style={ENV_INSTALL_FAILURES_STYLE}>
-          {failures.map((entry, index) => {
-            const file = entry.file ?? `${entry.directory}/${entry.skill}`
-            return (
-              <li
-                key={`${file}:${String(index)}`}
-                data-testid="env-install-failure"
-                style={ENV_INSTALL_FAILURE_ITEM_STYLE}
-              >
-                {t('env.remedy.installFailureItem', {
-                  file,
-                  reason: t.text(entry.reason),
-                })}
-              </li>
-            )
-          })}
+          {failures.map((entry, index) => (
+            <li
+              key={`${entry.file}:${String(index)}`}
+              data-testid="env-install-failure"
+              style={ENV_INSTALL_FAILURE_ITEM_STYLE}
+            >
+              {t('env.remedy.installFailureItem', {
+                file: entry.file,
+                reason: t.text(entry.reason),
+              })}
+            </li>
+          ))}
         </ul>
       ) : null}
     </div>
@@ -187,7 +183,7 @@ export function InstallPoolSkillsAction(props: {
 function installSummary(outcome: RpcResult<SkillsInstallResult>, t: Translate): string {
   if (!outcome.ok) return t('env.remedy.installFailed', { detail: errorText(outcome.error, t) })
   const parts = [writeSummary(outcome.result, t)]
-  const { kept, managed = [] } = outcome.result
+  const { kept, managed } = outcome.result
   if (kept.length > 0) {
     const folders = kept.map((entry) => `${entry.directory}/${entry.skill}`).join(', ')
     parts.push(t('env.remedy.installKept', { count: kept.length, folders }))

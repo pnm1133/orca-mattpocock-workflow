@@ -167,13 +167,8 @@ export function EnvCheckView(props: EnvCheckViewProps): React.ReactElement {
             onJump={jumpTo}
             handlers={handlers}
           />
-          {report.installedSkills === undefined ? null : (
-            <InstalledSkillsSection skills={report.installedSkills} />
-          )}
-          <CapabilityPanel
-            capabilities={capabilities}
-            showLegacyInstall={report.installedSkills === undefined}
-          />
+          <InstalledSkillsSection skills={report.installedSkills} />
+          <CapabilityPanel capabilities={capabilities} />
         </div>
       )}
       {props.workspaceRoot === undefined ? null : <CacheSection state={cache} />}
@@ -605,7 +600,7 @@ function InstalledSkillsSection(props: {
   }, [props.skills])
 
   const handleInstalled = React.useCallback((result: SkillsInstallResult): void => {
-    if (result.states !== undefined) setSkills(result.states)
+    setSkills(result.states)
   }, [])
 
   const hasMissing = skills.some((entry) => entry.state === 'missing')
@@ -664,15 +659,10 @@ function InstalledSkillsSection(props: {
  */
 function CapabilityPanel(props: {
   readonly capabilities: readonly CapabilityDiagnostic[]
-  /** 仅在报告没有 `installedSkills`（旧 worker 或精简夹具）时退回在能力诊断里放安装按钮。 */
-  readonly showLegacyInstall: boolean
 }): React.ReactElement {
   const t = useMessages()
   const present = props.capabilities.filter((entry) => entry.status === 'present').length
   const missing = props.capabilities.length - present
-  const poolSkillMissing =
-    props.showLegacyInstall &&
-    props.capabilities.some((entry) => entry.status === 'missing' && entry.id.startsWith('skill.'))
 
   return (
     <details data-testid="capabilities" style={CAPABILITIES_STYLE}>
@@ -683,7 +673,6 @@ function CapabilityPanel(props: {
         {props.capabilities.map((entry) => (
           <CapabilityRow key={`${entry.category}:${entry.id}`} diagnostic={entry} />
         ))}
-        {poolSkillMissing ? <InstallPoolSkillsAction /> : null}
       </div>
     </details>
   )

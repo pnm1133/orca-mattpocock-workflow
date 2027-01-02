@@ -607,9 +607,9 @@ function isEnvCheckReport(value: unknown): value is EnvCheckReport {
   if (!('items' in value) || !Array.isArray(value.items)) return false
   if (!('capabilities' in value) || !Array.isArray(value.capabilities)) return false
   if (
-    'installedSkills' in value &&
-    value.installedSkills !== undefined &&
-    (!Array.isArray(value.installedSkills) || !value.installedSkills.every(isInstalledSkillEntry))
+    !('installedSkills' in value) ||
+    !Array.isArray(value.installedSkills) ||
+    !value.installedSkills.every(isInstalledSkillEntry)
   ) {
     return false
   }
@@ -794,21 +794,11 @@ function isSkillsInstallResultPayload(value: unknown): value is SkillsInstallRes
   if (!Array.isArray(value['targets'])) return false
   if (!Array.isArray(value['installed'])) return false
   if (!Array.isArray(value['kept'])) return false
-  if (
-    'managed' in value &&
-    value['managed'] !== undefined &&
-    !Array.isArray(value['managed'])
-  ) {
-    return false
-  }
+  if (!Array.isArray(value['managed'])) return false
   if (!Array.isArray(value['failed']) || !value['failed'].every(isSkillWriteFailure)) {
     return false
   }
-  if (
-    'states' in value &&
-    value['states'] !== undefined &&
-    (!Array.isArray(value['states']) || !value['states'].every(isInstalledSkillEntry))
-  ) {
+  if (!Array.isArray(value['states']) || !value['states'].every(isInstalledSkillEntry)) {
     return false
   }
   return true
@@ -819,7 +809,7 @@ function isSkillWriteFailure(value: unknown): boolean {
     isObject(value) &&
     typeof value['skill'] === 'string' &&
     typeof value['directory'] === 'string' &&
-    (value['file'] === undefined || typeof value['file'] === 'string') &&
+    typeof value['file'] === 'string' &&
     isDisplayText(value['reason'])
   )
 }
