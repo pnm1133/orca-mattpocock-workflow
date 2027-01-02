@@ -409,7 +409,7 @@ var ZH_CN = {
   "env.remedy.installFailed": "\u5B89\u88C5\u5931\u8D25\uFF1A{detail}",
   "env.remedy.installSummary": "\u5DF2\u5B89\u88C5 {count} \u4E2A\u6280\u80FD\u3002",
   "env.remedy.installSummaryPartial": "\u5DF2\u5B89\u88C5 {installed} \u4E2A\u6280\u80FD\uFF0C{failed} \u4E2A\u5931\u8D25\uFF1A{reason}",
-  "env.remedy.installKept": "\u4FDD\u7559\u4E86 {count} \u4E2A\u5185\u5BB9\u4E0D\u540C\u7684\u6587\u4EF6\uFF1A{files}\u3002\u5220\u6389\u6587\u4EF6\u540E\u91CD\u65B0\u5B89\u88C5\u5373\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
+  "env.remedy.installKept": "\u4FDD\u7559\u4E86 {count} \u4E2A\u5185\u5BB9\u4E0D\u540C\u7684\u6280\u80FD\u76EE\u5F55\uFF1A{folders}\u3002\u5220\u6389\u8BE5\u76EE\u5F55\u540E\u91CD\u65B0\u5B89\u88C5\u5373\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
   "env.remedy.unknownReason": "\u672A\u77E5\u539F\u56E0",
   // ── 工单详情 ────────────────────────────────────────────────────────────
   "detail.loading": "\u6B63\u5728\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5\u2026",
@@ -716,7 +716,7 @@ var ZH_CN = {
   "help.intro": "\u5165\u6C60\u53EA\u5EFA\u7968\u3001\u4E0D\u5904\u7406\uFF1B\u5904\u7406\u4ECE\u7968\u51FA\u53D1\uFF0C\u6BCF\u4E00\u6B65\u90FD\u5728\u547D\u4EE4\u4E4B\u95F4\u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4\u3002",
   "help.harness.intro": "\u8FD9\u4E2A\u5DE5\u4F5C\u533A\u4F7F\u7528 agent-harness\u3002\u6BCF\u6B21\u8C03\u7528 supervise \u547D\u4EE4\u53EA\u8D70\u4E00\u6B65\uFF0C\u7136\u540E\u505C\u4E0B\u7B49\u4F60\uFF1B\u8282\u70B9\u7B2C\u4E8C\u884C\u662F\u6B65\u9AA4\u53C2\u6570\uFF0C\u5199\u5728\u5DE5\u5355\u540E\u9762\uFF1Bfile \u4E0D\u9700\u8981\u5DE5\u5355\uFF0C\u76F4\u63A5\u5199\u4F60\u7684\u8BDD\u3002PR \u7531\u4F60\u5408\u5E76\u3002",
   "help.tabsAria": "\u573A\u666F",
-  "help.legend.plugin": "mattwf-dev- \u63D2\u4EF6\u547D\u4EE4",
+  "help.legend.plugin": "matt- \u63D2\u4EF6\u547D\u4EE4",
   "help.legend.matt": "matt \u6280\u80FD",
   "help.legend.harness": "agent-harness \u547D\u4EE4\u4E0E\u6B65\u9AA4",
   "help.legend.stop": "agent \u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4",
@@ -1193,7 +1193,7 @@ var EN = {
   "env.remedy.installFailed": "Installation failed: {detail}",
   "env.remedy.installSummary": "Installed {count} skills.",
   "env.remedy.installSummaryPartial": "Installed {installed} skills; {failed} failed: {reason}",
-  "env.remedy.installKept": "Kept {count} files that differ from the plugin version: {files}. Delete a file and install again to replace it.",
+  "env.remedy.installKept": "Kept {count} skill folders that differ from the plugin version: {folders}. Delete a folder and install again to replace it.",
   "env.remedy.unknownReason": "Unknown reason",
   "detail.loading": "Loading ticket details\u2026",
   "relationships.title": "Relationships",
@@ -1492,7 +1492,7 @@ var EN = {
   "help.intro": "Intake only files tickets. Work starts from a ticket and stops between commands, waiting for your next command.",
   "help.harness.intro": "This workspace uses agent-harness. Each call of a supervise command runs one step, then stops for you. The second line of a node is the step to write after the ticket; file needs no ticket, only your words. You merge the pull request.",
   "help.tabsAria": "Scenarios",
-  "help.legend.plugin": "mattwf-dev- plugin commands",
+  "help.legend.plugin": "matt- plugin commands",
   "help.legend.matt": "matt skills",
   "help.legend.harness": "agent-harness command and step",
   "help.legend.stop": "The agent stops and waits for your next command",
@@ -7880,12 +7880,12 @@ var OutputCollector = class {
 // src/protocol/flow.ts
 var FLOW_COMMANDS = {
   intakeBug: {
-    name: "mattwf-dev-bug",
+    name: "matt-bug",
     owner: "plugin",
     summaryKey: "flow.command.intakeBug.summary"
   },
   intakeFeature: {
-    name: "mattwf-dev-feature",
+    name: "matt-feature",
     owner: "plugin",
     summaryKey: "flow.command.intakeFeature.summary"
   },
@@ -9123,6 +9123,12 @@ function readTicketParams(params) {
 import { constants as constants3, copyFile, mkdir as mkdir2, readFile as readFile4, stat as stat8 } from "node:fs/promises";
 import { homedir as homedir5 } from "node:os";
 import { dirname, join as join6, resolve } from "node:path";
+
+// src/worker/workflow-skills.ts
+var EN2 = MESSAGES["en"];
+var WORKFLOW_SKILL_FILES = ["agents/openai.yaml", "SKILL.md"];
+
+// src/worker/skill-installer.ts
 var POOL_SKILL_NAMES = [
   FLOW_COMMANDS.intakeBug.name,
   FLOW_COMMANDS.intakeFeature.name
@@ -9158,8 +9164,14 @@ async function installPoolSkills(options = {}) {
   return { targets, installed, kept, failed };
 }
 async function installSkill(source, skill, target) {
-  const from = join6(source, skill, "SKILL.md");
-  const to = join6(target, skill, "SKILL.md");
+  let kept = false;
+  for (const file of WORKFLOW_SKILL_FILES) {
+    const outcome = await installFile(join6(source, skill, file), join6(target, skill, file));
+    if (outcome === "kept") kept = true;
+  }
+  return kept ? "kept" : "installed";
+}
+async function installFile(from, to) {
   await mkdir2(dirname(to), { recursive: true });
   try {
     await copyFile(from, to, constants3.COPYFILE_EXCL);
@@ -9201,7 +9213,10 @@ async function locatePluginSkillsDirectory() {
   let current = resolve(import.meta.dirname);
   for (let depth = 0; depth < 6; depth += 1) {
     const candidate = join6(current, "skills");
-    if (await isFile3(join6(candidate, POOL_SKILL_NAMES[0], "SKILL.md"))) {
+    const hasAllFiles = await Promise.all(
+      WORKFLOW_SKILL_FILES.map((file) => isFile3(join6(candidate, POOL_SKILL_NAMES[0], file)))
+    );
+    if (hasAllFiles.every(Boolean)) {
       return candidate;
     }
     const parent = dirname(current);
@@ -9463,7 +9478,7 @@ function createSkillCommandService(host) {
         ...plugins.length > 0 ? { plugins } : {}
       };
       if (workspaceRoot === void 0) return base;
-      const commands = featureChain ? ["intakeBug"] : ["intakeFeature", "intakeBug"];
+      const commands = ["intakeFeature", "intakeBug"];
       const missingIntakeSkills = [];
       for (const command of commands) {
         const name = FLOW_COMMANDS[command].name;

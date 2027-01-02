@@ -467,7 +467,7 @@ const ZH_CN = {
   'env.remedy.installFailed': '安装失败：{detail}',
   'env.remedy.installSummary': '已安装 {count} 个技能。',
   'env.remedy.installSummaryPartial': '已安装 {installed} 个技能，{failed} 个失败：{reason}',
-  'env.remedy.installKept': '保留了 {count} 个内容不同的文件：{files}。删掉文件后重新安装即可换成插件版本。',
+  'env.remedy.installKept': '保留了 {count} 个内容不同的技能目录：{folders}。删掉该目录后重新安装即可换成插件版本。',
   'env.remedy.unknownReason': '未知原因',
 
   // ── 工单详情 ────────────────────────────────────────────────────────────
@@ -785,7 +785,7 @@ const ZH_CN = {
   'help.harness.intro':
     '这个工作区使用 agent-harness。每次调用 supervise 命令只走一步，然后停下等你；节点第二行是步骤参数，写在工单后面；file 不需要工单，直接写你的话。PR 由你合并。',
   'help.tabsAria': '场景',
-  'help.legend.plugin': 'mattwf-dev- 插件命令',
+  'help.legend.plugin': 'matt- 插件命令',
   'help.legend.matt': 'matt 技能',
   'help.legend.harness': 'agent-harness 命令与步骤',
   'help.legend.stop': 'agent 停下，等你发下一条命令',
@@ -1332,7 +1332,7 @@ const EN = {
   'env.remedy.installSummary': 'Installed {count} skills.',
   'env.remedy.installSummaryPartial': 'Installed {installed} skills; {failed} failed: {reason}',
   'env.remedy.installKept':
-    'Kept {count} files that differ from the plugin version: {files}. Delete a file and install again to replace it.',
+    'Kept {count} skill folders that differ from the plugin version: {folders}. Delete a folder and install again to replace it.',
   'env.remedy.unknownReason': 'Unknown reason',
   'detail.loading': 'Loading ticket details…',
   'relationships.title': 'Relationships',
@@ -1652,7 +1652,7 @@ const EN = {
   'help.harness.intro':
     'This workspace uses agent-harness. Each call of a supervise command runs one step, then stops for you. The second line of a node is the step to write after the ticket; file needs no ticket, only your words. You merge the pull request.',
   'help.tabsAria': 'Scenarios',
-  'help.legend.plugin': 'mattwf-dev- plugin commands',
+  'help.legend.plugin': 'matt- plugin commands',
   'help.legend.matt': 'matt skills',
   'help.legend.harness': 'agent-harness command and step',
   'help.legend.stop': 'The agent stops and waits for your next command',
@@ -1882,7 +1882,7 @@ export interface MessageParams {
   'env.remedy.copyFailed': { readonly noun: string }
   'env.remedy.installFailed': { readonly detail: string }
   'env.remedy.installSummary': { readonly count: number }
-  'env.remedy.installKept': { readonly count: number; readonly files: string }
+  'env.remedy.installKept': { readonly count: number; readonly folders: string }
   'env.remedy.installSummaryPartial': {
     readonly installed: number
     readonly failed: number

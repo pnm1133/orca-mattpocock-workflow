@@ -57,9 +57,9 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 - The panel installs, updates and removes the skills. It never overwrites or deletes a skill that the user
   changed without asking. The full rules are in
   [#69](https://github.com/pnm1133/orca-mattpocock-workflow/issues/69).
-- The harness goes away in four steps: the panel and the worker, the skill set, the protection of `main`
-  on GitHub, and last the harness files. The full rules are in
-  [#71](https://github.com/pnm1133/orca-mattpocock-workflow/issues/71).
+- The harness goes away in five steps: the rename of the two skills, the panel and the worker, update
+  and remove in the installer, the protection of `main` on GitHub, and last the harness files. The
+  full rules are in [#71](https://github.com/pnm1133/orca-mattpocock-workflow/issues/71).
 
 ## Considered options
 

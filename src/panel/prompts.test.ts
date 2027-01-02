@@ -72,20 +72,27 @@ describe('面板提示词', () => {
   })
 
   it('入池提示词在 Claude Code 下是命令加槽位', () => {
-    const prompt = newFeaturePrompt(t, 'claude')
-    expect(prompt.split('\n')[0]).toBe('/mattwf-dev-feature')
-    expect(prompt.split('\n')[1]).toBe('')
+    const feature = newFeaturePrompt(t, 'claude')
+    expect(feature.split('\n')[0]).toBe('/matt-feature')
+    expect(feature.split('\n')[1]).toBe('')
+    const bug = newBugPrompt(t, 'claude')
+    expect(bug.split('\n')[0]).toBe('/matt-bug')
+    expect(bug.split('\n')[1]).toBe('')
   })
 
   it('omp 只展开命令名后紧跟空格的那一条命令', () => {
-    const prompt = newBugPrompt(t, 'omp')
+    const bug = newBugPrompt(t, 'omp')
     // 名字到第一个空格为止：命令名后必须紧跟一个空格，槽位在它之后。
-    expect(prompt.startsWith('/skill:mattwf-dev-bug ')).toBe(true)
-    expect(prompt.split(' ')[0]).toBe('/skill:mattwf-dev-bug')
+    expect(bug.startsWith('/skill:matt-bug ')).toBe(true)
+    expect(bug.split(' ')[0]).toBe('/skill:matt-bug')
+    const feature = newFeaturePrompt(t, 'omp')
+    expect(feature.startsWith('/skill:matt-feature ')).toBe(true)
+    expect(feature.split(' ')[0]).toBe('/skill:matt-feature')
   })
 
   it('Codex 的入池提示词用 $ 提及', () => {
-    expect(newBugPrompt(t, 'codex').split('\n')[0]).toBe('$mattwf-dev-bug')
+    expect(newFeaturePrompt(t, 'codex').split('\n')[0]).toBe('$matt-feature')
+    expect(newBugPrompt(t, 'codex').split('\n')[0]).toBe('$matt-bug')
   })
 
   it.each([
@@ -126,11 +133,6 @@ describe('面板提示词', () => {
     )
   })
 
-  it('a harness with the feature chain starts supervise-feature for a new feature', () => {
-    expect(newFeaturePrompt(t, 'claude', true).split('\n')[0]).toBe('/supervise-feature')
-    expect(newFeaturePrompt(t, 'omp', true).startsWith('/skill:supervise-feature ')).toBe(true)
-  })
-
   it('harness repo: keeps the client prefix', () => {
     expect(ticketPrompt({ ref: '#40', skillAction: 'implement' }, 'codex', true)).toBe(
       '$supervise-feature #40',
@@ -153,15 +155,11 @@ describe('插件命名空间', () => {
     expect(manualSkillPrompt(createTranslator('en'), '#40', 'wait-what', 'codex', plugins)).toBe(
       '$mattpocock-skills:wait-what Read ticket #40 and explain it',
     )
-    expect(newFeaturePrompt(t, 'codex', true, plugins).split('\n')[0]).toBe(
-      '$agent-harness:supervise-feature',
-    )
   })
 
   it('没装成插件的技能保持裸名', () => {
     expect(
       ticketPrompt({ ref: '#40', skillAction: 'triage' }, 'codex', false, ['agent-harness']),
     ).toBe('$triage #40')
-    expect(newFeaturePrompt(t, 'codex', false, plugins).split('\n')[0]).toBe('$mattwf-dev-feature')
   })
 })

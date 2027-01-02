@@ -1,5 +1,5 @@
 ---
-name: mattwf-dev-feature
+name: matt-feature
 description: Write feature requests as raw tickets; intake only.
 disable-model-invocation: true
 ---

@@ -87,7 +87,7 @@ describe('入池技能的安装入口', () => {
       backend: 'github',
       repository: 'acme/repo',
       items: [],
-      capabilities: [{ id: 'skill.mattwf-dev-bug', category: 'host-service', status }],
+      capabilities: [{ id: 'skill.matt-bug', category: 'host-service', status }],
     }
     const client = {
       envCheck: async () => ok(report),
@@ -103,12 +103,12 @@ describe('入池技能的安装入口', () => {
     expect(find('env-install-pool-skills')).not.toBeNull()
   })
 
-  it('有文件被保留时说出是哪个文件', async () => {
+  it('有技能被保留时说出技能目录而不是单个文件', async () => {
     const request = vi.fn(async () =>
       ok({
         targets: ['/home/me/.claude/skills'],
         installed: [],
-        kept: [{ skill: 'mattwf-dev-bug', directory: '/home/me/.claude/skills' }],
+        kept: [{ skill: 'matt-bug', directory: '/home/me/.claude/skills' }],
         failed: [],
       }),
     )
@@ -117,9 +117,9 @@ describe('入池技能的安装入口', () => {
 
     await click(mustFind('env-install-pool-skills'))
 
-    expect(find('env-remedy-install-result')?.textContent).toContain(
-      '/home/me/.claude/skills/mattwf-dev-bug/SKILL.md',
-    )
+    const notice = find('env-remedy-install-result')?.textContent
+    expect(notice).toContain('/home/me/.claude/skills/matt-bug')
+    expect(notice).not.toContain('SKILL.md')
   })
 
   it('都装好时不显示', async () => {

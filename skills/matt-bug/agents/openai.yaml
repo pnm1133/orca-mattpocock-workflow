@@ -1,0 +1,5 @@
+interface:
+  display_name: "Matt Bug"
+  short_description: "Write bug reports as raw tickets"
+policy:
+  allow_implicit_invocation: false

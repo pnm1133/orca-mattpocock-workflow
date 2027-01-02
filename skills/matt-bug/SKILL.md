@@ -1,5 +1,5 @@
 ---
-name: mattwf-dev-bug
+name: matt-bug
 description: Write bug reports as raw tickets; intake only.
 disable-model-invocation: true
 ---

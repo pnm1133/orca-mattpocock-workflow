@@ -96,6 +96,18 @@ describe('流程帮助', () => {
     expect(markup).toContain(`data-testid="flow-tab-${first.id}" aria-selected="true"`)
   })
 
+  it('入池流程图与图例使用 matt-bug 与 matt-feature 新名字', () => {
+    const markup = render('intake-triage')
+
+    expect(commandNode(markup, 'matt-bug')).toContain('data-owner="plugin"')
+    expect(commandNode(markup, 'matt-feature')).toContain('data-owner="plugin"')
+    expect(markup).not.toContain('mattwf-dev-')
+    expect(MESSAGES['zh-CN']['help.legend.plugin']).toContain('matt-')
+    expect(MESSAGES['zh-CN']['help.legend.plugin']).not.toContain('mattwf-dev-')
+    expect(MESSAGES['en']['help.legend.plugin']).toContain('matt-')
+    expect(MESSAGES['en']['help.legend.plugin']).not.toContain('mattwf-dev-')
+  })
+
   it('一次只渲染一张图，图内没有可点击元素', () => {
     const markup = render()
     const start = markup.indexOf('<svg')
