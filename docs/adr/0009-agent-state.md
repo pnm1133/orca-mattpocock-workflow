@@ -13,7 +13,8 @@ time without merging and without storing it.
 - **Repository boundary:** only workspaces whose canonical path matches one of the repository's own
   worktree roots from the same `git worktree list --porcelain` run used for Work progress count, so
   a matching branch in another repository never leaks into this panel. Work progress reads only the
-  parsed branch names directly from Git and never waits on filesystem path resolution.
+  parsed branch names directly from Git, so path resolution cannot change or lose Work progress and
+  can delay a result by at most the two-second agent state limit.
 - **Branch matching and mapping:** `src/core/agent-state.ts` owns the pure rule, free of the Orca
   API (ADR 0008). It strips any `refs/heads/` prefix, uses `branchNamesTicket()` with no second
   rule, maps `working` → `working`, `permission` → `waiting`, and `done` / `active` / `inactive` →

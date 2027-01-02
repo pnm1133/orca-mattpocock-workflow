@@ -4,8 +4,9 @@
  * reuse the repository scope, which caches its answer per workspace forever.
  *
  * No filesystem path resolution runs here: Work progress needs only the branch names from Git, so
- * a stalled mount on another worktree must never delay Work progress or the ticket list. Resolving
- * symlinks on worktree roots happens inside the bounded optional agent state lookup instead.
+ * path resolution cannot change or lose Work progress and can delay a result by at most the
+ * two-second agent state limit. Resolving symlinks on worktree roots happens inside the bounded
+ * optional agent state lookup instead.
  */
 import { parseWorktreeBranches, parseWorktreeRoots } from '../core/repository-scope.ts'
 import type { CommandRunner } from '../core/ticket.ts'

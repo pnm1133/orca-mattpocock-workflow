@@ -2,8 +2,8 @@
  * Reads local workspaces with their agent status from Orca (`workspace.list({ includeStatus: true })`,
  * host API 1.7) and canonicalizes both Orca workspace paths and Git worktree roots under one shared
  * time limit (#73). Never rejects: missing capability, older Orca, malformed data, a failed host
- * call or a slow lookup / stalled mount all produce empty inputs so the ticket list and Work
- * progress still load without delay or error.
+ * call or a slow lookup / stalled mount all produce empty inputs, so path resolution cannot change
+ * or lose Work progress and can delay a result by at most the two-second limit, with no error.
  */
 import { realpath } from 'node:fs/promises'
 

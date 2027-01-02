@@ -645,7 +645,7 @@ describe('agent state lookup timeout', () => {
     expect(await pending).toEqual({ workspaces: [], repoPaths: new Set() })
   })
 
-  it('returns raw git worktree roots without running realpath so Work progress never waits on mounts', async () => {
+  it('returns raw git worktree roots without running realpath so path resolution cannot change or lose Work progress', async () => {
     const targetDir = join(storeRoot, 'real-wt')
     const linkDir = join(storeRoot, 'link-wt')
     await mkdir(targetDir)
