@@ -189,14 +189,16 @@ git push -u origin bugfix/12-gitlab
 gh pr create --base main
 ```
 
-开发期间如果 `origin/main` 前进了，合并前先把分支 rebase 到 `origin/main`，再用 lease 重推该功能分支以
-更新 PR（`git push --force-with-lease origin bugfix/12-gitlab`；只用于功能分支，绝不对 `main` 使用）。
-PR 在 GitHub 上合并后，本地快进更新 `main`（`git switch main && git pull --ff-only`）并删掉短命分支
+开发期间如果 `origin/main` 前进了，把 `origin/main` 合并进功能分支（`git fetch origin &&
+git merge origin/main`）再正常推送，不需要强制推送。不要在本地 git 配置里设 `merge.ff=only`
+（它会拦住把 `origin/main` 合并进功能分支），也不要开 `pull.rebase`，避免拉取时重写分支提交。
+PR 在 GitHub 上合并后，更新本地 `main`（`git switch main && git pull --ff-only`）并删掉短命分支
 （`git branch -d bugfix/12-gitlab`）。
 
-不用合并提交（GitHub 的 "Create a merge commit" 或 `git merge --no-ff`）：它把 `main` 分成两条线，
-`git log --oneline`、`git bisect` 与提交计数都不再和发布序列对应。PR 在 GitHub 上用 squash 或
-rebase 合并；本地设置 `merge.ff=only` 与 `pull.rebase=true` 供拉取更新使用。
+PR 用合并提交（GitHub 的 "Create a merge commit"）合入 `main`，不用 squash 或 rebase 合并。
+相互依赖的工单按分支链依次开发，合并提交会保留前序分支的原提交，让链上的后续分支无冲突合并；
+squash 与 rebase 会重写提交，打断这条链。要按每次 PR 读或二分排查 `main` 历史，用
+`git log --first-parent main` 和 `git bisect --first-parent`。
 
 ## 发布
 
