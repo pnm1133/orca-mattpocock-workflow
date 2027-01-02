@@ -91,7 +91,9 @@ export const CARD_MAIN_STYLE: CSSProperties = {
 /** 父级不在列表时的徽标：沿用标签徽标，但允许省略长引用。 */
 export const PARENT_BADGE_STYLE: CSSProperties = {
   ...LABEL_BADGE_STYLE,
-  maxWidth: '26ch',
+  display: 'inline-block',
+  boxSizing: 'border-box',
+  maxWidth: 'min(26ch, 100%)',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
 }
