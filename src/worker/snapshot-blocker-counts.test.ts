@@ -175,3 +175,155 @@ describe('open blocker counts after an incremental refresh', () => {
     expect(refreshed).toMatchObject({ kind: 'not-modified', storeRevision: first.storeRevision })
   })
 })
+
+/** GitLab and Gitea: the `Blocked by:` line of the ticket text gives `blockedBy` and the count. */
+describe('blocker counts from the ticket text', () => {
+  it('recounts an unchanged ticket when a blocker closes', async () => {
+    const running = service({
+      kind: 'gitea',
+      tickets: [ticket(45), ticket(46), ticket(47, { openBlockers: 2, blockedBy: ['#45', '#46'] })],
+      changes: [{ tickets: [closed(46)] }, { tickets: [closed(45)] }],
+    })
+    const first = await running.get()
+
+    await running.refresh(first.storeRevision)
+    const second = await running.get()
+    expect(row(second, 47)).toEqual({ status: 'blocked', openBlockers: 1 })
+
+    await running.refresh(second.storeRevision)
+    expect(row(await running.get(), 47)).toEqual({ status: 'ready', openBlockers: 0 })
+  })
+
+  it('recounts a changed ticket against every loaded ticket, not only the changed ones', async () => {
+    const running = service({
+      kind: 'gitea',
+      tickets: [closed(46), ticket(47, { blockedBy: ['#46'] })],
+      // The window holds only #47, so the backend could not see that #46 is closed.
+      changes: [{ tickets: [ticket(47, { title: 'renamed', openBlockers: 1, blockedBy: ['#46'] })] }],
+    })
+    const first = await running.get()
+
+    await running.refresh(first.storeRevision)
+
+    expect(row(await running.get(), 47)).toEqual({ status: 'ready', openBlockers: 0 })
+  })
+
+  it('keeps counting a blocker that is not loaded as open', async () => {
+    const running = service({
+      kind: 'gitea',
+      tickets: [ticket(46), ticket(47, { openBlockers: 2, blockedBy: ['#46', '#900'] })],
+      changes: [{ tickets: [closed(46)] }],
+    })
+    const first = await running.get()
+
+    await running.refresh(first.storeRevision)
+
+    expect(row(await running.get(), 47)).toEqual({ status: 'blocked', openBlockers: 1 })
+  })
+})
+
+/** GitLab and Gitea: the completion phase reads native dependencies ticket by ticket. */
+describe('native blocker counts', () => {
+  const rename = (number: number) => ({
+    tickets: [ticket(number, { title: 'renamed', updatedAt: '2026-11-03T00:00:00Z' })],
+  })
+
+  /** A backend whose native dependencies can change or fail between refreshes. */
+  function dependencies(edges: Readonly<Record<string, readonly string[]>>) {
+    const open = new Set(Object.values(edges).flat())
+    const state = { fail: false }
+    return {
+      state,
+      close: (ref: string) => open.delete(ref),
+      native: (refs: readonly string[]): BlockerResolution => {
+        if (state.fail) throw new Error('offline')
+        const known = refs.filter((ref) => edges[ref] !== undefined)
+        return {
+          open: new Map(refs.map((ref) => [ref, (edges[ref] ?? []).filter((item) => open.has(item)).length])),
+          blockedBy: new Map(known.map((ref) => [ref, edges[ref] ?? []])),
+        }
+      },
+    }
+  }
+
+  it('keeps the count of an unchanged ticket after another ticket changed', async () => {
+    const backend = dependencies({ '#47': ['#46'] })
+    const running = service({
+      kind: 'gitea',
+      tickets: [ticket(46), ticket(47), ticket(48)],
+      changes: [rename(48)],
+      native: backend.native,
+    })
+    const first = await running.get()
+    expect(row(await running.resolve(), 47)).toEqual({ status: 'blocked', openBlockers: 1 })
+
+    await running.refresh(first.storeRevision)
+
+    expect(row(await running.get(), 47)).toEqual({ status: 'blocked', openBlockers: 1 })
+    expect(row(await running.resolve(), 47)).toEqual({ status: 'blocked', openBlockers: 1 })
+    expect(running.reads).toEqual([['#46', '#47', '#48'], ['#48']])
+  })
+
+  it('reads the tickets that a closed ticket blocked again, and only those', async () => {
+    const backend = dependencies({ '#47': ['#46'], '#49': ['#48'] })
+    const running = service({
+      kind: 'gitea',
+      tickets: [ticket(46), ticket(47), ticket(48), ticket(49)],
+      changes: [{ tickets: [closed(46)] }],
+      native: backend.native,
+    })
+    const first = await running.get()
+    await running.resolve()
+
+    backend.close('#46')
+    await running.refresh(first.storeRevision)
+    const settled = await running.resolve()
+
+    expect(row(settled, 47)).toEqual({ status: 'ready', openBlockers: 0 })
+    expect(row(settled, 49)).toEqual({ status: 'blocked', openBlockers: 1 })
+    expect(running.reads[1]).toEqual(['#47'])
+  })
+
+  it('reads a blocked ticket again when the backend gave a count but no references', async () => {
+    let open = 1
+    const running = service({
+      kind: 'gitlab',
+      tickets: [ticket(46), ticket(47)],
+      changes: [{ tickets: [closed(46)] }],
+      native: (refs) => ({
+        open: new Map(refs.map((ref) => [ref, ref === '#47' ? open : 0])),
+        blockedBy: new Map(),
+      }),
+    })
+    const first = await running.get()
+    await running.resolve()
+
+    open = 0
+    await running.refresh(first.storeRevision)
+
+    expect(row(await running.resolve(), 47)).toEqual({ status: 'ready', openBlockers: 0 })
+  })
+
+  it('keeps the old count when the read fails, and reads the same tickets on the next change', async () => {
+    const backend = dependencies({ '#47': ['#46'] })
+    const running = service({
+      kind: 'gitea',
+      tickets: [ticket(46), ticket(47), ticket(48)],
+      changes: [{ tickets: [closed(46)] }, rename(48)],
+      native: backend.native,
+    })
+    const first = await running.get()
+    await running.resolve()
+
+    backend.close('#46')
+    backend.state.fail = true
+    await running.refresh(first.storeRevision)
+    const failed = await running.resolve()
+    expect(row(failed, 47)).toEqual({ status: 'blocked', openBlockers: 1 })
+
+    backend.state.fail = false
+    await running.refresh(failed.storeRevision)
+    expect(row(await running.resolve(), 47)).toEqual({ status: 'ready', openBlockers: 0 })
+    expect(running.reads[2]).toEqual(['#47', '#48'])
+  })
+})

@@ -599,16 +599,16 @@ describe('GitLab 工单增量', () => {
     expect(endpoint).toContain('projects/cnzgray%2Fplatform%2Fdsh-workflow/issues')
   })
 
-  it('只取回变更过的票，不做阻塞加工', async () => {
+  it('只取回变更过的票，并带上正文里的阻塞引用供宿主重新计数', async () => {
     const { tracker } = trackerWith()
 
     const changes = await tracker.fetchChanges?.('/workspace', SINCE)
 
     expect(changes?.tickets.map((ticket) => ticket.ref)).toEqual(['#16'])
     expect(changes?.truncated).toBe(false)
-    // 阻塞判定由宿主在合并后统一处理，增量保持原始票字段。
-    expect(changes?.tickets[0]?.openBlockers).toBe(0)
-    expect(changes?.tickets[0]?.blockedBy).toEqual([])
+    // #15 不在变更窗口里，按未关闭处理；宿主合并后按全部已加载票重新计数。
+    expect(changes?.tickets[0]?.openBlockers).toBe(1)
+    expect(changes?.tickets[0]?.blockedBy).toEqual(['#15'])
     expect(changes?.revision).toEqual({
       id: '3:2027-01-01T00:00:00Z',
       total: 3,

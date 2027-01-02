@@ -132,7 +132,7 @@ export const GITLAB_ISSUES_OUTPUT = issuesJson(GITLAB_ISSUES)
 
 /**
  * 增量查询的录制输出：只回窗口内变更过的票。
- * 这张票的正文里写了 `Blocked by:`，用来验证增量不做阻塞加工。
+ * 这张票的正文里写了 `Blocked by:`，用来验证增量也带回阻塞引用。
  */
 export const GITLAB_CHANGES_OUTPUT = issuesJson([
   gitlabIssue({

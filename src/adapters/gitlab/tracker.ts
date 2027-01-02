@@ -162,10 +162,15 @@ export function createGitlabTracker(deps: GitlabTrackerDeps): Tracker {
       // 增量也带父子能力：取不到层级就报无能力，宿主据此退回全量重拉。
       const workItems = await readWorkItemHierarchy(deps, workspaceRoot, project.path, issues)
       const login = await viewer
+      // Only the changed tickets are known here; the host counts again over every loaded ticket.
+      const states = new Map<number, TicketState>()
+      for (const issue of issues) {
+        if (issue.ticket.number !== null) states.set(issue.ticket.number, issue.ticket.state)
+      }
 
       return {
         tickets: issues.map((issue) =>
-          withParent(issue.ticket, parentOf(issue, workItems.parents)),
+          withParent(withOpenBlockers(issue, states), parentOf(issue, workItems.parents)),
         ),
         truncated,
         // 身份查询失败时省略，宿主沿用基准数据里的身份。

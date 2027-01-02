@@ -20,13 +20,24 @@
  * 有可用库且后端支持增量时走增量，否则全量重拉。刷新失败保留旧数据，
  * 并把失败原因放进快照，界面据此说明「显示的是本地缓存」。
  */
-import { mergeNativeBlockers } from '../core/blockers.ts'
+import {
+  mergeNativeBlockers,
+  NO_NATIVE_BLOCKERS,
+  recountBlockers,
+  refsBlockedBy,
+  replaceNativeBlockers,
+} from '../core/blockers.ts'
 import { classifyTickets, type ClassifiedTicket } from '../core/classify.ts'
 import { isRecord } from '../core/json.ts'
 import { mergeTickets, withLinkedPullRequests, withOpenBlockerCounts } from '../core/merge.ts'
 import { scopedKeysOf, storeKeyOf } from '../core/repository-scope.ts'
 import { withSkillActions, type SkillActionDecision } from '../core/skill-action.ts'
-import type { TicketReference, TrackerChanges, TrackerSnapshot } from '../core/ticket.ts'
+import type {
+  BlockerResolution,
+  TicketReference,
+  TrackerChanges,
+  TrackerSnapshot,
+} from '../core/ticket.ts'
 import { TrackerError, errorBody } from '../core/tracker-error.ts'
 import { workProgressMap } from '../core/work-progress.ts'
 import type { BackendKind } from '../protocol/backend.ts'
@@ -714,12 +725,14 @@ async function mergeIncremental(
 
   // 不按窗口上限裁剪：增量里可能有窗口外的票被更新，它们现在属于最前面；
   // 裁掉尾部会留下一个游标已经越过的空洞，而那些票再也取不回来。
-  const merged = withOpenBlockerCounts(
-    withLinkedPullRequests(
-      mergeTickets(base.tickets, changes.tickets),
-      changes.linkedPullRequests,
+  const merged = recountBlockers(
+    withOpenBlockerCounts(
+      withLinkedPullRequests(
+        mergeTickets(base.tickets, changes.tickets),
+        changes.linkedPullRequests,
+      ),
+      changes.openBlockers,
     ),
-    changes.openBlockers,
   )
   // 远端删除不产生变更记录：合并后票数超过权威总数，说明缓存里有已删除的票。
   // 增量看不出是哪一张，只能当次退回全量重拉，不发布、不写入不一致的结果。
@@ -755,15 +768,19 @@ async function mergeIncremental(
       guard,
     )
   }
-  // 增量只补变更过的开放票；没变过的票沿用上一次的原生阻塞结果。
+  // 增量只补变更过的开放票和被它们阻塞的票；其余的票沿用上一次的原生阻塞结果。
   // 上一代还没定稿、或内存缓存为空（worker 刚重启）时不能只补变更票：
   // 首屏那一批开放票会永远停在描述回退值。
   const cachedBefore = cachedWorkspace(cache, target)
   const previouslyUnfinalized =
     cachedBefore === undefined || !cachedBefore.snapshot.blockersFinalized
-  const changedOpenRefs = changes.tickets
-    .filter((ticket) => ticket.state === 'open')
-    .map((ticket) => ticket.ref)
+  const native = cachedBefore?.native ?? NO_NATIVE_BLOCKERS
+  const changedRefs = changes.tickets.map((ticket) => ticket.ref)
+  const rereadRefs = [
+    ...changedRefs,
+    ...refsBlockedBy(native, new Set(changedRefs)),
+    ...(cachedBefore?.blockersFailed === true ? (cachedBefore.blockerTargets ?? []) : []),
+  ]
   const published = await publish(
     deps,
     cache,
@@ -772,7 +789,8 @@ async function mergeIncremental(
     raw,
     startedAt,
     'incremental',
-    previouslyUnfinalized || changes.tickets.length === 0 ? undefined : changedOpenRefs,
+    previouslyUnfinalized || changes.tickets.length === 0 ? undefined : rereadRefs,
+    { native },
   )
   if (!published.ok) {
     guard.noteFailure(target.workspaceRoot, deps.now())
@@ -1194,6 +1212,8 @@ interface PublishOptions {
   readonly skipWrite?: boolean
   /** 跳过写库时沿用的库版本；没有库时为 0。 */
   readonly versionFallback?: number
+  /** Native blocker data to carry over from the previous snapshot. */
+  readonly native?: BlockerResolution
 }
 
 /**
@@ -1205,8 +1225,8 @@ interface PublishOptions {
  * @param raw - 后端返回的原始列表。
  * @param startedAt - 这次拉取的起始时刻。
  * @param mode - 这次是全量、增量还是追加一页。
- * @param blockerTargets - 这次需要补齐的开放票引用；省略表示全部开放票。
- * @param options - 跳过写库与版本沿用；数据没变的刷新不写库、版本不变。
+ * @param blockerTargets - 这次需要补齐的票引用，已关闭的会被跳过；省略表示全部开放票。
+ * @param options - 沿用的原生阻塞结果、跳过写库与版本沿用；数据没变的刷新不写库、版本不变。
  * @returns 快照。
  */
 async function publish(
@@ -1220,7 +1240,11 @@ async function publish(
   blockerTargets?: readonly string[],
   options?: PublishOptions,
 ): Promise<RpcResult<WorkspaceSnapshot>> {
-  const tickets = withSkillActions(classifyTickets(raw.tickets, deps.labels), deps.labels)
+  const native = options?.native ?? NO_NATIVE_BLOCKERS
+  const tickets = withSkillActions(
+    classifyTickets(mergeNativeBlockers(raw.tickets, native), deps.labels),
+    deps.labels,
+  )
   const resolver = resolved.tracker.resolveBlockers ?? null
   const repositoryHost = resolved.kind === 'markdown' ? null : (resolved.address?.host ?? null)
   const scope = blockerTargets === undefined ? null : new Set(blockerTargets)
@@ -1265,6 +1289,8 @@ async function publish(
     snapshot,
     resolver,
     blockerTargets: pendingBlockerRefs,
+    native,
+    blockersFailed: false,
     pending: null,
   })
 
@@ -1381,10 +1407,15 @@ async function finalize(
     .map((ticket) => ({ ref: ticket.ref, number: ticket.number }))
 
   let settled: WorkspaceSnapshot
+  let native = entry.native
   let failure: RpcErrorBody | null = null
 
   try {
-    const native = await resolver(target.workspaceRoot, targets)
+    native = replaceNativeBlockers(
+      entry.native,
+      new Set(targets.map((ticket) => ticket.ref)),
+      await resolver(target.workspaceRoot, targets),
+    )
     const tickets = withSkillActions(
       classifyTickets(mergeNativeBlockers(entry.raw.tickets, native), deps.labels),
       deps.labels,
@@ -1418,6 +1449,8 @@ async function finalize(
   const stale = cache.get(key) !== entry
   if (!stale) {
     entry.snapshot = settled
+    entry.native = native
+    entry.blockersFailed = failure !== null
     entry.pending = null
   }
 
