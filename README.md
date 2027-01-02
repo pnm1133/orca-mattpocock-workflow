@@ -165,8 +165,8 @@ or assignees, so the people-filter row is not shown.
 
 The local snapshot store (`~/.orca-mattpocock-workflow-dev/cache/`) keeps one directory per cache key:
 each write stores the signed-in user and each ticket's assignees, committing in the order
-"ticket files → change log → meta". Its format version is now 4; entries of older versions are
-treated as no cache, so the first open after upgrading does one full refetch. When the identity
+"ticket files → change log → meta". Entries of another format version (`SNAPSHOT_STORE_VERSION`) are
+treated as no cache, so the first open after an upgrade that changes it does one full refetch. When the identity
 lookup fails transiently, the last known identity for the same repository is kept, so one hiccup
 does not make the people-filter row disappear.
 

@@ -27,7 +27,7 @@ Ticket details:
   backend-specific names, treat a whole user as null when the login is empty (without dropping the
   row), and accept only absolute http(s) avatar URLs, completing instance-relative paths against the
   backend-provided base. Lists and details share these rules.
-- `snapshot-store.ts` is the model of the local snapshot store (format version 5): meta keeps the
+- `snapshot-store.ts` is the model of the local snapshot store (format version: `SNAPSHOT_STORE_VERSION`): meta keeps the
   store revision, repository identity, source revision, ticket refs, tombstones and the overview
   metrics computed at write time; each ticket has its own file with the signed-in user `viewer` and
   structured assignees `assignees`. A version mismatch or a missing/mistyped meta field voids the whole
