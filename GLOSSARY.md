@@ -284,8 +284,11 @@ It has two values, and every other ticket has none:
   `<prefix>/issue-<number>[-<slug>]`, the shape of hand-made Orca worktrees; or
   `ticket-<number>[-<slug>]` with or without a prefix, the shape of harness branches).
 
-Order on the row: Closed > Blocked > Ready to close > In progress > the ticket status (Ready / Open).
-A blocked ticket stays Blocked whatever its pull requests say.
+On a blocked ticket an open draft pull request alone gives no value; a branch that names the ticket
+still makes it In progress. One draft can be linked to every ticket of a spec, also to those nobody
+has started.
+
+Order on the row: Closed > Ready to close > In progress > the ticket status (Blocked / Ready / Open).
 
 It never changes the ticket status: filter segments, counts, statistics and the overview still use
 the status. It is derived, so it is never stored. Only GitHub has linked pull requests, so on other
@@ -299,8 +302,8 @@ closed) or the open / closed state.
 ## Action group
 
 Who has to act next on a ticket, used to group the default ticket list: **Needs you**,
-**In progress**, **Ready**, **Blocked** and **Closed**, in that order. Closed and blocked come
-first in the rule; then work progress (Ready to close is Needs you); then the labels
+**In progress**, **Ready**, **Blocked** and **Closed**, in that order. Closed comes
+first in the rule; then work progress (Ready to close is Needs you); then Blocked; then the labels
 (`ready-for-agent` is Ready, every other open ticket is Needs you). It changes no ticket status,
 count or filter. Introduced in #42.
 
