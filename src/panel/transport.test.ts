@@ -163,3 +163,63 @@ describe('work progress map validation', () => {
     expect((await refresh({ ...notModified, workProgress: null })).ok).toBe(false)
   })
 })
+
+describe('skill command resolution validation', () => {
+  it('accepts a resolution without extra fields and with optional arrays', async () => {
+    const plain = { style: 'claude', source: 'default' }
+    const withArrays = {
+      style: 'codex',
+      source: 'remembered',
+      missingIntakeSkills: ['matt-feature'],
+      plugins: ['mattpocock-skills'],
+    }
+
+    expect(await clientFor(plain).skillCommand('/ws')).toEqual({ ok: true, result: plain })
+    expect(await clientFor(withArrays).skillCommand('/ws')).toEqual({ ok: true, result: withArrays })
+  })
+
+  it('ignores unknown fields sent by an older worker', async () => {
+    const withLegacyBooleans = {
+      style: 'claude',
+      source: 'default',
+      harness: true,
+      featureChain: true,
+    }
+    const withLegacyNonBoolean = {
+      style: 'claude',
+      source: 'default',
+      harness: 'legacy',
+      extraField: 123,
+    }
+
+    expect((await clientFor(withLegacyBooleans).skillCommand('/ws')).ok).toBe(true)
+    expect((await clientFor(withLegacyNonBoolean).skillCommand('/ws')).ok).toBe(true)
+  })
+
+  it('rejects invalid style, source, or optional arrays', async () => {
+    expect((await clientFor({ style: 'unknown', source: 'default' }).skillCommand('/ws')).ok).toBe(
+      false,
+    )
+    expect((await clientFor({ style: 'claude', source: 'other' }).skillCommand('/ws')).ok).toBe(
+      false,
+    )
+    expect(
+      (
+        await clientFor({
+          style: 'claude',
+          source: 'default',
+          missingIntakeSkills: [123],
+        }).skillCommand('/ws')
+      ).ok,
+    ).toBe(false)
+    expect(
+      (
+        await clientFor({
+          style: 'codex',
+          source: 'default',
+          plugins: 'mattpocock-skills',
+        }).skillCommand('/ws')
+      ).ok,
+    ).toBe(false)
+  })
+})

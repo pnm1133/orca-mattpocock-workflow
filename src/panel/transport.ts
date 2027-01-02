@@ -797,7 +797,6 @@ function isSkillCommandResolution(value: unknown): value is SkillCommandResoluti
     isObject(value) &&
     isSkillCommandStyle(value['style']) &&
     isSkillCommandSource(value['source']) &&
-    (value['harness'] === undefined || typeof value['harness'] === 'boolean') &&
     (value['missingIntakeSkills'] === undefined ||
       (Array.isArray(value['missingIntakeSkills']) &&
         value['missingIntakeSkills'].every((name) => typeof name === 'string'))) &&

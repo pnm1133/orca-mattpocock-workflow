@@ -1,6 +1,6 @@
 # ADR 0002: copy supervise commands in agent-harness repositories
 
-- Status: accepted
+- Status: superseded by [ADR 0008](0008-own-skills-replace-agent-harness.md)
 
 ## Context
 
