@@ -81,4 +81,18 @@ describe('命令执行器', () => {
 
     expect(output.stdout).toBe(dirname(process.execPath))
   })
+
+  it('直接传参不经过 shell，原样保留引号、& 与环境变量字面量', async () => {
+    const run = createCommandRunner()
+    const args = ['mailto:x"&calc&"@a.com', 'https://example.com/%PATH%', '$PATH']
+
+    const output = await run(process.execPath, [
+      '-e',
+      'process.stdout.write(JSON.stringify(process.argv.slice(1)))',
+      '--',
+      ...args,
+    ])
+
+    expect(JSON.parse(output.stdout)).toEqual(args)
+  })
 })

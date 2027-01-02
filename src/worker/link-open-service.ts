@@ -3,7 +3,7 @@
  *
  * 两条路分开走，互不依赖 Orca 的“链接默认在站内打开”设置：
  * - `orca`：调 Orca 命令行 `tab create` 在当前工作区建浏览器标签页并聚焦；
- * - `external`：调系统默认打开命令（macOS `open`、Linux `xdg-open`、Windows `start`）。
+ * - `external`：调系统默认打开命令（macOS `open`、Linux `xdg-open`、Windows `rundll32.exe`）。
  */
 import { isRecord } from '../core/json.ts'
 import type { CommandRunner } from '../core/ticket.ts'
@@ -21,6 +21,9 @@ export const LINK_OPEN_TIMEOUT_MS = 15_000
 
 /** 链接长度上限，与 Orca host 的 shell.openExternal 校验保持一致。 */
 const MAX_URL_LENGTH = 8192
+
+/** 解析后仍不得残留的空白或控制字符（例如 `mailto:` 不透明路径中的空格）。 */
+const UNSAFE_URL_CHARS = /[\u0000-\u001f\u007f-\u009f\s]/
 
 /** 外链打开服务依赖。 */
 export interface LinkOpenServiceDeps {
@@ -94,6 +97,7 @@ function normalizeUrl(raw: unknown, destination: LinkOpenDestination): string | 
   } catch {
     return undefined
   }
+  if (destination === 'external' && UNSAFE_URL_CHARS.test(parsed.href)) return undefined
   if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href
   if (destination === 'external' && parsed.protocol === 'mailto:') return parsed.href
   return undefined
@@ -164,7 +168,7 @@ function externalOpenCommand(
   platform: NodeJS.Platform,
 ): readonly [string, readonly string[]] {
   if (platform === 'darwin') return ['open', [url]]
-  if (platform === 'win32') return ['cmd.exe', ['/d', '/s', '/c', `start "" "${url}"`]]
+  if (platform === 'win32') return ['rundll32.exe', ['url.dll,FileProtocolHandler', url]]
   return ['xdg-open', [url]]
 }
 

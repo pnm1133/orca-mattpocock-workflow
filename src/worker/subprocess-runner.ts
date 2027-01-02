@@ -184,6 +184,7 @@ function runCommand(
       cwd,
       env: { ...process.env, ...QUIET_CLI_ENV, ...extraEnv },
       stdio: ['ignore', 'pipe', 'pipe'],
+      shell: false,
     })
 
     const stdout = new OutputCollector(STDOUT_LIMIT_BYTES)

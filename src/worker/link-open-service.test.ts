@@ -175,6 +175,116 @@ describe('外链打开服务', () => {
     ])
   })
 
+  it('destination=external 在 Windows 用 rundll32.exe 单独传参打开 http、https 与 mailto，不调 cmd.exe', async () => {
+    for (const url of [
+      'http://example.com/path',
+      'https://example.com/issues/18',
+      'mailto:dev@example.com',
+    ]) {
+      const { service, calls } = makeService({ platform: 'win32' })
+
+      const result = await service.handle({ url, destination: 'external' })
+
+      expect(result).toEqual({ ok: true, result: { opened: true, destination: 'external' } })
+      expect(calls.map((call) => [call.command, call.args])).toEqual([
+        ['rundll32.exe', ['url.dll,FileProtocolHandler', url]],
+      ])
+    }
+  })
+
+  it('destination=external 在 Windows 对带引号和 & 的 mailto 链接原样作为单个参数传入，不经 cmd.exe', async () => {
+    const crafted = 'mailto:x"&calc&"@a.com'
+    const { service, calls } = makeService({ platform: 'win32' })
+
+    const result = await service.handle({ url: crafted, destination: 'external' })
+
+    expect(result).toEqual({ ok: true, result: { opened: true, destination: 'external' } })
+    expect(calls.map((call) => [call.command, call.args])).toEqual([
+      ['rundll32.exe', ['url.dll,FileProtocolHandler', crafted]],
+    ])
+  })
+
+  it('destination=external 在 Windows 对包含 %PATH% 的链接原样传参，不经 shell 展开', async () => {
+    const withEnvRef = 'https://example.com/%PATH%'
+    const { service, calls } = makeService({ platform: 'win32' })
+
+    const result = await service.handle({ url: withEnvRef, destination: 'external' })
+
+    expect(result).toEqual({ ok: true, result: { opened: true, destination: 'external' } })
+    expect(calls.map((call) => [call.command, call.args])).toEqual([
+      ['rundll32.exe', ['url.dll,FileProtocolHandler', withEnvRef]],
+    ])
+  })
+
+  it('destination=orca 保持与之前一致，将 URL 解析清理后的换行与 DEL 传给 tab create', async () => {
+    for (const [raw, normalized] of [
+      ['https://example.com/a\nb', 'https://example.com/ab'],
+      ['https://example.com/a\u007fb', 'https://example.com/a%7Fb'],
+    ] as const) {
+      const { service, calls } = makeService()
+
+      const result = await service.handle({ url: raw, destination: 'orca' })
+
+      expect(result).toEqual({ ok: true, result: { opened: true, destination: 'orca' } })
+      expect(calls.map((call) => [call.command, call.args])).toEqual([
+        ['orca', ['--version']],
+        [
+          'orca',
+          [
+            'tab',
+            'create',
+            '--url',
+            normalized,
+            '--worktree',
+            `path:${WORKSPACE}`,
+            '--focus',
+            '--json',
+          ],
+        ],
+      ])
+    }
+  })
+
+  it('拒绝解析后仍含空白或控制字符的外链，各平台均不启动进程', async () => {
+    for (const platform of ['darwin', 'linux', 'win32'] as const) {
+      const { service, calls } = makeService({ platform })
+
+      for (const url of [
+        'mailto:a b@example.com',
+        'mailto:first last@example.com?subject=hi',
+      ]) {
+        const result = await service.handle({ url, destination: 'external' })
+
+        expect(result).toEqual({
+          ok: false,
+          error: {
+            code: ERROR_CODES.invalidParams,
+            message: expect.any(String),
+            detail: { id: 'error.linkHttpOrMailto' },
+          },
+        })
+      }
+      expect(calls).toEqual([])
+    }
+  })
+
+  it('允许 URL 解析器清理掉空白或控制字符后的正常外链', async () => {
+    const { service, calls } = makeService({ platform: 'win32' })
+
+    for (const [raw, normalized] of [
+      ['  https://example.com/a b  ', 'https://example.com/a%20b'],
+      ['mailto:dev@example.com?subject=hello world', 'mailto:dev@example.com?subject=hello%20world'],
+      ['mailto:a\tb@example.com', 'mailto:ab@example.com'],
+      ['https://example.com/a\nb', 'https://example.com/ab'],
+      ['https://example.com/a\u007fb', 'https://example.com/a%7Fb'],
+    ] as const) {
+      const result = await service.handle({ url: raw, destination: 'external' })
+      expect(result).toEqual({ ok: true, result: { opened: true, destination: 'external' } })
+      expect(calls.at(-1)?.command).toBe('rundll32.exe')
+      expect(calls.at(-1)?.args).toEqual(['url.dll,FileProtocolHandler', normalized])
+    }
+  })
+
   it('拒绝非法 URL 与 mailto 的 Orca 标签页', async () => {
     const { service, calls } = makeService()
 
