@@ -431,8 +431,13 @@ export interface ManualSkill {
   readonly name: string
 }
 
-/** 手动技能 id；顺序即帮助页与工单详情的展示顺序。 */
-export const MANUAL_SKILL_IDS = ['research', 'codebaseDesign', 'prototype', 'waitWhat'] as const
+/**
+ * 手动技能 id；顺序即帮助页与工单详情菜单的展示顺序。
+ * 按处理工单时可能用到它们的先后排列：先读懂工单（wait-what）、再查外部依据（research）、
+ * 做法不明时写原型试路（prototype）、做法明确后再定代码结构（codebase-design）。
+ * 新增手动技能时按它在处理流程中出现的时机插到对应位置，不要顺手追加到末尾。
+ */
+export const MANUAL_SKILL_IDS = ['waitWhat', 'research', 'prototype', 'codebaseDesign'] as const
 
 /** 手动技能 id 的联合类型。 */
 export type ManualSkillId = (typeof MANUAL_SKILL_IDS)[number]
