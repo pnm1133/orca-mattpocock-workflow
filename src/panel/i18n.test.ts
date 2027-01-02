@@ -203,6 +203,27 @@ describe('纯函数模块的双语输出', () => {
     expect(formatAge(now - 3 * day, now, EN)).toBe('3 days ago')
   })
 
+  it('相对时间在英文里区分单复数，中文保持不变', () => {
+    const now = Date.parse('2026-01-01T12:00:00Z')
+    const minute = 60_000
+    const hour = 60 * minute
+    const day = 24 * hour
+
+    expect(formatRelativeTime(now - 1 * minute, now, EN)).toBe('1 minute ago')
+    expect(formatRelativeTime(now - 2 * minute, now, EN)).toBe('2 minutes ago')
+    expect(formatRelativeTime(now - 1 * hour, now, EN)).toBe('1 hour ago')
+    expect(formatRelativeTime(now - 2 * hour, now, EN)).toBe('2 hours ago')
+    expect(formatRelativeTime(now - 1 * day, now, EN)).toBe('1 day ago')
+    expect(formatRelativeTime(now - 2 * day, now, EN)).toBe('2 days ago')
+
+    expect(formatRelativeTime(now - 1 * minute, now, ZH)).toBe('1 分钟前')
+    expect(formatRelativeTime(now - 2 * minute, now, ZH)).toBe('2 分钟前')
+    expect(formatRelativeTime(now - 1 * hour, now, ZH)).toBe('1 小时前')
+    expect(formatRelativeTime(now - 2 * hour, now, ZH)).toBe('2 小时前')
+    expect(formatRelativeTime(now - 1 * day, now, ZH)).toBe('1 天前')
+    expect(formatRelativeTime(now - 2 * day, now, ZH)).toBe('2 天前')
+  })
+
   it('错误码映射与未知码回落', () => {
     expect(errorText({ code: 'gh-missing', message: 'raw' }, ZH)).toContain('未找到 gh')
     expect(errorText({ code: 'gh-missing', message: 'raw' }, EN)).toContain('gh was not found')

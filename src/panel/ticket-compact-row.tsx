@@ -4,8 +4,9 @@
 import * as React from 'react'
 
 import type { MessageId } from '../protocol/i18n.ts'
-import type { ErrorCode, TicketSnapshot, WorkProgress } from '../protocol/tracker.ts'
+import type { AgentState, ErrorCode, TicketSnapshot, WorkProgress } from '../protocol/tracker.ts'
 import type { ActionGroup, TicketGroup } from './action-group.ts'
+import { AgentStateBadge } from './agent-state-badge.tsx'
 import type { HoverAnchor } from './hover-card-position.ts'
 import { useMessages } from './i18n.ts'
 import { LinkedPullRequests } from './linked-pull-requests.tsx'
@@ -91,6 +92,8 @@ export const CompactRow = React.memo(function CompactRow(props: {
   readonly onPick: (ticket: TicketSnapshot) => void
   readonly onSkillAction: (ticket: TicketSnapshot) => void
   readonly progress: WorkProgress | undefined
+  readonly agentState?: AgentState | undefined
+  readonly now: number
   readonly onHoverStart: (ref: string, anchor: HoverAnchor) => void
   readonly onHoverEnd: (ref: string) => void
 }): React.ReactElement {
@@ -98,6 +101,8 @@ export const CompactRow = React.memo(function CompactRow(props: {
   const t = useMessages()
   const link = useCopyLink(ticket.url ?? null)
   const step = nextStepOf(ticket, props.progress)
+  const shownAgentState =
+    props.progress === 'in-progress' && ticket.status !== 'closed' ? props.agentState : undefined
   const open = (): void => {
     props.onPick(ticket)
   }
@@ -138,6 +143,7 @@ export const CompactRow = React.memo(function CompactRow(props: {
                 {nextStepText(step, t)}
               </span>
             )}
+            <AgentStateBadge agentState={shownAgentState} now={props.now} />
             <LinkedPullRequests pullRequests={ticket.linkedPullRequests} />
           </span>
         </div>

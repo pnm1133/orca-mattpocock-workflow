@@ -222,6 +222,27 @@ _避免_：叫成「相关 PR」或「提到的 PR」——两者都把普通提
 
 _避免_：叫成「状态」「阶段」或「state」——它们指工单状态（可接 / 阻塞 / 开放 / 已关闭）或开闭状态。
 
+## Agent 状态（agent state）
+
+一张**进行中**工单对应本机 worktree 里的 agent 当前是否在工作、在等你处理还是已停止，并在 Orca
+给出时附带该 worktree 的最近活动时间。只有三个值：
+
+- **工作中**（Working / `working`）：agent 正在工作（Orca 工作区状态 `working`）。
+- **等你处理**（Waiting for you / `waiting`）：agent 需要人工响应（Orca 工作区状态 `permission`）。
+- **已停止**（Stopped / `stopped`）：当前没有 agent 在工作（Orca 工作区状态 `done`、`active` 或
+  `inactive`）。
+
+只计入当前面板所属仓库的本机 worktree：先按路径与 `git worktree list --porcelain` 对齐，再通过
+`branchNamesTicket()` 匹配分支（兼容带或不带 `refs/heads/` 前缀）。多个 worktree 点名同一张票时，
+**等你处理** > **工作中** > **已停止**，最近活动时间取胜出那一个 worktree 的时间。非进行中的工单从不显示
+Agent 状态。
+
+它随每次刷新重新推导（新鲜度与工作进度相同），作为整张 `agentState` 映射随快照结果下发，面板每次整张替换、
+不合并，宿主从不落盘。缺少状态、未知值、旧版 Orca，或宿主调用失败、超时时都不显示 Agent 状态，也不报错；它从不改变
+工作进度、行动分组、排序、筛选或计数。见 [ADR 0009](docs/adr/0009-agent-state.md)。#73 引入。
+
+_避免_：叫成「工作进度」或「工单状态」——那两者描述工单本身，Agent 状态只描述对应本机 worktree 里的 agent。
+
 ## 行动分组（action group）
 
 一张工单下一步该谁动手，默认工单列表按它分组，顺序为：**待你处理**（Needs you）、**进行中**

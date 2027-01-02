@@ -457,6 +457,7 @@ function TicketRows(props: {
         onSkillAction={props.onSkillAction}
         onToggleCollapse={props.onToggleCollapse}
         workProgress={props.snapshot.workProgress}
+        agentState={props.snapshot.agentState}
         onWorktreeCreated={props.onWorktreeCreated}
       />
       {/* 翻页入口贴在列表下沿：滚到列表底部就能看到，不随内容滚走。 */}

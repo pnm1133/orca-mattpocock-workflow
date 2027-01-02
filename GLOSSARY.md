@@ -299,6 +299,32 @@ no signal. See [ADR 0006](docs/adr/0006-work-progress.md). Introduced in #42.
 _Avoid_: "status", "stage" or "state" — those mean the ticket status (ready / blocked / open /
 closed) or the open / closed state.
 
+## Agent state
+
+Whether the agent in an **In progress** ticket's matching local worktree is working, waiting for a
+person, or stopped, paired with the worktree's last activity time when Orca provides one. It has
+three values:
+
+- **Working** (`working`): an agent is working now (Orca workspace status `working`).
+- **Waiting for you** (`waiting`): an agent needs a person (Orca workspace status `permission`).
+- **Stopped** (`stopped`): no agent is working now (Orca workspace status `done`, `active` or
+  `inactive`).
+
+Only local worktrees of the repository in the panel count, matched by path against
+`git worktree list --porcelain` and by branch via `branchNamesTicket()` (accepting branches with or
+without `refs/heads/`). When several worktrees match one ticket, **Waiting for you** beats
+**Working**, and **Working** beats **Stopped**; the activity time comes from the winning worktree.
+Tickets that are not In progress never show an agent state.
+
+It is derived fresh on every refresh (as fresh as the last panel refresh, the same as Work
+progress), sent as one whole `agentState` map that the panel replaces without merging, and never
+stored. Missing status, an unknown value, an older Orca, or a failed or timed-out host call gives no agent
+state and no error. It never changes Work progress, Action group, order, filters or counts. See
+[ADR 0009](docs/adr/0009-agent-state.md). Introduced in #73.
+
+_Avoid_: calling it "work progress" or "ticket status" — those describe the ticket itself, whereas
+agent state describes the agent inside a matching local worktree.
+
 ## Action group
 
 Who has to act next on a ticket, used to group the default ticket list: **Needs you**,
