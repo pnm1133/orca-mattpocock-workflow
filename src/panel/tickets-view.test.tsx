@@ -522,6 +522,11 @@ describe('关键词搜索', () => {
   })
 })
 
+const resolution = (extra: object) => async () => ({
+  ok: true,
+  result: { style: 'claude', source: 'default', ...extra },
+})
+
 describe('intake skill warning', () => {
   beforeEach(() => {
     setupDom()
@@ -530,11 +535,6 @@ describe('intake skill warning', () => {
   afterEach(async () => {
     await teardownDom()
     Reflect.deleteProperty(window, 'orca')
-  })
-
-  const resolution = (extra: object) => async () => ({
-    ok: true,
-    result: { style: 'claude', source: 'default', ...extra },
   })
 
   it('names the missing skills and opens the environment check', async () => {
@@ -587,11 +587,6 @@ describe('ticket badge commands', () => {
   afterEach(async () => {
     await teardownDom()
     Reflect.deleteProperty(window, 'orca')
-  })
-
-  const resolution = (extra: object) => async () => ({
-    ok: true,
-    result: { style: 'claude', source: 'default', ...extra },
   })
 
   const BADGE_TICKETS: readonly TicketSnapshot[] = [
