@@ -512,7 +512,7 @@ describe('agent state lookup timeout', () => {
     })
 
     const cachedPromise = restarted.get()
-    await new Promise((resolve) => setTimeout(resolve, 10))
+    await clock.waitForEntry(1)
     expect(clock.entries).toHaveLength(1)
     expect(clock.entries[0]?.delay).toBe(WORKSPACE_STATUS_TIMEOUT_MS)
     clock.fireAll()
@@ -526,7 +526,7 @@ describe('agent state lookup timeout', () => {
     })
 
     const refreshPromise = restarted.refresh(initial.storeRevision)
-    await new Promise((resolve) => setTimeout(resolve, 10))
+    await clock.waitForEntry(2)
     expect(clock.entries).toHaveLength(2)
     clock.fireAll()
 
@@ -612,8 +612,8 @@ describe('agent state lookup timeout', () => {
       expect(await pending2).toEqual({ workspaces: [], repoPaths: new Set() })
       rejectLate(new Error('late host failure'))
 
-      // Flush macrotask/microtask queues so Node would report any unhandled rejection.
-      await new Promise((resolve) => setTimeout(resolve, 10))
+      // Flush the event loop turn so Node would report any unhandled rejection.
+      await new Promise<void>((resolve) => setImmediate(resolve))
       expect(unhandled).toEqual([])
     } finally {
       process.off('unhandledRejection', onUnhandled)
@@ -626,13 +626,20 @@ describe('agent state lookup timeout', () => {
     orca.state.workspaces = [
       { path: '/repo/wt-73', branch: 'feat/73', status: { state: 'working', lastActivityAt: 1_000 } },
     ]
+    let markCanonicalizeStarted!: () => void
+    const canonicalizeStarted = new Promise<void>((resolve) => {
+      markCanonicalizeStarted = resolve
+    })
     const reader = createWorkspaceStatusReader(orca.host, {
       timer: clock.timer,
-      canonicalize: () => new Promise(() => undefined),
+      canonicalize: () => {
+        markCanonicalizeStarted()
+        return new Promise(() => undefined)
+      },
     })
 
     const pending = reader(new Set(['/repo/wt-73']))
-    await new Promise((resolve) => setTimeout(resolve, 10))
+    await Promise.all([clock.waitForEntry(1), canonicalizeStarted])
     clock.fireAll()
 
     expect(await pending).toEqual({ workspaces: [], repoPaths: new Set() })
