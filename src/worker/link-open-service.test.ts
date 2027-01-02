@@ -175,6 +175,97 @@ describe('外链打开服务', () => {
     ])
   })
 
+  it('destination=external 在 Windows 用 rundll32.exe 单独传参打开 http、https 与 mailto，不调 cmd.exe', async () => {
+    for (const url of [
+      'http://example.com/path',
+      'https://example.com/issues/18',
+      'mailto:dev@example.com',
+    ]) {
+      const { service, calls } = makeService({ platform: 'win32' })
+
+      const result = await service.handle({ url, destination: 'external' })
+
+      expect(result).toEqual({ ok: true, result: { opened: true, destination: 'external' } })
+      expect(calls.map((call) => [call.command, call.args])).toEqual([
+        ['rundll32.exe', ['url.dll,FileProtocolHandler', url]],
+      ])
+    }
+  })
+
+  it('destination=external 在 Windows 对带引号和 & 的 mailto 链接原样作为单个参数传入，不经 cmd.exe', async () => {
+    const crafted = 'mailto:x"&calc&"@a.com'
+    const { service, calls } = makeService({ platform: 'win32' })
+
+    const result = await service.handle({ url: crafted, destination: 'external' })
+
+    expect(result).toEqual({ ok: true, result: { opened: true, destination: 'external' } })
+    expect(calls.map((call) => [call.command, call.args])).toEqual([
+      ['rundll32.exe', ['url.dll,FileProtocolHandler', crafted]],
+    ])
+  })
+
+  it('destination=external 在 Windows 对包含 %PATH% 的链接原样传参，不经 shell 展开', async () => {
+    const withEnvRef = 'https://example.com/%PATH%'
+    const { service, calls } = makeService({ platform: 'win32' })
+
+    const result = await service.handle({ url: withEnvRef, destination: 'external' })
+
+    expect(result).toEqual({ ok: true, result: { opened: true, destination: 'external' } })
+    expect(calls.map((call) => [call.command, call.args])).toEqual([
+      ['rundll32.exe', ['url.dll,FileProtocolHandler', withEnvRef]],
+    ])
+  })
+
+  it('拒绝解析后仍含空白或控制字符的外链，各平台均不启动进程', async () => {
+    for (const platform of ['darwin', 'linux', 'win32'] as const) {
+      const { service, calls } = makeService({ platform })
+
+      for (const url of [
+        'mailto:a b@example.com',
+        'mailto:a\tb@example.com',
+        'mailto:a\nb@example.com',
+        'mailto:a\u0000b@example.com',
+        'https://example.com/a\r\nb',
+        'https://example.com/a\u007fb',
+      ]) {
+        const result = await service.handle({ url, destination: 'external' })
+
+        expect(result).toEqual({
+          ok: false,
+          error: {
+            code: ERROR_CODES.invalidParams,
+            message: expect.any(String),
+            detail: { id: 'error.linkHttpOrMailto' },
+          },
+        })
+      }
+      expect(calls).toEqual([])
+    }
+  })
+
+  it('允许解析后已百分号编码掉空格的正常外链', async () => {
+    const { service, calls } = makeService({ platform: 'win32' })
+
+    const httpResult = await service.handle({
+      url: '  https://example.com/a b  ',
+      destination: 'external',
+    })
+    const mailtoResult = await service.handle({
+      url: 'mailto:dev@example.com?subject=hello world',
+      destination: 'external',
+    })
+
+    expect(httpResult.ok).toBe(true)
+    expect(mailtoResult.ok).toBe(true)
+    expect(calls.map((call) => [call.command, call.args])).toEqual([
+      ['rundll32.exe', ['url.dll,FileProtocolHandler', 'https://example.com/a%20b']],
+      [
+        'rundll32.exe',
+        ['url.dll,FileProtocolHandler', 'mailto:dev@example.com?subject=hello%20world'],
+      ],
+    ])
+  })
+
   it('拒绝非法 URL 与 mailto 的 Orca 标签页', async () => {
     const { service, calls } = makeService()
 
