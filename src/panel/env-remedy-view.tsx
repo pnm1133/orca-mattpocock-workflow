@@ -10,6 +10,9 @@ import { copyText } from './clipboard.ts'
 import {
   ENV_COMMAND_STYLE,
   ENV_DETAIL_STYLE,
+  ENV_INSTALL_FAILURE_ITEM_STYLE,
+  ENV_INSTALL_FAILURES_STYLE,
+  ENV_INSTALL_WRAP_STYLE,
   ENV_REMEDY_ACTIONS_STYLE,
   ENV_REMEDY_COMMAND_WRAP_STYLE,
   ENV_REMEDY_LINK_STYLE,
@@ -116,55 +119,87 @@ function RemedyActionView(props: {
   }
 }
 
-/** 安装入池技能：交给 worker 装到 agent 扫描的技能目录，并把结果说清楚。 */
-export function InstallPoolSkillsAction(): React.ReactElement {
+/** 安装入池技能：交给 worker 装到 agent 扫描的技能目录，并逐文件报告结果与失败原因。 */
+export function InstallPoolSkillsAction(props: {
+  /** 是否显示安装按钮；没有缺失技能时隐藏按钮，但保留刚完成那次安装的结果与失败列表。 */
+  readonly showButton: boolean
+  /** 安装完成后通知外层用最新状态刷新列表。 */
+  readonly onInstalled: (result: SkillsInstallResult) => void
+}): React.ReactElement | null {
   const t = useMessages()
   const [busy, setBusy] = React.useState(false)
-  const [result, setResult] = React.useState<string | null>(null)
+  const [outcome, setOutcome] = React.useState<RpcResult<SkillsInstallResult> | null>(null)
+
+  if (!props.showButton && outcome === null) return null
+
+  const failures = outcome !== null && outcome.ok ? outcome.result.failed : []
 
   return (
-    <div style={ENV_REMEDY_ACTIONS_STYLE}>
-      <button
-        type="button"
-        data-testid="env-install-pool-skills"
-        disabled={busy}
-        onClick={() => {
-          setBusy(true)
-          void installSkills().then((outcome) => {
-            setBusy(false)
-            setResult(installSummary(outcome, t))
-          })
-        }}
-        style={BUTTON_STYLE}
-      >
-        {busy ? t('env.remedy.installing') : t('env.remedy.install')}
-      </button>
-      {result === null ? null : (
+    <div style={ENV_INSTALL_WRAP_STYLE}>
+      {props.showButton ? (
+        <button
+          type="button"
+          data-testid="env-install-pool-skills"
+          disabled={busy}
+          onClick={() => {
+            setBusy(true)
+            void installSkills().then((next) => {
+              setBusy(false)
+              setOutcome(next)
+              if (next.ok) props.onInstalled(next.result)
+            })
+          }}
+          style={BUTTON_STYLE}
+        >
+          {busy ? t('env.remedy.installing') : t('env.remedy.install')}
+        </button>
+      ) : null}
+      {outcome === null ? null : (
         <span role="status" data-testid="env-remedy-install-result" style={ENV_REMEDY_NOTICE_STYLE}>
-          {result}
+          {installSummary(outcome, t)}
         </span>
       )}
+      {failures.length > 0 ? (
+        <ul data-testid="env-install-failures" style={ENV_INSTALL_FAILURES_STYLE}>
+          {failures.map((entry, index) => (
+            <li
+              key={`${entry.file}:${String(index)}`}
+              data-testid="env-install-failure"
+              style={ENV_INSTALL_FAILURE_ITEM_STYLE}
+            >
+              {t('env.remedy.installFailureItem', {
+                file: entry.file,
+                reason: t.text(entry.reason),
+              })}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   )
 }
 
-/** 安装结果的说明：装成功几个、失败几个与原因、哪些技能目录原样保留。 */
+/** 安装结果的说明：装成功几个、多少文件失败、哪些技能目录原样保留或跳过。 */
 function installSummary(outcome: RpcResult<SkillsInstallResult>, t: Translate): string {
   if (!outcome.ok) return t('env.remedy.installFailed', { detail: errorText(outcome.error, t) })
-  const { kept } = outcome.result
-  const summary = writeSummary(outcome.result, t)
-  if (kept.length === 0) return summary
-  const folders = kept.map((entry) => `${entry.directory}/${entry.skill}`).join(', ')
-  return `${summary} ${t('env.remedy.installKept', { count: kept.length, folders })}`
+  const parts = [writeSummary(outcome.result, t)]
+  const { kept, managed } = outcome.result
+  if (kept.length > 0) {
+    const folders = kept.map((entry) => `${entry.directory}/${entry.skill}`).join(', ')
+    parts.push(t('env.remedy.installKept', { count: kept.length, folders }))
+  }
+  if (managed.length > 0) {
+    const folders = managed.map((entry) => `${entry.directory}/${entry.skill}`).join(', ')
+    parts.push(t('env.remedy.installManaged', { count: managed.length, folders }))
+  }
+  return parts.join(' ')
 }
 
 function writeSummary({ installed, failed }: SkillsInstallResult, t: Translate): string {
   if (failed.length === 0) return t('env.remedy.installSummary', { count: installed.length })
-  const reason = t.text(failed[0]?.reason ?? { id: 'env.remedy.unknownReason' })
   return t('env.remedy.installSummaryPartial', {
     installed: installed.length,
     failed: failed.length,
-    reason,
   })
 }
 
