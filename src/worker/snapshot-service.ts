@@ -39,6 +39,7 @@ import type {
   TrackerSnapshot,
 } from '../core/ticket.ts'
 import { TrackerError, errorBody } from '../core/tracker-error.ts'
+import { agentStateMap, type WorkspaceAgentStatus } from '../core/agent-state.ts'
 import { workProgressMap } from '../core/work-progress.ts'
 import type { BackendKind } from '../protocol/backend.ts'
 import { LOG_EVENTS, SNAPSHOT_STAGES } from '../protocol/log-events.ts'
@@ -60,7 +61,8 @@ import type { BackendResolver, ResolvedBackend } from './backend-resolver.ts'
 import { createRefreshGuard, type RefreshGuard } from './refresh-guard.ts'
 import type { RepositoryScopeResolver } from './repository-scope.ts'
 import { readWorkspaceRoot } from './rpc-params.ts'
-import type { WorktreeBranchReader } from './worktree-branches.ts'
+import type { WorkspaceStatusReader } from './agent-state.ts'
+import type { LocalWorktreeReader, LocalWorktrees, WorktreeBranchReader } from './worktree-branches.ts'
 import {
   belongsToWorkspace,
   buildStoredSnapshot,
@@ -99,6 +101,16 @@ export interface SnapshotServiceDeps extends SnapshotLibraryDeps {
    * Absent means no worktree signal. Not the cached `scope`: ADR 0006 forbids reusing it.
    */
   readonly branches?: WorktreeBranchReader
+  /**
+   * Local branch names and worktree root paths from one fresh `git worktree list` call.
+   * Takes precedence over `branches` when provided.
+   */
+  readonly worktrees?: LocalWorktreeReader
+  /**
+   * Local workspaces with optional Orca agent status, read fresh for each result (#73).
+   * Absent means no agent state signal.
+   */
+  readonly workspaces?: WorkspaceStatusReader
 }
 
 /** 快照 RPC 的成功结果：读取 / 补齐是整份，刷新可能是整份、增量或 not-modified。 */
@@ -199,13 +211,13 @@ export function createSnapshotService(deps: SnapshotServiceDeps): SnapshotServic
 }
 
 /**
- * Attach the work progress map to a successful result, on a copy: the cached snapshot is
- * shared by reference and must never carry the map.
+ * Attach the work progress and agent state maps to a successful result, on a copy: the cached
+ * snapshot is shared by reference and must never carry either map.
  * @param deps - Snapshot service dependencies.
  * @param entry - The host's cached workspace, when there is one.
  * @param target - The request's workspace.
  * @param result - A successful snapshot result.
- * @returns The same result kind with `workProgress` set.
+ * @returns The same result kind with `workProgress` and `agentState` set.
  */
 async function withWorkProgress(
   deps: SnapshotServiceDeps,
@@ -214,11 +226,20 @@ async function withWorkProgress(
   result: SnapshotServiceResult,
 ): Promise<SnapshotServiceResult> {
   const tickets = entry?.snapshot.tickets ?? ticketsOf(result)
-  const workProgress = workProgressMap(tickets, await branchesFor(deps, target))
+  const [worktrees, workspaces] = await Promise.all([
+    worktreesFor(deps, target),
+    workspacesFor(deps),
+  ])
+  const workProgress = workProgressMap(tickets, worktrees.branches)
+  const agentState = agentStateMap(tickets, workProgress, workspaces, worktrees.paths, {
+    caseInsensitivePaths: process.platform === 'win32',
+  })
 
-  if (!('kind' in result)) return { ...result, workProgress }
-  if (result.kind === 'snapshot') return { kind: 'snapshot', snapshot: { ...result.snapshot, workProgress } }
-  return { ...result, workProgress }
+  if (!('kind' in result)) return { ...result, workProgress, agentState }
+  if (result.kind === 'snapshot') {
+    return { kind: 'snapshot', snapshot: { ...result.snapshot, workProgress, agentState } }
+  }
+  return { ...result, workProgress, agentState }
 }
 
 /**
@@ -230,12 +251,27 @@ function ticketsOf(result: SnapshotServiceResult): readonly TicketSnapshot[] {
   return result.kind === 'snapshot' ? result.snapshot.tickets : []
 }
 
-/** Local branch names for the work progress rule; a failed or absent reader is an empty set. */
-async function branchesFor(deps: SnapshotServiceDeps, target: Target): Promise<ReadonlySet<string>> {
+const EMPTY_WORKTREES: LocalWorktrees = { branches: new Set<string>(), paths: new Set<string>() }
+
+/** Local worktree branches and root paths; a failed or absent reader yields empty sets. */
+async function worktreesFor(deps: SnapshotServiceDeps, target: Target): Promise<LocalWorktrees> {
   try {
-    return (await deps.branches?.(target.workspaceRoot)) ?? new Set<string>()
+    if (deps.worktrees !== undefined) return await deps.worktrees(target.workspaceRoot)
+    if (deps.branches !== undefined) {
+      return { branches: await deps.branches(target.workspaceRoot), paths: new Set<string>() }
+    }
+    return EMPTY_WORKTREES
   } catch {
-    return new Set<string>()
+    return EMPTY_WORKTREES
+  }
+}
+
+/** Local Orca workspaces with optional status; a failed or absent reader yields an empty list. */
+async function workspacesFor(deps: SnapshotServiceDeps): Promise<readonly WorkspaceAgentStatus[]> {
+  try {
+    return (await deps.workspaces?.()) ?? []
+  } catch {
+    return []
   }
 }
 

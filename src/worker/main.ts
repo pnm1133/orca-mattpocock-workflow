@@ -19,6 +19,7 @@ import { TRACKER_LABELS } from '../protocol/labels.ts'
 import { LOG_EVENTS } from '../protocol/log-events.ts'
 import { ERROR_CODES, RPC_METHODS, type RpcResult } from '../protocol/tracker.ts'
 import { createAgentPluginCatalog } from './agent-plugins.ts'
+import { createWorkspaceStatusReader } from './agent-state.ts'
 import { createAvatarService } from './avatar-service.ts'
 import { createBackendResolver } from './backend-resolver.ts'
 import { createEnvCheckService } from './env-check-service.ts'
@@ -45,7 +46,7 @@ import { createTicketService } from './ticket-service.ts'
 import { createTicketWorktreeService } from './ticket-worktree-service.ts'
 import { createTimer } from './timer.ts'
 import { createWorkspaceResolver, type WorkspaceResolver } from './workspace-resolver.ts'
-import { createWorktreeBranchReader } from './worktree-branches.ts'
+import { createLocalWorktreeReader } from './worktree-branches.ts'
 
 /** 插件自己注册的命令：刷新当前工作区的工单。 */
 const REFRESH_COMMAND_ID = 'mattwf-dev.refresh'
@@ -92,7 +93,8 @@ export default function activate(orca: OrcaWorkerApi): void {
     labels: TRACKER_LABELS,
     log,
     store,
-    branches: createWorktreeBranchReader({ run }),
+    worktrees: createLocalWorktreeReader({ run }),
+    workspaces: createWorkspaceStatusReader(orca.host),
   })
   const ticket = createTicketService({ resolve, scope, now, log, store })
   const worktree = createTicketWorktreeService({ resolve, run, now, log })
