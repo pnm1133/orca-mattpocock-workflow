@@ -257,6 +257,19 @@ export type WorkProgress = 'in-progress' | 'ready-to-close'
 /** Ref to work progress for every ticket in the host snapshot; refs with no value are left out. */
 export type WorkProgressMap = Readonly<Record<string, WorkProgress>>
 
+/** Agent state of one ticket's matching local worktree, decided by the host. */
+export type AgentStateKind = 'working' | 'waiting' | 'stopped'
+
+/** Agent state and last activity time of one ticket, decided by the host. */
+export interface AgentState {
+  readonly state: AgentStateKind
+  /** Millisecond timestamp of the winning worktree's last activity, or null when Orca gives none. */
+  readonly lastActivityAt: number | null
+}
+
+/** Ref to agent state for every In progress ticket with a matching local worktree; others are left out. */
+export type AgentStateMap = Readonly<Record<string, AgentState>>
+
 /** 快照里的一张票。 */
 export interface TicketSnapshot {
   /**
@@ -380,6 +393,12 @@ export interface SnapshotMeta {
    * merges into it, and is not stored. Absent only when an older host sent the result.
    */
   readonly workProgress?: WorkProgressMap
+  /**
+   * Agent state of every In progress ticket with a matching local worktree. It replaces the
+   * previous map, never merges into it, and is not stored. Absent only when an older host sent
+   * the result.
+   */
+  readonly agentState?: AgentStateMap
 }
 
 /** 一个工作区的工单快照。 */
@@ -404,6 +423,8 @@ export interface SnapshotNotModified {
   readonly fetchedAt: number
   /** Same map as on {@link SnapshotMeta}; replaces the previous one. */
   readonly workProgress?: WorkProgressMap
+  /** Same map as on {@link SnapshotMeta}; replaces the previous one. */
+  readonly agentState?: AgentStateMap
 }
 
 /**
