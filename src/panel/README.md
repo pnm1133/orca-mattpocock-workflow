@@ -35,38 +35,37 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   `execCommand('copy')`), shared by prompt, command and ticket-link copies.
 - Work progress: the host sends one `workProgress` map with every result. `snapshot-request.ts`
   replaces the panel's map each time (full, delta, not-modified, load more) and never merges it; a
-  result without a map clears it, a failed refresh keeps it. `ticket-view.ts` `rowBadgeOf` picks the
-  row badge (Closed, Ready to close, In progress, ticket status) and `offersCommand` hides
-  the command button on Ready to close rows. After a successful "Create worktree" the panel asks for
-  one normal refresh.
-- `worktree-action.tsx`: the "Create worktree" entry on ticket list rows and the detail header, plus
-  inline creation results. Availability comes from the verdict already in the snapshot; local
-  Markdown and unresolved workspaces get no entry.
+  result without a map clears it, a failed refresh keeps it. `next-step-text.ts` `nextStepOf` turns
+  work progress into a row's next-step line, `action-group.ts` `actionGroupOf` places the ticket in
+  its action group, and `ticket-view.ts` `offersCommand` hides the command button on Ready to close
+  rows. After a successful "Create worktree" in the ticket detail the panel asks for one normal
+  refresh.
+- `worktree-action.tsx`: the "Create worktree" entry in the ticket detail header, plus inline
+  creation results. Availability comes from the verdict already in the snapshot; local Markdown and
+  unresolved workspaces get no entry.
 - `injection.ts` + `prompt-copy.tsx`: the prompt outlet. Orca has no "fill the session input" or
   "open a new session" API, so the panel only copies prompts to the clipboard. `clipboard.ts` tries
   the Clipboard API first; when the panel iframe lacks the `clipboard-write` permission policy the
   call is rejected and it falls back to a hidden textarea + `execCommand('copy')`. Only when both
   paths fail does it show a read-only, fully selected text box for the user to press ⌘C.
 - `view-preference.ts`: remembers filters, sorting, the two people toggles (assigned to me / created by
-  me), the four row-display toggles (author / created time / updated time / assignees) and the layout
-  (flat / tree) per repository in Orca's plugin-private storage (one JSON map, at most 50 entries;
-  multiple worktrees of the same repository share one). Author and created time default on, updated
-  time and assignees default off, so remote-backend rows look the same as before the toggles
-  existed. Local Markdown rows gain one created-time line because the time area no longer depends
-  on the author (see the list bullet). Old saves without people, row-display or layout fields fall
-  back field by field (people, updated time and assignees off, author and created time on, flat
-  layout); invalid fields or unavailable storage take the same defaults.
+  me) and the layout (flat / tree) per repository in Orca's plugin-private storage (one JSON map, at
+  most 50 entries; multiple worktrees of the same repository share one). Old saves without people or
+  layout fields fall back field by field (people off, flat layout), and old saves that still carry
+  the removed row-display toggles load normally while keeping all remaining fields; invalid fields or
+  unavailable storage take the same defaults.
 - `action-group.ts` / `next-step-text.ts`: the grouped default list (#42). `actionGroupOf` places
   a ticket in Needs you, In progress, Ready, Blocked or Closed from verdicts the host sent (`status`,
   the work progress map, `skillActionReason`); `groupTickets` orders the groups, orders by number
   inside a group, flips both with the sort direction and leaves empty groups out. `nextStepOf` picks
-  the one next-step line of a row (first linked pull request the backend lists).
+  the one next-step line of a row (first linked pull request the backend lists; returns null for
+  closed tickets so the grouped view leaves closed rows without a line).
 - `ticket-view.ts`: the list's presentation logic. Status filter → people filter → sort is composed
   once here, and people counts are computed here too; the UI only renders the result and never
   re-derives verdicts.
 - `tickets-view.tsx`: the list view. With the status sort and the flat layout (the default) it
-  builds the action groups and hands them to the list; every other sort and the tree layout keep
-  the full rows. The people-filter row under the status segments renders only
+  builds the action groups and hands them to the list; every other sort and the tree layout omit
+  group headings while still rendering compact rows. The people-filter row under the status segments renders only
   when the snapshot carries a signed-in user; the two pill toggles show counts, "Clear" appears when
   either toggle is on, and the row ends with `@login`.
 - `ticket-detail-view.tsx` / `ticket-detail-hooks.ts` / `detail-cache.ts`: the ticket detail view and
@@ -116,18 +115,21 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   of the "Loaded" row and does not take up the filter toolbar; the icon buttons' accessible names state
   both the action and the source. The hierarchy capability only affects layout and takes no part in
   verdicts or statistics.
-- `ticket-compact-row.tsx`: the grouped list's pieces: the action group section (name and count)
-  and the compact row. A compact row has the number, title, next-step line, linked pull request
-  button, command button (none on Ready to close, and none when the ticket offers no command, so
-  never the reason badge) and Relationships, and nothing else.
-- `ticket-row-parts.tsx`: pieces both row kinds share: the hover handlers, the title button, the
-  number (copy button) and the Relationships button.
-- `ticket-list.tsx`: list rows. Given action groups it renders `ticket-compact-row.tsx`; status, category, labels, people,
-  times, Manual skills and Create worktree live in the detail, and the row-display toggles only
-  affect the full rows. Focus return, scroll restore, the overview highlight, the hover card and the
-  copy failure box serve both row kinds. The tree layout adds the collapse button, indentation, child count and
-  parent-reference badge; the flat layout shows no hierarchy decoration. Collapse state lives for the
-  session, is cleared when switching workspaces, and survives refreshes, filtering and sorting.
+- `ticket-compact-row.tsx`: the list's action group section (name and count) and the one compact row
+  used in every layout and sort. A compact row has the number, title, next-step line (or "Closed" in
+  views without group headings), agent state badge, linked pull request button, command button (none
+  on Ready to close, and none when the ticket offers no command, so never the reason badge) and
+  Relationships. In the tree layout it adds indentation, the collapse button (or spacer for child
+  leaves), the child count on a parent and the parent-reference badge when the parent is outside the
+  list.
+- `ticket-row-parts.tsx`: row pieces used by `ticket-compact-row.tsx`: the hover handlers, the title
+  button, the number (copy button) and the Relationships button.
+- `ticket-list.tsx`: renders the compact rows of `ticket-compact-row.tsx` (grouped under
+  `ActionGroupSection` for flat layout + Status sort, or as one list otherwise). Status, category,
+  labels, people, times, Manual skills and Create worktree live in the detail (and metadata also
+  appears in the hover card). Focus return, scroll restore, the overview highlight, the hover card
+  and the copy failure box work identically in both layouts. Collapse state lives for the session, is
+  cleared when switching workspaces, and survives refreshes, filtering and sorting.
   A number with a remote link is its own copy button: clicking it writes the clipboard without
   opening the detail and briefly shows "Copied"; when the clipboard is unavailable the row explains
   why and offers a read-only address. Without a link the number stays plain text and clicking it
@@ -143,17 +145,6 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   detail view remains the complete, keyboard-reachable source of truth. Position is fixed and
   portaled to the panel body so the scrolling list cannot clip it; it flips above the row when the
   bottom is short and clamps to the panel edges.
-- `row-display-control.tsx`: the loaded row's "Row details" icon and its popover with four row-display
-  toggles: assignees, author, created time and updated time. Author and created time are on by
-  default; updated time and assignees are off. Assignees show their avatar and name (display name
-  when given, otherwise the login), at most two, then `+N`; when assignees and the author are both
-  visible, both groups get a role label so the two people are distinguishable, and local Markdown
-  hides that toggle because it has no assignees. The time area is
-  independent of the author: a row without a creator still shows "Created X", and turning the author
-  off keeps the created time. Because of that decoupling, local Markdown rows now show "Created X"
-  by default where they previously showed no time; turn the created-time toggle off per repository
-  to restore the old look. The popover closes on an outside click and on Esc (returning focus to the
-  trigger); toggling a field never changes filters, sorting or loaded rows.
 - `loading-state.tsx`: the one component for a full-area loading state: a rotating icon with the loading
   text below it, centered in the space that is left. The ticket list, Overview, ticket detail,
   environment check and Relationships use it. It has no live region of its own; Relationships passes

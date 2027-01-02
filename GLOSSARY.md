@@ -37,10 +37,9 @@ for the local Markdown backend.
 The cache-key choice lives in one place: `storeKeyOf` (managed backends use repository scope, local
 Markdown uses workspace scope). Introduced in #7.
 
-The panel's view preference (filter, sort key, direction, the two people toggles, the four row-display
-toggles (assignees, author, created time, updated time) and layout) follows the same rule, but the
-panel cannot see repository scope, so it uses the repository identity from the snapshot instead:
-`viewPreferenceKey` (`src/panel/view-preference.ts`).
+The panel's view preference (filter, sort key, direction, the two people toggles and layout) follows
+the same rule, but the panel cannot see repository scope, so it uses the repository identity from the
+snapshot instead: `viewPreferenceKey` (`src/panel/view-preference.ts`).
 
 _Avoid_: calling repository scope "repository root" or "repo root" — that reads as the git top-level
 directory of the current worktree, and an attached worktree's top-level directory is exactly not the
@@ -272,8 +271,8 @@ _Avoid_: "related pull request" or "mentioned pull request" — both include pla
 
 ## Work progress
 
-How far the work on an open ticket has come, shown in the ticket list in place of the status badge and used to place the ticket in an
-Action group.
+How far the work on an open ticket has come, shown in the ticket list through its next-step line
+(and hiding the command button when Ready to close) and used to place the ticket in an Action group.
 It has two values, and every other ticket has none:
 
 - **Ready to close**: the ticket has at least one linked pull request that is merged or open and
@@ -288,7 +287,7 @@ On a blocked ticket an open draft pull request alone gives no value; a branch th
 still makes it In progress. One draft can be linked to every ticket of a spec, also to those nobody
 has started.
 
-Order on the row: Closed > Ready to close > In progress > the ticket status (Blocked / Ready / Open).
+Precedence on a row: Closed > Ready to close > In progress > Blocked > the ticket's action reason.
 
 It never changes the ticket status: filter segments, counts, statistics and the overview still use
 the status. It is derived, so it is never stored. Only GitHub has linked pull requests, so on other
