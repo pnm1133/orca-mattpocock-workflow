@@ -195,6 +195,9 @@ git merge origin/main`）再正常推送，不需要强制推送。不要在本�
 PR 在 GitHub 上合并后，更新本地 `main`（`git switch main && git pull --ff-only`）并删掉短命分支
 （`git branch -d bugfix/12-gitlab`）。
 
+GitHub Actions 检查每个 PR（`.github/workflows/check.yml`）：类型检查、全部测试，以及入库的 `dist/`
+与 `src/` 一致。改了 `src/` 就跑 `pnpm build:release`，并在同一个 PR 里提交 `dist/`。
+
 PR 用合并提交（GitHub 的 "Create a merge commit"）合入 `main`，不用 squash 或 rebase 合并。
 相互依赖的工单按分支链依次开发：合并提交会保留前序提交，让 Git 不会重复应用同一处改动（改到同一行
 的两个分支仍可能冲突），而 squash 与 rebase 会重写提交，打断这条链。要按每次 PR 读或二分排查

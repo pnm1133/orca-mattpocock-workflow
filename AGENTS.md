@@ -20,4 +20,4 @@ Single trunk (trunk-based): `main` is the only long-lived branch — no `develop
 
 ## Checks
 
-Work is done when `pnpm typecheck && pnpm test` passes.
+Work is done when `pnpm typecheck && pnpm test` passes and `dist/` is rebuilt with `pnpm build:release` and committed. GitHub runs the same check on every pull request (`.github/workflows/check.yml`).
