@@ -34,8 +34,11 @@ var ZH_CN = {
   "language.en": "English",
   // ── 相对时间 ────────────────────────────────────────────────────────────
   "time.justNow": "\u521A\u521A",
+  "time.minuteAgo": "1 \u5206\u949F\u524D",
   "time.minutesAgo": "{n} \u5206\u949F\u524D",
+  "time.hourAgo": "1 \u5C0F\u65F6\u524D",
   "time.hoursAgo": "{n} \u5C0F\u65F6\u524D",
+  "time.dayAgo": "1 \u5929\u524D",
   "time.daysAgo": "{n} \u5929\u524D",
   // ── 后端与状态 ──────────────────────────────────────────────────────────
   "backend.markdown": "\u672C\u5730",
@@ -47,6 +50,9 @@ var ZH_CN = {
   "status.closed": "\u5DF2\u5173\u95ED",
   "workProgress.inProgress": "\u8FDB\u884C\u4E2D",
   "workProgress.readyToClose": "\u5F85\u5173\u95ED",
+  "agentState.working": "\u5DE5\u4F5C\u4E2D",
+  "agentState.waiting": "\u7B49\u4F60\u5904\u7406",
+  "agentState.stopped": "\u5DF2\u505C\u6B62",
   "category.bug": "bug",
   "category.enhancement": "enhancement",
   "category.untriaged": "\u672A\u5B9A\u7EA7",
@@ -848,8 +854,11 @@ var EN = {
   "language.zhCN": "\u4E2D\u6587",
   "language.en": "English",
   "time.justNow": "just now",
+  "time.minuteAgo": "1 minute ago",
   "time.minutesAgo": "{n} minutes ago",
+  "time.hourAgo": "1 hour ago",
   "time.hoursAgo": "{n} hours ago",
+  "time.dayAgo": "1 day ago",
   "time.daysAgo": "{n} days ago",
   "backend.markdown": "Local",
   "backend.markdownFull": "Local Markdown",
@@ -860,6 +869,9 @@ var EN = {
   "status.closed": "Closed",
   "workProgress.inProgress": "In progress",
   "workProgress.readyToClose": "Ready to close",
+  "agentState.working": "Working",
+  "agentState.waiting": "Waiting for you",
+  "agentState.stopped": "Stopped",
   "category.bug": "bug",
   "category.enhancement": "enhancement",
   "category.untriaged": "Untriaged",
@@ -4572,6 +4584,108 @@ async function isFile2(path) {
   } catch {
     return false;
   }
+}
+
+// src/worker/agent-state.ts
+import { realpath } from "node:fs/promises";
+
+// src/worker/timer.ts
+function createTimer() {
+  return {
+    timeout(callback, delay) {
+      const handle = setTimeout(callback, delay);
+      handle.unref();
+      return () => {
+        clearTimeout(handle);
+      };
+    }
+  };
+}
+
+// src/worker/agent-state.ts
+var WORKSPACE_STATUS_TIMEOUT_MS = 2e3;
+var EMPTY_AGENT_STATE_INPUTS = {
+  workspaces: [],
+  repoPaths: /* @__PURE__ */ new Set()
+};
+async function canonicalPath(path) {
+  try {
+    return await realpath(path);
+  } catch {
+    return path;
+  }
+}
+function createWorkspaceStatusReader(host, options = {}) {
+  const timer = options.timer ?? createTimer();
+  const timeoutMs = options.timeoutMs ?? WORKSPACE_STATUS_TIMEOUT_MS;
+  const canonicalize = options.canonicalize ?? canonicalPath;
+  return async (repoPathsInput) => {
+    if (!host.has("workspace.list")) return EMPTY_AGENT_STATE_INPUTS;
+    const controller = new AbortController();
+    return await new Promise((resolve2) => {
+      let settled = false;
+      let cancel = () => void 0;
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        cancel();
+        resolve2(value);
+      };
+      cancel = timer.timeout(() => {
+        controller.abort();
+        finish(EMPTY_AGENT_STATE_INPUTS);
+      }, timeoutMs);
+      void readAgentStateInputs(host, repoPathsInput, canonicalize, controller.signal).then(
+        (inputs) => {
+          finish(inputs);
+        },
+        () => {
+          finish(EMPTY_AGENT_STATE_INPUTS);
+        }
+      );
+    });
+  };
+}
+async function readAgentStateInputs(host, repoPathsInput, canonicalize, signal) {
+  const raw = await host.call("workspace.list", { includeStatus: true }, { signal });
+  if (signal.aborted || !isRecord(raw)) return EMPTY_AGENT_STATE_INPUTS;
+  const entries = raw["workspaces"];
+  if (!Array.isArray(entries)) return EMPTY_AGENT_STATE_INPUTS;
+  const parsed = [];
+  for (const entry of entries) {
+    const workspace = parseWorkspace(entry);
+    if (workspace !== void 0) parsed.push(workspace);
+  }
+  if (parsed.length === 0) return EMPTY_AGENT_STATE_INPUTS;
+  const rawRepoPaths = await repoPathsInput;
+  if (signal.aborted || rawRepoPaths.size === 0) return EMPTY_AGENT_STATE_INPUTS;
+  const [workspaces, resolvedRepoPaths] = await Promise.all([
+    Promise.all(
+      parsed.map(async (workspace) => ({
+        ...workspace,
+        path: await canonicalize(workspace.path)
+      }))
+    ),
+    Promise.all([...rawRepoPaths].map((path) => canonicalize(path)))
+  ]);
+  if (signal.aborted) return EMPTY_AGENT_STATE_INPUTS;
+  return { workspaces, repoPaths: new Set(resolvedRepoPaths) };
+}
+function parseWorkspace(value) {
+  if (!isRecord(value)) return void 0;
+  const path = value["path"];
+  if (typeof path !== "string" || path.length === 0) return void 0;
+  const hostId = value["hostId"];
+  if (typeof hostId === "string" && hostId !== "local") return void 0;
+  const rawBranch = value["branch"];
+  const branch = typeof rawBranch === "string" ? rawBranch : null;
+  const rawStatus = value["status"];
+  if (!isRecord(rawStatus)) return { path, branch };
+  const state = rawStatus["state"];
+  if (typeof state !== "string") return { path, branch };
+  const rawTime = rawStatus["lastActivityAt"];
+  const lastActivityAt = typeof rawTime === "number" && Number.isFinite(rawTime) ? rawTime : null;
+  return { path, branch, status: { state, lastActivityAt } };
 }
 
 // src/worker/avatar-service.ts
@@ -9943,6 +10057,76 @@ function workProgressMap(tickets, branches) {
   return map;
 }
 
+// src/core/agent-state.ts
+var STATE_RANK = {
+  stopped: 1,
+  working: 2,
+  waiting: 3
+};
+function mapOrcaWorkspaceState(raw) {
+  switch (raw) {
+    case "working":
+      return "working";
+    case "permission":
+      return "waiting";
+    case "done":
+    case "active":
+    case "inactive":
+      return "stopped";
+    default:
+      return void 0;
+  }
+}
+function normalizeWorktreePath(path, caseInsensitive = false) {
+  const slashed = (caseInsensitive ? path.replaceAll("\\", "/") : path).replace(/\/+/g, "/");
+  const trimmed = slashed.length > 1 && !(caseInsensitive && /^[a-z]:\/$/i.test(slashed)) ? slashed.replace(/\/+$/, "") : slashed;
+  return caseInsensitive ? trimmed.toLowerCase() : trimmed;
+}
+function isBetter(candidate, current) {
+  const diff = STATE_RANK[candidate.state] - STATE_RANK[current.state];
+  if (diff !== 0) return diff > 0;
+  if (candidate.lastActivityAt === null) return false;
+  return current.lastActivityAt === null || candidate.lastActivityAt > current.lastActivityAt;
+}
+function agentStateMap(tickets, workProgress, workspaces, repoWorktreePaths, options = {}) {
+  const caseInsensitive = options.caseInsensitivePaths === true;
+  const repoPaths = /* @__PURE__ */ new Set();
+  for (const path of repoWorktreePaths) {
+    repoPaths.add(normalizeWorktreePath(path, caseInsensitive));
+  }
+  if (repoPaths.size === 0) return {};
+  const candidates = [];
+  for (const workspace of workspaces) {
+    if (!repoPaths.has(normalizeWorktreePath(workspace.path, caseInsensitive))) continue;
+    if (workspace.branch === null) continue;
+    const branch = normalizeBranch(workspace.branch);
+    if (branch.length === 0) continue;
+    if (workspace.status === void 0) continue;
+    const state = mapOrcaWorkspaceState(workspace.status.state);
+    if (state === void 0) continue;
+    const rawTime = workspace.status.lastActivityAt;
+    const lastActivityAt = typeof rawTime === "number" && Number.isFinite(rawTime) ? rawTime : null;
+    candidates.push({ branch, state, lastActivityAt });
+  }
+  if (candidates.length === 0) return {};
+  const map = {};
+  for (const ticket of tickets) {
+    if (workProgress[ticket.ref] !== "in-progress") continue;
+    if (ticket.number === null) continue;
+    let best;
+    for (const candidate of candidates) {
+      if (!branchNamesTicket(candidate.branch, ticket.number)) continue;
+      const entry = {
+        state: candidate.state,
+        lastActivityAt: candidate.lastActivityAt
+      };
+      if (best === void 0 || isBetter(entry, best)) best = entry;
+    }
+    if (best !== void 0) map[ticket.ref] = best;
+  }
+  return map;
+}
+
 // src/worker/refresh-guard.ts
 function createRefreshGuard(options = {}) {
   const baseMs = options.baseMs ?? 5e3;
@@ -10551,20 +10735,48 @@ function createSnapshotService(deps) {
 }
 async function withWorkProgress(deps, entry, target, result) {
   const tickets = entry?.snapshot.tickets ?? ticketsOf(result);
-  const workProgress = workProgressMap(tickets, await branchesFor(deps, target));
-  if (!("kind" in result)) return { ...result, workProgress };
-  if (result.kind === "snapshot") return { kind: "snapshot", snapshot: { ...result.snapshot, workProgress } };
-  return { ...result, workProgress };
+  const worktreesPromise = worktreesFor(deps, target);
+  const agentInputsPromise = agentStateInputsFor(
+    deps,
+    worktreesPromise.then((worktrees2) => worktrees2.paths)
+  );
+  const [worktrees, agentInputs] = await Promise.all([worktreesPromise, agentInputsPromise]);
+  const workProgress = workProgressMap(tickets, worktrees.branches);
+  const agentState = agentStateMap(
+    tickets,
+    workProgress,
+    agentInputs.workspaces,
+    agentInputs.repoPaths,
+    { caseInsensitivePaths: process.platform === "win32" }
+  );
+  if (!("kind" in result)) return { ...result, workProgress, agentState };
+  if (result.kind === "snapshot") {
+    return { kind: "snapshot", snapshot: { ...result.snapshot, workProgress, agentState } };
+  }
+  return { ...result, workProgress, agentState };
 }
 function ticketsOf(result) {
   if (!("kind" in result)) return result.tickets;
   return result.kind === "snapshot" ? result.snapshot.tickets : [];
 }
-async function branchesFor(deps, target) {
+var EMPTY_WORKTREES = { branches: /* @__PURE__ */ new Set(), paths: /* @__PURE__ */ new Set() };
+async function worktreesFor(deps, target) {
   try {
-    return await deps.branches?.(target.workspaceRoot) ?? /* @__PURE__ */ new Set();
+    if (deps.worktrees !== void 0) return await deps.worktrees(target.workspaceRoot);
+    if (deps.branches !== void 0) {
+      return { branches: await deps.branches(target.workspaceRoot), paths: /* @__PURE__ */ new Set() };
+    }
+    return EMPTY_WORKTREES;
   } catch {
-    return /* @__PURE__ */ new Set();
+    return EMPTY_WORKTREES;
+  }
+}
+async function agentStateInputsFor(deps, repoPaths) {
+  if (deps.workspaces === void 0) return EMPTY_AGENT_STATE_INPUTS;
+  try {
+    return await deps.workspaces(repoPaths);
+  } catch {
+    return EMPTY_AGENT_STATE_INPUTS;
   }
 }
 function isSnapshotMethod(method) {
@@ -11759,19 +11971,6 @@ function failure6(code, message) {
   return { ok: false, error: errorBody(code, message) };
 }
 
-// src/worker/timer.ts
-function createTimer() {
-  return {
-    timeout(callback, delay) {
-      const handle = setTimeout(callback, delay);
-      handle.unref();
-      return () => {
-        clearTimeout(handle);
-      };
-    }
-  };
-}
-
 // src/worker/workspace-resolver.ts
 import { homedir as homedir6 } from "node:os";
 var PREFERENCE_KEY = "workspace-selection";
@@ -12000,16 +12199,19 @@ function readCandidate(value) {
 
 // src/worker/worktree-branches.ts
 var GIT_TIMEOUT_MS = 5e3;
-function createWorktreeBranchReader(deps) {
+function createLocalWorktreeReader(deps) {
   return async (workspaceRoot) => {
     try {
       const { stdout } = await deps.run("git", ["worktree", "list", "--porcelain"], {
         cwd: workspaceRoot,
         timeoutMs: GIT_TIMEOUT_MS
       });
-      return new Set(parseWorktreeBranches(stdout));
+      return {
+        branches: new Set(parseWorktreeBranches(stdout)),
+        paths: new Set(parseWorktreeRoots(stdout))
+      };
     } catch {
-      return /* @__PURE__ */ new Set();
+      return { branches: /* @__PURE__ */ new Set(), paths: /* @__PURE__ */ new Set() };
     }
   };
 }
@@ -12042,7 +12244,8 @@ function activate(orca) {
     labels: TRACKER_LABELS,
     log,
     store,
-    branches: createWorktreeBranchReader({ run })
+    worktrees: createLocalWorktreeReader({ run }),
+    workspaces: createWorkspaceStatusReader(orca.host, { timer })
   });
   const ticket = createTicketService({ resolve: resolve2, scope, now, log, store });
   const worktree = createTicketWorktreeService({ resolve: resolve2, run, now, log });
