@@ -5,10 +5,6 @@
  * 一次都没记住过就用默认写法。任何一步失败都只降级、不报错——面板拿不到写法时
  * 仍要能复制提示词。
  */
-import { access, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
-
-import { isRecord } from '../core/json.ts'
 import {
   resolveSkillCommand,
   styleForAgents,
@@ -17,10 +13,6 @@ import {
 } from '../core/skill-command.ts'
 import { FLOW_COMMANDS } from '../protocol/flow.ts'
 import {
-  HARNESS_MANIFEST_FILE,
-  HARNESS_MARKER_FILE,
-  HARNESS_PLUGIN,
-  HARNESS_SKILLS,
   SKILL_COMMAND_SETTING_KEY,
   type SkillCommandResolution,
   type SkillCommandStyle,
@@ -39,45 +31,10 @@ export interface SkillCommandHost {
   readonly readRemembered: () => Promise<string | null>
   /** 记住探测到的写法。 */
   readonly writeRemembered: (style: SkillCommandStyle) => Promise<void>
-  /** Whether the workspace uses agent-harness. */
-  readonly hasHarness: (workspaceRoot: string) => Promise<boolean>
-  /** Whether the workspace's harness has the feature chain. */
-  readonly hasFeatureChain: (workspaceRoot: string) => Promise<boolean>
   /** Whether a skill is installed where the workspace's agents can see it. */
   readonly hasSkill: (workspaceRoot: string, name: string) => Promise<boolean>
   /** Codex 里已启用、且面板会用到其技能的插件名。 */
   readonly codexPlugins: () => Promise<readonly string[]>
-}
-
-/** Checks a workspace for the agent-harness marker file. */
-export async function hasHarnessMarker(workspaceRoot: string): Promise<boolean> {
-  try {
-    await access(join(workspaceRoot, HARNESS_MARKER_FILE))
-    return true
-  } catch {
-    return false
-  }
-}
-
-/**
- * Checks whether the harness pinned by a workspace has the feature chain.
- * A missing or unreadable manifest counts as an older harness.
- */
-export async function hasFeatureChain(workspaceRoot: string): Promise<boolean> {
-  try {
-    const manifest: unknown = JSON.parse(
-      await readFile(join(workspaceRoot, HARNESS_MANIFEST_FILE), 'utf8'),
-    )
-    const plugins = isRecord(manifest) ? manifest['plugins'] : undefined
-    if (!isRecord(plugins)) return false
-    return Object.entries(plugins).some(([id, plugin]) => {
-      if (!id.startsWith(`${HARNESS_PLUGIN}@`) || !isRecord(plugin)) return false
-      const skills = plugin['skills']
-      return Array.isArray(skills) && skills.includes(HARNESS_SKILLS.feature)
-    })
-  } catch {
-    return false
-  }
 }
 
 /** 技能命令写法的解析服务。 */
@@ -101,17 +58,10 @@ export function createSkillCommandService(host: SkillCommandHost): SkillCommandS
       if (resolution.source === 'detected') {
         await write(() => host.writeRemembered(resolution.style))
       }
-      const harness =
-        workspaceRoot !== undefined &&
-        (await readOrNull(() => host.hasHarness(workspaceRoot))) === true
-      const featureChain =
-        harness && (await readOrNull(() => host.hasFeatureChain(workspaceRoot))) === true
       const plugins =
         resolution.style === 'codex' ? ((await readOrNull(() => host.codexPlugins())) ?? []) : []
       const base = {
         ...resolution,
-        ...(harness ? { harness } : {}),
-        ...(featureChain ? { featureChain } : {}),
         ...(plugins.length > 0 ? { plugins } : {}),
       }
       if (workspaceRoot === undefined) return base

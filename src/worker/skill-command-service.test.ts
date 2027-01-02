@@ -5,10 +5,10 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import type { AgentKindState } from '../core/skill-command.ts'
+import { findSkillFile } from './skill-catalog.ts'
 import {
   createSkillCommandService,
-  hasFeatureChain,
-  hasHarnessMarker,
+  SKILL_COMMAND_STORAGE_KEY,
   type SkillCommandHost,
 } from './skill-command-service.ts'
 
@@ -19,22 +19,21 @@ function fakeHost(overrides: {
   readonly remembered?: string | null
   readonly failSetting?: boolean
   readonly failAgents?: boolean
-  readonly harnessRoots?: readonly string[]
-  readonly featureChainRoots?: readonly string[]
   readonly skills?: readonly string[]
   readonly failSkills?: boolean
   readonly codexPlugins?: readonly string[]
+  readonly hasSkill?: (workspaceRoot: string, name: string) => Promise<boolean>
 }): SkillCommandHost & { readonly stored: string[] } {
   const stored: string[] = []
   return {
     stored,
     codexPlugins: async () => overrides.codexPlugins ?? [],
-    hasHarness: async (root) => overrides.harnessRoots?.includes(root) ?? false,
-    hasFeatureChain: async (root) => overrides.featureChainRoots?.includes(root) ?? false,
-    hasSkill: async (_root, name) => {
-      if (overrides.failSkills === true) throw new Error('unreadable')
-      return (overrides.skills ?? ['matt-feature', 'matt-bug']).includes(name)
-    },
+    hasSkill:
+      overrides.hasSkill ??
+      (async (_root, name) => {
+        if (overrides.failSkills === true) throw new Error('unreadable')
+        return (overrides.skills ?? ['matt-feature', 'matt-bug']).includes(name)
+      }),
     getSetting: async () => {
       if (overrides.failSetting === true) throw new Error('没有 settings:own')
       return overrides.setting ?? null
@@ -66,6 +65,7 @@ describe('技能命令写法解析', () => {
   })
 
   it('没有 agent 在跑时用记住的值', async () => {
+    expect(SKILL_COMMAND_STORAGE_KEY).toBe('skillCommand.style')
     const service = createSkillCommandService(fakeHost({ remembered: 'codex' }))
     await expect(service.resolve()).resolves.toEqual({ style: 'codex', source: 'remembered' })
   })
@@ -99,59 +99,45 @@ describe('Codex 插件命名空间', () => {
   })
 })
 
-describe('harness repo detection', () => {
-  it('marks the resolution when the workspace uses the harness', async () => {
-    const service = createSkillCommandService(fakeHost({ harnessRoots: ['/repo'] }))
-    await expect(service.resolve('/repo')).resolves.toMatchObject({ harness: true })
-  })
-
-  it('does not mark other workspaces or a missing workspace', async () => {
-    const service = createSkillCommandService(fakeHost({ harnessRoots: ['/repo'] }))
-    await expect(service.resolve('/other')).resolves.not.toHaveProperty('harness')
-    await expect(service.resolve()).resolves.not.toHaveProperty('harness')
-  })
-
-  it('looks for docs/agents/harness.toml on disk', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'mattwf-harness-'))
+describe('repositories with harness files', () => {
+  it('returns the same answer for a repository with harness files as for one without them', async () => {
+    const withHarnessRoot = await mkdtemp(join(tmpdir(), 'mattwf-with-harness-'))
+    const plainRoot = await mkdtemp(join(tmpdir(), 'mattwf-plain-'))
     try {
-      await expect(hasHarnessMarker(root)).resolves.toBe(false)
-      await mkdir(join(root, 'docs', 'agents'), { recursive: true })
-      await writeFile(join(root, 'docs', 'agents', 'harness.toml'), '')
-      await expect(hasHarnessMarker(root)).resolves.toBe(true)
-    } finally {
-      await rm(root, { recursive: true, force: true })
-    }
-  })
-})
-
-describe('harness feature chain detection', () => {
-  it('marks a harness workspace that has the feature chain', async () => {
-    const service = createSkillCommandService(
-      fakeHost({ harnessRoots: ['/new', '/old'], featureChainRoots: ['/new'] }),
-    )
-    await expect(service.resolve('/new')).resolves.toMatchObject({ featureChain: true })
-    await expect(service.resolve('/old')).resolves.not.toHaveProperty('featureChain')
-  })
-
-  const skills = (...names: string[]): string =>
-    JSON.stringify({ plugins: { 'agent-harness@agent-harness': { skills: names } } })
-
-  it.each([
-    ['lists supervise-feature', skills('supervise-grill', 'supervise-feature'), true],
-    ['is from an older harness', skills('supervise-grill'), false],
-    ['pins no plugin', '{"version":"0.5.0"}', false],
-    ['is not JSON', '{', false],
-    ['is missing', null, false],
-  ] as const)('reads a manifest that %s', async (_case, manifest, expected) => {
-    const root = await mkdtemp(join(tmpdir(), 'mattwf-manifest-'))
-    try {
-      if (manifest !== null) {
-        await mkdir(join(root, 'docs', 'agents'), { recursive: true })
-        await writeFile(join(root, 'docs', 'agents', 'harness-manifest.json'), manifest)
+      await mkdir(join(withHarnessRoot, 'docs', 'agents'), { recursive: true })
+      await writeFile(join(withHarnessRoot, 'docs', 'agents', 'harness.toml'), '[boundaries]\n')
+      await writeFile(
+        join(withHarnessRoot, 'docs', 'agents', 'harness-manifest.json'),
+        JSON.stringify({
+          plugins: {
+            'agent-harness@agent-harness': { skills: ['supervise-feature', 'supervise-bug'] },
+          },
+        }),
+      )
+      for (const root of [withHarnessRoot, plainRoot]) {
+        for (const name of ['matt-feature', 'matt-bug']) {
+          await mkdir(join(root, '.agents', 'skills', name), { recursive: true })
+          await writeFile(join(root, '.agents', 'skills', name, 'SKILL.md'), '# skill\n')
+        }
       }
-      await expect(hasFeatureChain(root)).resolves.toBe(expected)
+
+      const service = createSkillCommandService(
+        fakeHost({
+          hasSkill: async (workspaceRoot, name) =>
+            (await findSkillFile([join(workspaceRoot, '.agents', 'skills')], name)) !== undefined,
+        }),
+      )
+
+      const withHarness = await service.resolve(withHarnessRoot)
+      const withoutHarness = await service.resolve(plainRoot)
+
+      expect(withHarness).toEqual(withoutHarness)
+      expect(withHarness).toEqual({ style: 'claude', source: 'default' })
+      expect(Object.keys(withHarness)).not.toContain('harness')
+      expect(Object.keys(withHarness)).not.toContain('featureChain')
     } finally {
-      await rm(root, { recursive: true, force: true })
+      await rm(withHarnessRoot, { recursive: true, force: true })
+      await rm(plainRoot, { recursive: true, force: true })
     }
   })
 })
@@ -171,23 +157,6 @@ describe('intake skill detection', () => {
 
   it('adds nothing when both are installed', async () => {
     await expect(resolve({})).resolves.not.toHaveProperty('missingIntakeSkills')
-  })
-
-  it('checks both intake skills in a harness with the feature chain', async () => {
-    await expect(
-      resolve({ skills: [], harnessRoots: ['/repo'], featureChainRoots: ['/repo'] }),
-    ).resolves.toMatchObject({
-      harness: true,
-      featureChain: true,
-      missingIntakeSkills: ['matt-feature', 'matt-bug'],
-    })
-  })
-
-  it('checks both skills in an older harness, where New feature copies the intake skill', async () => {
-    await expect(resolve({ skills: [], harnessRoots: ['/repo'] })).resolves.toMatchObject({
-      harness: true,
-      missingIntakeSkills: ['matt-feature', 'matt-bug'],
-    })
   })
 
   it('does not treat old mattwf-dev-* folders as installed', async () => {

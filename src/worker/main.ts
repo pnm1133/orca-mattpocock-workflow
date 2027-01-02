@@ -17,7 +17,6 @@ import { isRecord } from '../core/json.ts'
 import { MATT_PLUGIN } from '../protocol/env-check.ts'
 import { TRACKER_LABELS } from '../protocol/labels.ts'
 import { LOG_EVENTS } from '../protocol/log-events.ts'
-import { HARNESS_PLUGIN } from '../protocol/skill-command.ts'
 import { ERROR_CODES, RPC_METHODS, type RpcResult } from '../protocol/tracker.ts'
 import { createAgentPluginCatalog } from './agent-plugins.ts'
 import { createAvatarService } from './avatar-service.ts'
@@ -37,7 +36,7 @@ import {
 import { createSkillCatalog } from './skill-catalog.ts'
 import { inspectPoolSkills } from './skill-installer.ts'
 import {
-  createSkillCommandService, hasFeatureChain, hasHarnessMarker,
+  createSkillCommandService,
   SKILL_COMMAND_STORAGE_KEY,
 } from './skill-command-service.ts'
 import { createSnapshotService, type SnapshotService } from './snapshot-service.ts'
@@ -129,14 +128,11 @@ export default function activate(orca: OrcaWorkerApi): void {
   // 技能命令写法：手动设置优先，其次探测宿主里在跑的 agent，最后用记住的写法。
   // 探测要 agent:read 能力，没授权时只降级，不影响复制提示词。
   const skillCommand = createSkillCommandService({
-    hasHarness: hasHarnessMarker,
-    hasFeatureChain,
     hasSkill: async (workspaceRoot, name) => (await skills.locate(workspaceRoot, name)) !== undefined,
     codexPlugins: async () => {
-      const names = [MATT_PLUGIN, HARNESS_PLUGIN]
       // Codex 插件是用户级的，和工作区无关。
-      const found = await Promise.all(names.map((name) => agentPlugins.find('', name)))
-      return names.filter((_name, index) => found[index]?.some(({ agent }) => agent === 'codex'))
+      const found = await agentPlugins.find('', MATT_PLUGIN)
+      return found.some(({ agent }) => agent === 'codex') ? [MATT_PLUGIN] : []
     },
     getSetting: async (key) => {
       const result = await orca.host.call('settings.get')

@@ -553,13 +553,8 @@ describe('intake skill warning', () => {
 
   it.each([
     [{}, '/matt-feature', '/matt-bug'],
-    [{ harness: true }, '/matt-feature', '/matt-bug'],
-    [{ harness: true, featureChain: true }, '/matt-feature', '/matt-bug'],
-    [
-      { style: 'codex', harness: true, featureChain: true, plugins: ['agent-harness'] },
-      '$matt-feature',
-      '$matt-bug',
-    ],
+    [{ style: 'codex' }, '$matt-feature', '$matt-bug'],
+    [{ style: 'codex', plugins: ['mattpocock-skills'] }, '$matt-feature', '$matt-bug'],
   ])('intake buttons with %o copy %s and %s', async (extra, featureCommand, bugCommand) => {
     const copied: string[] = []
     await mount(view({ request: resolution(extra), onCopy: (text) => copied.push(text) }))
@@ -683,9 +678,7 @@ describe('ticket badge commands', () => {
     [
       {
         style: 'codex',
-        harness: true,
-        featureChain: true,
-        plugins: ['mattpocock-skills', 'agent-harness'],
+        plugins: ['mattpocock-skills'],
       },
       [
         '$mattpocock-skills:implement #1',
@@ -697,7 +690,7 @@ describe('ticket badge commands', () => {
       ],
     ],
     [
-      { style: 'codex', harness: true, plugins: ['agent-harness'] },
+      { style: 'codex', plugins: [] },
       [
         '$implement #1',
         '$implement-spec #6',

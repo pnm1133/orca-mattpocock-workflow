@@ -430,13 +430,10 @@ describe('工单详情的手动技能入口', () => {
 
   it.each([
     [{ style: 'claude' as const }, '/implement #18'],
-    [{ style: 'claude' as const, harness: true, featureChain: true }, '/implement #18'],
     [
       {
         style: 'codex' as const,
-        harness: true,
-        featureChain: true,
-        plugins: ['mattpocock-skills', 'agent-harness'],
+        plugins: ['mattpocock-skills'],
       },
       '$mattpocock-skills:implement #18',
     ],

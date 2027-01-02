@@ -26338,7 +26338,7 @@
     return isRpcResult(value, isSkillCommandResolution);
   }
   function isSkillCommandResolution(value) {
-    return isObject(value) && isSkillCommandStyle(value["style"]) && isSkillCommandSource(value["source"]) && (value["harness"] === void 0 || typeof value["harness"] === "boolean") && (value["missingIntakeSkills"] === void 0 || Array.isArray(value["missingIntakeSkills"]) && value["missingIntakeSkills"].every((name) => typeof name === "string")) && (value["plugins"] === void 0 || Array.isArray(value["plugins"]) && value["plugins"].every((plugin) => typeof plugin === "string"));
+    return isObject(value) && isSkillCommandStyle(value["style"]) && isSkillCommandSource(value["source"]) && (value["missingIntakeSkills"] === void 0 || Array.isArray(value["missingIntakeSkills"]) && value["missingIntakeSkills"].every((name) => typeof name === "string")) && (value["plugins"] === void 0 || Array.isArray(value["plugins"]) && value["plugins"].every((plugin) => typeof plugin === "string"));
   }
   function isSkillCommandStyle(value) {
     return SKILL_COMMAND_STYLES.some((style) => style === value);
