@@ -292,6 +292,7 @@ var ZH_CN = {
   "env.detail.pluginVersions": "{installs}",
   "env.detail.pluginFromSkills": "\u672A\u88C5\u63D2\u4EF6\uFF1B\u6280\u80FD\u76EE\u5F55\u91CC\u5DF2\u6709\u5168\u90E8\u5FC5\u9700\u6280\u80FD",
   "env.detail.pluginNotEnabled": "Claude Code \u4E0E Codex \u91CC\u90FD\u6CA1\u6709\u542F\u7528\u8FD9\u4E2A\u63D2\u4EF6",
+  "env.detail.pluginSkillsMissing": "\u672A\u88C5\u63D2\u4EF6\uFF1B\u6280\u80FD\u76EE\u5F55\u91CC\u7F3A\u5C11\u6280\u80FD\uFF1A{skills}",
   "env.detail.pluginMissingSkills": "{installs} \u7684\u63D2\u4EF6\u7F3A\u5C11\u6280\u80FD\uFF1A{skills}",
   "env.detail.pluginFailed": "\u63D2\u4EF6\u63A2\u6D4B\u5931\u8D25",
   "env.detail.localFound": "\u627E\u5230 {n} \u5F20\u672C\u5730\u5DE5\u5355\uFF1A{files}",
@@ -545,6 +546,7 @@ var ZH_CN = {
   "skill.hint.needsInfo": "\u5E26 needs-info\uFF0C\u5148\u8FFD\u95EE\u7F3A\u5931\u4FE1\u606F",
   "skill.hint.bug": "\u5E26 ready-for-agent \u4E14\u5206\u7C7B\u4E3A bug\uFF0C\u5148\u5EFA\u7ACB\u590D\u73B0\u56DE\u8DEF\u518D\u5B9A\u4F4D\u6839\u56E0",
   "skill.hint.readyForAgent": "\u5E26 ready-for-agent\uFF0C\u6309\u89C4\u683C\u5B9E\u73B0",
+  "skill.hint.implementSpec": "\u5E26 ready-for-agent \u4E14\u6709\u5B50\u5DE5\u5355\uFF0C\u7528 implement-spec \u5B9E\u73B0\u6574\u4EFD\u89C4\u683C",
   "skill.hint.wayfinder": "\u5E26 wayfinder \u6807\u7B7E\uFF1A\u8FD9\u662F\u51B3\u7B56\u7968\uFF0C\u4E0D\u8D70 triage\uFF0C\u7528 wayfinder \u5904\u7406",
   "skill.hint.untriaged": "\u6CA1\u6709 triage \u72B6\u6001\u6807\u7B7E\uFF0C\u5148\u6309\u72B6\u6001\u673A\u5206\u7C7B",
   "skill.badge.aria": "{label}\uFF1A{hint}",
@@ -752,6 +754,7 @@ var ZH_CN = {
   "flow.command.wayfinder.summary": "\u753B\u51B3\u7B56\u5730\u56FE",
   "flow.command.diagnosingBugs.summary": "\u8BCA\u65AD\u96BE\u67E5\u7684\u7F3A\u9677",
   "flow.command.implement.summary": "\u6309\u89C4\u683C\u5B9E\u73B0",
+  "flow.command.implementSpec.summary": "\u5B9E\u73B0\u5E26\u5B50\u5DE5\u5355\u7684\u6574\u4EFD\u89C4\u683C",
   "flow.command.codeReview.summary": "\u4E24\u8F74\u8BC4\u5BA1\u6539\u52A8",
   "flow.command.pr.summary": "\u5199 PR \u6B63\u6587",
   "flow.command.intakeBug.description": "\u628A\u7F3A\u9677\u62A5\u544A\u5199\u6210\u539F\u59CB\u5DE5\u5355\uFF1B\u53EA\u5165\u6C60\uFF0C\u4E0D\u5904\u7406\u3002",
@@ -777,6 +780,8 @@ var ZH_CN = {
   "flow.node.feature-chain.grillWithDocs": "\u9700\u6C42\u8FD8\u6A21\u7CCA",
   "flow.node.feature-chain.wayfinder": "\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u4E0D\u4E0B",
   "flow.node.feature-chain.toSpecAfter": "\u8D70\u5B8C\u4E4B\u540E",
+  "flow.node.feature-chain.implementSpec": "\u5E26\u5B50\u5DE5\u5355\u7684\u89C4\u683C",
+  "flow.node.feature-chain.implement": "\u5355\u5F20\u5DE5\u5355",
   "flow.node.bug-chain.intakeBug": "\u4E09\u884C\u69FD\u4F4D",
   "flow.node.bug-chain.diagnose": "\u786E\u5B9E\u96BE\u67E5",
   "flow.node.bug-chain.implement": "\u6839\u56E0\u5DF2\u7ECF\u6E05\u695A",
@@ -1074,6 +1079,7 @@ var EN = {
   "env.detail.pluginVersions": "{installs}",
   "env.detail.pluginFromSkills": "Plugin not installed; the skill directories already have every required skill",
   "env.detail.pluginNotEnabled": "The plugin is not enabled in Claude Code or Codex",
+  "env.detail.pluginSkillsMissing": "Plugin not installed; the skill directories are missing skills: {skills}",
   "env.detail.pluginMissingSkills": "The plugin in {installs} is missing skills: {skills}",
   "env.detail.pluginFailed": "Checking the plugin failed",
   "env.detail.localFound": "Local ticket files found ({n}): {files}",
@@ -1321,6 +1327,7 @@ var EN = {
   "skill.hint.needsInfo": "Carries needs-info; ask for the missing information first.",
   "skill.hint.bug": "Ready-for-agent and classified as bug; build a reproduction before locating the root cause.",
   "skill.hint.readyForAgent": "Carries ready-for-agent; implement to spec.",
+  "skill.hint.implementSpec": "Carries ready-for-agent and has sub-issues; implement the whole spec with implement-spec.",
   "skill.hint.wayfinder": "Carries a wayfinder label: a decision ticket that skips triage. Work it with wayfinder.",
   "skill.hint.untriaged": "No triage status label; classify it with the state machine first.",
   "skill.badge.aria": "{label}: {hint}",
@@ -1524,6 +1531,7 @@ var EN = {
   "flow.command.wayfinder.summary": "Draw the decision map",
   "flow.command.diagnosingBugs.summary": "Diagnose hard bugs",
   "flow.command.implement.summary": "Implement to spec",
+  "flow.command.implementSpec.summary": "Implement a whole spec and its sub-issues",
   "flow.command.codeReview.summary": "Review the change on two axes",
   "flow.command.pr.summary": "Write the PR body",
   "flow.command.intakeBug.description": "Write bug reports as raw tickets; intake only.",
@@ -1549,6 +1557,8 @@ var EN = {
   "flow.node.feature-chain.grillWithDocs": "Still vague",
   "flow.node.feature-chain.wayfinder": "Too big for one session",
   "flow.node.feature-chain.toSpecAfter": "After the detour",
+  "flow.node.feature-chain.implementSpec": "Spec with sub-issues",
+  "flow.node.feature-chain.implement": "One ticket",
   "flow.node.bug-chain.intakeBug": "Three-line prompt",
   "flow.node.bug-chain.diagnose": "Genuinely hard",
   "flow.node.bug-chain.implement": "Root cause clear",
@@ -2193,6 +2203,7 @@ function readTicket(value) {
   if (closedAt !== void 0 && typeof closedAt !== "string") return void 0;
   const parent = value.parent;
   if (parent !== void 0 && (typeof parent !== "string" || parent.length === 0)) return void 0;
+  const subIssueCount = typeof value.subIssueCount === "number" && Number.isInteger(value.subIssueCount) && value.subIssueCount >= 0 ? value.subIssueCount : void 0;
   const url = value.url;
   if (url !== void 0 && (typeof url !== "string" || url.length === 0)) return void 0;
   const excerpt = typeof value.excerpt === "string" && value.excerpt.length > 0 ? value.excerpt : void 0;
@@ -2211,6 +2222,7 @@ function readTicket(value) {
     openBlockers,
     ...closedAt === void 0 ? {} : { closedAt },
     ...parent === void 0 ? {} : { parent },
+    ...subIssueCount === void 0 ? {} : { subIssueCount },
     ...url === void 0 ? {} : { url },
     ...excerpt === void 0 ? {} : { excerpt },
     ...commentCount === void 0 ? {} : { commentCount },
@@ -4182,6 +4194,7 @@ var PANEL_SKILLS = {
   diagnosingBugs: "diagnosing-bugs",
   wayfinder: "wayfinder",
   implement: "implement",
+  implementSpec: "implement-spec",
   codeReview: "code-review",
   pr: "pr",
   research: "research",
@@ -4195,12 +4208,19 @@ var REQUIRED_SKILLS = [
   PANEL_SKILLS.toSpec,
   PANEL_SKILLS.toTickets,
   PANEL_SKILLS.triage,
+  PANEL_SKILLS.wayfinder,
   PANEL_SKILLS.diagnosingBugs,
   PANEL_SKILLS.implement,
-  PANEL_SKILLS.codeReview
+  PANEL_SKILLS.implementSpec,
+  PANEL_SKILLS.codeReview,
+  PANEL_SKILLS.research,
+  PANEL_SKILLS.codebaseDesign,
+  PANEL_SKILLS.prototype,
+  PANEL_SKILLS.waitWhat
 ];
 var SKILL_ACTION_SKILLS = {
   implement: PANEL_SKILLS.implement,
+  "implement-spec": PANEL_SKILLS.implementSpec,
   diagnose: PANEL_SKILLS.diagnosingBugs,
   triage: PANEL_SKILLS.triage,
   wayfinder: PANEL_SKILLS.wayfinder
@@ -5602,6 +5622,7 @@ function parseIssueNode(value, index, repository) {
   const state = readState5(value.state, number);
   const closedAt = readClosedAt3(value.closedAt, number);
   const parent = readParent2(value.parent, repository);
+  const subIssueCount = readSubIssueCount(value.subIssuesSummary);
   const url = readOptionalString(value.url);
   const bodyText = typeof value.bodyText === "string" ? value.bodyText : void 0;
   const excerpt = bodyText === void 0 ? void 0 : plainExcerpt(bodyText);
@@ -5621,6 +5642,7 @@ function parseIssueNode(value, index, repository) {
     openBlockers: readOpenBlockers(value.issueDependenciesSummary),
     ...closedAt === void 0 ? {} : { closedAt },
     ...parent === void 0 ? {} : { parent },
+    ...subIssueCount === void 0 ? {} : { subIssueCount },
     ...url === null ? {} : { url },
     ...excerpt === void 0 ? {} : { excerpt },
     ...commentCount === void 0 ? {} : { commentCount },
@@ -5702,6 +5724,12 @@ function readOpenBlockers(value) {
     throw invalid3(problem("notCount", "issueDependenciesSummary.blockedBy"));
   }
   return blockedBy;
+}
+function readSubIssueCount(value) {
+  if (!isRecord(value)) return void 0;
+  const total = value.total;
+  if (typeof total !== "number" || !Number.isInteger(total) || total < 0) return void 0;
+  return total;
 }
 function readCommentTotal(value) {
   if (!isRecord(value)) return void 0;
@@ -6205,6 +6233,7 @@ var ISSUE_NODES = `nodes {
         author { ${GITHUB_USER_FIELDS} }
         assignees(first: 10) { nodes { ${GITHUB_USER_FIELDS} } }
         issueDependenciesSummary { blockedBy }
+        subIssuesSummary { total }
         parent { number repository { nameWithOwner } }
         ${GITHUB_LINKED_PULL_REQUEST_FIELDS}
       }`;
@@ -7913,6 +7942,11 @@ var FLOW_COMMANDS = {
     owner: "matt",
     summaryKey: "flow.command.implement.summary"
   },
+  implementSpec: {
+    name: PANEL_SKILLS.implementSpec,
+    owner: "matt",
+    summaryKey: "flow.command.implementSpec.summary"
+  },
   codeReview: {
     name: PANEL_SKILLS.codeReview,
     owner: "matt",
@@ -8043,7 +8077,18 @@ var FLOW_DIAGRAMS = [
       { nodes: [{ ...STOPPING_COMMAND_NODE, command: "toTickets", noteKey: null }] },
       {
         nodes: [
-          { ...STOPPING_COMMAND_NODE, command: "implement", noteKey: null, stops: false }
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "implementSpec",
+            noteKey: "flow.node.feature-chain.implementSpec",
+            stops: false
+          },
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "implement",
+            noteKey: "flow.node.feature-chain.implement",
+            stops: false
+          }
         ]
       }
     ]
@@ -8751,7 +8796,7 @@ async function probePlugin(deps, workspaceRoot) {
     }
     return {
       status: "fail",
-      detail: plugins.length === 0 ? { id: "env.detail.pluginNotEnabled" } : { id: "env.detail.pluginMissingSkills", params: { installs, skills: missing2 } },
+      detail: plugins.length === 0 ? missing2.length === REQUIRED_SKILLS.length ? { id: "env.detail.pluginNotEnabled" } : { id: "env.detail.pluginSkillsMissing", params: { skills: missing2 } } : { id: "env.detail.pluginMissingSkills", params: { installs, skills: missing2 } },
       reason: "plugin-missing"
     };
   } catch {
@@ -9459,7 +9504,7 @@ function timestamp(value) {
 }
 
 // src/core/skill-action.ts
-function decideSkillAction(ticket, names) {
+function decideSkillAction(ticket, names, options) {
   const status = classify(ticket, names);
   if (status === "closed") return blocked("closed");
   if (status === "blocked") return blocked("blocked");
@@ -9472,7 +9517,14 @@ function decideSkillAction(ticket, names) {
     return { skillAction: "triage", skillActionReason: "needs-info" };
   }
   if (status === "ready") {
-    return categorize(ticket.labels, names) === "bug" ? { skillAction: "diagnose", skillActionReason: "bug" } : { skillAction: "implement", skillActionReason: "ready-for-agent" };
+    if (categorize(ticket.labels, names) === "bug") {
+      return { skillAction: "diagnose", skillActionReason: "bug" };
+    }
+    const hasSubIssues = options?.hasSubIssues === true || (ticket.subIssueCount ?? 0) > 0;
+    return {
+      skillAction: hasSubIssues ? "implement-spec" : "implement",
+      skillActionReason: "ready-for-agent"
+    };
   }
   if (isWayfinderTicket(ticket.labels)) {
     return { skillAction: "wayfinder", skillActionReason: "wayfinder" };
@@ -9480,7 +9532,16 @@ function decideSkillAction(ticket, names) {
   return { skillAction: "triage", skillActionReason: "untriaged" };
 }
 function withSkillActions(tickets, names) {
-  return tickets.map((ticket) => ({ ...ticket, ...decideSkillAction(ticket, names) }));
+  const parentsWithChildren = /* @__PURE__ */ new Set();
+  for (const ticket of tickets) {
+    if (ticket.parent !== void 0 && ticket.parent !== ticket.ref) {
+      parentsWithChildren.add(ticket.parent);
+    }
+  }
+  return tickets.map((ticket) => ({
+    ...ticket,
+    ...decideSkillAction(ticket, names, { hasSubIssues: parentsWithChildren.has(ticket.ref) })
+  }));
 }
 function blocked(reason) {
   return { skillAction: "none", skillActionReason: reason };
@@ -10293,13 +10354,21 @@ async function refreshSnapshot(deps, cache, target, request, guard) {
         guard
       );
     }
+    const previous = cachedWorkspace(cache, target)?.snapshot;
     const published = await publish(deps, cache, target, resolved2, raw, startedAt, "full");
     if (!published.ok) {
       guard.noteFailure(target.workspaceRoot, deps.now());
       return asFull(published);
     }
     guard.noteSuccess(target.workspaceRoot);
-    return await shapeRefresh(deps, target, resolved2, published.result, request.storeRevision);
+    return await shapeRefresh(
+      deps,
+      target,
+      resolved2,
+      published.result,
+      request.storeRevision,
+      previous
+    );
   } catch (error) {
     return await failWith(mapError(error));
   }
@@ -10418,7 +10487,14 @@ async function mergeIncremental(deps, cache, target, resolved2, base, request, s
     return asFull(published);
   }
   guard.noteSuccess(target.workspaceRoot);
-  return await shapeRefresh(deps, target, resolved2, published.result, request.storeRevision);
+  return await shapeRefresh(
+    deps,
+    target,
+    resolved2,
+    published.result,
+    request.storeRevision,
+    cachedBefore?.snapshot
+  );
 }
 async function respondUnchanged(deps, cache, target, resolved2, base, raw, storeRevision, startedAt, guard) {
   if (storeRevision !== void 0 && storeRevision === base.storeRevision) {
@@ -10455,6 +10531,7 @@ async function respondUnchanged(deps, cache, target, resolved2, base, raw, store
       }
     };
   }
+  const previous = cachedWorkspace(cache, target)?.snapshot;
   const published = await publish(deps, cache, target, resolved2, raw, startedAt, "full", void 0, {
     skipWrite: true,
     versionFallback: base.storeRevision
@@ -10464,10 +10541,10 @@ async function respondUnchanged(deps, cache, target, resolved2, base, raw, store
     return asFull(published);
   }
   guard.noteSuccess(target.workspaceRoot);
-  return await shapeRefresh(deps, target, resolved2, published.result, storeRevision);
+  return await shapeRefresh(deps, target, resolved2, published.result, storeRevision, previous);
 }
-async function shapeRefresh(deps, target, resolved2, snapshot, storeRevision) {
-  const delta = await deltaSince(deps, target, resolved2, snapshot, storeRevision);
+async function shapeRefresh(deps, target, resolved2, snapshot, storeRevision, previous) {
+  const delta = await deltaSince(deps, target, resolved2, snapshot, storeRevision, previous);
   if (delta === void 0) {
     return { ok: true, result: { kind: "snapshot", snapshot } };
   }
@@ -10488,7 +10565,7 @@ function logIncrementalFallback(deps, backend, reason, startedAt) {
     durationMs: Math.max(0, deps.now() - startedAt)
   });
 }
-async function deltaSince(deps, target, resolved2, snapshot, baseline) {
+async function deltaSince(deps, target, resolved2, snapshot, baseline, previous) {
   if (baseline === void 0 || deps.store === void 0) return void 0;
   if (baseline >= snapshot.storeRevision) return void 0;
   const key = storeKeyOf(resolved2.kind, target.scopeRoot, target.workspaceRoot);
@@ -10499,10 +10576,31 @@ async function deltaSince(deps, target, resolved2, snapshot, baseline) {
     return void 0;
   }
   if (changes === void 0 || changes.revision !== snapshot.storeRevision) return void 0;
-  const changed = withSkillActions(
-    classifyTickets(changes.tickets, deps.labels),
-    deps.labels
-  );
+  const byRef = new Map(snapshot.tickets.map((ticket) => [ticket.ref, ticket]));
+  const changedRefs = new Set(changes.tickets.map((ticket) => ticket.ref));
+  if (previous !== void 0 && previous.storeRevision === baseline) {
+    const previousActions = new Map(
+      previous.tickets.map((ticket) => [ticket.ref, ticket.skillAction])
+    );
+    for (const ticket of snapshot.tickets) {
+      if (previousActions.get(ticket.ref) !== ticket.skillAction) {
+        changedRefs.add(ticket.ref);
+      }
+    }
+  } else {
+    if ((changes.removed.length > 0 || changes.tickets.length > 0) && snapshot.tickets.some((ticket) => ticket.skillAction === "implement")) {
+      return void 0;
+    }
+    for (const ticket of changes.tickets) {
+      if (ticket.parent !== void 0 && byRef.get(ticket.parent)?.skillAction === "implement-spec") {
+        changedRefs.add(ticket.parent);
+      }
+    }
+  }
+  const changed = [...changedRefs].flatMap((ref) => {
+    const ticket = byRef.get(ref);
+    return ticket === void 0 ? [] : [ticket];
+  });
   return {
     kind: "delta",
     backend: snapshot.backend,
@@ -10521,7 +10619,7 @@ async function deltaSince(deps, target, resolved2, snapshot, baseline) {
     source: snapshot.source,
     stale: snapshot.stale,
     refreshError: snapshot.refreshError,
-    changed: ticketSnapshotsOf(changed),
+    changed,
     removed: changes.removed
   };
 }

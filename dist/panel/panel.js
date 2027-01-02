@@ -24255,6 +24255,7 @@
     "env.detail.pluginVersions": "{installs}",
     "env.detail.pluginFromSkills": "\u672A\u88C5\u63D2\u4EF6\uFF1B\u6280\u80FD\u76EE\u5F55\u91CC\u5DF2\u6709\u5168\u90E8\u5FC5\u9700\u6280\u80FD",
     "env.detail.pluginNotEnabled": "Claude Code \u4E0E Codex \u91CC\u90FD\u6CA1\u6709\u542F\u7528\u8FD9\u4E2A\u63D2\u4EF6",
+    "env.detail.pluginSkillsMissing": "\u672A\u88C5\u63D2\u4EF6\uFF1B\u6280\u80FD\u76EE\u5F55\u91CC\u7F3A\u5C11\u6280\u80FD\uFF1A{skills}",
     "env.detail.pluginMissingSkills": "{installs} \u7684\u63D2\u4EF6\u7F3A\u5C11\u6280\u80FD\uFF1A{skills}",
     "env.detail.pluginFailed": "\u63D2\u4EF6\u63A2\u6D4B\u5931\u8D25",
     "env.detail.localFound": "\u627E\u5230 {n} \u5F20\u672C\u5730\u5DE5\u5355\uFF1A{files}",
@@ -24508,6 +24509,7 @@
     "skill.hint.needsInfo": "\u5E26 needs-info\uFF0C\u5148\u8FFD\u95EE\u7F3A\u5931\u4FE1\u606F",
     "skill.hint.bug": "\u5E26 ready-for-agent \u4E14\u5206\u7C7B\u4E3A bug\uFF0C\u5148\u5EFA\u7ACB\u590D\u73B0\u56DE\u8DEF\u518D\u5B9A\u4F4D\u6839\u56E0",
     "skill.hint.readyForAgent": "\u5E26 ready-for-agent\uFF0C\u6309\u89C4\u683C\u5B9E\u73B0",
+    "skill.hint.implementSpec": "\u5E26 ready-for-agent \u4E14\u6709\u5B50\u5DE5\u5355\uFF0C\u7528 implement-spec \u5B9E\u73B0\u6574\u4EFD\u89C4\u683C",
     "skill.hint.wayfinder": "\u5E26 wayfinder \u6807\u7B7E\uFF1A\u8FD9\u662F\u51B3\u7B56\u7968\uFF0C\u4E0D\u8D70 triage\uFF0C\u7528 wayfinder \u5904\u7406",
     "skill.hint.untriaged": "\u6CA1\u6709 triage \u72B6\u6001\u6807\u7B7E\uFF0C\u5148\u6309\u72B6\u6001\u673A\u5206\u7C7B",
     "skill.badge.aria": "{label}\uFF1A{hint}",
@@ -24715,6 +24717,7 @@
     "flow.command.wayfinder.summary": "\u753B\u51B3\u7B56\u5730\u56FE",
     "flow.command.diagnosingBugs.summary": "\u8BCA\u65AD\u96BE\u67E5\u7684\u7F3A\u9677",
     "flow.command.implement.summary": "\u6309\u89C4\u683C\u5B9E\u73B0",
+    "flow.command.implementSpec.summary": "\u5B9E\u73B0\u5E26\u5B50\u5DE5\u5355\u7684\u6574\u4EFD\u89C4\u683C",
     "flow.command.codeReview.summary": "\u4E24\u8F74\u8BC4\u5BA1\u6539\u52A8",
     "flow.command.pr.summary": "\u5199 PR \u6B63\u6587",
     "flow.command.intakeBug.description": "\u628A\u7F3A\u9677\u62A5\u544A\u5199\u6210\u539F\u59CB\u5DE5\u5355\uFF1B\u53EA\u5165\u6C60\uFF0C\u4E0D\u5904\u7406\u3002",
@@ -24740,6 +24743,8 @@
     "flow.node.feature-chain.grillWithDocs": "\u9700\u6C42\u8FD8\u6A21\u7CCA",
     "flow.node.feature-chain.wayfinder": "\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u4E0D\u4E0B",
     "flow.node.feature-chain.toSpecAfter": "\u8D70\u5B8C\u4E4B\u540E",
+    "flow.node.feature-chain.implementSpec": "\u5E26\u5B50\u5DE5\u5355\u7684\u89C4\u683C",
+    "flow.node.feature-chain.implement": "\u5355\u5F20\u5DE5\u5355",
     "flow.node.bug-chain.intakeBug": "\u4E09\u884C\u69FD\u4F4D",
     "flow.node.bug-chain.diagnose": "\u786E\u5B9E\u96BE\u67E5",
     "flow.node.bug-chain.implement": "\u6839\u56E0\u5DF2\u7ECF\u6E05\u695A",
@@ -25037,6 +25042,7 @@
     "env.detail.pluginVersions": "{installs}",
     "env.detail.pluginFromSkills": "Plugin not installed; the skill directories already have every required skill",
     "env.detail.pluginNotEnabled": "The plugin is not enabled in Claude Code or Codex",
+    "env.detail.pluginSkillsMissing": "Plugin not installed; the skill directories are missing skills: {skills}",
     "env.detail.pluginMissingSkills": "The plugin in {installs} is missing skills: {skills}",
     "env.detail.pluginFailed": "Checking the plugin failed",
     "env.detail.localFound": "Local ticket files found ({n}): {files}",
@@ -25284,6 +25290,7 @@
     "skill.hint.needsInfo": "Carries needs-info; ask for the missing information first.",
     "skill.hint.bug": "Ready-for-agent and classified as bug; build a reproduction before locating the root cause.",
     "skill.hint.readyForAgent": "Carries ready-for-agent; implement to spec.",
+    "skill.hint.implementSpec": "Carries ready-for-agent and has sub-issues; implement the whole spec with implement-spec.",
     "skill.hint.wayfinder": "Carries a wayfinder label: a decision ticket that skips triage. Work it with wayfinder.",
     "skill.hint.untriaged": "No triage status label; classify it with the state machine first.",
     "skill.badge.aria": "{label}: {hint}",
@@ -25487,6 +25494,7 @@
     "flow.command.wayfinder.summary": "Draw the decision map",
     "flow.command.diagnosingBugs.summary": "Diagnose hard bugs",
     "flow.command.implement.summary": "Implement to spec",
+    "flow.command.implementSpec.summary": "Implement a whole spec and its sub-issues",
     "flow.command.codeReview.summary": "Review the change on two axes",
     "flow.command.pr.summary": "Write the PR body",
     "flow.command.intakeBug.description": "Write bug reports as raw tickets; intake only.",
@@ -25512,6 +25520,8 @@
     "flow.node.feature-chain.grillWithDocs": "Still vague",
     "flow.node.feature-chain.wayfinder": "Too big for one session",
     "flow.node.feature-chain.toSpecAfter": "After the detour",
+    "flow.node.feature-chain.implementSpec": "Spec with sub-issues",
+    "flow.node.feature-chain.implement": "One ticket",
     "flow.node.bug-chain.intakeBug": "Three-line prompt",
     "flow.node.bug-chain.diagnose": "Genuinely hard",
     "flow.node.bug-chain.implement": "Root cause clear",
@@ -25737,6 +25747,7 @@
     diagnosingBugs: "diagnosing-bugs",
     wayfinder: "wayfinder",
     implement: "implement",
+    implementSpec: "implement-spec",
     codeReview: "code-review",
     pr: "pr",
     research: "research",
@@ -25750,12 +25761,19 @@
     PANEL_SKILLS.toSpec,
     PANEL_SKILLS.toTickets,
     PANEL_SKILLS.triage,
+    PANEL_SKILLS.wayfinder,
     PANEL_SKILLS.diagnosingBugs,
     PANEL_SKILLS.implement,
-    PANEL_SKILLS.codeReview
+    PANEL_SKILLS.implementSpec,
+    PANEL_SKILLS.codeReview,
+    PANEL_SKILLS.research,
+    PANEL_SKILLS.codebaseDesign,
+    PANEL_SKILLS.prototype,
+    PANEL_SKILLS.waitWhat
   ];
   var SKILL_ACTION_SKILLS = {
     implement: PANEL_SKILLS.implement,
+    "implement-spec": PANEL_SKILLS.implementSpec,
     diagnose: PANEL_SKILLS.diagnosingBugs,
     triage: PANEL_SKILLS.triage,
     wayfinder: PANEL_SKILLS.wayfinder
@@ -25800,7 +25818,14 @@
     TRACKER_LABELS.readyForHuman,
     TRACKER_LABELS.wontfix
   ];
-  var TICKET_SKILL_ACTIONS = ["implement", "diagnose", "triage", "wayfinder", "none"];
+  var TICKET_SKILL_ACTIONS = [
+    "implement",
+    "implement-spec",
+    "diagnose",
+    "triage",
+    "wayfinder",
+    "none"
+  ];
   var TICKET_ACTION_REASONS = [
     "closed",
     "blocked",
@@ -29011,6 +29036,11 @@ ${MARKDOWN_SHEET}
       owner: "matt",
       summaryKey: "flow.command.implement.summary"
     },
+    implementSpec: {
+      name: PANEL_SKILLS.implementSpec,
+      owner: "matt",
+      summaryKey: "flow.command.implementSpec.summary"
+    },
     codeReview: {
       name: PANEL_SKILLS.codeReview,
       owner: "matt",
@@ -29157,7 +29187,18 @@ ${MARKDOWN_SHEET}
         { nodes: [{ ...STOPPING_COMMAND_NODE, command: "toTickets", noteKey: null }] },
         {
           nodes: [
-            { ...STOPPING_COMMAND_NODE, command: "implement", noteKey: null, stops: false }
+            {
+              ...STOPPING_COMMAND_NODE,
+              command: "implementSpec",
+              noteKey: "flow.node.feature-chain.implementSpec",
+              stops: false
+            },
+            {
+              ...STOPPING_COMMAND_NODE,
+              command: "implement",
+              noteKey: "flow.node.feature-chain.implement",
+              stops: false
+            }
           ]
         }
       ]
@@ -32950,6 +32991,7 @@ ${String(target.number)}`;
     untriaged: "skill.hint.untriaged"
   };
   function actionBadgeLabel(ticket, t) {
+    if (ticket.skillAction !== "none") return SKILL_ACTION_SKILLS[ticket.skillAction];
     switch (ticket.skillActionReason) {
       case "closed":
         return t("skill.action.closed");
@@ -32972,6 +33014,7 @@ ${String(target.number)}`;
     }
   }
   function actionHint(ticket, t) {
+    if (ticket.skillAction === "implement-spec") return t("skill.hint.implementSpec");
     return t(ACTION_HINTS[ticket.skillActionReason]);
   }
 
