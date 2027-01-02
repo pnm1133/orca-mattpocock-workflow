@@ -7832,7 +7832,8 @@ function runCommand(executable, command, args, cwd, timeoutMs, extraEnv) {
     const child = spawn(executable, [...args], {
       cwd,
       env: { ...process.env, ...QUIET_CLI_ENV, ...extraEnv },
-      stdio: ["ignore", "pipe", "pipe"]
+      stdio: ["ignore", "pipe", "pipe"],
+      shell: false
     });
     const stdout = new OutputCollector(STDOUT_LIMIT_BYTES);
     const stderr = new OutputCollector(STDERR_LIMIT_BYTES);
@@ -9187,6 +9188,7 @@ function failure2(code, message) {
 // src/worker/link-open-service.ts
 var LINK_OPEN_TIMEOUT_MS = 15e3;
 var MAX_URL_LENGTH = 8192;
+var UNSAFE_URL_CHARS = /[\u0000-\u001f\u007f-\u009f\s]/;
 function createLinkOpenService(deps) {
   return {
     handle(input) {
@@ -9221,6 +9223,7 @@ function normalizeUrl(raw, destination) {
   } catch {
     return void 0;
   }
+  if (destination === "external" && UNSAFE_URL_CHARS.test(parsed.href)) return void 0;
   if (parsed.protocol === "http:" || parsed.protocol === "https:") return parsed.href;
   if (destination === "external" && parsed.protocol === "mailto:") return parsed.href;
   return void 0;
@@ -9271,7 +9274,7 @@ async function openExternal(deps, url) {
 }
 function externalOpenCommand(url, platform) {
   if (platform === "darwin") return ["open", [url]];
-  if (platform === "win32") return ["cmd.exe", ["/d", "/s", "/c", `start "" "${url}"`]];
+  if (platform === "win32") return ["rundll32.exe", ["url.dll,FileProtocolHandler", url]];
   return ["xdg-open", [url]];
 }
 function tabCreated(stdout) {
