@@ -50,7 +50,9 @@ function escapeRegExp(value: string): string {
 
 /** A worker that gives each workspace its own skill command answer. */
 function panelClientWith(
-  answers: Readonly<Record<string, Partial<SkillCommandResolution>>>,
+  answers: Readonly<
+    Record<string, Partial<SkillCommandResolution> & Readonly<Record<string, unknown>>>
+  >,
 ): PanelClient {
   return {
     get: async () => ok(makeSnapshot()),

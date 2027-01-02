@@ -95,14 +95,14 @@ describe('branchNamesTicket', () => {
     expect(branchNamesTicket('pnm1133/issue-29-loading-spinner', 29)).toBe(true)
   })
 
-  it('accepts the harness branches, with or without a prefix', () => {
+  it('accepts ticket-<number> branches, with or without a prefix', () => {
     expect(branchNamesTicket('ticket-29', 29)).toBe(true)
     expect(branchNamesTicket('ticket-29-review-fixes', 29)).toBe(true)
     expect(branchNamesTicket('pnm1133/ticket-29', 29)).toBe(true)
     expect(branchNamesTicket('pnm1133/ticket-29-worktree-signal', 29)).toBe(true)
   })
 
-  it('rejects look-alikes of the harness branches', () => {
+  it('rejects look-alikes of ticket-<number> branches', () => {
     expect(branchNamesTicket('ticket-29', 2)).toBe(false)
     expect(branchNamesTicket('ticket-290-x', 29)).toBe(false)
     expect(branchNamesTicket('ticket-029', 29)).toBe(false)
