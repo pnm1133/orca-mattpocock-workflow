@@ -17,6 +17,14 @@ Every operation goes through the `gh` CLI; this clone pins it with `gh repo set-
 
 Only create tickets in the user's own repositories. **Never** create tickets in `mattpocock/skills` (the upstream of these skills) unless the user owns it. `gh` may default to another repository, so before the session's first `gh issue create`, confirm the target is `pnm1133/orca-mattpocock-workflow` with `gh repo view --json nameWithOwner`; if it differs, ask the user.
 
+## Closing work
+
+Work closes through pull requests into `main`, not direct pushes or local merges into `main`.
+
+- Open a pull request targeting `main` and mark it as closing the ticket (and parent spec when finishing a spec) with GitHub closing keywords such as `Closes #<number>`.
+- Merging the pull request on GitHub closes those tickets automatically; do not close implementation tickets by hand before the pull request is merged.
+- Use the two-step **Close** convention above only when closing a ticket without a pull request (for example `wontfix`, duplicates, or wayfinding child tickets).
+
 ## Publishing to the ticket backend
 
 When publishing a spec, pick the target ticket first: if the user gave a ticket number or URL, or the conversation already points at a ticket, update it in place with `gh issue edit <number> --body-file <path>` instead of opening another. When publishing tickets, create one issue per ticket by default, unless one already exists.
