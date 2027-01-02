@@ -14,8 +14,6 @@ const ACTION_HINTS: Readonly<Record<TicketActionReason, MessageId>> = {
   blocked: 'skill.hint.blocked',
   wontfix: 'skill.hint.wontfix',
   'ready-for-human': 'skill.hint.readyForHuman',
-  'factory-claimed': 'skill.hint.factoryClaimed',
-  'factory-queued': 'skill.hint.factoryQueued',
   'needs-triage': 'skill.hint.needsTriage',
   'needs-info': 'skill.hint.needsInfo',
   bug: 'skill.hint.bug',
@@ -40,10 +38,6 @@ export function actionBadgeLabel(ticket: TicketSnapshot, t: Translate): string {
       return t('skill.action.wontfix')
     case 'ready-for-human':
       return t('skill.action.readyForHuman')
-    case 'factory-claimed':
-      return t('skill.action.factoryClaimed')
-    case 'factory-queued':
-      return t('skill.action.factoryQueued')
     case 'needs-triage':
     case 'needs-info':
     case 'untriaged':

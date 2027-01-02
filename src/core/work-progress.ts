@@ -3,7 +3,6 @@
  * The rule lives only here (ADR 0006). The host attaches the result to snapshot results;
  * the panel never decides it again.
  */
-import { FACTORY_LABELS } from '../protocol/labels.ts'
 import type { TicketStatus } from './classify.ts'
 import type { LinkedPullRequest } from './ticket.ts'
 
@@ -14,7 +13,6 @@ export interface WorkProgressTicket {
   readonly ref: string
   readonly number: number | null
   readonly status: TicketStatus
-  readonly labels: readonly string[]
   readonly linkedPullRequests?: readonly LinkedPullRequest[]
 }
 
@@ -56,7 +54,6 @@ export function workProgressOf(
   const pullRequests = ticket.linkedPullRequests ?? []
   if (pullRequests.some(isOpenDraft)) return 'in-progress'
   if (pullRequests.length > 0) return 'ready-to-close'
-  if (ticket.labels.includes(FACTORY_LABELS.claimed)) return 'in-progress'
   const { number } = ticket
   if (number !== null) {
     for (const branch of branches) if (branchNamesTicket(branch, number)) return 'in-progress'

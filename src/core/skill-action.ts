@@ -2,7 +2,6 @@
  * 技能动作判定：从工单的状态标签与分类标签推导出该走哪个 matt 技能。
  * 规则只在这里实现一次，宿主把结果附在快照上，界面不再重复判定。
  */
-import { FACTORY_LABELS } from '../protocol/labels.ts'
 import { categorize, classify, isWayfinderTicket, type ClassifiableTicket } from './classify.ts'
 import type { TicketLabelNames } from './ticket.ts'
 
@@ -21,8 +20,6 @@ export const SKILL_ACTION_REASONS = [
   'blocked',
   'wontfix',
   'ready-for-human',
-  'factory-claimed',
-  'factory-queued',
   'needs-triage',
   'needs-info',
   'bug',
@@ -59,8 +56,6 @@ export function decideSkillAction(
 ): SkillActionDecision {
   const status = classify(ticket, names)
   if (status === 'closed') return blocked('closed')
-  // A Factory Run holds the ticket: a second session would do the same work (docs/adr/0002).
-  if (ticket.labels.includes(FACTORY_LABELS.claimed)) return blocked('factory-claimed')
   if (status === 'blocked') return blocked('blocked')
   if (ticket.labels.includes(names.wontfix)) return blocked('wontfix')
   if (ticket.labels.includes(names.readyForHuman)) return blocked('ready-for-human')
@@ -71,7 +66,6 @@ export function decideSkillAction(
     return { skillAction: 'triage', skillActionReason: 'needs-info' }
   }
   if (status === 'ready') {
-    if (ticket.labels.includes(FACTORY_LABELS.optIn)) return blocked('factory-queued')
     return categorize(ticket.labels, names) === 'bug'
       ? { skillAction: 'diagnose', skillActionReason: 'bug' }
       : { skillAction: 'implement', skillActionReason: 'ready-for-agent' }

@@ -2,7 +2,6 @@
  * The next-step line of a grouped row. The host already decided the status, the work progress and
  * the skill action reason; this only turns those verdicts into one line, like `skill-action-text.ts`.
  */
-import { FACTORY_LABELS } from '../protocol/labels.ts'
 import type { MessageId } from '../protocol/i18n.ts'
 import type { Translate } from './i18n.ts'
 import type { LinkedPullRequest, TicketSnapshot, WorkProgress } from '../protocol/tracker.ts'
@@ -58,7 +57,6 @@ function inProgressStep(ticket: TicketSnapshot): NextStep {
   // A missing draft flag on an open pull request counts as draft; this only picks the number.
   const draft = firstPullRequest(ticket, (pr) => pr.state === 'open' && pr.draft !== false)
   if (draft !== undefined) return { id: 'nextStep.draftPr', params: { n: draft.number } }
-  if (ticket.labels.includes(FACTORY_LABELS.claimed)) return { id: 'nextStep.factoryRunning' }
   return { id: 'nextStep.worktree' }
 }
 
@@ -75,13 +73,9 @@ function reasonStep(ticket: TicketSnapshot): NextStep | null {
       return { id: 'nextStep.wayfinder' }
     case 'needs-info':
       return { id: 'nextStep.needsInfo' }
-    case 'factory-queued':
-      return { id: 'nextStep.factoryQueued' }
     case 'ready-for-agent':
     case 'bug':
       return { id: 'nextStep.readyForAgent' }
-    case 'factory-claimed':
-      return { id: 'nextStep.factoryRunning' }
     case 'closed':
     case 'blocked':
       return null
