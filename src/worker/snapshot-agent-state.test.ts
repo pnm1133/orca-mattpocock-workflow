@@ -16,9 +16,10 @@ import type {
 import { TRACKER_LABELS } from '../protocol/labels.ts'
 import { RPC_METHODS, type SnapshotRefreshResult } from '../protocol/tracker.ts'
 import type { ResolvedBackend } from './backend-resolver.ts'
-import { createWorkspaceStatusReader } from './agent-state.ts'
+import { createWorkspaceStatusReader, WORKSPACE_STATUS_TIMEOUT_MS } from './agent-state.ts'
 import type { OrcaWorkerApi } from './orca-types.ts'
 import { createSnapshotService, type SnapshotServiceResult } from './snapshot-service.ts'
+import type { TimerLike } from './timer.ts'
 import { createLocalWorktreeReader } from './worktree-branches.ts'
 
 const NOW = 1_700_000_000_000
@@ -110,6 +111,9 @@ interface ServiceOptions {
   readonly blockers?: ReadonlyMap<string, number>
   readonly run: CommandRunner
   readonly host: OrcaWorkerApi['host']
+  readonly timer?: TimerLike
+  readonly timeoutMs?: number
+  readonly canonicalize?: (path: string) => Promise<string>
 }
 
 function createService(tickets: readonly Ticket[], options: ServiceOptions) {
@@ -162,7 +166,11 @@ function createService(tickets: readonly Ticket[], options: ServiceOptions) {
     log: () => {},
     store: createNodeSnapshotStore({ root: storeRoot }),
     worktrees: createLocalWorktreeReader({ run: options.run }),
-    workspaces: createWorkspaceStatusReader(options.host),
+    workspaces: createWorkspaceStatusReader(options.host, {
+      ...(options.timer === undefined ? {} : { timer: options.timer }),
+      ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
+      ...(options.canonicalize === undefined ? {} : { canonicalize: options.canonicalize }),
+    }),
   })
   const call = async (method: string, extra: object = {}): Promise<SnapshotServiceResult> => {
     const result = await snapshots.handle(method, { workspaceRoot: ROOT, ...extra })
@@ -437,5 +445,179 @@ describe('agent state on snapshot results', () => {
       workProgress: { '#1': 'ready-to-close' },
       agentState: {},
     })
+  })
+})
+
+function fakeTimer() {
+  const entries: { readonly callback: () => void; readonly delay: number; cancelled: boolean }[] = []
+  const timer: TimerLike = {
+    timeout(callback, delay) {
+      const entry = { callback, delay, cancelled: false }
+      entries.push(entry)
+      return () => {
+        entry.cancelled = true
+      }
+    },
+  }
+  const fireAll = (): void => {
+    for (const entry of entries) {
+      if (!entry.cancelled) entry.callback()
+    }
+  }
+  return { timer, entries, fireAll }
+}
+
+describe('agent state lookup timeout', () => {
+  it('still loads a cached first screen and a refresh when workspace.list never settles', async () => {
+    const git = fakeGit()
+    git.state.output = worktreeBlock('/repo/wt-73', 'feat/73')
+
+    // Populate the on-disk snapshot store first.
+    const primingHost = fakeHost()
+    primingHost.state.workspaces = [
+      { path: '/repo/wt-73', branch: 'feat/73', status: { state: 'working', lastActivityAt: 1_000 } },
+    ]
+    const initial = await createService([ticket(73)], { run: git.run, host: primingHost.host }).get()
+    if ('kind' in initial) throw new Error('expected snapshot')
+    expect(initial.agentState).toEqual({ '#73': { state: 'working', lastActivityAt: 1_000 } })
+
+    // A fresh service over the same store serves the cached first screen, then a refresh,
+    // while workspace.list hangs forever.
+    const clock = fakeTimer()
+    const hangingHost: OrcaWorkerApi['host'] = {
+      has: (method) => method === 'workspace.list',
+      call: () => new Promise(() => undefined),
+    }
+    const restarted = createService([ticket(73)], {
+      run: git.run,
+      host: hangingHost,
+      timer: clock.timer,
+    })
+
+    const cachedPromise = restarted.get()
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(clock.entries).toHaveLength(1)
+    expect(clock.entries[0]?.delay).toBe(WORKSPACE_STATUS_TIMEOUT_MS)
+    clock.fireAll()
+
+    const cached = await cachedPromise
+    expect(cached).toMatchObject({
+      source: 'cache',
+      workProgress: { '#73': 'in-progress' },
+      agentState: {},
+      refreshError: null,
+    })
+
+    const refreshPromise = restarted.refresh(initial.storeRevision)
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(clock.entries).toHaveLength(2)
+    clock.fireAll()
+
+    const refreshed = await refreshPromise
+    expect(refreshed).toMatchObject({
+      kind: 'not-modified',
+      workProgress: { '#73': 'in-progress' },
+      agentState: {},
+    })
+  })
+
+  it('clears the timer when workspace.list finishes before the timeout', async () => {
+    const git = fakeGit()
+    const orca = fakeHost()
+    const clock = fakeTimer()
+    git.state.output = worktreeBlock('/repo/wt-73', 'feat/73')
+    orca.state.workspaces = [
+      { path: '/repo/wt-73', branch: 'feat/73', status: { state: 'working', lastActivityAt: 1_000 } },
+    ]
+
+    const result = await createService([ticket(73)], {
+      run: git.run,
+      host: orca.host,
+      timer: clock.timer,
+    }).get()
+
+    expect(result).toMatchObject({ agentState: { '#73': { state: 'working', lastActivityAt: 1_000 } } })
+    expect(clock.entries).toHaveLength(1)
+    expect(clock.entries[0]?.cancelled).toBe(true)
+  })
+
+  it('ignores a late resolution or late rejection after timeout without unhandled rejections', async () => {
+    const unhandled: unknown[] = []
+    const onUnhandled = (reason: unknown): void => {
+      unhandled.push(reason)
+    }
+    process.on('unhandledRejection', onUnhandled)
+
+    try {
+      // Case 1: late resolution
+      let resolveLate!: (value: unknown) => void
+      const signals: (AbortSignal | undefined)[] = []
+      const clock1 = fakeTimer()
+      const reader1 = createWorkspaceStatusReader(
+        {
+          has: () => true,
+          call: (_method, _params, options) => {
+            signals.push(options?.signal)
+            return new Promise((resolve) => {
+              resolveLate = resolve
+            })
+          },
+        },
+        { timer: clock1.timer },
+      )
+
+      const pending1 = reader1()
+      clock1.fireAll()
+      expect(await pending1).toEqual([])
+      expect(signals[0]?.aborted).toBe(true)
+      resolveLate({
+        workspaces: [
+          { path: '/repo/wt-73', branch: 'feat/73', status: { state: 'permission', lastActivityAt: 1_000 } },
+        ],
+      })
+
+      // Case 2: late rejection
+      let rejectLate!: (reason: unknown) => void
+      const clock2 = fakeTimer()
+      const reader2 = createWorkspaceStatusReader(
+        {
+          has: () => true,
+          call: () =>
+            new Promise((_resolve, reject) => {
+              rejectLate = reject
+            }),
+        },
+        { timer: clock2.timer },
+      )
+
+      const pending2 = reader2()
+      clock2.fireAll()
+      expect(await pending2).toEqual([])
+      rejectLate(new Error('late host failure'))
+
+      // Flush macrotask/microtask queues so Node would report any unhandled rejection.
+      await new Promise((resolve) => setTimeout(resolve, 10))
+      expect(unhandled).toEqual([])
+    } finally {
+      process.off('unhandledRejection', onUnhandled)
+    }
+  })
+
+  it('also bounds hanging path resolution with the same timeout', async () => {
+    const orca = fakeHost()
+    const clock = fakeTimer()
+    orca.state.workspaces = [
+      { path: '/repo/wt-73', branch: 'feat/73', status: { state: 'working', lastActivityAt: 1_000 } },
+    ]
+    const reader = createWorkspaceStatusReader(orca.host, {
+      timer: clock.timer,
+      canonicalize: () => new Promise(() => undefined),
+    })
+
+    const pending = reader()
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    clock.fireAll()
+
+    expect(await pending).toEqual([])
   })
 })

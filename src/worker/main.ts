@@ -94,7 +94,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     log,
     store,
     worktrees: createLocalWorktreeReader({ run }),
-    workspaces: createWorkspaceStatusReader(orca.host),
+    workspaces: createWorkspaceStatusReader(orca.host, { timer }),
   })
   const ticket = createTicketService({ resolve, scope, now, log, store })
   const worktree = createTicketWorktreeService({ resolve, run, now, log })

@@ -21,8 +21,10 @@ time without merging and without storing it.
   `waiting` > `working` > `stopped` decides, and `lastActivityAt` comes from the winning worktree
   (equal states break ties by the latest non-null time).
 - **Silent degradation and no display text:** missing `status`, an unknown status value, an older
-  Orca, or a failed `workspace.list` call produces no agent state and no error. The host sends only
-  structured values (`state` and `lastActivityAt`); the panel localizes all copy.
+  Orca, a failed `workspace.list` call, or a lookup that exceeds its 2-second time limit
+  (`WORKSPACE_STATUS_TIMEOUT_MS`, covering both the host call and path resolution) produces no agent
+  state and no error. The host sends only structured values (`state` and `lastActivityAt`); the
+  panel localizes all copy.
 
 ## Considered options
 
@@ -40,5 +42,5 @@ time without merging and without storing it.
   in parallel with `git worktree list --porcelain`.
 - Agent state is as fresh as the last panel refresh; changes between refreshes appear on the next
   refresh.
-- When `git worktree list` or `workspace.list` fails, the ticket list still loads with no agent
-  state and no error.
+- When `git worktree list` or `workspace.list` fails or times out, the ticket list still loads with
+  no agent state and no error.

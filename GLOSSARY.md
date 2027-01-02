@@ -318,8 +318,8 @@ Tickets that are not In progress never show an agent state.
 
 It is derived fresh on every refresh (as fresh as the last panel refresh, the same as Work
 progress), sent as one whole `agentState` map that the panel replaces without merging, and never
-stored. Missing status, an unknown value, an older Orca, or a failed host call gives no agent state
-and no error. It never changes Work progress, Action group, order, filters or counts. See
+stored. Missing status, an unknown value, an older Orca, or a failed or timed-out host call gives no agent
+state and no error. It never changes Work progress, Action group, order, filters or counts. See
 [ADR 0009](docs/adr/0009-agent-state.md). Introduced in #73.
 
 _Avoid_: calling it "work progress" or "ticket status" — those describe the ticket itself, whereas
