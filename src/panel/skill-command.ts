@@ -16,7 +16,6 @@ export type SkillCommandClient = Pick<PanelClient, 'skillCommand'>
 /** What the panel needs to know to build a command. */
 export interface SkillCommandContext {
   readonly style: SkillCommandStyle
-  readonly harness: boolean
   /** The harness has the feature chain. */
   readonly featureChain: boolean
   readonly missingIntakeSkills: readonly string[]
@@ -36,7 +35,6 @@ export async function resolveSkillCommandContext(
 ): Promise<SkillCommandContext> {
   const fallback = {
     style: DEFAULT_SKILL_COMMAND_STYLE,
-    harness: false,
     featureChain: false,
     missingIntakeSkills: [],
     plugins: [],
@@ -46,7 +44,6 @@ export async function resolveSkillCommandContext(
     if (!result.ok) return fallback
     return {
       style: result.result.style,
-      harness: result.result.harness === true,
       featureChain: result.result.featureChain === true,
       missingIntakeSkills: result.result.missingIntakeSkills ?? [],
       plugins: result.result.plugins ?? [],

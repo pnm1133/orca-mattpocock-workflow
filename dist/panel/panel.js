@@ -25746,7 +25746,6 @@
   var DEFAULT_SKILL_COMMAND_STYLE = "claude";
   var SKILL_COMMAND_SETTING_VALUES = ["auto", ...SKILL_COMMAND_STYLES];
   var SKILL_COMMAND_SOURCES = ["setting", "detected", "remembered", "default"];
-  var HARNESS_PLUGIN = "agent-harness";
   var HARNESS_SKILLS = {
     intake: "supervise-intake",
     interview: "supervise-interview",
@@ -29789,7 +29788,6 @@ ${MARKDOWN_SHEET}
   async function resolveSkillCommandContext(client2, workspaceRoot) {
     const fallback = {
       style: DEFAULT_SKILL_COMMAND_STYLE,
-      harness: false,
       featureChain: false,
       missingIntakeSkills: [],
       plugins: []
@@ -29799,7 +29797,6 @@ ${MARKDOWN_SHEET}
       if (!result.ok) return fallback;
       return {
         style: result.result.style,
-        harness: result.result.harness === true,
         featureChain: result.result.featureChain === true,
         missingIntakeSkills: result.result.missingIntakeSkills ?? [],
         plugins: result.result.plugins ?? []
@@ -35282,33 +35279,17 @@ ${String(target.number)}`;
   var React32 = __toESM(require_react(), 1);
 
   // src/panel/prompts.ts
-  var SKILL_PLUGINS = new Map([
-    ...Object.values(PANEL_SKILLS).map((skill) => [skill, MATT_PLUGIN]),
-    ...Object.values(HARNESS_SKILLS).map((skill) => [skill, HARNESS_PLUGIN])
-  ]);
-  var HARNESS_ACTION_SKILLS = {
-    implement: HARNESS_SKILLS.feature,
-    diagnose: HARNESS_SKILLS.bug
-  };
-  var HARNESS_TRIAGE_SKILLS = {
-    bug: HARNESS_SKILLS.bug,
-    enhancement: HARNESS_SKILLS.feature,
-    none: HARNESS_SKILLS.intake
-  };
+  var SKILL_PLUGINS = new Map(
+    Object.values(PANEL_SKILLS).map((skill) => [skill, MATT_PLUGIN])
+  );
   function skillGesture(skill, style, plugins) {
     const plugin = SKILL_PLUGINS.get(skill);
     const name = plugin !== void 0 && plugins.includes(plugin) ? `${plugin}:${skill}` : skill;
     return `${SKILL_COMMAND_PREFIX[style]}${name}`;
   }
-  function ticketPrompt(ticket, style, harness = false, plugins = []) {
+  function ticketPrompt(ticket, style, plugins = []) {
     if (ticket.skillAction === "none") return null;
-    if (harness && ticket.skillAction === "triage") {
-      const skill2 = HARNESS_TRIAGE_SKILLS[ticket.category ?? "none"];
-      return skillPrompt(`${ticket.ref} triage`, skill2, style, plugins);
-    }
-    const harnessSkill = harness ? HARNESS_ACTION_SKILLS[ticket.skillAction] : void 0;
-    const skill = harnessSkill ?? SKILL_ACTION_SKILLS[ticket.skillAction];
-    return skillPrompt(ticket.ref, skill, style, plugins);
+    return skillPrompt(ticket.ref, SKILL_ACTION_SKILLS[ticket.skillAction], style, plugins);
   }
   function skillPrompt(args, skill, style, plugins) {
     return `${skillGesture(skill, style, plugins)} ${args}`;
@@ -35353,8 +35334,8 @@ ${String(target.number)}`;
     };
     const onSkillAction = (ticket) => {
       void (async () => {
-        const { style, harness, plugins } = await resolveSkillCommandContext(client2, workspaceRoot);
-        const prompt = ticketPrompt(ticket, style, harness, plugins);
+        const { style, plugins } = await resolveSkillCommandContext(client2, workspaceRoot);
+        const prompt = ticketPrompt(ticket, style, plugins);
         if (prompt === null) return;
         const result = await copy(prompt);
         setCopied(result.outcome === "copied" ? ticket.ref : null);

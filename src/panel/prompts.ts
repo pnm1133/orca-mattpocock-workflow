@@ -28,36 +28,13 @@ import {
   type ManualSkillId,
 } from '../protocol/flow.ts'
 import type { TicketSkillAction } from '../protocol/labels.ts'
-import type { TicketCategory } from '../protocol/tracker.ts'
-import {
-  HARNESS_PLUGIN,
-  HARNESS_SKILLS,
-  SKILL_COMMAND_PREFIX,
-  type SkillCommandStyle,
-} from '../protocol/skill-command.ts'
+import { SKILL_COMMAND_PREFIX, type SkillCommandStyle } from '../protocol/skill-command.ts'
 import type { Translate } from './i18n.ts'
 
 /** 技能名到所在插件；入池技能不在插件里，查不到。 */
-const SKILL_PLUGINS: ReadonlyMap<string, string> = new Map([
-  ...Object.values(PANEL_SKILLS).map((skill) => [skill, MATT_PLUGIN] as const),
-  ...Object.values(HARNESS_SKILLS).map((skill) => [skill, HARNESS_PLUGIN] as const),
-])
-
-/** The harness skill for a ticket action. The skill reads the ticket and picks the step itself. */
-const HARNESS_ACTION_SKILLS: Readonly<Partial<Record<TicketSkillAction, string>>> = {
-  implement: HARNESS_SKILLS.feature,
-  diagnose: HARNESS_SKILLS.bug,
-}
-
-/**
- * The harness skill that triages a ticket, by its category (ADR 0002). `bug` wins over
- * `enhancement` before it gets here; a ticket with no category goes to the intake chain.
- */
-const HARNESS_TRIAGE_SKILLS = {
-  bug: HARNESS_SKILLS.bug,
-  enhancement: HARNESS_SKILLS.feature,
-  none: HARNESS_SKILLS.intake,
-} as const
+const SKILL_PLUGINS: ReadonlyMap<string, string> = new Map(
+  Object.values(PANEL_SKILLS).map((skill) => [skill, MATT_PLUGIN] as const),
+)
 
 /** 技能手势：前缀按客户端写法，所在插件要求命名空间时写成 `插件:技能`。 */
 function skillGesture(skill: string, style: SkillCommandStyle, plugins: readonly string[]): string {
@@ -71,8 +48,6 @@ export interface TicketPromptTarget {
   /** 工单引用：远端后端是 `#15`，本地 Markdown 是相对工作区的文件路径。 */
   readonly ref: string
   readonly skillAction: TicketSkillAction
-  /** The ticket category; a harness triage picks its supervise skill from it. Missing means none. */
-  readonly category?: TicketCategory
 }
 
 /**
@@ -85,25 +60,16 @@ export interface TicketPromptTarget {
  * `diagnosing-bugs` 先建反馈回路，`triage` 按状态机评估并在缺信息时追问。
  * @param ticket - 工单引用与技能动作。
  * @param style - 当前客户端认的技能命令写法。
- * @param harness - the workspace uses agent-harness: implement, diagnose and triage go to its supervise skills.
  * @param plugins - 技能名前必须带命名空间的插件。
  * @returns 可复制的提示词；不可开工的票返回 null。
  */
 export function ticketPrompt(
   ticket: TicketPromptTarget,
   style: SkillCommandStyle,
-  harness = false,
   plugins: readonly string[] = [],
 ): string | null {
   if (ticket.skillAction === 'none') return null
-  if (harness && ticket.skillAction === 'triage') {
-    // The trailing `triage` is required: without a step, a ticket with no state label is only reported.
-    const skill = HARNESS_TRIAGE_SKILLS[ticket.category ?? 'none']
-    return skillPrompt(`${ticket.ref} triage`, skill, style, plugins)
-  }
-  const harnessSkill = harness ? HARNESS_ACTION_SKILLS[ticket.skillAction] : undefined
-  const skill = harnessSkill ?? SKILL_ACTION_SKILLS[ticket.skillAction]
-  return skillPrompt(ticket.ref, skill, style, plugins)
+  return skillPrompt(ticket.ref, SKILL_ACTION_SKILLS[ticket.skillAction], style, plugins)
 }
 
 /** 手势后面跟参数；参数通常就是工单引用。 */

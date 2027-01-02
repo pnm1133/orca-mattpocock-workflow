@@ -428,26 +428,41 @@ describe('工单详情的手动技能入口', () => {
     delete window.orca
   })
 
-  it('asks about the open workspace and copies the supervise command in a harness repo', async () => {
-    const copied: string[] = []
-    const asked: (string | undefined)[] = []
-    await render(
-      view(
-        clientWith({
-          skillCommand: async (workspaceRoot) => {
-            asked.push(workspaceRoot)
-            return ok({ style: 'claude' as const, source: 'default' as const, harness: true })
-          },
-        }),
-        { copy: copyPort(copied) },
-      ),
-    )
+  it.each([
+    [{ style: 'claude' as const }, '/implement #18'],
+    [{ style: 'claude' as const, harness: true, featureChain: true }, '/implement #18'],
+    [
+      {
+        style: 'codex' as const,
+        harness: true,
+        featureChain: true,
+        plugins: ['mattpocock-skills', 'agent-harness'],
+      },
+      '$mattpocock-skills:implement #18',
+    ],
+  ])(
+    'asks about the open workspace and copies the Matt Pocock command for %o',
+    async (extra, expected) => {
+      const copied: string[] = []
+      const asked: (string | undefined)[] = []
+      await render(
+        view(
+          clientWith({
+            skillCommand: async (workspaceRoot) => {
+              asked.push(workspaceRoot)
+              return ok({ source: 'default' as const, ...extra })
+            },
+          }),
+          { copy: copyPort(copied) },
+        ),
+      )
 
-    await click(button('skill-badge'))
-    await settleWith(() => copied.length === 1)
-    expect(asked).toEqual(['/ws'])
-    expect(copied).toEqual(['/supervise-feature #18'])
-  })
+      await click(button('skill-badge'))
+      await settleWith(() => copied.length === 1)
+      expect(asked).toEqual(['/ws'])
+      expect(copied).toEqual([expected])
+    },
+  )
 
   it('剪贴板被拒时不给已复制标记，改由底部复制区给出手选文本', async () => {
     const copied: string[] = []
