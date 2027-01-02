@@ -43,7 +43,7 @@ export interface SkillCommandResolution {
   readonly source: SkillCommandSource
   /** Present when the asked workspace uses agent-harness. */
   readonly harness?: boolean
-  /** Present when that harness has the feature chain, so New feature copies its command. */
+  /** Present when that harness has the feature chain. */
   readonly featureChain?: boolean
   /** Intake skills that New feature or + bug would copy but are not installed; absent when none. */
   readonly missingIntakeSkills?: readonly string[]

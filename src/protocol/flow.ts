@@ -30,12 +30,12 @@ export interface FlowCommand {
  */
 export const FLOW_COMMANDS = {
   intakeBug: {
-    name: 'mattwf-dev-bug',
+    name: 'matt-bug',
     owner: 'plugin',
     summaryKey: 'flow.command.intakeBug.summary',
   },
   intakeFeature: {
-    name: 'mattwf-dev-feature',
+    name: 'matt-feature',
     owner: 'plugin',
     summaryKey: 'flow.command.intakeFeature.summary',
   },
@@ -192,7 +192,7 @@ export interface IntakeCommandDefinition {
   readonly labelRoles: readonly (keyof TrackerLabelNames)[]
 }
 
-/** 两个入池命令。命令名统一带 `mattwf-` 前缀，和 matt 的技能区分。 */
+/** 两个入池命令。命令名统一带 `matt-` 前缀，和原插件的 `mattwf-` 技能区分。 */
 export const INTAKE_COMMANDS = {
   bug: {
     kind: 'bug',

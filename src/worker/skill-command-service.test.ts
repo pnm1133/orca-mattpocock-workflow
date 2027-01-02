@@ -33,7 +33,7 @@ function fakeHost(overrides: {
     hasFeatureChain: async (root) => overrides.featureChainRoots?.includes(root) ?? false,
     hasSkill: async (_root, name) => {
       if (overrides.failSkills === true) throw new Error('unreadable')
-      return (overrides.skills ?? ['mattwf-dev-feature', 'mattwf-dev-bug']).includes(name)
+      return (overrides.skills ?? ['matt-feature', 'matt-bug']).includes(name)
     },
     getSetting: async () => {
       if (overrides.failSetting === true) throw new Error('没有 settings:own')
@@ -162,10 +162,10 @@ describe('intake skill detection', () => {
 
   it('names every intake skill that is not installed', async () => {
     await expect(resolve({ skills: [] })).resolves.toMatchObject({
-      missingIntakeSkills: ['mattwf-dev-feature', 'mattwf-dev-bug'],
+      missingIntakeSkills: ['matt-feature', 'matt-bug'],
     })
-    await expect(resolve({ skills: ['mattwf-dev-feature'] })).resolves.toMatchObject({
-      missingIntakeSkills: ['mattwf-dev-bug'],
+    await expect(resolve({ skills: ['matt-feature'] })).resolves.toMatchObject({
+      missingIntakeSkills: ['matt-bug'],
     })
   })
 
@@ -173,16 +173,28 @@ describe('intake skill detection', () => {
     await expect(resolve({})).resolves.not.toHaveProperty('missingIntakeSkills')
   })
 
-  it('checks only the bug skill with the feature chain, where New feature copies another command', async () => {
+  it('checks both intake skills in a harness with the feature chain', async () => {
     await expect(
       resolve({ skills: [], harnessRoots: ['/repo'], featureChainRoots: ['/repo'] }),
-    ).resolves.toMatchObject({ missingIntakeSkills: ['mattwf-dev-bug'] })
+    ).resolves.toMatchObject({
+      harness: true,
+      featureChain: true,
+      missingIntakeSkills: ['matt-feature', 'matt-bug'],
+    })
   })
 
   it('checks both skills in an older harness, where New feature copies the intake skill', async () => {
     await expect(resolve({ skills: [], harnessRoots: ['/repo'] })).resolves.toMatchObject({
       harness: true,
-      missingIntakeSkills: ['mattwf-dev-feature', 'mattwf-dev-bug'],
+      missingIntakeSkills: ['matt-feature', 'matt-bug'],
+    })
+  })
+
+  it('does not treat old mattwf-dev-* folders as installed', async () => {
+    await expect(
+      resolve({ skills: ['mattwf-dev-feature', 'mattwf-dev-bug'] }),
+    ).resolves.toMatchObject({
+      missingIntakeSkills: ['matt-feature', 'matt-bug'],
     })
   })
 

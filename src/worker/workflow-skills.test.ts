@@ -29,6 +29,6 @@ describe('入池技能文件', () => {
 
   it('两个入池技能各有一份 SKILL.md', async () => {
     const names = createWorkflowSkills().map((skill) => skill.name)
-    expect(names).toEqual(['mattwf-dev-bug', 'mattwf-dev-feature'])
+    expect(names).toEqual(['matt-bug', 'matt-feature'])
   })
 })

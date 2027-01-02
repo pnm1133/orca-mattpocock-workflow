@@ -87,7 +87,7 @@ describe('入池技能的安装入口', () => {
       backend: 'github',
       repository: 'acme/repo',
       items: [],
-      capabilities: [{ id: 'skill.mattwf-dev-bug', category: 'host-service', status }],
+      capabilities: [{ id: 'skill.matt-bug', category: 'host-service', status }],
     }
     const client = {
       envCheck: async () => ok(report),
@@ -108,7 +108,7 @@ describe('入池技能的安装入口', () => {
       ok({
         targets: ['/home/me/.claude/skills'],
         installed: [],
-        kept: [{ skill: 'mattwf-dev-bug', directory: '/home/me/.claude/skills' }],
+        kept: [{ skill: 'matt-bug', directory: '/home/me/.claude/skills' }],
         failed: [],
       }),
     )
@@ -118,7 +118,7 @@ describe('入池技能的安装入口', () => {
     await click(mustFind('env-install-pool-skills'))
 
     expect(find('env-remedy-install-result')?.textContent).toContain(
-      '/home/me/.claude/skills/mattwf-dev-bug/SKILL.md',
+      '/home/me/.claude/skills/matt-bug/SKILL.md',
     )
   })
 

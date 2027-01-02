@@ -16,8 +16,8 @@
 
 | 技能            | 作用                                   |
 | --------------- | -------------------------------------- |
-| `mattwf-dev-bug`    | 把缺陷报告写成原始工单，只建票不定性   |
-| `mattwf-dev-feature`| 把需求写成原始工单，只建票不访谈       |
+| `matt-bug`      | 把缺陷报告写成原始工单，只建票不定性   |
+| `matt-feature`  | 把需求写成原始工单，只建票不访谈       |
 
 正文由 `src/worker/workflow-skills.ts` 从 `src/protocol/flow.ts` 的流程定义与
 `src/protocol/labels.ts` 的标签映射生成，`workflow-skills.test.ts` 会检查仓库里的
