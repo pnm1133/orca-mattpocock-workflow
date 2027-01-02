@@ -39,7 +39,7 @@ import type {
   TrackerSnapshot,
 } from '../core/ticket.ts'
 import { TrackerError, errorBody } from '../core/tracker-error.ts'
-import { agentStateMap, type WorkspaceAgentStatus } from '../core/agent-state.ts'
+import { agentStateMap } from '../core/agent-state.ts'
 import { workProgressMap } from '../core/work-progress.ts'
 import type { BackendKind } from '../protocol/backend.ts'
 import { LOG_EVENTS, SNAPSHOT_STAGES } from '../protocol/log-events.ts'
@@ -61,7 +61,11 @@ import type { BackendResolver, ResolvedBackend } from './backend-resolver.ts'
 import { createRefreshGuard, type RefreshGuard } from './refresh-guard.ts'
 import type { RepositoryScopeResolver } from './repository-scope.ts'
 import { readWorkspaceRoot } from './rpc-params.ts'
-import type { WorkspaceStatusReader } from './agent-state.ts'
+import {
+  EMPTY_AGENT_STATE_INPUTS,
+  type AgentStateInputs,
+  type WorkspaceStatusReader,
+} from './agent-state.ts'
 import type { LocalWorktreeReader, LocalWorktrees, WorktreeBranchReader } from './worktree-branches.ts'
 import {
   belongsToWorkspace,
@@ -226,14 +230,20 @@ async function withWorkProgress(
   result: SnapshotServiceResult,
 ): Promise<SnapshotServiceResult> {
   const tickets = entry?.snapshot.tickets ?? ticketsOf(result)
-  const [worktrees, workspaces] = await Promise.all([
-    worktreesFor(deps, target),
-    workspacesFor(deps),
-  ])
+  const worktreesPromise = worktreesFor(deps, target)
+  const agentInputsPromise = agentStateInputsFor(
+    deps,
+    worktreesPromise.then((worktrees) => worktrees.paths),
+  )
+  const [worktrees, agentInputs] = await Promise.all([worktreesPromise, agentInputsPromise])
   const workProgress = workProgressMap(tickets, worktrees.branches)
-  const agentState = agentStateMap(tickets, workProgress, workspaces, worktrees.paths, {
-    caseInsensitivePaths: process.platform === 'win32',
-  })
+  const agentState = agentStateMap(
+    tickets,
+    workProgress,
+    agentInputs.workspaces,
+    agentInputs.repoPaths,
+    { caseInsensitivePaths: process.platform === 'win32' },
+  )
 
   if (!('kind' in result)) return { ...result, workProgress, agentState }
   if (result.kind === 'snapshot') {
@@ -266,12 +276,19 @@ async function worktreesFor(deps: SnapshotServiceDeps, target: Target): Promise<
   }
 }
 
-/** Local Orca workspaces with optional status; a failed or absent reader yields an empty list. */
-async function workspacesFor(deps: SnapshotServiceDeps): Promise<readonly WorkspaceAgentStatus[]> {
+/**
+ * Local Orca workspaces and canonicalized Git worktree roots under one shared timeout; a failed
+ * or absent reader yields empty inputs.
+ */
+async function agentStateInputsFor(
+  deps: SnapshotServiceDeps,
+  repoPaths: Promise<ReadonlySet<string>>,
+): Promise<AgentStateInputs> {
+  if (deps.workspaces === undefined) return EMPTY_AGENT_STATE_INPUTS
   try {
-    return (await deps.workspaces?.()) ?? []
+    return await deps.workspaces(repoPaths)
   } catch {
-    return []
+    return EMPTY_AGENT_STATE_INPUTS
   }
 }
 

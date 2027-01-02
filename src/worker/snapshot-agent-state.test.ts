@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -450,21 +450,38 @@ describe('agent state on snapshot results', () => {
 
 function fakeTimer() {
   const entries: { readonly callback: () => void; readonly delay: number; cancelled: boolean }[] = []
+  const waiters: { readonly count: number; readonly resolve: () => void }[] = []
+  const notify = (): void => {
+    for (let index = waiters.length - 1; index >= 0; index -= 1) {
+      const waiter = waiters[index]
+      if (waiter !== undefined && entries.length >= waiter.count) {
+        waiters.splice(index, 1)
+        waiter.resolve()
+      }
+    }
+  }
   const timer: TimerLike = {
     timeout(callback, delay) {
       const entry = { callback, delay, cancelled: false }
       entries.push(entry)
+      notify()
       return () => {
         entry.cancelled = true
       }
     },
   }
+  const waitForEntry = (count: number): Promise<void> =>
+    entries.length >= count
+      ? Promise.resolve()
+      : new Promise((resolve) => {
+          waiters.push({ count, resolve })
+        })
   const fireAll = (): void => {
     for (const entry of entries) {
       if (!entry.cancelled) entry.callback()
     }
   }
-  return { timer, entries, fireAll }
+  return { timer, entries, waitForEntry, fireAll }
 }
 
 describe('agent state lookup timeout', () => {
@@ -566,9 +583,9 @@ describe('agent state lookup timeout', () => {
         { timer: clock1.timer },
       )
 
-      const pending1 = reader1()
+      const pending1 = reader1(new Set(['/repo/wt-73']))
       clock1.fireAll()
-      expect(await pending1).toEqual([])
+      expect(await pending1).toEqual({ workspaces: [], repoPaths: new Set() })
       expect(signals[0]?.aborted).toBe(true)
       resolveLate({
         workspaces: [
@@ -590,9 +607,9 @@ describe('agent state lookup timeout', () => {
         { timer: clock2.timer },
       )
 
-      const pending2 = reader2()
+      const pending2 = reader2(new Set(['/repo/wt-73']))
       clock2.fireAll()
-      expect(await pending2).toEqual([])
+      expect(await pending2).toEqual({ workspaces: [], repoPaths: new Set() })
       rejectLate(new Error('late host failure'))
 
       // Flush macrotask/microtask queues so Node would report any unhandled rejection.
@@ -614,10 +631,149 @@ describe('agent state lookup timeout', () => {
       canonicalize: () => new Promise(() => undefined),
     })
 
-    const pending = reader()
+    const pending = reader(new Set(['/repo/wt-73']))
     await new Promise((resolve) => setTimeout(resolve, 10))
     clock.fireAll()
 
-    expect(await pending).toEqual([])
+    expect(await pending).toEqual({ workspaces: [], repoPaths: new Set() })
+  })
+
+  it('returns raw git worktree roots without running realpath so Work progress never waits on mounts', async () => {
+    const targetDir = join(storeRoot, 'real-wt')
+    const linkDir = join(storeRoot, 'link-wt')
+    await mkdir(targetDir)
+    await symlink(targetDir, linkDir)
+
+    const git = fakeGit()
+    git.state.output = worktreeBlock(linkDir, 'feat/73')
+    const read = createLocalWorktreeReader({ run: git.run })
+
+    const result = await read(ROOT)
+
+    expect(result.branches).toEqual(new Set(['feat/73']))
+    expect(result.paths).toEqual(new Set([linkDir]))
+  })
+
+  it('bounds a hanging Git worktree root path resolution under the single agent state timeout and keeps Work progress on cached first screen and refresh', async () => {
+    const git = fakeGit()
+    git.state.output = worktreeBlock('/stalled-mount/wt-73', 'feat/73')
+
+    // Prime the on-disk snapshot store first.
+    const primingHost = fakeHost()
+    primingHost.state.workspaces = [
+      {
+        path: '/stalled-mount/wt-73',
+        branch: 'feat/73',
+        status: { state: 'working', lastActivityAt: 1_000 },
+      },
+    ]
+    const initial = await createService([ticket(73)], {
+      run: git.run,
+      host: primingHost.host,
+    }).get()
+    if ('kind' in initial) throw new Error('expected snapshot')
+
+    // On a restarted service, Orca returns quickly for a healthy path, while resolving
+    // the Git worktree root `/stalled-mount/wt-73` hangs forever.
+    const orca = fakeHost()
+    orca.state.workspaces = [
+      { path: '/healthy/wt-99', branch: 'feat/99', status: { state: 'working', lastActivityAt: 2_000 } },
+    ]
+    const clock = fakeTimer()
+    let stalledCalls = 0
+    let notifyStalled: (() => void) | undefined
+    const waitForStalledCall = (count: number): Promise<void> =>
+      stalledCalls >= count
+        ? Promise.resolve()
+        : new Promise((resolve) => {
+            notifyStalled = resolve
+          })
+    const lateRejects: ((reason: unknown) => void)[] = []
+    const canonicalize = (path: string): Promise<string> => {
+      if (path === '/stalled-mount/wt-73') {
+        stalledCalls += 1
+        notifyStalled?.()
+        return new Promise((_resolve, reject) => {
+          lateRejects.push(reject)
+        })
+      }
+      return Promise.resolve(path)
+    }
+
+    const restarted = createService([ticket(73)], {
+      run: git.run,
+      host: orca.host,
+      timer: clock.timer,
+      canonicalize,
+    })
+
+    // Cached first screen
+    const cachedPromise = restarted.get()
+    await Promise.all([clock.waitForEntry(1), waitForStalledCall(1)])
+    expect(clock.entries).toHaveLength(1)
+    expect(clock.entries[0]?.delay).toBe(WORKSPACE_STATUS_TIMEOUT_MS)
+    expect(clock.entries[0]?.cancelled).toBe(false)
+    clock.fireAll()
+
+    const cached = await cachedPromise
+    expect(cached).toMatchObject({
+      source: 'cache',
+      workProgress: { '#73': 'in-progress' },
+      agentState: {},
+      refreshError: null,
+    })
+
+    // Refresh
+    const refreshPromise = restarted.refresh(initial.storeRevision)
+    await Promise.all([clock.waitForEntry(2), waitForStalledCall(2)])
+    expect(clock.entries).toHaveLength(2)
+    expect(clock.entries[1]?.cancelled).toBe(false)
+    clock.fireAll()
+
+    const refreshed = await refreshPromise
+    expect(refreshed).toMatchObject({
+      kind: 'not-modified',
+      workProgress: { '#73': 'in-progress' },
+      agentState: {},
+    })
+
+    // Late rejection from the stalled mount must not become an unhandled rejection.
+    const unhandled: unknown[] = []
+    const onUnhandled = (reason: unknown): void => {
+      unhandled.push(reason)
+    }
+    process.on('unhandledRejection', onUnhandled)
+    try {
+      for (const reject of lateRejects) reject(new Error('mount died'))
+      await new Promise<void>((resolve) => setImmediate(resolve))
+      expect(unhandled).toEqual([])
+    } finally {
+      process.off('unhandledRejection', onUnhandled)
+    }
+  })
+
+  it('matches a symlinked Git worktree root with its real Orca workspace path inside the agent state lookup', async () => {
+    const targetDir = join(storeRoot, 'real-wt-73')
+    const linkDir = join(storeRoot, 'link-wt-73')
+    await mkdir(targetDir)
+    await symlink(targetDir, linkDir)
+
+    const git = fakeGit()
+    git.state.output = worktreeBlock(linkDir, 'feat/73')
+    const orca = fakeHost()
+    orca.state.workspaces = [
+      {
+        path: await realpath(targetDir),
+        branch: 'feat/73',
+        status: { state: 'permission', lastActivityAt: 9_000 },
+      },
+    ]
+
+    const result = await createService([ticket(73)], { run: git.run, host: orca.host }).get()
+
+    expect(result).toMatchObject({
+      workProgress: { '#73': 'in-progress' },
+      agentState: { '#73': { state: 'waiting', lastActivityAt: 9_000 } },
+    })
   })
 })

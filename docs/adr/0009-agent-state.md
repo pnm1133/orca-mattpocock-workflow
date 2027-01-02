@@ -12,7 +12,8 @@ time without merging and without storing it.
   Only local workspaces (`hostId` absent, `null`, or `'local'`) are read.
 - **Repository boundary:** only workspaces whose canonical path matches one of the repository's own
   worktree roots from the same `git worktree list --porcelain` run used for Work progress count, so
-  a matching branch in another repository never leaks into this panel.
+  a matching branch in another repository never leaks into this panel. Work progress reads only the
+  parsed branch names directly from Git and never waits on filesystem path resolution.
 - **Branch matching and mapping:** `src/core/agent-state.ts` owns the pure rule, free of the Orca
   API (ADR 0008). It strips any `refs/heads/` prefix, uses `branchNamesTicket()` with no second
   rule, maps `working` → `working`, `permission` → `waiting`, and `done` / `active` / `inactive` →
@@ -21,10 +22,11 @@ time without merging and without storing it.
   `waiting` > `working` > `stopped` decides, and `lastActivityAt` comes from the winning worktree
   (equal states break ties by the latest non-null time).
 - **Silent degradation and no display text:** missing `status`, an unknown status value, an older
-  Orca, a failed `workspace.list` call, or a lookup that exceeds its 2-second time limit
-  (`WORKSPACE_STATUS_TIMEOUT_MS`, covering both the host call and path resolution) produces no agent
-  state and no error. The host sends only structured values (`state` and `lastActivityAt`); the
-  panel localizes all copy.
+  Orca, a failed `workspace.list` call, or a lookup that exceeds its single 2-second time limit
+  (`WORKSPACE_STATUS_TIMEOUT_MS`, covering the host call, Orca workspace path resolution, and Git
+  worktree root path resolution together) produces no agent state and no error, while Work progress
+  and the ticket list still load normally. The host sends only structured values (`state` and
+  `lastActivityAt`); the panel localizes all copy.
 
 ## Considered options
 
