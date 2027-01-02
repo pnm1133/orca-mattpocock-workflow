@@ -29678,7 +29678,7 @@ ${MARKDOWN_SHEET}
       ]
     }
   ];
-  var MANUAL_SKILL_IDS = ["research", "codebaseDesign", "prototype", "waitWhat"];
+  var MANUAL_SKILL_IDS = ["waitWhat", "research", "prototype", "codebaseDesign"];
   var MANUAL_SKILLS = {
     research: { name: PANEL_SKILLS.research },
     codebaseDesign: { name: PANEL_SKILLS.codebaseDesign },
