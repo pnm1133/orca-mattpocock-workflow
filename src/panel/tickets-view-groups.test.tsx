@@ -330,6 +330,37 @@ describe('compact row', () => {
     expect(document.querySelectorAll('[data-compact="true"]')).toHaveLength(tickets().length + none.length)
   })
 
+  it('a blocked row follows its work progress and still offers no command', async () => {
+    const blocked = (number: number): TicketSnapshot =>
+      makeTicket({
+        ref: `#${String(number)}`,
+        number,
+        status: 'blocked',
+        openBlockers: 1,
+        skillAction: 'none',
+        skillActionReason: 'blocked',
+        ...(number === 47 ? { linkedPullRequests: [pr(50, 'open', false)] } : {}),
+      })
+    await mountAll(
+      view({
+        tickets: [blocked(47), blocked(48), blocked(49)],
+        map: { '#47': 'ready-to-close', '#48': 'in-progress' },
+      }),
+    )
+
+    const rows = [...document.querySelectorAll('[data-testid="action-group"]')].map((group) => [
+      group.getAttribute('data-group'),
+      group.querySelector('[data-testid="ticket-row"]')?.getAttribute('data-ref'),
+      group.querySelector('[data-testid="next-step"]')?.textContent,
+    ])
+    expect(rows).toEqual([
+      ['needs-you', '#47', '审查并合并 PR #50'],
+      ['in-progress', '#48', ZH['nextStep.worktree']],
+      ['blocked', '#49', '被 1 张工单阻塞'],
+    ])
+    expect(document.querySelector('[data-testid="skill-badge"]')).toBeNull()
+  })
+
   it('shows the next-step line, and the review line on every Ready to close row', async () => {
     await mountAll(view())
 

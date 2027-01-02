@@ -45,9 +45,13 @@ function pr(number: number, state: 'open' | 'merged', draft?: boolean): LinkedPu
 }
 
 describe('actionGroupOf', () => {
-  it('puts closed and blocked first, whatever the progress or reason says', () => {
+  it('puts closed first, whatever the progress says', () => {
     expect(actionGroupOf(ticket(1, { status: 'closed', state: 'closed' }), 'ready-to-close')).toBe('closed')
-    expect(actionGroupOf(ticket(1, { status: 'blocked' }), 'ready-to-close')).toBe('blocked')
+  })
+
+  it('lets work progress beat blocked, and blocked beat the reason', () => {
+    expect(actionGroupOf(withReason('blocked', 'blocked'), 'ready-to-close')).toBe('needs-you')
+    expect(actionGroupOf(withReason('blocked', 'blocked'), 'in-progress')).toBe('in-progress')
     expect(actionGroupOf(withReason('needs-triage', 'blocked'), undefined)).toBe('blocked')
   })
 
@@ -118,10 +122,17 @@ describe('nextStepOf', () => {
   })
 
   it('names the open blockers on a blocked ticket', () => {
-    expect(step(ticket(1, { status: 'blocked', openBlockers: 2 }), 'ready-to-close')).toEqual({
+    expect(step(ticket(1, { status: 'blocked', openBlockers: 2 }))).toEqual({
       id: 'nextStep.blocked',
       params: { n: 2 },
     })
+  })
+
+  it('follows work progress on a blocked ticket', () => {
+    const done = ticket(1, { status: 'blocked', openBlockers: 1, linkedPullRequests: [pr(50, 'open', false)] })
+    expect(step(done, 'ready-to-close')).toEqual({ id: 'nextStep.reviewMerge', params: { n: 50 } })
+    const started = ticket(1, { status: 'blocked', openBlockers: 1 })
+    expect(step(started, 'in-progress')).toEqual({ id: 'nextStep.worktree' })
   })
 
   it('asks for review on an open PR, taking the first open one', () => {

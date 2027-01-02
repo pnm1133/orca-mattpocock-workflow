@@ -23,8 +23,8 @@ export interface TicketGroup {
 }
 
 /**
- * Places one ticket. First match wins: closed and blocked take precedence over work progress and
- * skill action reasons.
+ * Places one ticket. First match wins: closed, then work progress, then blocked, then the skill
+ * action reason.
  * @param ticket - The row's ticket.
  * @param progress - The host's work progress verdict, if any.
  * @returns The group the ticket sits in.
@@ -34,9 +34,9 @@ export function actionGroupOf(
   progress: WorkProgress | undefined,
 ): ActionGroup {
   if (ticket.status === 'closed') return 'closed'
-  if (ticket.status === 'blocked') return 'blocked'
   if (progress === 'ready-to-close') return 'needs-you'
   if (progress === 'in-progress') return 'in-progress'
+  if (ticket.status === 'blocked') return 'blocked'
   switch (ticket.skillActionReason) {
     case 'wontfix':
     case 'ready-for-human':
