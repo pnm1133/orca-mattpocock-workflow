@@ -11,6 +11,10 @@ Every operation goes through the `gh` CLI; this clone pins it with `gh repo set-
 - **Make one ticket a sub-issue of another**: `gh issue create --parent <parent> ...`, or afterwards `gh issue edit <parent> --add-sub-issue <child>` (`gh` 2.94+). On older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>`, where `<child-db-id>` is the child's **database id** (`gh api repos/<owner>/<repo>/issues/<n> --jq .id`), not `#number` and not `node_id`. Without sub-issue support, write `Part of #<parent>` at the top of the child's body.
 - **Blocking**: use GitHub's native issue dependency; it is the only canonical representation the UI shows. To add an edge: `gh issue create --blocked-by <n>,<n> ...`, or `gh issue edit <child> --add-blocked-by <blocker>` (`gh` 2.94+). On older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the blocker's database id. When native dependencies are unavailable, fall back to writing `Blocked by: #<n>, #<n>` at the top of the child's body. A ticket unlocks only when **every** blocker is closed.
 - **Count open blockers**: `gh api repos/<owner>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by` (counts unclosed ones only; `0` means work can start). `gh issue view <n> --json blockedBy` also lists closed ones, so filter them yourself: `--jq '[.blockedBy.nodes[] | select(.state == "OPEN")] | length'`.
+- **Claim a ticket**: do this before you read code for it. Every session uses the Owner's account, so an assignee, an open pull request or a remote branch all mean that another session has the ticket.
+  1. Look for all three: `gh issue view <n> --json assignees,closedByPullRequestsReferences` and `git ls-remote --heads origin '*/<n>*' '*-<n>*'`.
+  2. If one exists, tell the user what you found and wait for the answer.
+  3. If none exists, run `gh issue edit <n> --add-assignee @me`.
 - **Comment**: `gh issue comment <number> --body "..."`.
 - **Add / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`.
 - **Close**: state the reason with `gh issue comment <number> --body "..."` first, then `gh issue close <number>`. Running `gh issue close --comment` on an already-closed ticket **drops** the comment yet still exits 0, so always use two steps.
@@ -47,7 +51,7 @@ Used by `/wayfinder`. The **map** is one issue; its **child tickets** are child 
 - **Child tickets**: attach them as GitHub sub-issues of the map (see **Make one ticket a sub-issue of another**). Without sub-issue support, add the children to a task list in the map body and write `Part of #<map>` at the top of each child body. Labels are `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the developer driving it.
 - **Blocking**: see **Blocking**.
 - **Frontier query**: list the map's open sub-issues with no assignee and no open blocker, in map order; the first wins. `gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`. Without sub-issues, read the children from the map's task list instead, and drop any with an assignee or an open issue in its `Blocked by` line.
-- **Claim**: `gh issue edit <n> --add-assignee @me`; this is the session's first write.
+- **Claim**: see **Claim a ticket**; this is the session's first write.
 - **Close out**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (summary + link) to the map's Decisions-so-far.
 
 ## Constraints specific to this repository
