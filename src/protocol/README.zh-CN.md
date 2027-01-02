@@ -31,7 +31,7 @@ RPC 方法（面板用 `orca.plugin.request(方法名, 参数)` 调用，worker 
 - `avatar.read`：把后端给出的 http(s) 头像地址读成 `data:image/…`。面板 frame 的 CSP 只放行
   `data:` 图片，远程地址会被宿主拦掉；worker 代理下载，响应只接受 `image/*`、上限 1 MiB。
 
-工单 RPC 之外，插件还有四个额外处理器：
+工单 RPC 之外，插件在 `src/worker/rpc-bridge.ts` 里还有这些额外处理器：
 
 - `workspace.current`：worker 认领到的工作区；认领不到时一并给出候选；
 - `skills.install`：把缺失的入池技能写进已存在的 agent 技能目录，绝不通过符号链接写入，逐个报告写失败的文件与原因，并返回最新状态；

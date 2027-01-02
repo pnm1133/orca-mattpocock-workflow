@@ -43,7 +43,7 @@ same-named handler):
   frame's CSP allows only `data:` images, so remote URLs are blocked by the host; the worker proxies
   the download, accepting only `image/*` with a 1 MiB cap.
 
-Besides the ticket RPC methods, the plugin has four extra handlers:
+Besides the ticket RPC methods, the plugin has extra handlers in `src/worker/rpc-bridge.ts`:
 
 - `workspace.current`: the workspace the worker claimed, plus candidates when it cannot claim one.
 - `skills.install`: writes missing intake skills into existing agent skill directories, never

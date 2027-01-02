@@ -601,7 +601,10 @@ function InstalledSkillsSection(props: {
 }): React.ReactElement {
   const t = useMessages()
   const [skills, setSkills] = React.useState(props.skills)
-  const [confirmingKey, setConfirmingKey] = React.useState<string | null>(null)
+  const [confirming, setConfirming] = React.useState<{
+    readonly key: string
+    readonly digest: string
+  } | null>(null)
   const [updatingKey, setUpdatingKey] = React.useState<string | null>(null)
   const [installing, setInstalling] = React.useState(false)
   const [updateOutcome, setUpdateOutcome] = React.useState<{
@@ -611,11 +614,12 @@ function InstalledSkillsSection(props: {
 
   React.useEffect(() => {
     setSkills(props.skills)
-    setConfirmingKey(null)
+    setConfirming(null)
   }, [props.skills])
 
   const handleInstalled = React.useCallback((result: SkillsInstallResult): void => {
     setSkills(result.states)
+    setConfirming(null)
   }, [])
 
   const hasMissing = skills.some((entry) => entry.state === 'missing')
@@ -632,7 +636,7 @@ function InstalledSkillsSection(props: {
         <div role="list" data-testid="env-skill-list" style={ENV_SKILL_LIST_STYLE}>
           {skills.map((entry) => {
             const key = `${entry.directory}\0${entry.skill}`
-            const confirming = confirmingKey === key && entry.state === 'different'
+            const isConfirming = confirming?.key === key && entry.state === 'different'
             return (
               <div
                 role="listitem"
@@ -657,13 +661,13 @@ function InstalledSkillsSection(props: {
                     >
                       {t(SKILL_STATE_KEYS[entry.state])}
                     </span>
-                    {entry.state === 'different' && !confirming ? (
+                    {entry.state === 'different' && !isConfirming ? (
                       <button
                         type="button"
                         data-testid="env-skill-update"
                         disabled={actionBusy}
                         onClick={() => {
-                          setConfirmingKey(key)
+                          setConfirming({ key, digest: entry.digest ?? '' })
                         }}
                         style={BUTTON_STYLE}
                       >
@@ -680,7 +684,7 @@ function InstalledSkillsSection(props: {
                 ) : entry.state === 'managed' ? (
                   <div style={ENV_SKIP_STYLE}>{t('env.skills.stateHint.managed')}</div>
                 ) : null}
-                {confirming ? (
+                {isConfirming ? (
                   <SkillFolderConfirm
                     title={t('env.skills.update.confirmTitle', { folder: entry.folder })}
                     body={t('env.skills.update.confirmBody', { folder: entry.folder })}
@@ -688,18 +692,19 @@ function InstalledSkillsSection(props: {
                     busyLabel={t('env.skills.updating')}
                     busy={updatingKey === key}
                     onCancel={() => {
-                      if (updatingKey === null) setConfirmingKey(null)
+                      if (updatingKey === null) setConfirming(null)
                     }}
                     onConfirm={() => {
+                      const digest = confirming.digest
                       setUpdatingKey(key)
                       setUpdateOutcome(null)
                       void updateSkill({
                         skill: entry.skill,
                         directory: entry.directory,
-                        digest: entry.digest ?? '',
+                        digest,
                       }).then((outcome) => {
                         setUpdatingKey(null)
-                        setConfirmingKey(null)
+                        setConfirming(null)
                         setUpdateOutcome({ folder: entry.folder, outcome })
                         if (outcome.ok) setSkills(outcome.result.states)
                       })

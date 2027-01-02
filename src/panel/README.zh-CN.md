@@ -14,7 +14,7 @@ Orca 右侧栏里的 MattWorkflow 面板（`ui: "html"`，独立 frame 里跑的
   选定；同一分支上的多个工作区靠这些字段区分。
 - `transport.ts`：面板与 worker 的唯一通道。方法名与入参出参沿用 `src/protocol/tracker.ts`，
   底层是 `orca.plugin.request`；另外提供 `skills.install`、`skills.update`、`workspace.current` 与 `skill.command`
-  四个额外处理器。
+  等额外处理器。
 - `skill-command.ts`：复制手势前读一次当前生效的技能命令写法，复制出去的文本才和用户要粘贴
   进去的客户端对得上。手动技能菜单在展开时读。worker 读不到时回落到 Claude Code 写法，不挡着复制。工单视图打开时和刷新后也会问一次：
   `matt-feature` 或 `matt-bug` 没安装时在入池按钮旁显示警告，点击打开环境检查；警告不挡复制。

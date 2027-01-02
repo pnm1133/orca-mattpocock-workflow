@@ -721,4 +721,66 @@ describe('入池技能的状态展示与失败上报', () => {
     expect(failures[1]?.textContent).toContain('/home/me/.codex/skills/matt-bug/SKILL.md')
     expect(failures[1]?.textContent).toContain('Not written because writing agents/openai.yaml failed')
   })
+
+  it('打开更新确认后点 Install 会关闭确认框，且不会用新摘要发送未重新确认的更新请求', async () => {
+    const request = vi.fn().mockResolvedValueOnce(
+      ok({
+        targets: ['/home/me/.codex/skills'],
+        installed: [{ skill: 'matt-feature', directory: '/home/me/.codex/skills' }],
+        kept: [{ skill: 'matt-bug', directory: '/home/me/.codex/skills' }],
+        managed: [],
+        failed: [],
+        states: [
+          {
+            skill: 'matt-feature',
+            directory: '/home/me/.codex/skills',
+            folder: '/home/me/.codex/skills/matt-feature',
+            state: 'current',
+          },
+          {
+            skill: 'matt-bug',
+            directory: '/home/me/.codex/skills',
+            folder: '/home/me/.codex/skills/matt-bug',
+            state: 'different',
+            digest: 'digest-v2',
+          },
+        ],
+      }),
+    )
+    Object.assign(window, { orca: { plugin: { request } } })
+
+    await showSkills(
+      [
+        {
+          skill: 'matt-feature',
+          directory: '/home/me/.codex/skills',
+          folder: '/home/me/.codex/skills/matt-feature',
+          state: 'missing',
+        },
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.codex/skills',
+          folder: '/home/me/.codex/skills/matt-bug',
+          state: 'different',
+          digest: 'digest-v1',
+        },
+      ],
+      'en',
+    )
+
+    // 先打开 matt-bug 的更新确认框，此时另有一个 missing 技能可安装
+    await click(mustFind('env-skill-update'))
+    expect(find('env-skill-confirm')).not.toBeNull()
+
+    // 点 Install 刷新了状态（matt-bug 摘要已变成 digest-v2）：确认框必须关闭，且不能发送更新请求
+    await click(mustFind('env-install-pool-skills'))
+    expect(find('env-skill-confirm')).toBeNull()
+    expect(request).toHaveBeenCalledTimes(1)
+    expect(request).toHaveBeenCalledWith('skills.install', {}, expect.any(Object))
+    expect(request).not.toHaveBeenCalledWith(
+      'skills.update',
+      expect.anything(),
+      expect.anything(),
+    )
+  })
 })

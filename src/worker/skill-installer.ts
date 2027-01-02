@@ -369,13 +369,7 @@ async function writeSkillFiles(
       if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) {
         return reportFailedAndSkipped(skill, targetDirectory, index, { id: 'error.skillWriteSymlink' })
       }
-      await ensureDirectory(folder)
-      const parts = relFile.split('/')
-      let current = folder
-      for (let i = 0; i < parts.length - 1; i += 1) {
-        current = join(current, parts[i]!)
-        await ensureDirectory(current)
-      }
+      await ensureSkillDirectories(folder, relFile)
       await copyFile(join(sourceDirectory, skill, relFile), join(folder, relFile), constants.COPYFILE_EXCL)
     } catch (error) {
       return reportFailedAndSkipped(
@@ -406,15 +400,10 @@ async function replaceSkillFiles(
           id: 'error.skillWriteSymlink',
         })
       }
-      await ensureDirectory(folder)
-      const parts = relFile.split('/')
-      let current = folder
-      for (let i = 0; i < parts.length - 1; i += 1) {
-        current = join(current, parts[i]!)
-        await ensureDirectory(current)
-      }
+      await ensureSkillDirectories(folder, relFile)
       const destFile = join(folder, relFile)
       const content = await readFile(join(sourceDirectory, skill, relFile))
+      const parts = relFile.split('/')
       tempFile = join(
         dirname(destFile),
         `.${parts[parts.length - 1]!}.${String(process.pid)}.${randomBytes(6).toString('hex')}.tmp`,
@@ -442,6 +431,17 @@ async function replaceSkillFiles(
     }
   }
   return []
+}
+
+/** 按技能目录与相对路径逐级创建非递归目录，确保目标父目录存在且不穿透符号链接。 */
+async function ensureSkillDirectories(folder: string, relFile: string): Promise<void> {
+  await ensureDirectory(folder)
+  const parts = relFile.split('/')
+  let current = folder
+  for (let i = 0; i < parts.length - 1; i += 1) {
+    current = join(current, parts[i]!)
+    await ensureDirectory(current)
+  }
 }
 
 function reportFailedAndSkipped(

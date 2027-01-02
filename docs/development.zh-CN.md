@@ -103,8 +103,8 @@ orca plugin dev request . snapshot.get --data '{}' --json
 orca plugin dev request . workspace.current --data '{}' --json
 ```
 
-名字取自 `src/protocol/tracker.ts` 的 `RPC_METHODS`，外加三个面板专用处理器：
-`workspace.current`、`workspace.open`、`skills.install`。`--data` 是入参 JSON，省略时处理器收到
+名字取自 `src/protocol/tracker.ts` 的 `RPC_METHODS`，以及 `src/worker/rpc-bridge.ts` 里的面板专用处理器
+（例如 `workspace.current`、`workspace.open`、`skills.install`、`skills.update`）。`--data` 是入参 JSON，省略时处理器收到
 `null`；`--panel` 指定调用方面板 id（默认 `orca-cli`）；`--timeout-ms` 限制等待时间。
 
 装了（非开发目录）的插件会被拒绝调用，要用 `dev request` 就得把目录加载成开发插件。
