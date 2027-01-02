@@ -397,36 +397,127 @@ describe('工单详情的手动技能入口', () => {
   it.each([
     ['zh-CN', '$mattpocock-skills:wait-what 阅读工单 #18 并讲解它'],
     ['en', '$mattpocock-skills:wait-what Read ticket #18 and explain it'],
-  ] as const)('lists wait-what last and copies what the hover text shows (%s)', async (locale, expected) => {
-    window.orca = { locale } as unknown as NonNullable<Window['orca']>
-    const copied: string[] = []
-    const client = clientWith({
-      skillCommand: async () =>
-        ok({
-          style: 'codex' as const,
-          source: 'setting' as const,
-          plugins: ['mattpocock-skills'],
-        }),
-    })
-    await render(<LocaleProvider>{view(client, { copy: copyPort(copied) })}</LocaleProvider>)
+  ] as const)(
+    'lists manual skills in workflow order and copies what the hover text shows (%s)',
+    async (locale, expected) => {
+      window.orca = { locale } as unknown as NonNullable<Window['orca']>
+      try {
+        const copied: string[] = []
+        const client = clientWith({
+          skillCommand: async () =>
+            ok({
+              style: 'codex' as const,
+              source: 'setting' as const,
+              plugins: ['mattpocock-skills'],
+            }),
+        })
+        await render(<LocaleProvider>{view(client, { copy: copyPort(copied) })}</LocaleProvider>)
 
-    await click(button('manual-skills-trigger'))
-    const items = [...document.querySelectorAll('[data-manual-skill-item]')]
-    expect(items.map((item) => item.getAttribute('data-testid'))).toEqual([
-      'row-manual-skill-research',
-      'row-manual-skill-codebase-design',
-      'row-manual-skill-prototype',
-      'row-manual-skill-wait-what',
-    ])
-    expect(button('row-manual-skill-wait-what').title).toContain(expected)
-    expect(button('row-manual-skill-research').title).toContain('$mattpocock-skills:research #18')
+        await click(button('manual-skills-trigger'))
+        const items = [...document.querySelectorAll('[data-manual-skill-item]')]
+        expect(items.map((item) => item.getAttribute('data-testid'))).toEqual([
+          'row-manual-skill-wait-what',
+          'row-manual-skill-research',
+          'row-manual-skill-prototype',
+          'row-manual-skill-codebase-design',
+        ])
+        expect(button('row-manual-skill-wait-what').title).toContain(expected)
+        expect(button('row-manual-skill-research').title).toContain(
+          '$mattpocock-skills:research #18',
+        )
 
-    await click(button('row-manual-skill-wait-what'))
-    await settleWith(() => copied.length === 1)
-    expect(copied).toEqual([expected])
-    expect(button('row-manual-skill-wait-what').title).toContain(expected)
-    delete window.orca
-  })
+        await click(button('row-manual-skill-wait-what'))
+        await settleWith(() => copied.length === 1)
+        expect(copied).toEqual([expected])
+        expect(button('row-manual-skill-wait-what').title).toContain(expected)
+      } finally {
+        delete window.orca
+      }
+    },
+  )
+
+  it.each([
+    [
+      'zh-CN',
+      [
+        {
+          name: 'wait-what',
+          prompt: '/wait-what 阅读工单 #18 并讲解它',
+          description: '看不懂这张工单（比如 AI 写的）时，让 agent 读完它，用更直白的话讲给你听。',
+        },
+        {
+          name: 'research',
+          prompt: '/research #18',
+          description:
+            '需要外部依据（官方文档、API 行为、同类实现）才能决定做法时，先查证并把带出处的结论整理成仓库里的 Markdown。',
+        },
+        {
+          name: 'prototype',
+          prompt: '/prototype #18',
+          description:
+            '状态模型、业务逻辑或交互外观在纸上定不下来时，先写一个可丢弃的原型，用一个能运行或能看见的答案再讨论。',
+        },
+        {
+          name: 'codebase-design',
+          prompt: '/codebase-design #18',
+          description:
+            '实现前要定模块落点、接口形状或 seam 时，先用深模块词汇把设计讲清楚，再动手。',
+        },
+      ],
+    ],
+    [
+      'en',
+      [
+        {
+          name: 'wait-what',
+          prompt: '/wait-what Read ticket #18 and explain it',
+          description:
+            'When a ticket is hard to understand (an AI-written one, say), have the agent read it and explain it in plainer words.',
+        },
+        {
+          name: 'research',
+          prompt: '/research #18',
+          description:
+            'When the decision needs outside evidence (official docs, API behavior, a comparable implementation), research first and keep the cited findings as Markdown in the repo.',
+        },
+        {
+          name: 'prototype',
+          prompt: '/prototype #18',
+          description:
+            'When a state model, business logic or UI cannot be settled on paper, build a throwaway prototype for an answer you can run or see.',
+        },
+        {
+          name: 'codebase-design',
+          prompt: '/codebase-design #18',
+          description:
+            'When module placement, interface shape or a seam has to be settled before implementing, design it with the deep-module vocabulary first.',
+        },
+      ],
+    ],
+  ] as const)(
+    'copies the exact prompt and keeps the description of every manual skill (%s)',
+    async (locale, expected) => {
+      window.orca = { locale } as unknown as NonNullable<Window['orca']>
+      try {
+        const copied: string[] = []
+        const client = clientWith({
+          skillCommand: async () => ok({ style: 'claude' as const, source: 'setting' as const }),
+        })
+        await render(<LocaleProvider>{view(client, { copy: copyPort(copied) })}</LocaleProvider>)
+
+        await click(button('manual-skills-trigger'))
+        for (const [index, skill] of expected.entries()) {
+          const item = button(`row-manual-skill-${skill.name}`)
+          expect(item.textContent).toBe(`/${skill.name}${skill.description}`)
+          await click(item)
+          await settleWith(() => copied.length === index + 1)
+          expect(copied[index]).toBe(skill.prompt)
+        }
+      } finally {
+        delete window.orca
+      }
+    },
+  )
 
   it.each([
     [{ style: 'claude' as const }, '/implement #18'],

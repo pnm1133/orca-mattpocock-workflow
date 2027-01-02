@@ -23,6 +23,7 @@ import {
   teardownDom,
 } from './dom-test-support.ts'
 import { HelpView } from './help-view.tsx'
+import { LocaleProvider } from './i18n.ts'
 import type { PromptCopy } from './injection.ts'
 import { TaskPanel } from './task-panel.tsx'
 import { makeSnapshot, ok } from './ticket-detail-test-support.ts'
@@ -444,4 +445,92 @@ describe('Workflow help shows one set of flows in every repository', () => {
       }
     }
   })
+
+  it.each([
+    [
+      'zh-CN',
+      [
+        {
+          name: 'wait-what',
+          description: '看不懂这张工单（比如 AI 写的）时，让 agent 读完它，用更直白的话讲给你听。',
+        },
+        {
+          name: 'research',
+          description:
+            '需要外部依据（官方文档、API 行为、同类实现）才能决定做法时，先查证并把带出处的结论整理成仓库里的 Markdown。',
+        },
+        {
+          name: 'prototype',
+          description:
+            '状态模型、业务逻辑或交互外观在纸上定不下来时，先写一个可丢弃的原型，用一个能运行或能看见的答案再讨论。',
+        },
+        {
+          name: 'codebase-design',
+          description:
+            '实现前要定模块落点、接口形状或 seam 时，先用深模块词汇把设计讲清楚，再动手。',
+        },
+      ],
+    ],
+    [
+      'en',
+      [
+        {
+          name: 'wait-what',
+          description:
+            'When a ticket is hard to understand (an AI-written one, say), have the agent read it and explain it in plainer words.',
+        },
+        {
+          name: 'research',
+          description:
+            'When the decision needs outside evidence (official docs, API behavior, a comparable implementation), research first and keep the cited findings as Markdown in the repo.',
+        },
+        {
+          name: 'prototype',
+          description:
+            'When a state model, business logic or UI cannot be settled on paper, build a throwaway prototype for an answer you can run or see.',
+        },
+        {
+          name: 'codebase-design',
+          description:
+            'When module placement, interface shape or a seam has to be settled before implementing, design it with the deep-module vocabulary first.',
+        },
+      ],
+    ],
+  ] as const)(
+    'lists manual skills in workflow order with unchanged descriptions (%s)',
+    async (locale, expected) => {
+      window.orca = { locale } as unknown as NonNullable<Window['orca']>
+      try {
+        await mount(
+          <LocaleProvider>
+            <HelpView onBack={() => undefined} />
+          </LocaleProvider>,
+        )
+        await flush()
+
+        const items = [...mustFind('manual-skills-help').querySelectorAll('[data-manual-skill]')]
+        expect(items.map((item) => item.getAttribute('data-manual-skill'))).toEqual([
+          'wait-what',
+          'research',
+          'prototype',
+          'codebase-design',
+        ])
+        expect(
+          items.map((item) => ({
+            name: item.getAttribute('data-manual-skill'),
+            command: item.querySelector('code')?.textContent,
+            description: item.querySelector('span')?.textContent,
+          })),
+        ).toEqual(
+          expected.map((skill) => ({
+            name: skill.name,
+            command: `/${skill.name}`,
+            description: skill.description,
+          })),
+        )
+      } finally {
+        delete window.orca
+      }
+    },
+  )
 })
