@@ -5,7 +5,7 @@
  * 本模块不依赖 Orca API：状态判定规则由 Install、Update 与 Remove 共用。
  */
 import { createHash, randomBytes } from 'node:crypto'
-import { constants, copyFile, lstat, mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
+import { constants, copyFile, lstat, mkdir, readFile, rename, rmdir, stat, unlink, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
@@ -13,7 +13,9 @@ import type {
   InstalledSkillEntry,
   InstalledSkillState,
   SkillInstallTarget,
+  SkillRemoveParams,
   SkillsInstallResult,
+  SkillsRemoveResult,
   SkillUpdateParams,
   SkillsUpdateResult,
   SkillWriteFailure,
@@ -184,9 +186,7 @@ export async function updatePoolSkill(
     }
   }
 
-  const matchedDirectory = isPoolSkillName(request.skill)
-    ? targets.find((dir) => resolve(dir) === resolve(request.directory))
-    : undefined
+  const matchedDirectory = matchPoolTarget(request.skill, request.directory, targets)
   if (matchedDirectory === undefined) {
     return {
       skill: request.skill,
@@ -226,6 +226,104 @@ export async function updatePoolSkill(
     failed,
     states,
   }
+}
+
+/**
+ * 移除单个已知目录里的单个入池技能（仅删除插件自带的两个文件，并移除变空的目录）。
+ *
+ * - 只接受插件的两个技能名与已知的 CLI 技能目录；
+ * - 只允许移除用户看到为 `current` 或 `different` 的技能；`missing`、`managed` 或写入后发生变化的一律拒绝；
+ * - 按 `SKILL.md` → `agents/openai.yaml` 顺序删除（先删 `SKILL.md`，避免只剩 `SKILL.md` 时脱离 `openai.yaml` 策略被隐式触发）；
+ * - 随后仅用非递归 `rmdir` 清理变空的 `agents` 与技能目录；目录里若有用户自己的其他文件则原样保留。
+ */
+export async function removePoolSkill(
+  request: SkillRemoveParams,
+  options: SkillInstallOptions = {},
+): Promise<SkillsRemoveResult> {
+  const { home, targets, source } = await resolveInstallContext(options)
+  if (source === undefined) {
+    const failed: SkillWriteFailure[] = WORKFLOW_SKILL_DELETE_FILES.map((relFile) => ({
+      skill: request.skill,
+      directory: request.directory,
+      file: join(request.directory, request.skill, relFile),
+      reason: { id: 'error.skillSourceMissing' },
+    }))
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: 'failed',
+      failed,
+      states: [],
+    }
+  }
+
+  const matchedDirectory = matchPoolTarget(request.skill, request.directory, targets)
+  if (
+    matchedDirectory === undefined ||
+    (request.state !== 'current' && request.state !== 'different')
+  ) {
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: 'not-removable',
+      failed: [],
+      states: await inspectEntries(source, targets, home),
+    }
+  }
+
+  const snapshot = await inspectSkillSnapshot(source, request.skill, matchedDirectory, home)
+  if (snapshot.state === 'missing' || snapshot.state === 'managed') {
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: 'changed',
+      failed: [],
+      states: await inspectEntries(source, targets, home),
+    }
+  }
+  if (snapshot.state !== request.state) {
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: 'changed',
+      failed: [],
+      states: await inspectEntries(source, targets, home),
+    }
+  }
+  if (
+    request.state === 'different' &&
+    (typeof request.digest !== 'string' ||
+      request.digest.length === 0 ||
+      snapshot.digest !== request.digest)
+  ) {
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: 'changed',
+      failed: [],
+      states: await inspectEntries(source, targets, home),
+    }
+  }
+
+  const failed = await deleteSkillFiles(request.skill, matchedDirectory, home)
+  const states = await inspectEntries(source, targets, home)
+  return {
+    skill: request.skill,
+    directory: request.directory,
+    status: failed.length > 0 ? 'failed' : 'removed',
+    failed,
+    states,
+  }
+}
+
+function matchPoolTarget(
+  skill: string,
+  directory: string,
+  targets: readonly string[],
+): string | undefined {
+  return isPoolSkillName(skill)
+    ? targets.find((dir) => resolve(dir) === resolve(directory))
+    : undefined
 }
 
 function isPoolSkillName(name: string): boolean {
@@ -441,6 +539,94 @@ async function ensureSkillDirectories(folder: string, relFile: string): Promise<
   for (let i = 0; i < parts.length - 1; i += 1) {
     current = join(current, parts[i]!)
     await ensureDirectory(current)
+  }
+}
+
+/** 删除顺序与写入相反：先删 `SKILL.md` 再删 `agents/openai.yaml`。 */
+const WORKFLOW_SKILL_DELETE_FILES = [...WORKFLOW_SKILL_FILES].reverse()
+
+/** 按固定顺序删除两个技能文件，并在为空时用非递归 `rmdir` 清理 `agents` 与技能目录。 */
+async function deleteSkillFiles(
+  skill: string,
+  targetDirectory: string,
+  home?: string,
+): Promise<readonly SkillWriteFailure[]> {
+  const folder = join(targetDirectory, skill)
+  for (let index = 0; index < WORKFLOW_SKILL_DELETE_FILES.length; index += 1) {
+    const relFile = WORKFLOW_SKILL_DELETE_FILES[index]!
+    const targetFile = join(folder, relFile)
+    try {
+      if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) {
+        return await reportDeleteFailedAndSkipped(skill, targetDirectory, index, {
+          id: 'error.skillWriteSymlink',
+        })
+      }
+      await unlink(targetFile)
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code
+      if (code === 'ENOENT' || code === 'ENOTDIR') continue
+      return await reportDeleteFailedAndSkipped(
+        skill,
+        targetDirectory,
+        index,
+        error instanceof Error ? error.message : String(error),
+      )
+    }
+  }
+  await removeEmptyDirectory(join(folder, 'agents'))
+  await removeEmptyDirectory(folder)
+  return []
+}
+
+async function reportDeleteFailedAndSkipped(
+  skill: string,
+  directory: string,
+  failedIndex: number,
+  reason: SkillWriteFailure['reason'],
+): Promise<readonly SkillWriteFailure[]> {
+  const failedRel = WORKFLOW_SKILL_DELETE_FILES[failedIndex]!
+  const failures: SkillWriteFailure[] = [
+    {
+      skill,
+      directory,
+      file: join(directory, skill, failedRel),
+      reason,
+    },
+  ]
+  for (let i = failedIndex + 1; i < WORKFLOW_SKILL_DELETE_FILES.length; i += 1) {
+    const relFile = WORKFLOW_SKILL_DELETE_FILES[i]!
+    const filePath = join(directory, skill, relFile)
+    if (await pathExists(filePath)) {
+      failures.push({
+        skill,
+        directory,
+        file: filePath,
+        reason: { id: 'error.skillDeleteSkippedAfterFailure', params: { file: failedRel } },
+      })
+    }
+  }
+  return failures
+}
+
+/** 非递归移除空目录：不存在或非空时静默保留。 */
+async function removeEmptyDirectory(path: string): Promise<void> {
+  try {
+    await rmdir(path)
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code
+    if (code === 'ENOENT' || code === 'ENOTDIR' || code === 'ENOTEMPTY' || code === 'EEXIST') {
+      return
+    }
+    throw error
+  }
+}
+
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await lstat(path)
+    return true
+  } catch {
+    return false
   }
 }
 

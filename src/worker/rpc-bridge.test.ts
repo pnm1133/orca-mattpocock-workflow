@@ -13,6 +13,7 @@ import {
   registerRpcHandlers,
   resetWorkspaceCandidatesReport,
   SKILL_INSTALL_REQUEST,
+  SKILL_REMOVE_REQUEST,
   SKILL_UPDATE_REQUEST,
   WORKSPACE_CANDIDATES_EVENT,
   WORKSPACE_CURRENT_REQUEST,
@@ -221,6 +222,55 @@ describe('面板 RPC 桥', () => {
 
     expect(handlers.has(SKILL_INSTALL_REQUEST)).toBe(true)
     expect(handlers.has(SKILL_UPDATE_REQUEST)).toBe(true)
+    expect(handlers.has(SKILL_REMOVE_REQUEST)).toBe(true)
+  })
+
+  it('skills.remove 校验入参并把合法请求转交给移除函数', async () => {
+    const { orca, handlers } = fakeOrca()
+    const services = recordingServices()
+    const received: unknown[] = []
+
+    registerRpcHandlers(orca, {
+      snapshot: services.snapshot,
+      ticket: services.ticket,
+      worktree: services.worktree,
+      envCheck: services.envCheck,
+      avatar: services.avatar,
+      linkOpen: services.linkOpen,
+      skillCommand: services.skillCommand,
+      removeSkill: async (params) => {
+        received.push(params)
+        return {
+          skill: params.skill,
+          directory: params.directory,
+          status: 'removed',
+          failed: [],
+          states: [],
+        }
+      },
+      workspace: createWorkspaceResolver(orca.host),
+      log,
+    })
+
+    const badState = await handlers.get(SKILL_REMOVE_REQUEST)?.(
+      { skill: 'matt-bug', directory: '/tmp/skills', state: 'managed' },
+      panelContext,
+    )
+    expect(badState).toMatchObject({ ok: false, error: { code: 'invalid-params' } })
+
+    const missingDigest = await handlers.get(SKILL_REMOVE_REQUEST)?.(
+      { skill: 'matt-bug', directory: '/tmp/skills', state: 'different' },
+      panelContext,
+    )
+    expect(missingDigest).toMatchObject({ ok: false, error: { code: 'invalid-params' } })
+    expect(received).toEqual([])
+
+    const goodCurrent = await handlers.get(SKILL_REMOVE_REQUEST)?.(
+      { skill: 'matt-bug', directory: '/tmp/skills', state: 'current' },
+      panelContext,
+    )
+    expect(goodCurrent).toMatchObject({ ok: true, result: { status: 'removed' } })
+    expect(received).toEqual([{ skill: 'matt-bug', directory: '/tmp/skills', state: 'current' }])
   })
 
   it('skills.update 校验入参并把合法请求转交给更新函数', async () => {

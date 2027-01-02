@@ -17,7 +17,10 @@ agent recognize it.
 An existing skill file that differs from the plugin version is never overwritten by Install; the
 panel lists the skill folders it kept. To take the plugin version, use Update on that skill folder
 in the environment check: the panel asks first and replaces only `agents/openai.yaml` and
-`SKILL.md`, leaving any other files in the folder as they are.
+`SKILL.md`, leaving any other files in the folder as they are. To uninstall, use Remove on a
+skill folder: a `current` skill is removed on one click, while a `different` skill asks first;
+`SKILL.md` is deleted before `agents/openai.yaml`, and `agents` and the skill folder are removed
+only when empty.
 
 | Skill | Purpose |
 | --- | --- |

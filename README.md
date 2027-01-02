@@ -78,7 +78,7 @@ provider route Orca recognizes, so the plugin omits `--reference` and puts the t
 Triage semantics are one set: ready / blocked / closed, triage labels (`needs-triage`, `wontfix`,
 `ready-for-human` …), `Blocked by:` parsing and GitLab native blocking merged into the same model.
 
-## Install and update intake skills
+## Install, update and remove intake skills
 
 As an alternative to the plugin’s environment check, use the [Skills CLI](https://github.com/vercel-labs/skills)
 to install `matt-bug` and `matt-feature` globally for your user account. This requires Node.js
@@ -93,6 +93,22 @@ update just these two skills with:
 
 ```bash
 npx skills update -g matt-bug matt-feature
+```
+
+If you already removed the plugin, delete the two skills by hand from each existing agent skill
+folder (`~/.claude/skills`, `~/.codex/skills`, `~/.agents/skills`):
+
+- `~/.claude/skills/matt-bug` and `~/.claude/skills/matt-feature`
+- `~/.codex/skills/matt-bug` and `~/.codex/skills/matt-feature`
+- `~/.agents/skills/matt-bug` and `~/.agents/skills/matt-feature`
+
+If you added your own files inside any of those folders, delete only `SKILL.md` and
+`agents/openai.yaml` (and remove empty `agents` and skill folders) so your files stay:
+
+```bash
+rm -rf ~/.claude/skills/matt-bug ~/.claude/skills/matt-feature \
+  ~/.codex/skills/matt-bug ~/.codex/skills/matt-feature \
+  ~/.agents/skills/matt-bug ~/.agents/skills/matt-feature
 ```
 
 ## How the workspace is resolved

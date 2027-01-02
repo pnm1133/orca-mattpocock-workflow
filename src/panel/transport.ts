@@ -8,11 +8,15 @@
  */
 import {
   INSTALLED_SKILL_STATES,
+  SKILL_REMOVE_STATUSES,
   SKILL_UPDATE_STATUSES,
   type EnvCheckReport,
   type InstalledSkillEntry,
   type InstalledSkillState,
+  type SkillRemoveParams,
+  type SkillRemoveStatus,
   type SkillsInstallResult,
+  type SkillsRemoveResult,
   type SkillUpdateParams,
   type SkillUpdateStatus,
   type SkillsUpdateResult,
@@ -176,8 +180,13 @@ export const SKILLS_INSTALL_METHOD = 'skills.install'
  */
 export const SKILLS_UPDATE_METHOD = 'skills.update'
 
-/** 技能安装与更新的协议类型，转出供面板复用。 */
-export type { SkillsInstallResult, SkillUpdateParams, SkillsUpdateResult }
+/**
+ * 移除单个 `current` 或 `different` 状态入池技能的方法名。
+ */
+export const SKILLS_REMOVE_METHOD = 'skills.remove'
+
+/** 技能安装、更新与移除的协议类型，转出供面板复用。 */
+export type { SkillRemoveParams, SkillsInstallResult, SkillsRemoveResult, SkillUpdateParams, SkillsUpdateResult }
 
 /** worker 推送的工作区候选：认领不到当前工作区时让用户选一个。 */
 export interface WorkspaceCandidate {
@@ -325,6 +334,19 @@ export function updateSkill(
   request: RequestLike = defaultRequest,
 ): Promise<RpcResult<SkillsUpdateResult>> {
   return call(request, SKILLS_UPDATE_METHOD, params, isSkillsUpdateResult)
+}
+
+/**
+ * 让 worker 移除指定技能目录里状态为 `current` 或 `different` 的入池技能。
+ * @param params - 技能名、技能父目录、用户看到的状态与（`different` 时的）文件摘要。
+ * @param request - 请求实现，默认用 `orca.plugin.request`。
+ * @returns 移除结果；worker 不可用时是一条失败结果。
+ */
+export function removeSkill(
+  params: SkillRemoveParams,
+  request: RequestLike = defaultRequest,
+): Promise<RpcResult<SkillsRemoveResult>> {
+  return call(request, SKILLS_REMOVE_METHOD, params, isSkillsRemoveResult)
 }
 
 /**
@@ -829,18 +851,39 @@ function isSkillsInstallResultPayload(value: unknown): value is SkillsInstallRes
 }
 
 function isSkillsUpdateResult(value: unknown): value is RpcResult<SkillsUpdateResult> {
-  return isRpcResult(value, isSkillsUpdateResultPayload)
+  return isRpcResult(value, (payload): payload is SkillsUpdateResult =>
+    isSkillActionResultPayload(payload, isSkillUpdateStatus),
+  )
+}
+
+function isSkillsRemoveResult(value: unknown): value is RpcResult<SkillsRemoveResult> {
+  return isRpcResult(value, (payload): payload is SkillsRemoveResult =>
+    isSkillActionResultPayload(payload, isSkillRemoveStatus),
+  )
 }
 
 function isSkillUpdateStatus(value: unknown): value is SkillUpdateStatus {
   return SKILL_UPDATE_STATUSES.some((status) => status === value)
 }
 
-function isSkillsUpdateResultPayload(value: unknown): value is SkillsUpdateResult {
+function isSkillRemoveStatus(value: unknown): value is SkillRemoveStatus {
+  return SKILL_REMOVE_STATUSES.some((status) => status === value)
+}
+
+function isSkillActionResultPayload<TStatus extends string>(
+  value: unknown,
+  isStatus: (status: unknown) => status is TStatus,
+): value is {
+  readonly skill: string
+  readonly directory: string
+  readonly status: TStatus
+  readonly failed: readonly import('../protocol/env-check.ts').SkillWriteFailure[]
+  readonly states: readonly InstalledSkillEntry[]
+} {
   if (!isObject(value)) return false
   if (typeof value['skill'] !== 'string' || value['skill'].length === 0) return false
   if (typeof value['directory'] !== 'string' || value['directory'].length === 0) return false
-  if (!isSkillUpdateStatus(value['status'])) return false
+  if (!isStatus(value['status'])) return false
   if (!Array.isArray(value['failed']) || !value['failed'].every(isSkillWriteFailure)) {
     return false
   }

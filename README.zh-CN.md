@@ -60,7 +60,7 @@ Orca 插件的能力由宿主给定，下面是本插件在这些边界内给出
 判定语义统一为一套：可接 / 阻塞 / 已关闭、triage 标签（`needs-triage`、`wontfix`、`ready-for-human` …）、
 `Blocked by:` 解析、GitLab 原生阻塞合并。
 
-## 安装和更新入池技能
+## 安装、更新和移除入池技能
 
 除了在插件的「环境检查」里安装，也可以用 [Skills CLI](https://github.com/vercel-labs/skills)
 为当前用户全局安装 `matt-bug` 和 `matt-feature`。需要 Node.js 22.20 或更高版本，且本机 Git 能读取这个私有仓库。
@@ -73,6 +73,21 @@ npx skills add pnm1133/orca-mattpocock-workflow -g --skill matt-bug matt-feature
 
 ```bash
 npx skills update -g matt-bug matt-feature
+```
+
+如果你已经卸载了插件，可以按各 agent 技能目录里的确切路径手动删掉这两个技能：
+
+- `~/.claude/skills/matt-bug` 与 `~/.claude/skills/matt-feature`
+- `~/.codex/skills/matt-bug` 与 `~/.codex/skills/matt-feature`
+- `~/.agents/skills/matt-bug` 与 `~/.agents/skills/matt-feature`
+
+如果这些目录里只放了插件写入的文件，可以直接删除上述六个目录；如果里面还放了你自己的文件，
+请只删除 `SKILL.md` 和 `agents/openai.yaml`（再删掉变空的 `agents` 与技能目录）：
+
+```bash
+rm -rf ~/.claude/skills/matt-bug ~/.claude/skills/matt-feature \
+  ~/.codex/skills/matt-bug ~/.codex/skills/matt-feature \
+  ~/.agents/skills/matt-bug ~/.agents/skills/matt-feature
 ```
 
 ## 工作区怎么认

@@ -30,7 +30,12 @@ import { useMessages, type Translate } from './i18n.ts'
 import { usePromptCopy, type PromptCopy } from './injection.ts'
 import { PromptCopyArea } from './prompt-copy.tsx'
 import { remedyContent, type RemedyAction } from './env-remedy-text.ts'
-import { installSkills, type SkillsInstallResult, type SkillsUpdateResult } from './transport.ts'
+import {
+  installSkills,
+  type SkillsInstallResult,
+  type SkillsRemoveResult,
+  type SkillsUpdateResult,
+} from './transport.ts'
 import { BUTTON_STYLE } from './task-panel-styles.ts'
 
 /** 解决动作需要的界面能力与回调。 */
@@ -280,19 +285,53 @@ export function SkillUpdateNotice(props: {
   readonly outcome: RpcResult<SkillsUpdateResult>
 }): React.ReactElement {
   const t = useMessages()
-  const failures = props.outcome.ok ? props.outcome.result.failed : []
+  return (
+    <SkillFolderActionNotice
+      summary={updateSummary(props.folder, props.outcome, t)}
+      failures={props.outcome.ok ? props.outcome.result.failed : []}
+      resultTestId="env-skill-update-result"
+      failuresTestId="env-skill-update-failures"
+      failureTestId="env-skill-update-failure"
+    />
+  )
+}
 
+/** 移除单个技能目录后的结果与未能删除的文件原因列表。 */
+export function SkillRemoveNotice(props: {
+  readonly folder: string
+  readonly outcome: RpcResult<SkillsRemoveResult>
+}): React.ReactElement {
+  const t = useMessages()
+  return (
+    <SkillFolderActionNotice
+      summary={removeSummary(props.folder, props.outcome, t)}
+      failures={props.outcome.ok ? props.outcome.result.failed : []}
+      resultTestId="env-skill-remove-result"
+      failuresTestId="env-skill-remove-failures"
+      failureTestId="env-skill-remove-failure"
+    />
+  )
+}
+
+function SkillFolderActionNotice(props: {
+  readonly summary: string
+  readonly failures: readonly import('../protocol/env-check.ts').SkillWriteFailure[]
+  readonly resultTestId: string
+  readonly failuresTestId: string
+  readonly failureTestId: string
+}): React.ReactElement {
+  const t = useMessages()
   return (
     <div style={ENV_INSTALL_WRAP_STYLE}>
-      <span role="status" data-testid="env-skill-update-result" style={ENV_REMEDY_NOTICE_STYLE}>
-        {updateSummary(props.folder, props.outcome, t)}
+      <span role="status" data-testid={props.resultTestId} style={ENV_REMEDY_NOTICE_STYLE}>
+        {props.summary}
       </span>
-      {failures.length > 0 ? (
-        <ul data-testid="env-skill-update-failures" style={ENV_INSTALL_FAILURES_STYLE}>
-          {failures.map((entry, index) => (
+      {props.failures.length > 0 ? (
+        <ul data-testid={props.failuresTestId} style={ENV_INSTALL_FAILURES_STYLE}>
+          {props.failures.map((entry, index) => (
             <li
               key={`${entry.file}:${String(index)}`}
-              data-testid="env-skill-update-failure"
+              data-testid={props.failureTestId}
               style={ENV_INSTALL_FAILURE_ITEM_STYLE}
             >
               {t('env.remedy.installFailureItem', {
@@ -321,6 +360,26 @@ function updateSummary(
       return t('env.skills.update.changed', { folder })
     case 'failed':
       return t('env.skills.update.failedSummary', {
+        folder,
+        failed: outcome.result.failed.length,
+      })
+  }
+}
+
+function removeSummary(
+  folder: string,
+  outcome: RpcResult<SkillsRemoveResult>,
+  t: Translate,
+): string {
+  if (!outcome.ok) return t('env.skills.remove.failed', { detail: errorText(outcome.error, t) })
+  switch (outcome.result.status) {
+    case 'removed':
+      return t('env.skills.remove.summary', { folder })
+    case 'changed':
+    case 'not-removable':
+      return t('env.skills.remove.changed', { folder })
+    case 'failed':
+      return t('env.skills.remove.failedSummary', {
         folder,
         failed: outcome.result.failed.length,
       })

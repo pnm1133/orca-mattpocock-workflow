@@ -50,13 +50,20 @@ import {
   InstallPoolSkillsAction,
   RemedySection,
   SkillFolderConfirm,
+  SkillRemoveNotice,
   SkillUpdateNotice,
   type RemedyHandlers,
 } from './env-remedy-view.tsx'
 import type { PromptCopy } from './injection.ts'
 import { LoadingState } from './loading-state.tsx'
 import { formatRelativeTime } from './relative-time.ts'
-import { updateSkill, type PanelClient, type SkillsUpdateResult } from './transport.ts'
+import {
+  removeSkill,
+  updateSkill,
+  type PanelClient,
+  type SkillsRemoveResult,
+  type SkillsUpdateResult,
+} from './transport.ts'
 import { BUTTON_STYLE, COLORS, ERROR_STYLE } from './task-panel-styles.ts'
 
 /** 本地快照库小节：跟检查项卡片同一种边框，只是排成纵向。 */
@@ -603,14 +610,17 @@ function InstalledSkillsSection(props: {
   const [skills, setSkills] = React.useState(props.skills)
   const [confirming, setConfirming] = React.useState<{
     readonly key: string
+    readonly action: 'update' | 'remove'
     readonly digest: string
   } | null>(null)
-  const [updatingKey, setUpdatingKey] = React.useState<string | null>(null)
+  const [busyKey, setBusyKey] = React.useState<string | null>(null)
+  const [busyAction, setBusyAction] = React.useState<'update' | 'remove' | null>(null)
   const [installing, setInstalling] = React.useState(false)
-  const [updateOutcome, setUpdateOutcome] = React.useState<{
-    readonly folder: string
-    readonly outcome: RpcResult<SkillsUpdateResult>
-  } | null>(null)
+  const [actionOutcome, setActionOutcome] = React.useState<
+    | { readonly kind: 'update'; readonly folder: string; readonly outcome: RpcResult<SkillsUpdateResult> }
+    | { readonly kind: 'remove'; readonly folder: string; readonly outcome: RpcResult<SkillsRemoveResult> }
+    | null
+  >(null)
 
   React.useEffect(() => {
     setSkills(props.skills)
@@ -622,8 +632,35 @@ function InstalledSkillsSection(props: {
     setConfirming(null)
   }, [])
 
+  const runRemove = React.useCallback(
+    (
+      entry: InstalledSkillEntry,
+      key: string,
+      expectedState: 'current' | 'different',
+      digest?: string,
+    ): void => {
+      setConfirming(null)
+      setBusyKey(key)
+      setBusyAction('remove')
+      setActionOutcome(null)
+      void removeSkill({
+        skill: entry.skill,
+        directory: entry.directory,
+        state: expectedState,
+        ...(digest === undefined ? {} : { digest }),
+      }).then((outcome) => {
+        setBusyKey(null)
+        setBusyAction(null)
+        setConfirming(null)
+        setActionOutcome({ kind: 'remove', folder: entry.folder, outcome })
+        if (outcome.ok) setSkills(outcome.result.states)
+      })
+    },
+    [],
+  )
+
   const hasMissing = skills.some((entry) => entry.state === 'missing')
-  const actionBusy = installing || updatingKey !== null
+  const actionBusy = installing || busyKey !== null
 
   return (
     <section data-testid="env-skills" style={ENV_SKILLS_SECTION_STYLE}>
@@ -637,6 +674,7 @@ function InstalledSkillsSection(props: {
           {skills.map((entry) => {
             const key = `${entry.directory}\0${entry.skill}`
             const isConfirming = confirming?.key === key && entry.state === 'different'
+            const isRemovingThis = busyKey === key && busyAction === 'remove'
             return (
               <div
                 role="listitem"
@@ -667,11 +705,28 @@ function InstalledSkillsSection(props: {
                         data-testid="env-skill-update"
                         disabled={actionBusy}
                         onClick={() => {
-                          setConfirming({ key, digest: entry.digest ?? '' })
+                          setConfirming({ key, action: 'update', digest: entry.digest ?? '' })
                         }}
                         style={BUTTON_STYLE}
                       >
                         {t('env.skills.update')}
+                      </button>
+                    ) : null}
+                    {entry.state === 'current' || (entry.state === 'different' && !isConfirming) ? (
+                      <button
+                        type="button"
+                        data-testid="env-skill-remove"
+                        disabled={actionBusy}
+                        onClick={() => {
+                          if (entry.state === 'current') {
+                            runRemove(entry, key, 'current')
+                          } else {
+                            setConfirming({ key, action: 'remove', digest: entry.digest ?? '' })
+                          }
+                        }}
+                        style={BUTTON_STYLE}
+                      >
+                        {isRemovingThis ? t('env.skills.removing') : t('env.skills.remove')}
                       </button>
                     ) : null}
                   </div>
@@ -686,26 +741,50 @@ function InstalledSkillsSection(props: {
                 ) : null}
                 {isConfirming ? (
                   <SkillFolderConfirm
-                    title={t('env.skills.update.confirmTitle', { folder: entry.folder })}
-                    body={t('env.skills.update.confirmBody', { folder: entry.folder })}
-                    confirmLabel={t('env.skills.update.confirm')}
-                    busyLabel={t('env.skills.updating')}
-                    busy={updatingKey === key}
+                    title={t(
+                      confirming.action === 'update'
+                        ? 'env.skills.update.confirmTitle'
+                        : 'env.skills.remove.confirmTitle',
+                      { folder: entry.folder },
+                    )}
+                    body={t(
+                      confirming.action === 'update'
+                        ? 'env.skills.update.confirmBody'
+                        : 'env.skills.remove.confirmBody',
+                      { folder: entry.folder },
+                    )}
+                    confirmLabel={t(
+                      confirming.action === 'update'
+                        ? 'env.skills.update.confirm'
+                        : 'env.skills.remove.confirm',
+                    )}
+                    busyLabel={t(
+                      confirming.action === 'update'
+                        ? 'env.skills.updating'
+                        : 'env.skills.removing',
+                    )}
+                    busy={busyKey === key}
                     onCancel={() => {
-                      if (updatingKey === null) setConfirming(null)
+                      if (busyKey === null) setConfirming(null)
                     }}
                     onConfirm={() => {
                       const digest = confirming.digest
-                      setUpdatingKey(key)
-                      setUpdateOutcome(null)
+                      if (confirming.action === 'remove') {
+                        runRemove(entry, key, 'different', digest)
+                        return
+                      }
+                      setBusyKey(key)
+                      setBusyAction('update')
+                      setActionOutcome(null)
                       void updateSkill({
                         skill: entry.skill,
                         directory: entry.directory,
                         digest,
                       }).then((outcome) => {
-                        setUpdatingKey(null)
+                        setBusyKey(null)
+                        setBusyAction(null)
                         setConfirming(null)
-                        setUpdateOutcome({ folder: entry.folder, outcome })
+                        setActionOutcome({ kind: 'update', folder: entry.folder, outcome })
                         if (outcome.ok) setSkills(outcome.result.states)
                       })
                     }}
@@ -716,12 +795,14 @@ function InstalledSkillsSection(props: {
           })}
         </div>
       )}
-      {updateOutcome === null ? null : (
-        <SkillUpdateNotice folder={updateOutcome.folder} outcome={updateOutcome.outcome} />
+      {actionOutcome === null ? null : actionOutcome.kind === 'update' ? (
+        <SkillUpdateNotice folder={actionOutcome.folder} outcome={actionOutcome.outcome} />
+      ) : (
+        <SkillRemoveNotice folder={actionOutcome.folder} outcome={actionOutcome.outcome} />
       )}
       <InstallPoolSkillsAction
         showButton={hasMissing}
-        disabled={updatingKey !== null}
+        disabled={busyKey !== null}
         onBusyChange={setInstalling}
         onInstalled={handleInstalled}
       />

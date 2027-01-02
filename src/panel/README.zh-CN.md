@@ -13,7 +13,7 @@ Orca 右侧栏里的 MattWorkflow 面板（`ui: "html"`，独立 frame 里跑的
 - `workspace-picker.tsx`：面板顶部的候选选择区。每行显示项目、名称、分支与路径，点「使用」
   选定；同一分支上的多个工作区靠这些字段区分。
 - `transport.ts`：面板与 worker 的唯一通道。方法名与入参出参沿用 `src/protocol/tracker.ts`，
-  底层是 `orca.plugin.request`；另外提供 `skills.install`、`skills.update`、`workspace.current` 与 `skill.command`
+  底层是 `orca.plugin.request`；另外提供 `skills.install`、`skills.update`、`skills.remove`、`workspace.current` 与 `skill.command`
   等额外处理器。
 - `skill-command.ts`：复制手势前读一次当前生效的技能命令写法，复制出去的文本才和用户要粘贴
   进去的客户端对得上。手动技能菜单在展开时读。worker 读不到时回落到 Claude Code 写法，不挡着复制。工单视图打开时和刷新后也会问一次：

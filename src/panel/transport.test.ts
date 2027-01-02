@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { emptyMetrics } from '../protocol/snapshot-test-support.ts'
 import type { TicketSnapshot, WorkspaceSnapshot } from '../protocol/tracker.ts'
-import { createPanelClient, installSkills, updateSkill } from './transport.ts'
+import { createPanelClient, installSkills, removeSkill, updateSkill } from './transport.ts'
 
 function ticket(overrides: Partial<TicketSnapshot> = {}): TicketSnapshot {
   return {
@@ -346,6 +346,46 @@ describe('installed skill state validation', () => {
           result: { ...valid, failed: [{ bad: true }] },
         }))
       ).ok,
+    ).toBe(false)
+  })
+
+  it('sends skills.remove with target, state and digest and validates the remove response', async () => {
+    const params = {
+      skill: 'matt-bug',
+      directory: '/h/.claude/skills',
+      state: 'different' as const,
+      digest: 'sha256-digest',
+    }
+    const valid = {
+      skill: 'matt-bug',
+      directory: '/h/.claude/skills',
+      status: 'removed',
+      failed: [],
+      states: [
+        {
+          skill: 'matt-bug',
+          directory: '/h/.claude/skills',
+          folder: '/h/.claude/skills/matt-bug',
+          state: 'missing',
+        },
+      ],
+    }
+
+    const okResult = await removeSkill(params, async (method, input) => {
+      expect([method, input]).toEqual(['skills.remove', params])
+      return { ok: true, result: valid }
+    })
+    expect(okResult).toEqual({ ok: true, result: valid })
+
+    for (const status of ['changed', 'not-removable', 'failed'] as const) {
+      expect(
+        (await removeSkill(params, async () => ({ ok: true, result: { ...valid, status } }))).ok,
+      ).toBe(true)
+    }
+
+    expect(
+      (await removeSkill(params, async () => ({ ok: true, result: { ...valid, status: 'bogus' } })))
+        .ok,
     ).toBe(false)
   })
 })
