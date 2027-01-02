@@ -30,7 +30,7 @@ import { formatRelativeTime } from './relative-time.ts'
 import type { PanelClient } from './transport.ts'
 import { useNow } from './snapshot-age.ts'
 import { snapshotRefreshNotice, type SnapshotRequestState } from './snapshot-request.ts'
-import { useTicketActions, type TicketActionsState } from './ticket-actions.ts'
+import { useTicketActions } from './ticket-actions.ts'
 import { groupTickets, type TicketGroup } from './action-group.ts'
 import { TicketList, type ListPosition } from './ticket-list.tsx'
 import { TicketSearch } from './ticket-search.tsx'
@@ -84,8 +84,7 @@ import {
   type TicketFilter,
   type TicketSortKey,
 } from './ticket-view.ts'
-import { RowDisplayControl } from './row-display-control.tsx'
-import { useViewPreference, type RowField, type RowFields } from './view-preference.ts'
+import { useViewPreference } from './view-preference.ts'
 
 /** 全量刷新是次要动作：描边按钮，和刷新按钮并排但不同层级。 */
 const SECONDARY_BUTTON_STYLE: React.CSSProperties = {
@@ -141,7 +140,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement | null 
   const clock = props.now ?? Date.now
   const { snapshot, error, refreshError, phase, refresh, refreshFull, appending, loadMore } =
     props.request
-  const { preference, setFilter, toggleSort, togglePerson, clearPeople, setLayout, toggleRowField } =
+  const { preference, setFilter, toggleSort, togglePerson, clearPeople, setLayout } =
     useViewPreference(props.workspaceRoot, snapshot)
   const nowValue = useNow(clock)
   const actions = useTicketActions(props.workspaceRoot, props.copy, props.client)
@@ -206,7 +205,7 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement | null 
 
   const position = React.useRef<ListPosition | null>(null)
   if (props.suspended) return null
-  // The default view (status sort, flat layout) is grouped by who acts next; everything else keeps full rows.
+  // The default view (status sort, flat layout) is grouped by who acts next; every view uses compact rows.
   const groups =
     preference.sortKey === 'status' && layout === 'flat'
       ? groupTickets(visible, snapshot?.workProgress, preference.direction)
@@ -282,24 +281,18 @@ export function TicketsView(props: TicketsViewProps): React.ReactElement | null 
             onKeyword={setKeyword}
             appending={appending}
             copied={actions.copied}
-            manualSkills={actions.manualSkills}
             focused={focused}
             now={nowValue}
-            rowFields={preference}
-            client={props.client}
             workspaceRoot={props.workspaceRoot}
-            onOpenEnvCheck={props.onOpenEnvCheck}
             onLoadMore={loadMore}
             onNewFeature={newFeature}
             onNewBug={newBug}
             skillWarning={skillWarning}
-            onToggleRowField={toggleRowField}
             onPick={props.onOpenTicket}
             onRelationships={props.onOpenRelationships}
             onSkillAction={actions.onSkillAction}
             onToggleCollapse={toggleCollapse}
             onLayout={setLayout}
-            onWorktreeCreated={refresh}
           />
         </>
       ) : phase === 'loading' ? (
@@ -366,24 +359,17 @@ function TicketRows(props: {
   readonly onKeyword: (keyword: string) => void
   readonly appending: boolean
   readonly copied: string | null
-  readonly manualSkills: TicketActionsState['manualSkills']
   readonly focused: string | null
   readonly now: number
-  readonly rowFields: RowFields
-  readonly client: PanelClient
   readonly workspaceRoot: string | undefined
-  readonly onOpenEnvCheck: (code: ErrorCode) => void
   readonly onLoadMore: () => void
   readonly onNewFeature: () => void
   readonly onNewBug: () => void
   readonly skillWarning: SkillWarning | undefined
-  readonly onToggleRowField: (field: RowField) => void
   readonly onPick: (ticket: TicketSnapshot) => void
   readonly onSkillAction: (ticket: TicketSnapshot) => void
   readonly onToggleCollapse: (ref: string) => void
   readonly onLayout: (layout: TicketLayout) => void
-  /** One normal refresh after a worktree was created from a row. */
-  readonly onWorktreeCreated: () => void
 }): React.ReactElement {
   const t = useMessages()
   // 搜索模式：列表头控件组整体换成输入壳，行高与列表位置不变。
@@ -421,13 +407,7 @@ function TicketRows(props: {
             onOpenChange={setSearchOpen}
           />
           {searchOpen ? null : (
-            // 行内显示与布局同属视图偏好：同处一个分组，共用一段外框。
             <SegmentedGroup label={t('tickets.layoutGroup')}>
-              <RowDisplayControl
-                fields={props.rowFields}
-                assigneesAvailable={props.snapshot.backend !== 'markdown'}
-                onToggleField={props.onToggleRowField}
-              />
               <LayoutToggle
                 layout={props.layout}
                 hierarchy={props.hierarchy}
@@ -445,20 +425,14 @@ function TicketRows(props: {
         layout={props.layout}
         emptyText={emptyText}
         copied={props.copied}
-        manualSkills={props.manualSkills}
         focused={props.focused}
         now={props.now}
-        rowFields={props.rowFields}
-        backend={props.snapshot.backend}
         workspaceRoot={props.workspaceRoot}
-        client={props.client}
-        onOpenEnvCheck={props.onOpenEnvCheck}
         onPick={props.onPick}
         onSkillAction={props.onSkillAction}
         onToggleCollapse={props.onToggleCollapse}
         workProgress={props.snapshot.workProgress}
         agentState={props.snapshot.agentState}
-        onWorktreeCreated={props.onWorktreeCreated}
       />
       {/* 翻页入口贴在列表下沿：滚到列表底部就能看到，不随内容滚走。 */}
       {props.snapshot.hasMore ? (

@@ -1,5 +1,5 @@
 /**
- * 视图偏好：按仓库记住筛选、排序键、方向、两个人员开关、四个行内显示开关与布局。
+ * 视图偏好：按仓库记住筛选、排序键、方向、两个人员开关与布局。
  *
  * 存在 Orca 的插件私有存储里：一个键放一份 JSON 字符串，里面是「偏好键 → 偏好」的映射，
  * 最多保留 50 个条目。存储不可用或数据损坏时静默退回默认视图，不影响面板其余功能。
@@ -21,39 +21,13 @@ import {
   type TicketSortKey,
 } from './ticket-view.ts'
 
-/**
- * 行内可配置显示的四个字段。前两个默认打开，保持加入开关前的行内容；
- * 更新时间与分配人默认关闭，不看这两项的用户不受影响。
- */
-export interface RowFields {
-  /** 行内是否显示创建人头像与用户名。 */
-  readonly showAuthor: boolean
-  /** 行内是否显示相对创建时间。 */
-  readonly showCreatedAt: boolean
-  /** 行内是否显示相对更新时间。 */
-  readonly showUpdatedAt: boolean
-  /** 行内是否显示分配人登录名。 */
-  readonly showAssignees: boolean
-}
-
 /** 面板的一份视图偏好。 */
-export interface ViewPreference extends PeopleFilter, RowFields {
+export interface ViewPreference extends PeopleFilter {
   readonly filter: TicketFilter
   readonly sortKey: TicketSortKey
   readonly direction: SortDirection
   /** 列表布局；默认平铺，按仓库记住。 */
   readonly layout: TicketLayout
-}
-
-/** 行内显示开关的字段名。 */
-export type RowField = keyof RowFields
-
-/** 行内显示开关的默认值：创建人与创建时间打开，更新时间与分配人关闭。 */
-export const DEFAULT_ROW_FIELDS: RowFields = {
-  showAuthor: true,
-  showCreatedAt: true,
-  showUpdatedAt: false,
-  showAssignees: false,
 }
 
 /** 没有存档时使用的视图：只看未关闭工单，可接的排在前面，不按人员过滤，平铺布局。 */
@@ -64,7 +38,6 @@ export const DEFAULT_VIEW: ViewPreference = {
   assignedToMe: false,
   createdByMe: false,
   layout: 'flat',
-  ...DEFAULT_ROW_FIELDS,
 }
 
 /** 插件私有存储的最小形状。 */
@@ -83,7 +56,7 @@ const STORAGE_VERSION = 1
 const MAX_ENTRIES = 50
 
 /** 一个工作区存下来的偏好。 */
-interface StoredEntry extends PeopleFilter, RowFields {
+interface StoredEntry extends PeopleFilter {
   readonly filter: TicketFilter
   readonly sortKey: TicketSortKey
   readonly direction: SortDirection
@@ -160,8 +133,7 @@ export async function readViewPreference(
   const stored = entries[key] ?? (legacyKey === undefined ? undefined : entries[legacyKey])
   if (stored === undefined) return DEFAULT_VIEW
 
-  // 旧记录缺字段时的回退已在 toEntry 里逐字段完成：两个人员开关与更新 / 分配人
-  // 按 false 读，创建人与创建时间按 true 读，布局按平铺读。
+  // 旧记录缺字段时的回退已在 toEntry 里逐字段完成，多余的已移除字段直接忽略。
   return {
     filter: stored.filter,
     sortKey: stored.sortKey,
@@ -169,10 +141,6 @@ export async function readViewPreference(
     assignedToMe: stored.assignedToMe,
     createdByMe: stored.createdByMe,
     layout: stored.layout,
-    showAuthor: stored.showAuthor,
-    showCreatedAt: stored.showCreatedAt,
-    showUpdatedAt: stored.showUpdatedAt,
-    showAssignees: stored.showAssignees,
   }
 }
 
@@ -201,10 +169,6 @@ export function writeViewPreference(
       assignedToMe: preference.assignedToMe,
       createdByMe: preference.createdByMe,
       layout: preference.layout,
-      showAuthor: preference.showAuthor,
-      showCreatedAt: preference.showCreatedAt,
-      showUpdatedAt: preference.showUpdatedAt,
-      showAssignees: preference.showAssignees,
       savedAt: now(),
     }
     const map: PreferenceMap = { version: STORAGE_VERSION, entries: evictOldest(next) }
@@ -260,17 +224,6 @@ function toEntry(value: unknown): StoredEntry | null {
     assignedToMe: isBoolean(record.assignedToMe) ? record.assignedToMe : DEFAULT_VIEW.assignedToMe,
     createdByMe: isBoolean(record.createdByMe) ? record.createdByMe : DEFAULT_VIEW.createdByMe,
     layout: isLayout(record.layout) ? record.layout : DEFAULT_VIEW.layout,
-    // 四个行内显示开关按各自默认值回退：创建人与创建时间默认开，另两个默认关。
-    showAuthor: isBoolean(record.showAuthor) ? record.showAuthor : DEFAULT_VIEW.showAuthor,
-    showCreatedAt: isBoolean(record.showCreatedAt)
-      ? record.showCreatedAt
-      : DEFAULT_VIEW.showCreatedAt,
-    showUpdatedAt: isBoolean(record.showUpdatedAt)
-      ? record.showUpdatedAt
-      : DEFAULT_VIEW.showUpdatedAt,
-    showAssignees: isBoolean(record.showAssignees)
-      ? record.showAssignees
-      : DEFAULT_VIEW.showAssignees,
     savedAt: typeof record.savedAt === 'number' ? record.savedAt : 0,
   }
 }
@@ -310,7 +263,7 @@ function isLayout(value: unknown): value is TicketLayout {
   return typeof value === 'string' && Object.hasOwn(LAYOUTS, value)
 }
 
-/** 行内显示开关只接受布尔值；其它类型按字段默认值回退。 */
+/** 人员开关只接受布尔值；其它类型按字段默认值回退。 */
 function isBoolean(value: unknown): value is boolean {
   return typeof value === 'boolean'
 }
@@ -325,15 +278,13 @@ export interface ViewPreferenceControls {
   /** 一键关掉两个人员开关；状态筛选与排序不动。 */
   readonly clearPeople: () => void
   readonly setLayout: (layout: TicketLayout) => void
-  /** 切换一个行内显示开关；其余开关不受影响。 */
-  readonly toggleRowField: (field: RowField) => void
 }
 
 /**
  * 读取并按仓库维护视图偏好。存储不可用时全部退回默认视图。
  * @param workspaceRoot - 当前工作区根路径。
  * @param snapshot - 当前快照；偏好键由它的仓库身份决定，还没拿到时用默认视图。
- * @returns 当前偏好与筛选、排序、人员开关、行内显示开关、布局入口。
+ * @returns 当前偏好与筛选、排序、人员开关、布局入口。
  */
 export function useViewPreference(
   workspaceRoot: string | undefined,
@@ -372,10 +323,6 @@ export function useViewPreference(
     [store, key],
   )
 
-  const toggleField = (field: PersonFilterKey | RowField): void => {
-    apply({ ...preference, [field]: !preference[field] })
-  }
-
   return {
     preference,
     setFilter: (filter) => {
@@ -391,14 +338,15 @@ export function useViewPreference(
       }
       apply({ ...preference, sortKey: key, direction: defaultSortDirection(key) })
     },
-    togglePerson: toggleField,
+    togglePerson: (field) => {
+      apply({ ...preference, [field]: !preference[field] })
+    },
     clearPeople: () => {
       apply({ ...preference, assignedToMe: false, createdByMe: false })
     },
     setLayout: (layout) => {
       apply({ ...preference, layout })
     },
-    toggleRowField: toggleField,
   }
 }
 

@@ -24,6 +24,7 @@ import {
   teardownDom,
   typeInto,
 } from './dom-test-support.ts'
+import { LocaleProvider } from './i18n.ts'
 import type { SnapshotRequestState } from './snapshot-request.ts'
 import { makeSnapshot, makeTicket } from './ticket-detail-test-support.ts'
 import { TicketsView } from './tickets-view.tsx'
@@ -103,6 +104,8 @@ function view(
     readonly tickets?: readonly TicketSnapshot[]
     readonly map?: WorkProgressMap
     readonly hierarchy?: WorkspaceSnapshot['hierarchy']
+    readonly locale?: 'en' | 'zh-CN'
+    readonly focusRef?: string | null
     readonly onOpenTicket?: (ticket: TicketSnapshot) => void
   } = {},
 ) {
@@ -123,7 +126,10 @@ function view(
     appending: false,
     loadMore: () => undefined,
   }
-  return (
+  if (options.locale !== undefined) {
+    ;(window as unknown as { orca?: unknown }).orca = { locale: options.locale }
+  }
+  const content = (
     <TicketsView
       client={createPanelClient(() => Promise.reject(new Error('no request in this test')))}
       workspaceRoot="/workspace"
@@ -133,10 +139,12 @@ function view(
       }}
       now={() => NOW}
       request={request}
+      focusRef={options.focusRef}
       onOpenEnvCheck={() => undefined}
       onOpenTicket={options.onOpenTicket ?? (() => undefined)}
     />
   )
+  return options.locale === undefined ? content : <LocaleProvider>{content}</LocaleProvider>
 }
 
 /** Mounts the view with the "all" filter, since the default "open" hides closed tickets. */
@@ -225,38 +233,145 @@ describe('grouped list', () => {
   })
 
   it.each(['updated', 'created', 'number', 'title'])(
-    'shows full rows with the work progress badge when sorted by %s',
+    'shows compact rows with no group headings, Manual skills or Create worktree when sorted by %s',
     async (key) => {
       await mountAll(view())
 
       await chooseSort(key)
 
       expect(find('action-group')).toBeNull()
-      expect(document.querySelectorAll('[data-testid="row-badge"]').length).toBe(7)
-      const badges = new Map(
+      expect(document.querySelectorAll('[data-compact="true"]')).toHaveLength(7)
+      expect(document.querySelectorAll('[data-testid="row-badge"]')).toHaveLength(0)
+      expect(document.querySelectorAll('[data-testid="manual-skills-trigger"]')).toHaveLength(0)
+      expect(document.querySelectorAll('[data-testid="worktree-create"]')).toHaveLength(0)
+      const lines = new Map(
         [...document.querySelectorAll('[data-testid="ticket-row-item"]')].map((item) => [
           item.querySelector('[data-testid="ticket-row"]')?.getAttribute('data-ref'),
-          item.querySelector('[data-testid="row-badge"]')?.getAttribute('data-badge'),
+          item.querySelector('[data-testid="next-step"]')?.textContent ?? null,
         ]),
       )
-      expect(badges.get('#4')).toBe('in-progress')
-      expect(badges.get('#5')).toBe('ready-to-close')
-      expect(find('next-step')).toBeNull()
+      expect(lines.get('#4')).toBe('草稿 PR #40')
+      expect(lines.get('#5')).toBe('审查并合并 PR #50')
+      expect(lines.get('#1')).toBe(ZH['status.closed'])
     },
   )
 
-  it('shows full rows in the tree layout, keeping the status order', async () => {
+  it('shows compact rows in the tree layout with Status sort and with another sort, without Manual skills or Create worktree', async () => {
     await mountAll(view({ hierarchy: 'native' }))
 
     await click(button('layout-hierarchy'))
 
     expect(find('action-group')).toBeNull()
-    expect(document.querySelectorAll('[data-testid="row-badge"]').length).toBe(7)
+    expect(document.querySelectorAll('[data-compact="true"]')).toHaveLength(7)
+    expect(document.querySelectorAll('[data-testid="row-badge"]')).toHaveLength(0)
+    expect(document.querySelectorAll('[data-testid="manual-skills-trigger"]')).toHaveLength(0)
+    expect(document.querySelectorAll('[data-testid="worktree-create"]')).toHaveLength(0)
     const order = [...document.querySelectorAll('[data-testid="ticket-row"]')].map((row) =>
       row.getAttribute('data-ref'),
     )
     // STATUS_RANK: ready, blocked, open, closed — numbers inside.
     expect(order).toEqual(['#3', '#4', '#5', '#6', '#7', '#2', '#1'])
+
+    await chooseSort('updated')
+
+    expect(find('action-group')).toBeNull()
+    expect(document.querySelectorAll('[data-compact="true"]')).toHaveLength(7)
+    expect(document.querySelectorAll('[data-testid="row-badge"]')).toHaveLength(0)
+    expect(document.querySelectorAll('[data-testid="manual-skills-trigger"]')).toHaveLength(0)
+    expect(document.querySelectorAll('[data-testid="worktree-create"]')).toHaveLength(0)
+  })
+
+  it.each([
+    ['en', 'Closed'],
+    ['zh-CN', MESSAGES['zh-CN']['status.closed']],
+  ] as const)(
+    'shows "%s" closed line in tree layout and other sorts, but not under the Closed group heading',
+    async (locale, closedText) => {
+      await mountAll(view({ hierarchy: 'native', locale }))
+
+      const closedLine = (): string | null => {
+        const item = [...document.querySelectorAll('[data-testid="ticket-row-item"]')].find(
+          (node) => node.querySelector('[data-ref="#1"]') !== null,
+        )
+        return item?.querySelector('[data-testid="next-step"]')?.textContent ?? null
+      }
+
+      // Grouped view (flat + Status): no line under the Closed group heading.
+      expect(closedLine()).toBeNull()
+
+      // Tree layout (Status sort): shows Closed.
+      await click(button('layout-hierarchy'))
+      expect(closedLine()).toBe(closedText)
+
+      // Flat layout with another sort: shows Closed.
+      await click(button('layout-flat'))
+      await chooseSort('updated')
+      expect(closedLine()).toBe(closedText)
+    },
+  )
+
+  it('keeps tree structure on compact rows and clicking collapse does not open the detail', async () => {
+    const onOpenTicket = vi.fn()
+    const treeTickets = [
+      makeTicket({ ref: '#10', number: 10, title: 'Parent ticket' }),
+      makeTicket({ ref: '#11', number: 11, title: 'Child ticket', parent: '#10' }),
+      makeTicket({ ref: '#12', number: 12, title: 'Grandchild ticket', parent: '#11' }),
+      makeTicket({ ref: '#13', number: 13, title: 'Orphan ticket', parent: 'acme/other#99' }),
+    ]
+    await mountAll(view({ tickets: treeTickets, hierarchy: 'native', onOpenTicket }))
+
+    await click(button('layout-hierarchy'))
+
+    const items = [...document.querySelectorAll<HTMLElement>('[data-testid="ticket-row-item"]')]
+    expect(items).toHaveLength(4)
+    expect(items.every((item) => item.getAttribute('data-compact') === 'true')).toBe(true)
+    expect(items.map((item) => item.getAttribute('data-depth'))).toEqual(['0', '1', '2', '0'])
+    expect(items[1]?.style.paddingLeft).toBe('12px')
+    expect(items[2]?.style.paddingLeft).toBe('24px')
+    expect(items[0]?.querySelector('[data-testid="ticket-children"]')?.textContent).toBe(
+      ZH['tickets.childCount'].replace('{count}', '2'),
+    )
+    expect(items[3]?.getAttribute('data-parent-outside')).toBe('true')
+    expect(items[3]?.querySelector('[data-testid="ticket-parent"]')?.textContent).toBe(
+      ZH['tickets.parentOutside'].replace('{parent}', 'acme/other#99'),
+    )
+
+    const collapse = document.querySelector<HTMLButtonElement>(
+      '[data-testid="ticket-collapse"][data-ref="#10"]',
+    )
+    if (collapse === null) throw new Error('missing collapse button for #10')
+    await click(collapse)
+
+    expect(onOpenTicket).not.toHaveBeenCalled()
+    expect(collapse.getAttribute('aria-expanded')).toBe('false')
+    expect(document.querySelectorAll('[data-testid="ticket-row-item"]')).toHaveLength(2)
+
+    await click(collapse)
+    expect(onOpenTicket).not.toHaveBeenCalled()
+    expect(collapse.getAttribute('aria-expanded')).toBe('true')
+    expect(document.querySelectorAll('[data-testid="ticket-row-item"]')).toHaveLength(4)
+  })
+
+  it('expands collapsed ancestors and highlights the ticket on an overview jump in tree layout', async () => {
+    const treeTickets = [
+      makeTicket({ ref: '#10', number: 10, title: 'Parent ticket' }),
+      makeTicket({ ref: '#11', number: 11, title: 'Child ticket', parent: '#10' }),
+    ]
+    await mountAll(view({ tickets: treeTickets, hierarchy: 'native' }))
+    await click(button('layout-hierarchy'))
+    await click(
+      document.querySelector('[data-testid="ticket-collapse"][data-ref="#10"]') as HTMLElement,
+    )
+    expect(document.querySelector('[data-testid="ticket-row"][data-ref="#11"]')).toBeNull()
+
+    await mount(view({ tickets: treeTickets, hierarchy: 'native', focusRef: '#11' }))
+
+    const child = document.querySelector('[data-testid="ticket-row"][data-ref="#11"]')
+    expect(child).not.toBeNull()
+    expect(child?.getAttribute('data-focused')).toBe('true')
+    expect(child?.closest('[data-testid="ticket-row-item"]')?.getAttribute('data-compact')).toBe(
+      'true',
+    )
   })
 })
 

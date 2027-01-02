@@ -4,22 +4,6 @@
  */
 import type { TicketSnapshot, TicketStatus, WorkProgress } from '../protocol/tracker.ts'
 
-/** What a row's badge shows: a work progress verdict or the ticket status. */
-export type RowBadge = TicketStatus | WorkProgress
-
-/**
- * Picks the row badge. Precedence: Closed, Ready to close, In progress, ticket status.
- * Only the two known progress strings count; anything else falls back to the status.
- * @param ticket - The row's ticket.
- * @param progress - The host's verdict for this ticket, if any.
- * @returns The badge to show.
- */
-export function rowBadgeOf(ticket: TicketSnapshot, progress: WorkProgress | undefined): RowBadge {
-  if (ticket.status === 'closed') return 'closed'
-  if (progress === 'ready-to-close' || progress === 'in-progress') return progress
-  return ticket.status
-}
-
 /**
  * Whether a row offers its command button. Finished work is not started again.
  * @param progress - The host's verdict for this ticket, if any.

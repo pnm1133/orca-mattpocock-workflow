@@ -8,8 +8,6 @@ import type { TicketAuthor, TicketSnapshot } from '../protocol/tracker.ts'
 import { keyDown, pointerDown, render, settle, setupDom, teardownDom } from './dom-test-support.ts'
 import { buildTicketRows } from './ticket-tree.ts'
 import { TicketList } from './ticket-list.tsx'
-import { createPanelClient } from './transport.ts'
-import { DEFAULT_ROW_FIELDS } from './view-preference.ts'
 
 const ZH = MESSAGES['zh-CN']
 const NOW = Date.parse('2026-06-01T00:00:00Z')
@@ -40,29 +38,15 @@ function ticket(ref: string, overrides: Partial<TicketSnapshot> = {}): TicketSna
   }
 }
 
-function makeList(
-  tickets: readonly TicketSnapshot[],
-  countRequest: () => void = () => undefined,
-): React.ReactElement {
+function makeList(tickets: readonly TicketSnapshot[]): React.ReactElement {
   return (
     <TicketList
       rows={buildTicketRows(tickets, 'flat', new Set())}
       layout="flat"
       emptyText={ZH['tickets.emptyRepo']}
       copied={null}
-      manualSkills={{
-        load: () => new Promise(() => undefined),
-        copy: async () => ({ outcome: 'copied', reason: null }),
-      }}
       now={NOW}
-      backend="github"
       workspaceRoot="/workspace"
-      rowFields={DEFAULT_ROW_FIELDS}
-      client={createPanelClient(() => {
-        countRequest()
-        return Promise.reject(new Error('hover 不应发请求'))
-      })}
-      onOpenEnvCheck={() => undefined}
       onPick={() => undefined}
       onSkillAction={() => undefined}
       onToggleCollapse={() => undefined}
@@ -240,18 +224,19 @@ describe('工单悬停卡', () => {
   })
 
   it('悬停不触发 worker 请求', async () => {
-    let requests = 0
-    await render(
-      makeList([ticket('#1')], () => {
-        requests += 1
-      }),
-    )
-    await pointerOver(rowContent(0))
-    await advance(400)
-    expect(hoverCard()).not.toBeNull()
+    const request = vi.fn(() => Promise.reject(new Error('hover 不应发请求')))
+    window.orca = { plugin: { request } } as unknown as NonNullable<Window['orca']>
+    try {
+      await render(makeList([ticket('#1')]))
+      await pointerOver(rowContent(0))
+      await advance(400)
+      expect(hoverCard()).not.toBeNull()
 
-    await pointerOut(rowContent(0))
-    await advance(200)
-    expect(requests).toBe(0)
+      await pointerOut(rowContent(0))
+      await advance(200)
+      expect(request).not.toHaveBeenCalled()
+    } finally {
+      Reflect.deleteProperty(window, 'orca')
+    }
   })
 })

@@ -1,24 +1,12 @@
 /**
- * 工单行相关的样式：元信息徽标、创建人、相对时间、分配人，
- * 以及「已加载」行里的「行内显示」浮层。从 task-panel-styles 拆出来，避免面板样式文件过长；
+ * 工单行、悬停卡与头像相关的样式。从 task-panel-styles 拆出来，避免面板样式文件过长；
  * 颜色都走宿主主题变量。
  */
 import type { CSSProperties } from 'react'
 
 import { COLORS } from './task-panel-styles.ts'
-import { MENU_STYLE, MENU_WRAPPER_STYLE } from './ticket-timeline-styles.ts'
 
-/** 标题下的一行小字：状态在前、分类在后，都是次要信息。 */
-export const CARD_META_STYLE: CSSProperties = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  columnGap: 8,
-  rowGap: 2,
-  minWidth: 0,
-}
-
-/** 分类之外的标签：中性小徽标，不和状态徽标抢注意力。 */
+/** 标签与父子装饰用的中性小徽标，不和主内容抢注意力。 */
 export const LABEL_BADGE_STYLE: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
@@ -62,115 +50,6 @@ export const AVATAR_COLORS: readonly string[] = [
   '#953800',
   '#424a53',
 ]
-
-/** 角色词：创建人与分配人同时出现时点明两组含义；只有一组时不加。 */
-export const PERSON_ROLE_STYLE: CSSProperties = {
-  color: COLORS.tertiary,
-  fontSize: 11,
-  lineHeight: '18px',
-  whiteSpace: 'nowrap',
-}
-
-/** 一个人：头像与名字锁成一组，元信息行换行时不会被拆开。 */
-export const PERSON_STYLE: CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 4,
-  minWidth: 0,
-}
-
-/** 创建人区：角色词 + 头像与用户名；整组随元信息行换行。 */
-export const AUTHOR_GROUP_STYLE: CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 6,
-  minWidth: 0,
-}
-
-/** 行内用户名：过长时省略，完整值放在 title 里。创建人与分配人共用。 */
-export const PERSON_NAME_STYLE: CSSProperties = {
-  maxWidth: '12ch',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-  color: COLORS.secondary,
-  fontSize: 11,
-  lineHeight: '18px',
-}
-
-/** 行内的相对时间：创建与更新两段共用一套说法与层级。 */
-export const ROW_AGE_STYLE: CSSProperties = {
-  color: COLORS.tertiary,
-  fontSize: 11,
-  lineHeight: '18px',
-  whiteSpace: 'nowrap',
-}
-
-/** 分配人区：角色词 + 最多两个「头像 + 名字」，随元信息行换行。 */
-export const ASSIGNEE_GROUP_STYLE: CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  flexWrap: 'wrap',
-  gap: 6,
-  minWidth: 0,
-}
-
-/** 分配人超过显示上限时的 `+N`，完整名单在悬停说明里。 */
-export const ASSIGNEE_MORE_STYLE: CSSProperties = {
-  color: COLORS.tertiary,
-  fontSize: 11,
-  lineHeight: '18px',
-  whiteSpace: 'nowrap',
-  cursor: 'default',
-}
-
-/** 图标按钮与浮层共用定位上下文。 */
-export const ROW_DISPLAY_WRAPPER_STYLE: CSSProperties = {
-  ...MENU_WRAPPER_STYLE,
-  display: 'inline-flex',
-}
-
-/** 浮层：贴着入口向右下展开，盖住列表。 */
-export const ROW_DISPLAY_MENU_STYLE: CSSProperties = {
-  ...MENU_STYLE,
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 2,
-  minWidth: 132,
-}
-
-/** 浮层里的一项：整行按钮，开启只体现在末尾的对勾上，不给整行加底色。 */
-export const ROW_DISPLAY_ITEM_STYLE: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 12,
-  width: '100%',
-  border: 'none',
-  borderRadius: 6,
-  padding: '4px 8px',
-  background: 'transparent',
-  color: COLORS.text,
-  cursor: 'pointer',
-  font: 'inherit',
-  fontSize: 12,
-  lineHeight: '18px',
-  textAlign: 'left',
-  whiteSpace: 'nowrap',
-}
-
-/** 勾选标记：开启时显示在行尾。 */
-export const ROW_DISPLAY_CHECK_STYLE: CSSProperties = {
-  display: 'inline-flex',
-  color: COLORS.accent,
-  flex: 'none',
-}
-
-/** 未开启时保留勾的位置，切换开关时文字不左右跳动。 */
-export const ROW_DISPLAY_CHECK_OFF_STYLE: CSSProperties = {
-  ...ROW_DISPLAY_CHECK_STYLE,
-  visibility: 'hidden',
-}
 
 /**
  * 折叠按钮：真正的原生按钮，放在卡片左侧的独立槽位里。

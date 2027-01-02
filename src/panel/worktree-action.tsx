@@ -1,5 +1,5 @@
 /**
- * 工单的「建 worktree」入口：列表行与详情头部共用同一套可用性判定、按钮文案与结果区。
+ * 工单的「建 worktree」入口：位于工单详情头部，含可用性判定、按钮文案与结果区。
  *
  * 可用性只看快照里已有的判定，不另立规则：可接 / 其他开放可建；阻塞与已关闭禁用并说明原因；
  * 本地 Markdown 没有远端链接，不提供入口；认不到工作区时也不渲染。
@@ -19,7 +19,7 @@ import { useMessages, type Translate } from './i18n.ts'
 import { PlusIcon } from './icons.tsx'
 import type { PanelClient } from './transport.ts'
 import { HEADER_WORKTREE_BUTTON_STYLE } from './ticket-detail-styles.ts'
-import { BUTTON_STYLE, COLORS, SKILL_BADGE_BUTTON_STYLE } from './task-panel-styles.ts'
+import { BUTTON_STYLE, COLORS } from './task-panel-styles.ts'
 import {
   blockedWorktreeReason,
   worktreeButtonHint,
@@ -147,12 +147,10 @@ export function WorktreeCreateButton(props: {
   readonly availability: WorktreeAvailability
   readonly busy: boolean
   readonly onClick: () => void
-  /** 列表行里的紧凑版：22px 高、与技能徽标同排。 */
-  readonly compact?: boolean
 }): React.ReactElement | null {
   const t = useMessages()
   if (!props.availability.visible) return null
-  const label = worktreeButtonLabel(props.busy, props.compact === true, t)
+  const label = worktreeButtonLabel(props.busy, t)
   const hint = worktreeButtonHint(props.availability.reason, props.busy, t)
 
   return (
@@ -164,12 +162,11 @@ export function WorktreeCreateButton(props: {
       title={hint}
       aria-label={t('worktree.aria', { action: t('worktree.action'), hint })}
       onClick={(event) => {
-        // 工单行整体可点：这个动作不打开详情。
         event.stopPropagation()
         props.onClick()
       }}
       style={{
-        ...(props.compact === true ? COMPACT_BUTTON_STYLE : HEADER_WORKTREE_BUTTON_STYLE),
+        ...HEADER_WORKTREE_BUTTON_STYLE,
         ...(props.availability.enabled ? undefined : DISABLED_LOOK_STYLE),
       }}
     >
@@ -181,24 +178,19 @@ export function WorktreeCreateButton(props: {
 
 /**
  * 创建请求的原地回报：成功给出分支、路径与复制按钮，失败给出可操作说明。
- * @param props - 请求状态、错误跳转与紧凑版式。
+ * @param props - 请求状态与错误跳转。
  * @returns 结果区；没有结果也没有错误时不渲染。
  */
 export function WorktreeOutcome(props: {
   readonly error: RpcErrorBody | null
   readonly result: TicketWorktreeResult | null
   readonly onOpenEnvCheck?: ((code: ErrorCode) => void) | undefined
-  readonly compact?: boolean
 }): React.ReactElement | null {
   const t = useMessages()
   if (props.error !== null) {
     const error = props.error
     return (
-      <div
-        role="alert"
-        data-testid="worktree-error"
-        style={{ ...ERROR_STYLE, ...(props.compact === true ? ERROR_COMPACT_STYLE : undefined) }}
-      >
+      <div role="alert" data-testid="worktree-error" style={ERROR_STYLE}>
         <div>{errorText(error, t)}</div>
         {isEnvIssue(error.code) && props.onOpenEnvCheck !== undefined ? (
           <button
@@ -218,19 +210,18 @@ export function WorktreeOutcome(props: {
   }
 
   if (props.result === null) return null
-  return <WorktreeSuccess result={props.result} compact={props.compact === true} />
+  return <WorktreeSuccess result={props.result} />
 }
 
 function WorktreeSuccess(props: {
   readonly result: TicketWorktreeResult
-  readonly compact: boolean
 }): React.ReactElement {
   const t = useMessages()
   const { result } = props
   const copied = useCopyPath(result.path)
 
   return (
-    <div data-testid="worktree-result" style={props.compact ? RESULT_COMPACT_STYLE : RESULT_STYLE}>
+    <div data-testid="worktree-result" style={RESULT_STYLE}>
       <div data-testid="worktree-notice" style={NOTICE_STYLE}>
         {worktreeResultNotice(result.created, t)}
       </div>
@@ -298,13 +289,6 @@ function useCopyPath(path: string): {
   return { state, set: setState }
 }
 
-const COMPACT_BUTTON_STYLE: CSSProperties = {
-  ...SKILL_BADGE_BUTTON_STYLE,
-  color: COLORS.secondary,
-  gap: 3,
-  padding: '0 7px 0 5px',
-}
-
 const DISABLED_LOOK_STYLE: CSSProperties = {
   opacity: 0.5,
   cursor: 'not-allowed',
@@ -320,11 +304,6 @@ const RESULT_STYLE: CSSProperties = {
   background: COLORS.surface,
   color: COLORS.text,
   fontSize: 12,
-}
-
-const RESULT_COMPACT_STYLE: CSSProperties = {
-  ...RESULT_STYLE,
-  margin: '0 12px 6px',
 }
 
 const NOTICE_STYLE: CSSProperties = {
@@ -364,10 +343,6 @@ const COPY_BUTTON_STYLE: CSSProperties = {
 
 const COPY_ERROR_STYLE: CSSProperties = {
   color: COLORS.warn,
-}
-
-const ERROR_COMPACT_STYLE: CSSProperties = {
-  margin: '0 12px 6px',
 }
 
 const ERROR_STYLE: CSSProperties = {
