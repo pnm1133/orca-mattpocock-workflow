@@ -11,8 +11,6 @@ import { click, mustFind, render, settle, setupDom, teardownDom } from './dom-te
 import { makeTicket } from './ticket-detail-test-support.ts'
 import { TicketList, type ListPosition } from './ticket-list.tsx'
 import { buildTicketRows } from './ticket-tree.ts'
-import { createPanelClient } from './transport.ts'
-import { DEFAULT_ROW_FIELDS } from './view-preference.ts'
 
 const ZH = MESSAGES['zh-CN']
 const URL15 = 'https://github.com/acme/repo/issues/15'
@@ -38,16 +36,8 @@ function list(
       layout="flat"
       emptyText="empty"
       copied={null}
-      manualSkills={{
-        load: () => new Promise(() => undefined),
-        copy: async () => ({ outcome: 'copied', reason: null }),
-      }}
       now={Date.parse('2026-06-01T00:00:00Z')}
-      rowFields={DEFAULT_ROW_FIELDS}
-      backend="github"
       workspaceRoot="/workspace"
-      client={createPanelClient(() => Promise.reject(new Error('no request')))}
-      onOpenEnvCheck={() => undefined}
       onPick={extra.onPick ?? (() => undefined)}
       onSkillAction={() => undefined}
       onToggleCollapse={() => undefined}
@@ -136,6 +126,110 @@ describe('grouped list shared behaviour', () => {
     vi.useFakeTimers()
     await render(list())
 
+    const content = document.querySelector('[data-testid="ticket-row-content"]') as HTMLElement
+    await act(async () => {
+      content.dispatchEvent(new Event('pointerover', { bubbles: true }))
+      vi.advanceTimersByTime(400)
+    })
+
+    expect(document.querySelector('[data-testid="ticket-hover-card"]')).not.toBeNull()
+    vi.useRealTimers()
+  })
+})
+
+describe('tree layout shared behaviour on compact rows', () => {
+  const treeTickets = (): readonly TicketSnapshot[] => [
+    makeTicket({ ref: '#15', number: 15, title: 'Parent fifteen', url: URL15 }),
+    makeTicket({ ref: '#16', number: 16, title: 'Child sixteen', parent: '#15' }),
+  ]
+
+  function treeList(
+    extra: {
+      readonly position?: React.MutableRefObject<ListPosition | null>
+      readonly focused?: string
+      readonly onPick?: (ticket: TicketSnapshot) => void
+      readonly onRelationships?: (ticket: TicketSnapshot) => void
+    } = {},
+  ): React.ReactElement {
+    return (
+      <TicketList
+        rows={buildTicketRows(treeTickets(), 'hierarchy', new Set())}
+        layout="hierarchy"
+        emptyText="empty"
+        copied={null}
+        now={Date.parse('2026-06-01T00:00:00Z')}
+        workspaceRoot="/workspace"
+        onPick={extra.onPick ?? (() => undefined)}
+        onSkillAction={() => undefined}
+        onToggleCollapse={() => undefined}
+        {...(extra.position === undefined ? {} : { position: extra.position })}
+        {...(extra.focused === undefined ? {} : { focused: extra.focused })}
+        {...(extra.onRelationships === undefined ? {} : { onRelationships: extra.onRelationships })}
+      />
+    )
+  }
+
+  it('restores focus and scroll when returning from detail or Relationships', async () => {
+    const detailPosition = {
+      current: { workspace: '/workspace', ref: '#16', scroll: 40 } as ListPosition | null,
+    }
+    await render(treeList({ position: detailPosition }))
+
+    expect(document.querySelectorAll('[data-compact="true"]')).toHaveLength(2)
+    expect(document.activeElement?.getAttribute('data-ref')).toBe('#16')
+    expect(mustFind('ticket-list').scrollTop).toBe(40)
+
+    await teardownDom()
+    setupDom()
+    const relPosition = {
+      current: {
+        workspace: '/workspace',
+        ref: '#15',
+        scroll: 25,
+        focus: 'relationships',
+      } as ListPosition | null,
+    }
+    await render(treeList({ position: relPosition, onRelationships: () => undefined }))
+
+    expect(document.activeElement?.getAttribute('data-testid')).toBe('ticket-relationships')
+    expect(document.activeElement?.getAttribute('data-ref')).toBe('#15')
+    expect(mustFind('ticket-list').scrollTop).toBe(25)
+  })
+
+  it('copies the ticket URL without opening detail, and shows the copy failure box on failure', async () => {
+    const onPick = vi.fn()
+    const writeText = vi.fn(async () => undefined)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    await render(treeList({ onPick }))
+
+    expect(document.querySelectorAll('[data-compact="true"]')).toHaveLength(2)
+    await click(document.querySelector('[data-testid="ticket-ref"][data-ref="#15"]') as HTMLElement)
+    await settle()
+    expect(writeText).toHaveBeenCalledWith(URL15)
+    expect(onPick).not.toHaveBeenCalled()
+
+    await teardownDom()
+    setupDom()
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => Promise.reject(new Error('denied')) },
+    })
+    Reflect.deleteProperty(document, 'execCommand')
+    await render(treeList({ onPick }))
+
+    await click(document.querySelector('[data-testid="ticket-ref"][data-ref="#15"]') as HTMLElement)
+    await settle()
+    await settle()
+
+    expect(mustFind('ticket-copy-error').textContent).toContain(ZH['copy.clipboardUnavailable'])
+    expect((mustFind('ticket-link') as HTMLInputElement).value).toBe(URL15)
+  })
+
+  it('opens the hover card after the dwell delay in tree layout', async () => {
+    vi.useFakeTimers()
+    await render(treeList())
+
+    expect(document.querySelectorAll('[data-compact="true"]')).toHaveLength(2)
     const content = document.querySelector('[data-testid="ticket-row-content"]') as HTMLElement
     await act(async () => {
       content.dispatchEvent(new Event('pointerover', { bubbles: true }))

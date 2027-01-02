@@ -7,7 +7,7 @@ import type { CSSProperties } from 'react'
 
 import type { TicketActionReason } from '../protocol/labels.ts'
 import type { TicketStatus } from '../protocol/tracker.ts'
-import type { RowBadge, TicketFilter, TicketSortKey } from './ticket-view.ts'
+import type { TicketFilter, TicketSortKey } from './ticket-view.ts'
 
 /** 等宽字体：命令名、标签名与可复制的命令块共用。 */
 export const MONO_FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace'
@@ -598,13 +598,6 @@ export const STATUS_BADGES: Record<TicketStatus, CSSProperties> = {
   blocked: { ...STATUS_INLINE_STYLE, color: COLORS.warn },
   closed: { ...STATUS_INLINE_STYLE, color: COLORS.tertiary },
   open: { ...STATUS_INLINE_STYLE, color: COLORS.tertiary },
-}
-
-/** Row badge styles: the status styles plus the two work progress verdicts. */
-export const ROW_BADGES: Record<RowBadge, CSSProperties> = {
-  ...STATUS_BADGES,
-  'in-progress': { ...STATUS_INLINE_STYLE, color: COLORS.accent },
-  'ready-to-close': { ...STATUS_INLINE_STYLE, color: COLORS.pullRequestMerged, fontWeight: 500 },
 }
 
 export const STATUS_DOT_STYLE: CSSProperties = {

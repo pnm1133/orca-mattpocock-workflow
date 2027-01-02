@@ -6,10 +6,7 @@ import { button, click, render, settle, setupDom, teardownDom } from './dom-test
 import { clearDetailCache } from './detail-cache.ts'
 import { TicketDetailView } from './ticket-detail-view.tsx'
 import { makeDetail, makeSnapshot, makeTicket, ok } from './ticket-detail-test-support.ts'
-import { TicketList } from './ticket-list.tsx'
-import { buildTicketRows } from './ticket-tree.ts'
 import type { PanelClient } from './transport.ts'
-import { DEFAULT_ROW_FIELDS } from './view-preference.ts'
 
 beforeEach(() => {
   clearDetailCache()
@@ -45,32 +42,6 @@ function clientFor(createWorktree: PanelClient['createWorktree']): PanelClient {
   } as unknown as PanelClient
 }
 
-async function mountRow(client: PanelClient, onWorktreeCreated: () => void): Promise<void> {
-  await render(
-    <TicketList
-      rows={buildTicketRows([makeTicket()], 'flat', new Set())}
-      layout="flat"
-      emptyText="empty"
-      copied={null}
-      manualSkills={{
-        load: () => new Promise(() => undefined),
-        copy: async () => ({ outcome: 'copied', reason: null }),
-      }}
-      now={0}
-      backend="github"
-      workspaceRoot="/ws"
-      rowFields={DEFAULT_ROW_FIELDS}
-      client={client}
-      onOpenEnvCheck={() => undefined}
-      onPick={() => undefined}
-      onSkillAction={() => undefined}
-      onToggleCollapse={() => undefined}
-      workProgress={undefined}
-      onWorktreeCreated={onWorktreeCreated}
-    />,
-  )
-}
-
 async function mountDetail(client: PanelClient, onWorktreeCreated: () => void): Promise<void> {
   const ticket = makeTicket()
   await render(
@@ -92,13 +63,10 @@ async function mountDetail(client: PanelClient, onWorktreeCreated: () => void): 
   await settle()
 }
 
-describe.each([
-  ['the list row', mountRow],
-  ['the detail view', mountDetail],
-] as const)('asking for a refresh after "Create worktree" from %s', (_name, mount) => {
+describe('asking for a refresh after "Create worktree" from the detail view', () => {
   it('asks exactly once after a worktree was created', async () => {
     const onCreated = vi.fn()
-    await mount(clientFor(async () => ok(worktree(true))), onCreated)
+    await mountDetail(clientFor(async () => ok(worktree(true))), onCreated)
 
     await click(button('worktree-create'))
     await settle()
@@ -108,7 +76,7 @@ describe.each([
 
   it('does not ask after a failure', async () => {
     const onCreated = vi.fn()
-    await mount(clientFor(async () => FAILURE), onCreated)
+    await mountDetail(clientFor(async () => FAILURE), onCreated)
 
     await click(button('worktree-create'))
     await settle()
@@ -118,7 +86,7 @@ describe.each([
 
   it('does not ask when the worktree already exists', async () => {
     const onCreated = vi.fn()
-    await mount(clientFor(async () => ok(worktree(false))), onCreated)
+    await mountDetail(clientFor(async () => ok(worktree(false))), onCreated)
 
     await click(button('worktree-create'))
     await settle()

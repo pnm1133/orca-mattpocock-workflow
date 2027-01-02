@@ -3,22 +3,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { MESSAGES } from '../protocol/i18n.ts'
-import type { TicketAuthor, TicketSnapshot } from '../protocol/tracker.ts'
+import type { TicketSnapshot } from '../protocol/tracker.ts'
 import { TicketList } from './ticket-list.tsx'
 import { buildTicketRows, type TicketLayout } from './ticket-tree.ts'
-import { createPanelClient } from './transport.ts'
-import { DEFAULT_ROW_FIELDS, type RowFields } from './view-preference.ts'
 
 const ZH = MESSAGES['zh-CN']
 const NOW = Date.parse('2026-06-01T00:00:00Z')
-
-/** 有展示名、没有头像的创建人：行内显示名字与首字母色块。 */
-const ALICE: TicketAuthor = { login: 'alice', displayName: 'Alice', avatarUrl: null }
-
-/** 分配人测试用户：没有展示名与头像，行内显示登录名与首字母色块。 */
-function person(login: string): TicketAuthor {
-  return { login, displayName: null, avatarUrl: null }
-}
 
 function ticket(
   ref: string,
@@ -54,8 +44,6 @@ function render(
   tickets: readonly TicketSnapshot[],
   layout: TicketLayout,
   collapsed: ReadonlySet<string> = new Set(),
-  backend: 'github' | 'gitea' = 'github',
-  fields: Partial<RowFields> = {},
 ): string {
   const rows = buildTicketRows(tickets, layout, collapsed)
   return renderToStaticMarkup(
@@ -64,16 +52,8 @@ function render(
       layout={layout}
       emptyText={ZH['tickets.emptyRepo']}
       copied={null}
-      manualSkills={{
-        load: () => new Promise(() => undefined),
-        copy: async () => ({ outcome: 'copied', reason: null }),
-      }}
       now={NOW}
-      backend={backend}
       workspaceRoot="/workspace"
-      rowFields={{ ...DEFAULT_ROW_FIELDS, ...fields }}
-      client={createPanelClient(() => Promise.reject(new Error('渲染时不应发请求')))}
-      onOpenEnvCheck={() => undefined}
       onPick={() => undefined}
       onSkillAction={() => undefined}
       onToggleCollapse={() => undefined}
@@ -83,18 +63,6 @@ function render(
 
 function count(markup: string, needle: string): number {
   return markup.split(needle).length - 1
-}
-
-/** 取某个 testid 的 span 内文；这些元素内部没有嵌套 span。 */
-function textOf(markup: string, testId: string): string {
-  const pattern = new RegExp(`data-testid="${testId}"[^>]*>(.*?)</span>`, 'su')
-  return markup.match(pattern)?.[1] ?? ''
-}
-
-/** 取某个 testid 的所有内文，按 DOM 顺序；用于同一组里的多个人。 */
-function textsOf(markup: string, testId: string): readonly string[] {
-  const pattern = new RegExp(`data-testid="${testId}"[^>]*>(.*?)</span>`, 'gu')
-  return [...markup.matchAll(pattern)].map((match) => match[1] ?? '')
 }
 
 /** 行按钮在文档里的顺序与层级标记。 */
@@ -115,6 +83,7 @@ describe('工单列表布局渲染', () => {
     const markup = render([ticket('#1'), ticket('#2', '#1'), ticket('#3', '#9')], 'flat')
 
     expect(rowsOf(markup).map((row) => row.ref)).toEqual(['#1', '#2', '#3'])
+    expect(count(markup, 'data-compact="true"')).toBe(3)
     expect(count(markup, 'data-testid="ticket-collapse"')).toBe(0)
     expect(count(markup, 'data-testid="ticket-children"')).toBe(0)
     expect(count(markup, 'data-testid="ticket-parent"')).toBe(0)
@@ -133,6 +102,7 @@ describe('工单列表布局渲染', () => {
       { ref: '#3', depth: '2', outside: false },
       { ref: '#4', depth: '0', outside: false },
     ])
+    expect(count(markup, 'data-compact="true"')).toBe(4)
     // #1 有两个后代、#3 是叶子：只有父票有折叠按钮。
     expect(count(markup, 'data-testid="ticket-collapse"')).toBe(2)
     expect(markup).toContain(
@@ -226,174 +196,6 @@ describe('工单列表布局渲染', () => {
   })
 })
 
-describe('行内显示字段', () => {
-  it('默认显示创建人与裸创建时间，不显示更新时间与分配人', () => {
-    const markup = render([
-      ticket('#1', undefined, { author: ALICE, assignees: [person('alice')] }),
-    ], 'flat')
-
-    expect(markup).toContain('data-testid="ticket-author"')
-    expect(markup).toContain('Alice')
-    expect(textOf(markup, 'ticket-age')).toBe('31 天前')
-    expect(textOf(markup, 'ticket-age')).not.toContain('更新')
-    expect(markup).not.toContain('ticket-assignees')
-  })
-
-  it('打开更新时间时显示创建与更新两段', () => {
-    const markup = render([ticket('#1', undefined, { author: ALICE })], 'flat', new Set(), 'github', {
-      showUpdatedAt: true,
-    })
-
-    expect(textOf(markup, 'ticket-age')).toBe('创建 31 天前 · 更新 30 天前')
-  })
-
-  it('关闭创建人时时间仍在，并加「创建」前缀', () => {
-    const markup = render([ticket('#1', undefined, { author: ALICE })], 'flat', new Set(), 'github', {
-      showAuthor: false,
-    })
-
-    expect(markup).not.toContain('ticket-author')
-    expect(markup).not.toContain('ticket-avatar')
-    expect(textOf(markup, 'ticket-age')).toBe('创建 31 天前')
-  })
-
-  it('没有创建人的行默认显示创建时间', () => {
-    const markup = render([ticket('#1')], 'flat')
-
-    expect(markup).not.toContain('ticket-author')
-    expect(textOf(markup, 'ticket-age')).toBe('创建 31 天前')
-  })
-
-  it('关闭创建时间后时间区消失，创建人仍在', () => {
-    const markup = render([ticket('#1', undefined, { author: ALICE })], 'flat', new Set(), 'github', {
-      showCreatedAt: false,
-    })
-
-    expect(markup).toContain('ticket-author')
-    expect(markup).not.toContain('ticket-age')
-  })
-
-  it('打开分配人时显示头像与名字，不加 @', () => {
-    const markup = render(
-      [ticket('#1', undefined, { assignees: [person('alice'), person('bob')] })],
-      'flat',
-      new Set(),
-      'github',
-      { showAssignees: true },
-    )
-
-    expect(markup).toContain('data-testid="ticket-assignees"')
-    expect(textsOf(markup, 'ticket-assignee')).toEqual(['alice', 'bob'])
-    expect(count(markup, 'data-testid="ticket-assignee-avatar"')).toBe(2)
-    // 可见名字不带 @；悬停说明里的 @login 不算。
-    expect(markup).not.toContain('>@alice<')
-    expect(markup).toContain(
-      `aria-label="${ZH['tickets.row.assigneesLabel'].replace('{names}', 'alice, bob')}"`,
-    )
-  })
-
-  it('分配人为空数组时不渲染图标或占位', () => {
-    const markup = render([ticket('#1')], 'flat', new Set(), 'github', { showAssignees: true })
-
-    expect(markup).not.toContain('ticket-assignees')
-  })
-
-  it('分配人超过两个时只显示前两个并追加 +N', () => {
-    const markup = render(
-      [ticket('#1', undefined, { assignees: [person('alice'), person('bob'), person('carol')] })],
-      'flat',
-      new Set(),
-      'github',
-      { showAssignees: true },
-    )
-
-    expect(textsOf(markup, 'ticket-assignee')).toEqual(['alice', 'bob'])
-    expect(textOf(markup, 'ticket-assignee-more')).toBe('+1')
-  })
-
-  it('创建人与分配人同时显示时加角色词，只有一组时不加', () => {
-    const both = render(
-      [ticket('#1', undefined, { author: ALICE, assignees: [person('alice')] })],
-      'flat',
-      new Set(),
-      'github',
-      { showAssignees: true },
-    )
-    expect(both).toContain('data-testid="ticket-assignee-role"')
-    expect(both).toContain('data-testid="ticket-author-role"')
-
-    const authorOnly = render([ticket('#1', undefined, { author: ALICE })], 'flat')
-    expect(authorOnly).not.toContain('ticket-author-role')
-
-    const assigneeOnly = render(
-      [ticket('#1', undefined, { assignees: [person('alice')] })],
-      'flat',
-      new Set(),
-      'github',
-      { showAuthor: false, showAssignees: true },
-    )
-    expect(assigneeOnly).not.toContain('ticket-assignee-role')
-  })
-
-  it('分配人优先显示展示名', () => {
-    const markup = render(
-      [
-        ticket('#1', undefined, {
-          assignees: [{ login: 'alice', displayName: 'Alice', avatarUrl: null }],
-        }),
-      ],
-      'flat',
-      new Set(),
-      'github',
-      { showAssignees: true },
-    )
-
-    expect(textOf(markup, 'ticket-assignee')).toBe('Alice')
-  })
-
-  it('更新时间无法解析时省略更新段，创建时间照常显示', () => {
-    const markup = render(
-      [ticket('#1', undefined, { author: ALICE, updatedAt: 'not-a-time' })],
-      'flat',
-      new Set(),
-      'github',
-      { showUpdatedAt: true },
-    )
-
-    expect(textOf(markup, 'ticket-age')).toBe('创建 31 天前')
-    expect(textOf(markup, 'ticket-age')).not.toContain('更新')
-  })
-
-  it('两段时间都无法解析且没有创建人时整个时间区不渲染', () => {
-    const markup = render(
-      [ticket('#1', undefined, { createdAt: 'not-a-time', updatedAt: 'also-bad' })],
-      'flat',
-      new Set(),
-      'github',
-      { showUpdatedAt: true },
-    )
-
-    expect(markup).not.toContain('ticket-age')
-  })
-
-  it('分配人排在创建人与时间之前', () => {
-    const markup = render(
-      [ticket('#1', undefined, { author: ALICE, assignees: [person('alice')] })],
-      'flat',
-      new Set(),
-      'github',
-      { showAssignees: true },
-    )
-
-    const assignees = markup.indexOf('data-testid="ticket-assignees"')
-    const author = markup.indexOf('data-testid="ticket-author"')
-    const age = markup.indexOf('data-testid="ticket-age"')
-    expect(assignees).toBeGreaterThanOrEqual(0)
-    expect(assignees).toBeLessThan(author)
-    expect(author).toBeLessThan(age)
-  })
-})
-
 describe('Gitea 正文约定的父子布局', () => {
   /** `to-tickets` 在 Gitea 上发布的一组票：来源 spec 与它的直接子票。 */
   const SPEC_TICKETS = [
@@ -404,7 +206,7 @@ describe('Gitea 正文约定的父子布局', () => {
   ]
 
   it('来源 spec 下的子票缩进，父行显示可见子票数', () => {
-    const markup = render(SPEC_TICKETS, 'hierarchy', new Set(), 'gitea')
+    const markup = render(SPEC_TICKETS, 'hierarchy', new Set())
 
     expect(rowsOf(markup)).toEqual([
       { ref: '#15', depth: '0', outside: false },
@@ -421,7 +223,6 @@ describe('Gitea 正文约定的父子布局', () => {
       SPEC_TICKETS.filter((item) => item.ref !== '#15'),
       'hierarchy',
       new Set(),
-      'gitea',
     )
 
     expect(rowsOf(markup)).toEqual([

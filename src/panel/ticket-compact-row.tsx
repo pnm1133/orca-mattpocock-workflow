@@ -1,10 +1,11 @@
 /**
- * The grouped list's pieces: one action group section and its compact rows (#42).
+ * The ticket list's pieces: the action group section and the compact row used across every layout
+ * and sort (#42, #119).
  */
 import * as React from 'react'
 
 import type { MessageId } from '../protocol/i18n.ts'
-import type { AgentState, ErrorCode, TicketSnapshot, WorkProgress } from '../protocol/tracker.ts'
+import type { AgentState, TicketSnapshot, WorkProgress } from '../protocol/tracker.ts'
 import type { ActionGroup, TicketGroup } from './action-group.ts'
 import { AgentStateBadge } from './agent-state-badge.tsx'
 import type { HoverAnchor } from './hover-card-position.ts'
@@ -22,6 +23,7 @@ import {
 import { CopyFailure } from './ticket-detail-fields.tsx'
 import { useCopyLink } from './ticket-detail-hooks.ts'
 import {
+  clipRef,
   hoverProps,
   refDisplay,
   RelationshipsButton,
@@ -29,6 +31,9 @@ import {
   TitleButton,
 } from './ticket-row-parts.tsx'
 import {
+  CARD_MAIN_STYLE,
+  COLLAPSE_BUTTON_STYLE,
+  COLLAPSE_SPACER_STYLE,
   COMPACT_ACTIONS_STYLE,
   COMPACT_META_STYLE,
   COMPACT_ROW_STYLE,
@@ -36,9 +41,15 @@ import {
   GROUP_HEADER_STYLE,
   GROUP_ROWS_STYLE,
   GROUP_STYLE,
+  LABEL_BADGE_STYLE,
   NEXT_STEP_STYLE,
+  PARENT_BADGE_STYLE,
 } from './ticket-row-styles.ts'
+import type { TicketLayout, TicketTreeRow } from './ticket-tree.ts'
 import { offersCommand } from './ticket-view.ts'
+
+/** Indentation per tree level in pixels; kept small for narrow sidebars. */
+const INDENT_STEP = 12
 
 /** The header text of each action group. */
 const GROUP_LABEL_KEYS = {
@@ -78,37 +89,106 @@ export function ActionGroupSection(props: {
 }
 
 /**
- * A compact row of the grouped list: number (copies the link), title (opens the detail), the
- * next-step line, the linked pull request button, the command button and Relationships. Nothing else.
+ * The compact row used in every list view: number (copies the link), title (opens the detail),
+ * next-step line (or "Closed" when ungrouped), agent state badge, linked pull request button,
+ * command button and Relationships. In tree layout it adds indentation, the collapse slot, child
+ * count and parent-reference badge.
  */
 export const CompactRow = React.memo(function CompactRow(props: {
-  readonly ticket: TicketSnapshot
+  readonly row: TicketTreeRow
+  readonly layout: TicketLayout
+  /** Whether to reserve the left collapse slot; false when the tree has no parent rows. */
+  readonly reserveCollapseSlot: boolean
+  /** True under Action group headings, where closed rows omit the "Closed" line. */
+  readonly grouped: boolean
   readonly titleRef: React.Ref<HTMLSpanElement>
   readonly relationshipsRef: React.Ref<HTMLButtonElement>
   readonly onRelationships: ((ticket: TicketSnapshot) => void) | undefined
   readonly copied: boolean
   readonly focused: boolean
-  readonly onOpenEnvCheck: (code: ErrorCode) => void
   readonly onPick: (ticket: TicketSnapshot) => void
   readonly onSkillAction: (ticket: TicketSnapshot) => void
+  readonly onToggleCollapse: (ref: string) => void
   readonly progress: WorkProgress | undefined
   readonly agentState?: AgentState | undefined
   readonly now: number
   readonly onHoverStart: (ref: string, anchor: HoverAnchor) => void
   readonly onHoverEnd: (ref: string) => void
 }): React.ReactElement {
-  const { ticket } = props
+  const { ticket } = props.row
   const t = useMessages()
   const link = useCopyLink(ticket.url ?? null)
   const step = nextStepOf(ticket, props.progress)
+  const stepLine =
+    step !== null
+      ? nextStepText(step, t)
+      : !props.grouped && ticket.status === 'closed'
+        ? t('status.closed')
+        : null
   const shownAgentState =
     props.progress === 'in-progress' && ticket.status !== 'closed' ? props.agentState : undefined
+  const hierarchy = props.layout === 'hierarchy'
+  const indent = hierarchy ? props.row.depth * INDENT_STEP : 0
+  const parentDisplay = ticket.parent === undefined ? undefined : clipRef(ticket.parent)
   const open = (): void => {
     props.onPick(ticket)
   }
 
+  const content = (
+    <div
+      data-testid="ticket-row-content"
+      style={CARD_STYLE}
+      {...hoverProps(ticket.ref, props.onHoverStart, props.onHoverEnd)}
+    >
+      <span style={CARD_TITLE_STYLE}>
+        <TicketRef
+          ticket={ticket}
+          display={refDisplay(ticket)}
+          copy={link.copy}
+          onCopy={link.onCopy}
+        />
+        <TitleButton
+          ticket={ticket}
+          titleRef={props.titleRef}
+          focused={props.focused}
+          onOpen={open}
+        />
+      </span>
+      <span style={COMPACT_META_STYLE}>
+        {stepLine === null ? null : (
+          <span data-testid="next-step" style={NEXT_STEP_STYLE}>
+            {stepLine}
+          </span>
+        )}
+        <AgentStateBadge agentState={shownAgentState} now={props.now} />
+        <LinkedPullRequests pullRequests={ticket.linkedPullRequests} />
+        {hierarchy && props.row.hasChildren ? (
+          <span data-testid="ticket-children" style={LABEL_BADGE_STYLE}>
+            {t('tickets.childCount', { count: props.row.descendantCount })}
+          </span>
+        ) : null}
+        {hierarchy && props.row.parentOutsideView && parentDisplay !== undefined ? (
+          <span
+            data-testid="ticket-parent"
+            style={PARENT_BADGE_STYLE}
+            title={`${parentDisplay.full ?? parentDisplay.text} · ${t('tickets.parentOutsideHint')}`}
+          >
+            {t('tickets.parentOutside', { parent: parentDisplay.text })}
+          </span>
+        ) : null}
+      </span>
+    </div>
+  )
+
   return (
-    <div role="listitem" data-testid="ticket-row-item" data-compact="true">
+    <div
+      role="listitem"
+      data-testid="ticket-row-item"
+      data-depth={props.row.depth}
+      data-parent-outside={hierarchy && props.row.parentOutsideView ? 'true' : undefined}
+      data-compact="true"
+      style={indent === 0 ? undefined : { paddingLeft: indent }}
+    >
       <div
         data-hover="card"
         onClick={open}
@@ -118,37 +198,20 @@ export const CompactRow = React.memo(function CompactRow(props: {
           ...(props.focused ? CARD_FOCUSED_STYLE : undefined),
         }}
       >
-        <div
-          data-testid="ticket-row-content"
-          style={CARD_STYLE}
-          {...hoverProps(ticket.ref, props.onHoverStart, props.onHoverEnd)}
-        >
-          <span style={CARD_TITLE_STYLE}>
-            <TicketRef
-              ticket={ticket}
-              display={refDisplay(ticket)}
-              copy={link.copy}
-              onCopy={link.onCopy}
+        {props.reserveCollapseSlot ? (
+          <div style={CARD_MAIN_STYLE}>
+            <CollapseControl
+              row={props.row}
+              onToggle={() => {
+                props.onToggleCollapse(ticket.ref)
+              }}
             />
-            <TitleButton
-              ticket={ticket}
-              titleRef={props.titleRef}
-              focused={props.focused}
-              onOpen={open}
-            />
-          </span>
-          <span style={COMPACT_META_STYLE}>
-            {step === null ? null : (
-              <span data-testid="next-step" style={NEXT_STEP_STYLE}>
-                {nextStepText(step, t)}
-              </span>
-            )}
-            <AgentStateBadge agentState={shownAgentState} now={props.now} />
-            <LinkedPullRequests pullRequests={ticket.linkedPullRequests} />
-          </span>
-        </div>
+            {content}
+          </div>
+        ) : (
+          content
+        )}
         <div style={COMPACT_ACTIONS_STYLE}>
-          {/* The reason badge is for full rows only: the next-step line already says why. */}
           {offersCommand(props.progress) && ticket.skillAction !== 'none' ? (
             <SkillActionBadge
               ticket={ticket}
@@ -175,3 +238,37 @@ export const CompactRow = React.memo(function CompactRow(props: {
     </div>
   )
 })
+
+/** Collapse control: native button reachable by Tab and operable with Enter / Space. */
+function CollapseControl(props: {
+  readonly row: TicketTreeRow
+  readonly onToggle: () => void
+}): React.ReactElement {
+  const t = useMessages()
+  if (!props.row.hasChildren) {
+    return (
+      <span data-testid="ticket-collapse-spacer" aria-hidden="true" style={COLLAPSE_SPACER_STYLE} />
+    )
+  }
+
+  const label = props.row.expanded ? t('tickets.collapse') : t('tickets.expand')
+  return (
+    <button
+      type="button"
+      data-testid="ticket-collapse"
+      data-ref={props.row.ticket.ref}
+      data-expanded={props.row.expanded ? 'true' : 'false'}
+      aria-expanded={props.row.expanded}
+      aria-label={label}
+      title={label}
+      style={COLLAPSE_BUTTON_STYLE}
+      onClick={(event) => {
+        // Collapsing must not open the ticket detail: stop the click here.
+        event.stopPropagation()
+        props.onToggle()
+      }}
+    >
+      {props.row.expanded ? '▾' : '▸'}
+    </button>
+  )
+}

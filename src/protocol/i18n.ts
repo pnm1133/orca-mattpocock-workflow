@@ -80,8 +80,6 @@ const ZH_CN = {
   'status.blocked': '阻塞',
   'status.open': '开放',
   'status.closed': '已关闭',
-  'workProgress.inProgress': '进行中',
-  'workProgress.readyToClose': '待关闭',
   'agentState.working': '工作中',
   'agentState.waiting': '等你处理',
   'agentState.stopped': '已停止',
@@ -162,15 +160,9 @@ const ZH_CN = {
   'tickets.sort.created': '创建',
   'tickets.sort.number': '编号',
   'tickets.sort.title': '标题',
-  'tickets.row.trigger': '行内显示',
   'tickets.row.author': '创建人',
-  'tickets.row.createdAt': '创建时间',
-  'tickets.row.updatedAt': '更新时间',
   'tickets.row.assignees': '分配人',
-  'tickets.row.created': '创建 {age}',
-  'tickets.row.updated': '更新 {age}',
   'tickets.row.timeSeparator': ' · ',
-  'tickets.row.assigneesLabel': '分配人：{names}',
   'tickets.row.assigneesSeparator': ', ',
   'tickets.hover.labels': '标签',
   'tickets.hover.created': '创建',
@@ -644,7 +636,6 @@ const ZH_CN = {
   'worktree.reason.blockedCount': '还有 {n} 张未关闭的阻塞票',
   'worktree.reason.localOnly': '本地工单没有远端链接，无法挂到 worktree',
   'worktree.action': '建 worktree',
-  'worktree.actionCompact': 'worktree',
   'worktree.busy': '创建中…',
   'worktree.busyHint': '正在创建 worktree，请稍候',
   'worktree.hint': '为这张工单创建 Orca worktree',
@@ -955,8 +946,6 @@ const EN = {
   'status.blocked': 'Blocked',
   'status.open': 'Open',
   'status.closed': 'Closed',
-  'workProgress.inProgress': 'In progress',
-  'workProgress.readyToClose': 'Ready to close',
   'agentState.working': 'Working',
   'agentState.waiting': 'Waiting for you',
   'agentState.stopped': 'Stopped',
@@ -1042,15 +1031,9 @@ const EN = {
   'tickets.sort.created': 'Created',
   'tickets.sort.number': 'Number',
   'tickets.sort.title': 'Title',
-  'tickets.row.trigger': 'Row details',
   'tickets.row.author': 'Author',
-  'tickets.row.createdAt': 'Created time',
-  'tickets.row.updatedAt': 'Updated time',
   'tickets.row.assignees': 'Assignees',
-  'tickets.row.created': 'Created {age}',
-  'tickets.row.updated': 'Updated {age}',
   'tickets.row.timeSeparator': ' · ',
-  'tickets.row.assigneesLabel': 'Assignees: {names}',
   'tickets.row.assigneesSeparator': ', ',
   'tickets.hover.labels': 'Labels',
   'tickets.hover.created': 'Created',
@@ -1540,7 +1523,6 @@ const EN = {
   'worktree.reason.blockedCount': '{n} open blockers remain',
   'worktree.reason.localOnly': 'Local tickets have no remote link, so they cannot back a worktree',
   'worktree.action': 'Create worktree',
-  'worktree.actionCompact': 'worktree',
   'worktree.busy': 'Creating…',
   'worktree.busyHint': 'Creating a worktree; please wait',
   'worktree.hint': 'Create an Orca worktree for this ticket',
@@ -1847,9 +1829,6 @@ export interface MessageParams {
   'tickets.loadMoreRemaining': { readonly count: number }
   'tickets.people.viewer': { readonly login: string }
   'tickets.people.viewerHint': { readonly login: string }
-  'tickets.row.created': { readonly age: string }
-  'tickets.row.updated': { readonly age: string }
-  'tickets.row.assigneesLabel': { readonly names: string }
   'tickets.hover.blocked': { readonly count: number }
   'tickets.hover.blockedRefs': { readonly count: number; readonly refs: string }
   'tickets.hover.parentOutside': { readonly parent: string }

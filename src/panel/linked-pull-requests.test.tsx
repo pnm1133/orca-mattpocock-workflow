@@ -24,8 +24,7 @@ import { TicketDetailView } from './ticket-detail-view.tsx'
 import { makeDetail, makeSnapshot, makeTicket, ok } from './ticket-detail-test-support.ts'
 import { TicketList } from './ticket-list.tsx'
 import { buildTicketRows } from './ticket-tree.ts'
-import { createPanelClient, type PanelClient } from './transport.ts'
-import { DEFAULT_ROW_FIELDS } from './view-preference.ts'
+import type { PanelClient } from './transport.ts'
 
 const ZH = MESSAGES['zh-CN']
 const OPEN: LinkedPullRequest = { number: 11, state: 'open', url: 'https://github.com/o/r/pull/11' }
@@ -63,16 +62,8 @@ async function renderList(ticket: TicketSnapshot) {
       layout="flat"
       emptyText=""
       copied={null}
-      manualSkills={{
-        load: () => new Promise(() => undefined),
-        copy: async () => ({ outcome: 'copied', reason: null }),
-      }}
       now={Date.parse('2026-12-01T00:00:00Z')}
-      rowFields={DEFAULT_ROW_FIELDS}
-      backend="github"
       workspaceRoot="/workspace"
-      client={createPanelClient(() => Promise.reject(new Error('no request on render')))}
-      onOpenEnvCheck={() => undefined}
       onPick={onPick}
       onSkillAction={() => undefined}
       onToggleCollapse={() => undefined}

@@ -6,7 +6,6 @@ import {
   countTickets,
   filterTickets,
   offersCommand,
-  rowBadgeOf,
   viewTickets,
   type PeopleFilter,
 } from './ticket-view.ts'
@@ -252,28 +251,6 @@ describe('关键词搜索', () => {
     ]
 
     expect(viewTickets(tickets, query('all', NONE, 'me', 'alice')).visible).toEqual([])
-  })
-})
-
-describe('rowBadgeOf', () => {
-  it('follows Closed > Ready to close > In progress > Blocked > ticket status', () => {
-    const open = ticket(1, { status: 'open' })
-    const ready = ticket(2, { status: 'ready' })
-    const blocked = ticket(3, { status: 'blocked' })
-    const closed = ticket(4, { status: 'closed' })
-
-    expect(rowBadgeOf(closed, 'ready-to-close')).toBe('closed')
-    expect(rowBadgeOf(blocked, 'ready-to-close')).toBe('ready-to-close')
-    expect(rowBadgeOf(blocked, 'in-progress')).toBe('in-progress')
-    expect(rowBadgeOf(blocked, undefined)).toBe('blocked')
-    expect(rowBadgeOf(ready, 'ready-to-close')).toBe('ready-to-close')
-    expect(rowBadgeOf(ready, 'in-progress')).toBe('in-progress')
-    expect(rowBadgeOf(ready, undefined)).toBe('ready')
-    expect(rowBadgeOf(open, undefined)).toBe('open')
-  })
-
-  it('ignores a progress value it does not know', () => {
-    expect(rowBadgeOf(ticket(1, { status: 'ready' }), 'odd' as never)).toBe('ready')
   })
 })
 

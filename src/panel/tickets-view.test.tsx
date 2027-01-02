@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { act } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -113,6 +112,7 @@ function menuTicket(overrides: Partial<TicketSnapshot> = {}): TicketSnapshot {
 function view(
   options: {
     readonly backend?: WorkspaceSnapshot['backend']
+    readonly hierarchy?: WorkspaceSnapshot['hierarchy']
     readonly tickets?: readonly TicketSnapshot[]
     readonly onOpenTicket?: (ticket: TicketSnapshot) => void
     readonly request?: (name: string, input: unknown) => Promise<unknown>
@@ -124,6 +124,7 @@ function view(
   const snapshot = makeSnapshot({
     tickets: options.tickets ?? [menuTicket()],
     ...(options.backend === undefined ? {} : { backend: options.backend }),
+    ...(options.hierarchy === undefined ? {} : { hierarchy: options.hierarchy }),
   })
   const request: SnapshotRequestState = {
     snapshot,
@@ -158,18 +159,7 @@ function view(
   )
 }
 
-/** Picks a sort key in the toolbar; the default status sort shows grouped compact rows. */
-async function chooseSort(key: string): Promise<void> {
-  const select = mustFind('sort-key') as HTMLSelectElement
-  const setValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set
-  await act(async () => {
-    setValue?.call(select, key)
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-  })
-  await flush()
-}
-
-describe('行内显示菜单', () => {
+describe('布局切换与移除行内显示按钮', () => {
   beforeEach(() => {
     setupDom()
   })
@@ -179,204 +169,43 @@ describe('行内显示菜单', () => {
     Reflect.deleteProperty(window, 'orca')
   })
 
-  it('默认显示创建人与创建时间，浮层里四个开关状态正确', async () => {
-    await mount(view())
-    await chooseSort('updated')
+  it('不再渲染行内显示按钮，平铺与父子布局按钮仍在同一分组且可切换', async () => {
+    await mount(
+      view({
+        hierarchy: 'native',
+        tickets: [
+          menuTicket({ ref: '#1', number: 1, title: 'Parent' }),
+          menuTicket({ ref: '#2', number: 2, title: 'Child', parent: '#1' }),
+        ],
+      }),
+    )
 
-    expect(mustFind('ticket-age').textContent).toBe('31 天前')
-    expect(find('ticket-assignees')).toBeNull()
+    expect(find('display-settings')).toBeNull()
+    expect(find('display-menu')).toBeNull()
 
-    await click(button('display-settings'))
-    const trigger = button('display-settings')
-    expect(trigger.getAttribute('aria-expanded')).toBe('true')
-    expect(trigger.getAttribute('aria-label')).toBe(ZH['tickets.row.trigger'])
-    expect(button('display-author').getAttribute('aria-pressed')).toBe('true')
-    expect(button('display-created').getAttribute('aria-pressed')).toBe('true')
-    expect(button('display-updated').getAttribute('aria-pressed')).toBe('false')
-    expect(button('display-assignees').getAttribute('aria-pressed')).toBe('false')
-    expect(button('display-author').textContent).toContain(ZH['tickets.row.author'])
-  })
-
-  it('打开更新时间与分配人后各自出现，创建人不受影响', async () => {
-    await mount(view())
-    await chooseSort('updated')
-    await click(button('display-settings'))
-
-    await click(button('display-updated'))
-    expect(button('display-updated').getAttribute('aria-pressed')).toBe('true')
-    expect(mustFind('ticket-age').textContent).toBe('创建 31 天前 · 更新 30 天前')
-    expect(mustFind('ticket-author').textContent).toBe('Alice')
-
-    await click(button('display-assignees'))
-    expect(button('display-assignees').getAttribute('aria-pressed')).toBe('true')
-    const assignees = mustFind('ticket-assignees')
-    expect(assignees.textContent).toContain('alice')
-    expect(assignees.textContent).not.toContain('@alice')
-    // 两组同时可见时加角色词，避免两个头像 + 名字分不清。
-    expect(mustFind('ticket-assignee-role').textContent).toBe(ZH['tickets.row.assignees'])
-    expect(mustFind('ticket-author-role').textContent).toBe(ZH['tickets.row.author'])
-  })
-
-  it('关闭创建人后时间带「创建」前缀，关闭创建时间后时间区消失', async () => {
-    await mount(view())
-    await chooseSort('updated')
-    await click(button('display-settings'))
-
-    await click(button('display-author'))
-    expect(find('ticket-author')).toBeNull()
-    expect(mustFind('ticket-age').textContent).toBe('创建 31 天前')
-
-    await click(button('display-created'))
-    expect(find('ticket-age')).toBeNull()
-  })
-
-  it('行内显示入口与两个布局分段在同一个分组里', async () => {
-    await mount(view())
-
-    const trigger = button('display-settings')
-    const group = trigger.closest('[role="group"]')
-    if (group === null) throw new Error('display settings is not inside a group')
+    const flat = button('layout-flat')
+    const tree = button('layout-hierarchy')
+    const group = flat.closest('[role="group"]')
+    if (group === null) throw new Error('layout toggle is not inside a group')
     expect(group.getAttribute('aria-label')).toBe(ZH['tickets.layoutGroup'])
-    // 三个分段同组、同序：显示配置在布局之前。
     expect(
       [...group.querySelectorAll('button')].map((item) => item.getAttribute('data-testid')),
-    ).toEqual(['display-settings', 'layout-flat', 'layout-hierarchy'])
+    ).toEqual(['layout-flat', 'layout-hierarchy'])
+    expect(mustFind('loaded-total').parentElement?.contains(flat)).toBe(true)
+    expect(mustFind('sort-key').parentElement?.contains(flat)).toBe(false)
 
-    // 仍在「已加载」行里，不在工具栏。
-    expect(mustFind('loaded-total').parentElement?.contains(trigger)).toBe(true)
-    expect(mustFind('sort-key').parentElement?.contains(trigger)).toBe(false)
-  })
+    expect(flat.getAttribute('aria-pressed')).toBe('true')
+    expect(tree.getAttribute('aria-pressed')).toBe('false')
 
-  it('行内显示菜单按行内顺序排列', async () => {
-    await mount(view())
-    await click(button('display-settings'))
+    await click(tree)
+    expect(flat.getAttribute('aria-pressed')).toBe('false')
+    expect(tree.getAttribute('aria-pressed')).toBe('true')
+    expect(find('ticket-collapse')).not.toBeNull()
 
-    const ids = [...mustFind('display-menu').querySelectorAll('button')].map((item) =>
-      item.getAttribute('data-testid'),
-    )
-    expect(ids).toEqual([
-      'display-assignees',
-      'display-author',
-      'display-created',
-      'display-updated',
-    ])
-  })
-
-  it('本地 Markdown 后端不出现分配人开关，更新时间开关仍在', async () => {
-    await mount(view({ backend: 'markdown' }))
-    await click(button('display-settings'))
-
-    expect(find('display-assignees')).toBeNull()
-    expect(mustFind('display-updated')).not.toBeNull()
-    const ids = [...mustFind('display-menu').querySelectorAll('button')].map((item) =>
-      item.getAttribute('data-testid'),
-    )
-    expect(ids).toEqual(['display-author', 'display-created', 'display-updated'])
-  })
-
-  it('Esc 收起浮层并把焦点还给入口', async () => {
-    await mount(view())
-    await click(button('display-settings'))
-
-    await keyDown(document, 'Escape')
-
-    expect(find('display-updated')).toBeNull()
-    expect(button('display-settings').getAttribute('aria-expanded')).toBe('false')
-    expect(document.activeElement).toBe(button('display-settings'))
-  })
-
-  it('点浮层以外收起', async () => {
-    await mount(view())
-    await click(button('display-settings'))
-
-    await pointerDown(document.body)
-
-    expect(find('display-updated')).toBeNull()
-  })
-
-  it('点开关不打开详情', async () => {
-    const opened: string[] = []
-    await mount(
-      view({
-        onOpenTicket: (picked) => {
-          opened.push(picked.ref)
-        },
-      }),
-    )
-    await click(button('display-settings'))
-    await click(button('display-updated'))
-
-    expect(opened).toEqual([])
-  })
-
-  it('切换开关不改变筛选与排序，也不发起请求', async () => {
-    const request = vi.fn(() => Promise.reject(new Error('不应发请求')))
-    await mount(
-      view({
-        tickets: [
-          menuTicket({ ref: '#1', number: 1, title: 'A' }),
-          menuTicket({ ref: '#2', number: 2, title: 'B', status: 'closed' }),
-        ],
-        request,
-      }),
-    )
-    const refs = (): readonly (string | null)[] =>
-      [...document.querySelectorAll('[data-testid="ticket-row"]')].map((row) =>
-        row.getAttribute('data-ref'),
-      )
-    const before = refs()
-
-    // Mounting asks for the skill state once; only the toggles must stay local.
-    request.mockClear()
-
-    await click(button('display-settings'))
-    await click(button('display-updated'))
-    await click(button('display-assignees'))
-
-    expect(request).not.toHaveBeenCalled()
-    expect(button('filter-open').getAttribute('aria-pressed')).toBe('true')
-    expect((mustFind('sort-key') as HTMLSelectElement).value).toBe('status')
-    expect(refs()).toEqual(before)
-  })
-
-  it('开关按仓库持久化，重新挂载后恢复', async () => {
-    const data = new Map<string, unknown>()
-    Object.defineProperty(window, 'orca', {
-      configurable: true,
-      value: {
-        storage: {
-          get: (key: string) => Promise.resolve(data.get(key)),
-          set: (key: string, value: unknown) => {
-            data.set(key, value)
-            return Promise.resolve()
-          },
-          delete: (key: string) => {
-            data.delete(key)
-            return Promise.resolve()
-          },
-          keys: () => Promise.resolve([...data.keys()]),
-        },
-      },
-    })
-
-    await mount(view())
-    await chooseSort('updated')
-    await flush()
-    await click(button('display-settings'))
-    await click(button('display-updated'))
-    await click(button('display-assignees'))
-    await flush()
-
-    await teardownDom()
-    setupDom()
-    await mount(view())
-    await flush()
-    await chooseSort('updated')
-
-    await click(button('display-settings'))
-    expect(button('display-updated').getAttribute('aria-pressed')).toBe('true')
-    expect(button('display-assignees').getAttribute('aria-pressed')).toBe('true')
-    expect(mustFind('ticket-age').textContent).toContain('更新')
+    await click(flat)
+    expect(flat.getAttribute('aria-pressed')).toBe('true')
+    expect(tree.getAttribute('aria-pressed')).toBe('false')
+    expect(find('ticket-collapse')).toBeNull()
   })
 })
 
@@ -422,7 +251,7 @@ describe('关键词搜索', () => {
 
     expect(find('ticket-search-trigger')).toBeNull()
     // 控件组整体换成输入壳，行高不变、列表不移动。
-    expect(find('display-settings')).toBeNull()
+    expect(find('layout-flat')).toBeNull()
     expect(document.activeElement).toBe(searchBox())
     expect(searchBox().getAttribute('aria-label')).toBe(ZH['tickets.search.label'])
     expect(searchBox().getAttribute('placeholder')).toBe(ZH['tickets.search.placeholder'])
@@ -467,7 +296,7 @@ describe('关键词搜索', () => {
 
     expect(find('ticket-search')).toBeNull()
     expect(document.activeElement).toBe(button('ticket-search-trigger'))
-    expect(find('display-settings')).not.toBeNull()
+    expect(find('layout-flat')).not.toBeNull()
     expect(rowRefs()).toEqual(['#1', '#2', '#3'])
 
     await openSearch()
@@ -482,7 +311,7 @@ describe('关键词搜索', () => {
     await pointerDown(document.body)
 
     expect(find('ticket-search')).toBeNull()
-    expect(find('display-settings')).not.toBeNull()
+    expect(find('layout-flat')).not.toBeNull()
     expect(rowRefs()).toEqual(['#1', '#2', '#3'])
   })
 

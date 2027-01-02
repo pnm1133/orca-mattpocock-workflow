@@ -8,7 +8,6 @@ import type { CSSProperties } from 'react'
 import type { MessageId } from '../protocol/i18n.ts'
 import type { TicketStatus } from '../protocol/tracker.ts'
 import { COLORS } from './task-panel-styles.ts'
-import type { RowBadge } from './ticket-view.ts'
 
 /** 列表行与悬停卡共用的状态文案。 */
 export const STATUS_LABEL_KEYS: Readonly<Record<TicketStatus, MessageId>> = {
@@ -16,13 +15,6 @@ export const STATUS_LABEL_KEYS: Readonly<Record<TicketStatus, MessageId>> = {
   blocked: 'status.blocked',
   closed: 'status.closed',
   open: 'status.open',
-}
-
-/** Row badge texts: the ticket statuses plus the two work progress verdicts. */
-export const ROW_BADGE_LABEL_KEYS: Readonly<Record<RowBadge, MessageId>> = {
-  ...STATUS_LABEL_KEYS,
-  'in-progress': 'workProgress.inProgress',
-  'ready-to-close': 'workProgress.readyToClose',
 }
 
 /**

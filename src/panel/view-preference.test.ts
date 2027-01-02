@@ -118,10 +118,6 @@ describe('视图偏好按仓库归并', () => {
       assignedToMe: false,
       createdByMe: false,
       layout: 'flat',
-      showAuthor: true,
-      showCreatedAt: true,
-      showUpdatedAt: false,
-      showAssignees: false,
     })
   })
 
@@ -144,97 +140,31 @@ describe('视图偏好按仓库归并', () => {
   })
 })
 
-describe('行内显示开关', () => {
-  it('默认显示创建人与创建时间，不显示更新时间与分配人', () => {
-    expect(DEFAULT_VIEW.showAuthor).toBe(true)
-    expect(DEFAULT_VIEW.showCreatedAt).toBe(true)
-    expect(DEFAULT_VIEW.showUpdatedAt).toBe(false)
-    expect(DEFAULT_VIEW.showAssignees).toBe(false)
-  })
-
-  it('四个开关写入后原样读回', async () => {
+describe('已移除的行内显示开关的旧存档兼容', () => {
+  it('旧存档仍含四个已移除的行内显示开关时正常读取，其余偏好完整保留', async () => {
     const store = memoryStore()
-    const details = preference({
-      filter: 'closed',
-      sortKey: 'number',
+    const key = storedKey()
+    seedEntry(store, key, {
+      filter: 'blocked',
+      sortKey: 'updated',
       direction: 'desc',
+      assignedToMe: true,
+      createdByMe: true,
+      layout: 'hierarchy',
       showAuthor: false,
       showCreatedAt: false,
       showUpdatedAt: true,
       showAssignees: true,
     })
 
-    await writeViewPreference(store, viewPreferenceKey(github, MAIN), details)
-
-    await expect(readViewPreference(store, viewPreferenceKey(github, MAIN))).resolves.toEqual(
-      details,
-    )
-  })
-
-  it('旧记录缺四个字段时按各自默认值读，其余偏好保留', async () => {
-    const store = memoryStore()
-    const key = storedKey()
-    seedEntry(store, key, {
-      filter: 'blocked',
-      sortKey: 'updated',
-      direction: 'desc',
-      layout: 'hierarchy',
-    })
-
     await expect(readViewPreference(store, key)).resolves.toEqual({
       filter: 'blocked',
       sortKey: 'updated',
       direction: 'desc',
-      assignedToMe: false,
-      createdByMe: false,
+      assignedToMe: true,
+      createdByMe: true,
       layout: 'hierarchy',
-      showAuthor: true,
-      showCreatedAt: true,
-      showUpdatedAt: false,
-      showAssignees: false,
     })
-  })
-
-  it('单个开关非法时只回退该字段，其余开关与偏好保留', async () => {
-    const store = memoryStore()
-    const key = storedKey()
-    seedEntry(store, key, {
-      filter: 'closed',
-      sortKey: 'title',
-      direction: 'asc',
-      layout: 'flat',
-      showAuthor: 'yes',
-      showCreatedAt: false,
-      showUpdatedAt: true,
-      showAssignees: true,
-    })
-
-    await expect(readViewPreference(store, key)).resolves.toEqual({
-      filter: 'closed',
-      sortKey: 'title',
-      direction: 'asc',
-      assignedToMe: false,
-      createdByMe: false,
-      layout: 'flat',
-      showAuthor: true,
-      showCreatedAt: false,
-      showUpdatedAt: true,
-      showAssignees: true,
-    })
-  })
-
-  it('行内显示开关按仓库各自保存，不互相污染', async () => {
-    const store = memoryStore()
-    const other = { ...github, repository: 'o/other' }
-    await writeViewPreference(
-      store,
-      viewPreferenceKey(github, MAIN),
-      preference({ showUpdatedAt: true, showAssignees: true }),
-    )
-
-    await expect(readViewPreference(store, viewPreferenceKey(other, MAIN))).resolves.toEqual(
-      DEFAULT_VIEW,
-    )
   })
 })
 

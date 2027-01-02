@@ -19,13 +19,11 @@ export function blockedWorktreeReason(openBlockers: number, t: Translate): strin
 /**
  * 按钮文字。
  * @param busy - 请求进行中。
- * @param compact - 列表行里的紧凑版。
  * @param t - 当前语言的翻译函数。
  * @returns 按钮文字。
  */
-export function worktreeButtonLabel(busy: boolean, compact: boolean, t: Translate): string {
-  if (busy) return t('worktree.busy')
-  return compact ? t('worktree.actionCompact') : t('worktree.action')
+export function worktreeButtonLabel(busy: boolean, t: Translate): string {
+  return busy ? t('worktree.busy') : t('worktree.action')
 }
 
 /**

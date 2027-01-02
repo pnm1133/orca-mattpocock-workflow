@@ -1,6 +1,6 @@
 /**
- * Pieces both row kinds share: the full row (`ticket-list.tsx`) and the compact row of the grouped
- * list (`ticket-compact-row.tsx`). Kept apart so neither file imports the other.
+ * Pieces of a ticket list row (`ticket-compact-row.tsx`): hover handlers, title button,
+ * number (copy button) and Relationships button.
  */
 import * as React from 'react'
 
