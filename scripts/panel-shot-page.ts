@@ -17,7 +17,8 @@ const query = new URLSearchParams(location.search)
 const locale = query.get('locale') ?? 'en'
 const clicks = (query.get('click') ?? '').split(',').filter((id) => id !== '')
 
-/** One ticket per action group, so that every kind of row is in the picture. */
+/** One ticket per action group, plus all three agent states on In progress rows. */
+const NOW = Date.now()
 const TICKETS: readonly TicketSnapshot[] = [
   makeTicket({
     ref: '#21', number: 21, title: 'Sort the ticket list by the last update', labels: ['needs-triage'],
@@ -26,6 +27,13 @@ const TICKETS: readonly TicketSnapshot[] = [
   makeTicket({
     ref: '#20', number: 20, title: 'Search box loses its focus after a refresh', labels: ['ready-for-agent'],
     linkedPullRequests: [{ number: 30, url: 'https://github.com/acme/repo/pull/30', state: 'open', draft: true }],
+  }),
+  makeTicket({
+    ref: '#22', number: 22, title: 'Show agent progress on each in-progress row', labels: ['enhancement', 'ready-for-agent'],
+    category: 'enhancement',
+  }),
+  makeTicket({
+    ref: '#23', number: 23, title: 'Keep narrow sidebar rows readable when text wraps', labels: ['ready-for-agent'],
   }),
   makeTicket({
     ref: '#19', number: 19, title: 'Export the overview as a table', labels: ['enhancement', 'ready-for-agent'],
@@ -43,8 +51,14 @@ const TICKETS: readonly TicketSnapshot[] = [
 
 const snapshot = makeSnapshot({
   tickets: TICKETS,
-  fetchedAt: Date.now(),
-  workProgress: { '#20': 'in-progress' },
+  fetchedAt: NOW,
+  hierarchy: 'native',
+  workProgress: { '#20': 'in-progress', '#22': 'in-progress', '#23': 'in-progress' },
+  agentState: {
+    '#20': { state: 'waiting', lastActivityAt: NOW - 2 * 60 * 60 * 1000 },
+    '#22': { state: 'working', lastActivityAt: NOW - 5 * 60 * 1000 },
+    '#23': { state: 'stopped', lastActivityAt: NOW - 26 * 60 * 60 * 1000 },
+  },
 })
 
 /** Answers one panel request. A request without sample data is refused, and the panel shows its error. */
