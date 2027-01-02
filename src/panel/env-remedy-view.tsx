@@ -148,14 +148,14 @@ export function InstallPoolSkillsAction(): React.ReactElement {
   )
 }
 
-/** 安装结果的说明：装成功几个、失败几个与原因、哪些文件原样保留。 */
+/** 安装结果的说明：装成功几个、失败几个与原因、哪些技能目录原样保留。 */
 function installSummary(outcome: RpcResult<SkillsInstallResult>, t: Translate): string {
   if (!outcome.ok) return t('env.remedy.installFailed', { detail: errorText(outcome.error, t) })
   const { kept } = outcome.result
   const summary = writeSummary(outcome.result, t)
   if (kept.length === 0) return summary
-  const files = kept.map((entry) => `${entry.directory}/${entry.skill}/SKILL.md`).join(', ')
-  return `${summary} ${t('env.remedy.installKept', { count: kept.length, files })}`
+  const folders = kept.map((entry) => `${entry.directory}/${entry.skill}`).join(', ')
+  return `${summary} ${t('env.remedy.installKept', { count: kept.length, folders })}`
 }
 
 function writeSummary({ installed, failed }: SkillsInstallResult, t: Translate): string {
