@@ -60,7 +60,7 @@ Orca 插件的能力由宿主给定，下面是本插件在这些边界内给出
 判定语义统一为一套：可接 / 阻塞 / 已关闭、triage 标签（`needs-triage`、`wontfix`、`ready-for-human` …）、
 `Blocked by:` 解析、GitLab 原生阻塞合并。
 
-## 安装和更新入池技能
+## 安装、更新和移除入池技能
 
 除了在插件的「环境检查」里安装，也可以用 [Skills CLI](https://github.com/vercel-labs/skills)
 为当前用户全局安装 `matt-bug` 和 `matt-feature`。需要 Node.js 22.20 或更高版本，且本机 Git 能读取这个私有仓库。
@@ -73,6 +73,23 @@ npx skills add pnm1133/orca-mattpocock-workflow -g --skill matt-bug matt-feature
 
 ```bash
 npx skills update -g matt-bug matt-feature
+```
+
+如果你已经卸载了插件，可以从各已存在的 agent 技能目录（`~/.claude/skills`、`~/.codex/skills`、
+`~/.agents/skills`）里只删除 `SKILL.md` 和 `agents/openai.yaml`，并在目录为空时移除 `agents` 与技能目录。
+你放进去的其他文件会保留，不存在的目录会跳过；带符号链接的技能由其他工具管理，也会跳过：
+
+```bash
+for dir in ~/.claude/skills ~/.codex/skills ~/.agents/skills; do
+  for skill in matt-bug matt-feature; do
+    s="$dir/$skill"
+    for p in "${dir%/skills}" "$dir" "$s" "$s/agents" "$s/SKILL.md" "$s/agents/openai.yaml"; do
+      [ -L "$p" ] && continue 2
+    done
+    rm -f "$s/SKILL.md" "$s/agents/openai.yaml"
+    rmdir "$s/agents" "$s" 2>/dev/null || true
+  done
+done
 ```
 
 ## 工作区怎么认

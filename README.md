@@ -78,7 +78,7 @@ provider route Orca recognizes, so the plugin omits `--reference` and puts the t
 Triage semantics are one set: ready / blocked / closed, triage labels (`needs-triage`, `wontfix`,
 `ready-for-human` …), `Blocked by:` parsing and GitLab native blocking merged into the same model.
 
-## Install and update intake skills
+## Install, update and remove intake skills
 
 As an alternative to the plugin’s environment check, use the [Skills CLI](https://github.com/vercel-labs/skills)
 to install `matt-bug` and `matt-feature` globally for your user account. This requires Node.js
@@ -93,6 +93,24 @@ update just these two skills with:
 
 ```bash
 npx skills update -g matt-bug matt-feature
+```
+
+If you already removed the plugin, delete only `SKILL.md` and `agents/openai.yaml` from each
+existing agent skill folder (`~/.claude/skills`, `~/.codex/skills`, `~/.agents/skills`) and remove
+empty `agents` and skill folders. Any other files you put in those folders stay, missing folders
+are skipped, and linked skills are skipped because another tool manages them:
+
+```bash
+for dir in ~/.claude/skills ~/.codex/skills ~/.agents/skills; do
+  for skill in matt-bug matt-feature; do
+    s="$dir/$skill"
+    for p in "${dir%/skills}" "$dir" "$s" "$s/agents" "$s/SKILL.md" "$s/agents/openai.yaml"; do
+      [ -L "$p" ] && continue 2
+    done
+    rm -f "$s/SKILL.md" "$s/agents/openai.yaml"
+    rmdir "$s/agents" "$s" 2>/dev/null || true
+  done
+done
 ```
 
 ## How the workspace is resolved

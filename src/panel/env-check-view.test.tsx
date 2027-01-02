@@ -783,4 +783,252 @@ describe('入池技能的状态展示与失败上报', () => {
       expect.anything(),
     )
   })
+
+  it('current 技能点一次 Remove 即发送删除请求，missing 与 managed 没有 Remove 按钮', async () => {
+    const request = vi.fn().mockResolvedValueOnce(
+      ok({
+        skill: 'matt-bug',
+        directory: '/home/me/.claude/skills',
+        status: 'removed',
+        failed: [],
+        states: [
+          {
+            skill: 'matt-bug',
+            directory: '/home/me/.claude/skills',
+            folder: '/home/me/.claude/skills/matt-bug',
+            state: 'missing',
+          },
+          {
+            skill: 'matt-feature',
+            directory: '/home/me/.claude/skills',
+            folder: '/home/me/.claude/skills/matt-feature',
+            state: 'missing',
+          },
+          {
+            skill: 'matt-bug',
+            directory: '/home/me/.codex/skills',
+            folder: '/home/me/.codex/skills/matt-bug',
+            state: 'managed',
+          },
+        ],
+      }),
+    )
+    Object.assign(window, { orca: { plugin: { request } } })
+
+    await showSkills(
+      [
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.claude/skills',
+          folder: '/home/me/.claude/skills/matt-bug',
+          state: 'current',
+        },
+        {
+          skill: 'matt-feature',
+          directory: '/home/me/.claude/skills',
+          folder: '/home/me/.claude/skills/matt-feature',
+          state: 'missing',
+        },
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.codex/skills',
+          folder: '/home/me/.codex/skills/matt-bug',
+          state: 'managed',
+        },
+      ],
+      'en',
+    )
+
+    // 只有 current 有一枚 Remove 按钮，missing 与 managed 都没有
+    expect(findAll('env-skill-remove')).toHaveLength(1)
+    expect(find('env-skill-update')).toBeNull()
+
+    await click(mustFind('env-skill-remove'))
+
+    expect(find('env-skill-confirm')).toBeNull()
+    expect(request).toHaveBeenCalledTimes(1)
+    expect(request).toHaveBeenCalledWith(
+      'skills.remove',
+      { skill: 'matt-bug', directory: '/home/me/.claude/skills', state: 'current' },
+      expect.any(Object),
+    )
+    expect(mustFind('env-skill-remove-result').textContent).toContain(
+      '/home/me/.claude/skills/matt-bug',
+    )
+    expect(findAll('env-skill-remove')).toHaveLength(0)
+  })
+
+  it('different 技能先展示确认框（写出确切目录与两个待删文件），确认后带打开时的摘要移除并报告失败文件', async () => {
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce(
+        ok({
+          skill: 'matt-bug',
+          directory: '/home/me/.codex/skills',
+          status: 'changed',
+          failed: [],
+          states: [
+            {
+              skill: 'matt-bug',
+              directory: '/home/me/.codex/skills',
+              folder: '/home/me/.codex/skills/matt-bug',
+              state: 'different',
+              digest: 'digest-v2',
+            },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(
+        ok({
+          skill: 'matt-bug',
+          directory: '/home/me/.codex/skills',
+          status: 'failed',
+          failed: [
+            {
+              skill: 'matt-bug',
+              directory: '/home/me/.codex/skills',
+              file: '/home/me/.codex/skills/matt-bug/SKILL.md',
+              reason: 'EACCES: permission denied',
+            },
+            {
+              skill: 'matt-bug',
+              directory: '/home/me/.codex/skills',
+              file: '/home/me/.codex/skills/matt-bug/agents/openai.yaml',
+              reason: {
+                id: 'error.skillDeleteSkippedAfterFailure',
+                params: { file: 'SKILL.md' },
+              },
+            },
+          ],
+          states: [
+            {
+              skill: 'matt-bug',
+              directory: '/home/me/.codex/skills',
+              folder: '/home/me/.codex/skills/matt-bug',
+              state: 'different',
+              digest: 'digest-v2',
+            },
+          ],
+        }),
+      )
+    Object.assign(window, { orca: { plugin: { request } } })
+
+    await showSkills(
+      [
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.codex/skills',
+          folder: '/home/me/.codex/skills/matt-bug',
+          state: 'different',
+          digest: 'digest-v1',
+        },
+      ],
+      'en',
+    )
+
+    await click(mustFind('env-skill-remove'))
+    const dialog = mustFind('env-skill-confirm')
+    expect(dialog.textContent).toContain('/home/me/.codex/skills/matt-bug')
+    expect(dialog.textContent).toContain('SKILL.md')
+    expect(dialog.textContent).toContain('agents/openai.yaml')
+
+    await click(mustFind('env-skill-confirm-cancel'))
+    expect(find('env-skill-confirm')).toBeNull()
+    expect(request).not.toHaveBeenCalled()
+
+    await click(mustFind('env-skill-remove'))
+    await click(mustFind('env-skill-confirm-accept'))
+    expect(request).toHaveBeenLastCalledWith(
+      'skills.remove',
+      {
+        skill: 'matt-bug',
+        directory: '/home/me/.codex/skills',
+        state: 'different',
+        digest: 'digest-v1',
+      },
+      expect.any(Object),
+    )
+    expect(mustFind('env-skill-remove-result').textContent).toContain('no files were deleted')
+
+    await click(mustFind('env-skill-remove'))
+    await click(mustFind('env-skill-confirm-accept'))
+    expect(request).toHaveBeenLastCalledWith(
+      'skills.remove',
+      {
+        skill: 'matt-bug',
+        directory: '/home/me/.codex/skills',
+        state: 'different',
+        digest: 'digest-v2',
+      },
+      expect.any(Object),
+    )
+    const failures = findAll('env-skill-remove-failure')
+    expect(failures).toHaveLength(2)
+    expect(failures[0]?.textContent).toContain('/home/me/.codex/skills/matt-bug/SKILL.md')
+    expect(failures[0]?.textContent).toContain('EACCES: permission denied')
+    expect(failures[1]?.textContent).toContain(
+      '/home/me/.codex/skills/matt-bug/agents/openai.yaml',
+    )
+    expect(failures[1]?.textContent).toContain('Not deleted because deleting SKILL.md failed')
+  })
+
+  it('打开移除确认后点 Install 会关闭确认框，且不会用新摘要发送未重新确认的移除请求', async () => {
+    const request = vi.fn().mockResolvedValueOnce(
+      ok({
+        targets: ['/home/me/.codex/skills'],
+        installed: [{ skill: 'matt-feature', directory: '/home/me/.codex/skills' }],
+        kept: [{ skill: 'matt-bug', directory: '/home/me/.codex/skills' }],
+        managed: [],
+        failed: [],
+        states: [
+          {
+            skill: 'matt-feature',
+            directory: '/home/me/.codex/skills',
+            folder: '/home/me/.codex/skills/matt-feature',
+            state: 'current',
+          },
+          {
+            skill: 'matt-bug',
+            directory: '/home/me/.codex/skills',
+            folder: '/home/me/.codex/skills/matt-bug',
+            state: 'different',
+            digest: 'digest-v2',
+          },
+        ],
+      }),
+    )
+    Object.assign(window, { orca: { plugin: { request } } })
+
+    await showSkills(
+      [
+        {
+          skill: 'matt-feature',
+          directory: '/home/me/.codex/skills',
+          folder: '/home/me/.codex/skills/matt-feature',
+          state: 'missing',
+        },
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.codex/skills',
+          folder: '/home/me/.codex/skills/matt-bug',
+          state: 'different',
+          digest: 'digest-v1',
+        },
+      ],
+      'en',
+    )
+
+    await click(mustFind('env-skill-remove'))
+    expect(find('env-skill-confirm')).not.toBeNull()
+
+    await click(mustFind('env-install-pool-skills'))
+    expect(find('env-skill-confirm')).toBeNull()
+    expect(request).toHaveBeenCalledTimes(1)
+    expect(request).toHaveBeenCalledWith('skills.install', {}, expect.any(Object))
+    expect(request).not.toHaveBeenCalledWith(
+      'skills.remove',
+      expect.anything(),
+      expect.anything(),
+    )
+  })
 })
