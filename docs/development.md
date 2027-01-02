@@ -244,7 +244,7 @@ Code, `/release` runs these steps and installs the result.
    pnpm build:release
    ```
 
-2. Run `commands.check`, confirm `LICENSE` matches the manifest's `license` field, and open a PR.
+2. Run `pnpm typecheck && pnpm test`, confirm `LICENSE` matches the manifest's `license` field, and open a PR.
 
 3. Once it is merged:
 
