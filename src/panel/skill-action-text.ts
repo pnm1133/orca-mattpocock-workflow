@@ -29,6 +29,7 @@ const ACTION_HINTS: Readonly<Record<TicketActionReason, MessageId>> = {
  * @returns 徽标文字。
  */
 export function actionBadgeLabel(ticket: TicketSnapshot, t: Translate): string {
+  if (ticket.skillAction !== 'none') return SKILL_ACTION_SKILLS[ticket.skillAction]
   switch (ticket.skillActionReason) {
     case 'closed':
       return t('skill.action.closed')
@@ -58,5 +59,6 @@ export function actionBadgeLabel(ticket: TicketSnapshot, t: Translate): string {
  * @returns 判定依据的文字说明。
  */
 export function actionHint(ticket: TicketSnapshot, t: Translate): string {
+  if (ticket.skillAction === 'implement-spec') return t('skill.hint.implementSpec')
   return t(ACTION_HINTS[ticket.skillActionReason])
 }

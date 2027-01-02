@@ -266,6 +266,7 @@ function parseIssueNode(value: unknown, index: number, repository: string | unde
   const state = readState(value.state, number)
   const closedAt = readClosedAt(value.closedAt, number)
   const parent = readParent(value.parent, repository)
+  const subIssueCount = readSubIssueCount(value.subIssuesSummary)
   const url = readOptionalString(value.url)
   const bodyText = typeof value.bodyText === 'string' ? value.bodyText : undefined
   const excerpt = bodyText === undefined ? undefined : plainExcerpt(bodyText)
@@ -288,6 +289,7 @@ function parseIssueNode(value: unknown, index: number, repository: string | unde
     openBlockers: readOpenBlockers(value.issueDependenciesSummary),
     ...(closedAt === undefined ? {} : { closedAt }),
     ...(parent === undefined ? {} : { parent }),
+    ...(subIssueCount === undefined ? {} : { subIssueCount }),
     ...(url === null ? {} : { url }),
     ...(excerpt === undefined ? {} : { excerpt }),
     ...(commentCount === undefined ? {} : { commentCount }),
@@ -411,6 +413,17 @@ function readOpenBlockers(value: unknown): number {
     throw invalid(problem('notCount', 'issueDependenciesSummary.blockedBy'))
   }
   return blockedBy
+}
+
+/**
+ * `subIssuesSummary.total` 是子工单总数（含开闭），缺失、为 null 或畸形时省略：
+ * 列表照常返回，调用方退回仅按已加载票的 `parent` 引用判断。
+ */
+function readSubIssueCount(value: unknown): number | undefined {
+  if (!isRecord(value)) return undefined
+  const total = value.total
+  if (typeof total !== 'number' || !Number.isInteger(total) || total < 0) return undefined
+  return total
 }
 
 /**

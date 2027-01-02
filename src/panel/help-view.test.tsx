@@ -159,6 +159,28 @@ describe('流程帮助', () => {
     expect([...shown].sort()).toEqual(Object.keys(FLOW_COMMANDS).sort())
   })
 
+  it('需求链同时展示 implement-spec 与 implement，并写清各自何时使用', () => {
+    const markup = render('feature-chain')
+
+    const specNode = commandNode(markup, 'implement-spec')
+    const ticketNode = commandNode(markup, 'implement')
+    expect(specNode).toContain('data-owner="matt"')
+    expect(specNode).toContain('data-stops="false"')
+    expect(ticketNode).toContain('data-owner="matt"')
+    expect(ticketNode).toContain('data-stops="false"')
+
+    const diagram = FLOW_DIAGRAMS.find((entry) => entry.id === 'feature-chain')
+    const lastRow = diagram?.rows.at(-1)
+    expect(lastRow?.nodes.map((node) => node.command)).toEqual(['implementSpec', 'implement'])
+    for (const node of lastRow?.nodes ?? []) {
+      expect(node.noteKey).not.toBeNull()
+      if (node.noteKey !== null) {
+        expect(markup).toContain(ZH[node.noteKey])
+        expect(MESSAGES.en[node.noteKey].length).toBeGreaterThan(0)
+      }
+    }
+  })
+
   it('流程图下方列出手动技能目录与场景说明', () => {
     const markup = render()
 

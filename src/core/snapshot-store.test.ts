@@ -150,6 +150,22 @@ describe('本地快照库的票文件', () => {
     expect(parseSnapshotTicket(serializeSnapshotTicket(original))).toEqual(original)
   })
 
+  it('子工单总数随票保存；旧缓存缺该字段或字段损坏时只丢该字段', () => {
+    const original = ticket({ subIssueCount: 3 })
+    expect(parseSnapshotTicket(serializeSnapshotTicket(original))).toEqual(original)
+
+    const zero = ticket({ subIssueCount: 0 })
+    expect(parseSnapshotTicket(serializeSnapshotTicket(zero))).toEqual(zero)
+
+    expect(parseSnapshotTicket(JSON.stringify(ticket()))).toEqual(ticket())
+    expect(
+      parseSnapshotTicket(JSON.stringify({ ...ticket(), subIssueCount: -1 })),
+    ).toEqual(ticket())
+    expect(
+      parseSnapshotTicket(JSON.stringify({ ...ticket(), subIssueCount: '3' })),
+    ).toEqual(ticket())
+  })
+
   it('摘要字段损坏时只丢字段，不让整票作废', () => {
     expect(
       parseSnapshotTicket(JSON.stringify({ ...ticket(), excerpt: 42, commentCount: -1 })),
