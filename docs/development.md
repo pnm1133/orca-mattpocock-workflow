@@ -209,16 +209,19 @@ git push -u origin bugfix/12-gitlab
 gh pr create --base main
 ```
 
-If `origin/main` moves ahead while you work, rebase the branch onto `origin/main` before merging,
-then update the pull request by pushing that feature branch with a lease
-(`git push --force-with-lease origin bugfix/12-gitlab`; only for the feature branch, never `main`).
-After the pull request is merged on GitHub, fast-forward your local `main` (`git switch main &&
-git pull --ff-only`) and delete the short-lived branch (`git branch -d bugfix/12-gitlab`).
+If `origin/main` moves ahead while you work, merge `origin/main` into the feature branch
+(`git fetch origin && git merge origin/main`) and push normally — no forced push is needed. Do not
+set `merge.ff=only` in local git config — it blocks merging `origin/main` into a feature branch —
+and leave `pull.rebase` off so pulls do not rewrite branch commits. After the pull request is
+merged on GitHub, update your local `main` (`git switch main && git pull --ff-only`) and delete the
+short-lived branch (`git branch -d bugfix/12-gitlab`).
 
-A merge commit (GitHub's "Create a merge commit" or `git merge --no-ff`) is not used: it splits
-`main` into two lines, so `git log --oneline`, `git bisect` and commit counts stop matching the
-release sequence. Pull requests are squash- or rebase-merged on GitHub; local configuration sets
-`merge.ff=only` and `pull.rebase=true` for pulling updates.
+Pull requests merge into `main` with a merge commit (GitHub's "Create a merge commit"), never
+squash or rebase merge. Dependent tickets are built as a chain of branches: a merge commit keeps
+earlier commits intact so Git does not apply the same change twice (two branches changing the same
+lines can still conflict), while squash and rebase rewrite commits and break the chain. To read or
+bisect `main` one pull request at a time, use `git log --first-parent main` and
+`git bisect start --first-parent main <known-good>`.
 
 ## Publishing
 
