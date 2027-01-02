@@ -39,10 +39,14 @@ Use **Read a ticket** above.
 
 Used by `/wayfinder`. The **map** is one issue; its **child tickets** are child issues.
 
+- **Order of questions**: goal, then who needs it, then how.
+  1. **Goal**: say the goal back to the Owner in one sentence, and chart the map after a yes. Two goals make two maps.
+  2. **Who needs it**: for each large part, ask who uses it in the first version. This ticket blocks every "how" ticket about that part. A part that nobody uses yet goes to Out of scope.
+  3. **How**: design comes last. Every question to the Owner includes the option to leave the part out.
 - **Map**: a single issue labeled `wayfinder:map`, its body holding Notes / Decisions-so-far / Fog. `gh issue create --label wayfinder:map`.
 - **Child tickets**: attach them as GitHub sub-issues of the map (see **Make one ticket a sub-issue of another**). Without sub-issue support, add the children to a task list in the map body and write `Part of #<map>` at the top of each child body. Labels are `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the developer driving it.
 - **Blocking**: see **Blocking**.
-- **Frontier query**: list every open child of the map (`gh issue list --state open`, scoped to the map's sub-issues / task list), drop those with open blockers (see **Count open blockers**, or a `Blocked by` line naming an open ticket) and those already assigned; take the first in map order.
+- **Frontier query**: list the map's open sub-issues with no assignee and no open blocker, in map order; the first wins. `gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`. Without sub-issues, read the children from the map's task list instead, and drop any with an assignee or an open issue in its `Blocked by` line.
 - **Claim**: `gh issue edit <n> --add-assignee @me`; this is the session's first write.
 - **Close out**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (summary + link) to the map's Decisions-so-far.
 
