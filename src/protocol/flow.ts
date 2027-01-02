@@ -75,6 +75,11 @@ export const FLOW_COMMANDS = {
     owner: 'matt',
     summaryKey: 'flow.command.pr.summary',
   },
+  retro: {
+    name: PANEL_SKILLS.retro,
+    owner: 'matt',
+    summaryKey: 'flow.command.retro.summary',
+  },
 } as const satisfies Record<string, FlowCommand>
 
 /** 流程命令的 id。 */
@@ -153,6 +158,11 @@ const STOPPING_COMMAND_NODE = {
   noteKey: null,
   stops: true,
 } as const
+
+/** Last row of every flow that builds something: a look back at the session that did the work. */
+const RETRO_ROW: FlowRow = {
+  nodes: [{ command: 'retro', state: null, noteKey: 'flow.node.retro', stops: false }],
+}
 
 /** 帮助页的五张图：入池状态机、需求链、缺陷链、访谈与画图的取舍，以及实现之后的收尾。 */
 export const FLOW_DIAGRAMS: readonly FlowDiagram[] = [
@@ -272,16 +282,15 @@ export const FLOW_DIAGRAMS: readonly FlowDiagram[] = [
             ...STOPPING_COMMAND_NODE,
             command: 'implementSpec',
             noteKey: 'flow.node.feature-chain.implementSpec',
-            stops: false,
           },
           {
             ...STOPPING_COMMAND_NODE,
             command: 'implement',
             noteKey: 'flow.node.feature-chain.implement',
-            stops: false,
           },
         ],
       },
+      RETRO_ROW,
     ],
   },
   {
@@ -315,16 +324,15 @@ export const FLOW_DIAGRAMS: readonly FlowDiagram[] = [
             ...STOPPING_COMMAND_NODE,
             command: 'diagnosingBugs',
             noteKey: 'flow.node.bug-chain.diagnose',
-            stops: false,
           },
           {
             ...STOPPING_COMMAND_NODE,
             command: 'implement',
             noteKey: 'flow.node.bug-chain.implement',
-            stops: false,
           },
         ],
       },
+      RETRO_ROW,
     ],
   },
   {
@@ -408,6 +416,7 @@ export const FLOW_DIAGRAMS: readonly FlowDiagram[] = [
           },
         ],
       },
+      RETRO_ROW,
     ],
   },
 ]

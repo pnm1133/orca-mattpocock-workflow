@@ -357,7 +357,9 @@ describe('技能插件检查', () => {
       expect(REQUIRED_SKILLS).toContain(skill)
     }
     expect(REQUIRED_SKILLS).toContain('implement-spec')
+    // Help names these two, but the panel never copies them.
     expect(REQUIRED_SKILLS).not.toContain(PANEL_SKILLS.pr)
+    expect(REQUIRED_SKILLS).not.toContain(PANEL_SKILLS.retro)
   })
 })
 

@@ -776,6 +776,7 @@ var ZH_CN = {
   "flow.command.implementSpec.summary": "\u5B9E\u73B0\u5E26\u5B50\u5DE5\u5355\u7684\u6574\u4EFD\u89C4\u683C",
   "flow.command.codeReview.summary": "\u4E24\u8F74\u8BC4\u5BA1\u6539\u52A8",
   "flow.command.pr.summary": "\u5199 PR \u6B63\u6587",
+  "flow.command.retro.summary": "\u56DE\u987E\u8FD9\u6B21\u4F1A\u8BDD\uFF0C\u5EFA\u8BAE\u8865\u54EA\u4E9B\u68C0\u67E5\u3001\u89C4\u8303\u4E0E\u8BF4\u660E",
   "flow.command.intakeBug.description": "\u628A\u7F3A\u9677\u62A5\u544A\u5199\u6210\u539F\u59CB\u5DE5\u5355\uFF1B\u53EA\u5165\u6C60\uFF0C\u4E0D\u5904\u7406\u3002",
   "flow.command.intakeFeature.description": "\u628A\u9700\u6C42\u5199\u6210\u539F\u59CB\u5DE5\u5355\uFF1B\u53EA\u5165\u6C60\uFF0C\u4E0D\u5904\u7406\u3002",
   "intake.bug.slot1": "\u73B0\u8C61\uFF1A",
@@ -785,9 +786,9 @@ var ZH_CN = {
   "flow.diagram.intake-triage.title": "\u5165\u6C60\u4E0E triage",
   "flow.diagram.intake-triage.summary": "\u539F\u59CB\u62A5\u544A\u5148\u53D8\u6210\u6C60\u91CC\u7684\u7968\uFF0C\u518D\u7531 triage \u5B9A\u6027\u3002",
   "flow.diagram.feature-chain.title": "\u9700\u6C42\u94FE",
-  "flow.diagram.feature-chain.summary": "\u9700\u6C42\u5148\u5165\u6C60\uFF0C\u518D\u6309\u60C5\u51B5\u8D70\u5B9A\u6027\u3001\u8BBF\u8C08\u6216\u753B\u56FE\uFF1B\u4E4B\u540E\u5199\u89C4\u683C\u3001\u62C6\u7968\u3001\u5B9E\u73B0\u3002",
+  "flow.diagram.feature-chain.summary": "\u9700\u6C42\u5148\u5165\u6C60\uFF0C\u518D\u6309\u60C5\u51B5\u8D70\u5B9A\u6027\u3001\u8BBF\u8C08\u6216\u753B\u56FE\uFF1B\u4E4B\u540E\u5199\u89C4\u683C\u3001\u62C6\u7968\u3001\u5B9E\u73B0\uFF0C\u6700\u540E\u7528 retro \u56DE\u987E\u3002",
   "flow.diagram.bug-chain.title": "\u7F3A\u9677\u94FE",
-  "flow.diagram.bug-chain.summary": "\u7F3A\u9677\u5148\u7ECF triage \u5B9A\u6027\uFF1B\u6839\u56E0\u8FD8\u4E0D\u6E05\u695A\u65F6\u7528 diagnosing-bugs \u67E5\u660E\u5E76\u4FEE\u590D\uFF0C\u6839\u56E0\u5DF2\u7ECF\u6E05\u695A\u65F6\u76F4\u63A5\u7528 implement \u4FEE\u590D\u3002",
+  "flow.diagram.bug-chain.summary": "\u7F3A\u9677\u5148\u7ECF triage \u5B9A\u6027\uFF1B\u6839\u56E0\u8FD8\u4E0D\u6E05\u695A\u65F6\u7528 diagnosing-bugs \u67E5\u660E\u5E76\u4FEE\u590D\uFF0C\u6839\u56E0\u5DF2\u7ECF\u6E05\u695A\u65F6\u76F4\u63A5\u7528 implement \u4FEE\u590D\u3002\u6700\u540E\u7528 retro \u56DE\u987E\u3002",
   "flow.diagram.choose-interview.title": "\u8BBF\u8C08\u8FD8\u662F\u753B\u56FE",
   "flow.diagram.choose-interview.summary": "\u9700\u6C42\u9700\u8981\u8BA8\u8BBA\u65F6\uFF0C\u6309\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u4E0D\u88C5\u5F97\u4E0B\u6765\u9009\u3002",
   "flow.node.defect": "\u7F3A\u9677",
@@ -808,13 +809,14 @@ var ZH_CN = {
   "flow.node.choose-interview.grill": "\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u5F97\u4E0B",
   "flow.node.choose-interview.wayfinder": "\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u4E0D\u4E0B",
   "flow.diagram.after-implement.title": "\u5B9E\u73B0\u4E4B\u540E",
-  "flow.diagram.after-implement.summary": "implement \u4E0E implement-spec \u5DF2\u81EA\u5E26 code-review\uFF1B\u53EA\u6709\u9700\u8981\u5355\u72EC\u590D\u67E5\u65F6\u624D\u8FD0\u884C code-review\uFF0CPR \u6B63\u6587\u8FD8\u6CA1\u5199\u65F6\u518D\u7528 pr\uFF0C\u5408\u5E76\u540E\u5173\u7968\u3002",
+  "flow.diagram.after-implement.summary": "implement \u4E0E implement-spec \u5DF2\u81EA\u5E26 code-review\uFF1B\u53EA\u6709\u9700\u8981\u5355\u72EC\u590D\u67E5\u65F6\u624D\u8FD0\u884C code-review\uFF0CPR \u6B63\u6587\u8FD8\u6CA1\u5199\u65F6\u518D\u7528 pr\uFF0C\u5408\u5E76\u540E\u5173\u7968\uFF0C\u6700\u540E\u7528 retro \u56DE\u987E\u3002",
   "flow.node.after-implement.done": "\u5B9E\u73B0\u5B8C\u6210",
   "flow.node.after-implement.reviewed": "\u5DF2\u542B\u8BC4\u5BA1",
   "flow.node.after-implement.reviewedBy": "implement \u4E0E implement-spec",
   "flow.node.after-implement.codeReview": "\u53EF\u9009\uFF1A\u5355\u72EC\u8FD0\u884C",
   "flow.node.after-implement.pr": "PR \u6B63\u6587\u8FD8\u6CA1\u5199\u65F6",
-  "flow.node.after-implement.merged": "\u5DF2\u5408\u5E76\u3001\u7968\u5DF2\u5173\u95ED"
+  "flow.node.after-implement.merged": "\u5DF2\u5408\u5E76\u3001\u7968\u5DF2\u5173\u95ED",
+  "flow.node.retro": "\u6E05\u7A7A\u4F1A\u8BDD\u4E4B\u524D\uFF0C\u5728\u540C\u4E00\u4F1A\u8BDD\u91CC\u8FD0\u884C"
 };
 var EN = {
   "common.viewGroup": "View",
@@ -1572,6 +1574,7 @@ var EN = {
   "flow.command.implementSpec.summary": "Implement a whole spec and its sub-issues",
   "flow.command.codeReview.summary": "Review the change on two axes",
   "flow.command.pr.summary": "Write the PR body",
+  "flow.command.retro.summary": "Look back at the session and suggest better checks, standards and agent instructions",
   "flow.command.intakeBug.description": "Write bug reports as raw tickets; intake only.",
   "flow.command.intakeFeature.description": "Write feature requests as raw tickets; intake only.",
   "intake.bug.slot1": "Symptom:",
@@ -1581,9 +1584,9 @@ var EN = {
   "flow.diagram.intake-triage.title": "Intake and triage",
   "flow.diagram.intake-triage.summary": "A raw report becomes a ticket, then triage classifies it.",
   "flow.diagram.feature-chain.title": "Feature chain",
-  "flow.diagram.feature-chain.summary": "A feature enters intake, then goes through triage, interview or mapping as needed; then spec, split and implement.",
+  "flow.diagram.feature-chain.summary": "A feature enters intake, then goes through triage, interview or mapping as needed; then spec, split and implement. End with retro.",
   "flow.diagram.bug-chain.title": "Bug chain",
-  "flow.diagram.bug-chain.summary": "Every bug goes through triage first; use diagnosing-bugs to diagnose and fix when the cause is not clear, or implement when it is clear.",
+  "flow.diagram.bug-chain.summary": "Every bug goes through triage first; use diagnosing-bugs to diagnose and fix when the cause is not clear, or implement when it is clear. End with retro.",
   "flow.diagram.choose-interview.title": "Interview or map",
   "flow.diagram.choose-interview.summary": "When a requirement needs discussion, choose by whether it fits in one session.",
   "flow.node.defect": "Bug",
@@ -1604,13 +1607,14 @@ var EN = {
   "flow.node.choose-interview.grill": "Fits in one session",
   "flow.node.choose-interview.wayfinder": "Too big for one session",
   "flow.diagram.after-implement.title": "After implementation",
-  "flow.diagram.after-implement.summary": "implement and implement-spec already run code-review; run code-review alone only when you want a separate check, use pr if the PR body is not written yet, and merge to close the ticket.",
+  "flow.diagram.after-implement.summary": "implement and implement-spec already run code-review; run code-review alone only when you want a separate check, use pr if the PR body is not written yet, and merge to close the ticket. End with retro.",
   "flow.node.after-implement.done": "Implementation done",
   "flow.node.after-implement.reviewed": "Already reviewed",
   "flow.node.after-implement.reviewedBy": "implement, implement-spec",
   "flow.node.after-implement.codeReview": "Optional, run alone",
   "flow.node.after-implement.pr": "If the PR body is not written yet",
-  "flow.node.after-implement.merged": "Merged, ticket closed"
+  "flow.node.after-implement.merged": "Merged, ticket closed",
+  "flow.node.retro": "In the same session, before you clear it"
 };
 var MESSAGES = {
   "zh-CN": ZH_CN,
@@ -4235,6 +4239,7 @@ var PANEL_SKILLS = {
   implementSpec: "implement-spec",
   codeReview: "code-review",
   pr: "pr",
+  retro: "retro",
   research: "research",
   codebaseDesign: "codebase-design",
   prototype: "prototype",
@@ -7981,6 +7986,11 @@ var FLOW_COMMANDS = {
     name: PANEL_SKILLS.pr,
     owner: "matt",
     summaryKey: "flow.command.pr.summary"
+  },
+  retro: {
+    name: PANEL_SKILLS.retro,
+    owner: "matt",
+    summaryKey: "flow.command.retro.summary"
   }
 };
 var STOPPING_COMMAND_NODE = {
@@ -7988,6 +7998,9 @@ var STOPPING_COMMAND_NODE = {
   state: null,
   noteKey: null,
   stops: true
+};
+var RETRO_ROW = {
+  nodes: [{ command: "retro", state: null, noteKey: "flow.node.retro", stops: false }]
 };
 var FLOW_DIAGRAMS = [
   {
@@ -8105,17 +8118,16 @@ var FLOW_DIAGRAMS = [
           {
             ...STOPPING_COMMAND_NODE,
             command: "implementSpec",
-            noteKey: "flow.node.feature-chain.implementSpec",
-            stops: false
+            noteKey: "flow.node.feature-chain.implementSpec"
           },
           {
             ...STOPPING_COMMAND_NODE,
             command: "implement",
-            noteKey: "flow.node.feature-chain.implement",
-            stops: false
+            noteKey: "flow.node.feature-chain.implement"
           }
         ]
-      }
+      },
+      RETRO_ROW
     ]
   },
   {
@@ -8148,17 +8160,16 @@ var FLOW_DIAGRAMS = [
           {
             ...STOPPING_COMMAND_NODE,
             command: "diagnosingBugs",
-            noteKey: "flow.node.bug-chain.diagnose",
-            stops: false
+            noteKey: "flow.node.bug-chain.diagnose"
           },
           {
             ...STOPPING_COMMAND_NODE,
             command: "implement",
-            noteKey: "flow.node.bug-chain.implement",
-            stops: false
+            noteKey: "flow.node.bug-chain.implement"
           }
         ]
-      }
+      },
+      RETRO_ROW
     ]
   },
   {
@@ -8241,7 +8252,8 @@ var FLOW_DIAGRAMS = [
             stops: false
           }
         ]
-      }
+      },
+      RETRO_ROW
     ]
   }
 ];

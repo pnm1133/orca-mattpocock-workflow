@@ -34,7 +34,7 @@ Orca 插件：在右侧栏运行 [mattpocock/skills](https://github.com/mattpoco
   （[ADR 0004](docs/adr/0004-github-account-fallback.md)），检查项写出正在使用的账号。
 - **流程帮助**：入池与 triage 状态机、需求链（`/implement-spec` 或 `/implement`）、缺陷链（根因还不清楚走
   `/diagnosing-bugs`，根因已经清楚走 `/implement`）、访谈还是画图，以及实现之后的 PR 流程图（`/implement`
-  与 `/implement-spec` 已自带 `code-review`，`/code-review` 仅作为可选的单独检查保留）。
+  与 `/implement-spec` 已自带 `code-review`，`/code-review` 仅作为可选的单独检查保留）。需求链、缺陷链与 PR 流程都以 `/retro` 回顾这次会话收尾。
 
 ## 能力边界与取舍
 
