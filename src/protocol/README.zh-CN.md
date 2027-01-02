@@ -85,6 +85,10 @@ worktree 另有两个错误码：`orca-missing`（找不到 Orca 命令行，属
 - 工作进展（`workProgress`，随每个快照结果下发：整份快照、增量、not-modified，以及加载更多与阻塞补齐的结果）：
   工单引用到 `in-progress` / `ready-to-close` 的映射，由宿主对自己快照里的每一张票判定，没有值的引用不出现。
   面板每次收到都整张替换，不合并；宿主不落盘；
+- Agent 状态（`agentState`，与 `workProgress` 一起随每个快照结果下发）：工单引用到
+  `{ state, lastActivityAt }` 的映射，其中 `state` 为 `working` / `waiting` / `stopped`，
+  `lastActivityAt` 为胜出 worktree 的毫秒时间戳或 `null`。只由宿主为当前仓库里存在匹配本机 worktree 的
+  进行中工单判定，不带展示文案；没有值的引用不出现。面板每次收到都整张替换，不合并；宿主不落盘；
 - 快照级：仓库标识、后端、实例主机、拉取时间、已加载数与总数、阻塞是否定稿、当前登录用户
   （`viewer`，识别不出时为 null；人员筛选靠它判断「我」是谁），以及父子能力来源
   （`hierarchy`：`native` / `convention` / `none`）。`none` 时面板禁用父子布局并说明，

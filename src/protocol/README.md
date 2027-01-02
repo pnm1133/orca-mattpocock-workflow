@@ -122,6 +122,12 @@ Fields of a full snapshot:
   `in-progress` or `ready-to-close`, decided by the host for every ticket in its own snapshot.
   Refs with no value are left out. The panel replaces its previous map with each one it gets, never
   merges, and the host never stores it;
+- Agent state (`agentState`, on every snapshot result alongside `workProgress`): a map from ticket
+  ref to `{ state, lastActivityAt }`, where `state` is `working`, `waiting` or `stopped` and
+  `lastActivityAt` is the winning worktree's millisecond timestamp or `null`. Decided by the host
+  only for In progress tickets with a matching local worktree of the panel's repository, using no
+  display text. Refs with no value are left out. The panel replaces its previous map each time,
+  never merges, and the host never stores it;
 - Snapshot level: repository identity, backend, instance host, fetch time, loaded and total counts,
   whether blockers are final, the signed-in user (`viewer`, null when it cannot be identified; the
   people filter relies on it to know who "me" is), and the hierarchy capability source (`hierarchy`:
