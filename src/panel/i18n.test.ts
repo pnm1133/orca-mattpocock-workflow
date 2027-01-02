@@ -297,6 +297,14 @@ describe('纯函数模块的双语输出', () => {
     })
     expect(actionBadgeLabel(blocked, ZH)).toBe('阻塞 2')
     expect(actionHint(blocked, EN)).toContain('Open blockers remain')
+    const spec = ticket({
+      skillAction: 'implement-spec',
+      skillActionReason: 'ready-for-agent',
+    })
+    expect(actionBadgeLabel(spec, ZH)).toBe('implement-spec')
+    expect(actionBadgeLabel(spec, EN)).toBe('implement-spec')
+    expect(actionHint(spec, ZH)).toContain('implement-spec')
+    expect(actionHint(spec, EN)).toContain('implement-spec')
     expect(avatarLabel('creator', null, ZH)).toBe('创建人：未署名')
     expect(avatarHint({ login: 'cnzgray', displayName: 'Cnzgray', avatarUrl: null }, EN)).toBe(
       'Cnzgray (@cnzgray)',

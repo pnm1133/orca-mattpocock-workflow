@@ -68,6 +68,7 @@ const ISSUE_NODES = `nodes {
         author { ${GITHUB_USER_FIELDS} }
         assignees(first: 10) { nodes { ${GITHUB_USER_FIELDS} } }
         issueDependenciesSummary { blockedBy }
+        subIssuesSummary { total }
         parent { number repository { nameWithOwner } }
         ${GITHUB_LINKED_PULL_REQUEST_FIELDS}
       }`

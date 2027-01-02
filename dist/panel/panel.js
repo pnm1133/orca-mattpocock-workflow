@@ -24371,9 +24371,19 @@
     "env.remedy.install": "\u5B89\u88C5\u5165\u6C60\u6280\u80FD",
     "env.remedy.installFailed": "\u5B89\u88C5\u5931\u8D25\uFF1A{detail}",
     "env.remedy.installSummary": "\u5DF2\u5B89\u88C5 {count} \u4E2A\u6280\u80FD\u3002",
-    "env.remedy.installSummaryPartial": "\u5DF2\u5B89\u88C5 {installed} \u4E2A\u6280\u80FD\uFF0C{failed} \u4E2A\u5931\u8D25\uFF1A{reason}",
+    "env.remedy.installSummaryPartial": "\u5DF2\u5B89\u88C5 {installed} \u4E2A\u6280\u80FD\uFF0C{failed} \u4E2A\u6587\u4EF6\u5199\u5165\u5931\u8D25\u3002",
+    "env.remedy.installFailureItem": "{file}\uFF1A{reason}",
     "env.remedy.installKept": "\u4FDD\u7559\u4E86 {count} \u4E2A\u5185\u5BB9\u4E0D\u540C\u7684\u6280\u80FD\u76EE\u5F55\uFF1A{folders}\u3002\u5220\u6389\u8BE5\u76EE\u5F55\u540E\u91CD\u65B0\u5B89\u88C5\u5373\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
+    "env.remedy.installManaged": "\u8DF3\u8FC7\u4E86 {count} \u4E2A\u7531\u5176\u4ED6\u5DE5\u5177\u7BA1\u7406\u7684\u6280\u80FD\u76EE\u5F55\uFF1A{folders}\u3002",
     "env.remedy.unknownReason": "\u672A\u77E5\u539F\u56E0",
+    "env.skills.title": "\u5165\u6C60\u6280\u80FD",
+    "env.skills.noFolders": "\u672A\u627E\u5230\u5DF2\u5B58\u5728\u7684 agent \u6280\u80FD\u76EE\u5F55\uFF1B\u5B89\u88C5\u53EA\u5199\u5DF2\u5B58\u5728\u7684\u76EE\u5F55\u3002",
+    "env.skills.state.missing": "\u7F3A\u5931",
+    "env.skills.state.current": "\u5DF2\u662F\u6700\u65B0",
+    "env.skills.state.different": "\u4E0E\u63D2\u4EF6\u7248\u672C\u4E0D\u540C",
+    "env.skills.state.managed": "\u7531\u5176\u4ED6\u5DE5\u5177\u7BA1\u7406",
+    "env.skills.stateHint.different": "\u6587\u4EF6\u5185\u5BB9\u4E0E\u63D2\u4EF6\u7248\u672C\u4E0D\u540C\uFF0C\u53EF\u80FD\u662F\u65E7\u7248\u672C\u6216\u7528\u6237\u4FEE\u6539\u8FC7\u3002",
+    "env.skills.stateHint.managed": "\u6280\u80FD\u6216\u5176\u76EE\u5F55\u662F\u7B26\u53F7\u94FE\u63A5\uFF0C\u9762\u677F\u4E0D\u4F1A\u6539\u52A8\u5B83\u3002",
     // ── 工单详情 ────────────────────────────────────────────────────────────
     "detail.loading": "\u6B63\u5728\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5\u2026",
     "relationships.title": "\u5173\u8054\u5DE5\u5355",
@@ -24581,6 +24591,8 @@
     "error.workspaceAmbiguous": "\u65E0\u6CD5\u786E\u5B9A\u5F53\u524D\u5DE5\u4F5C\u533A\u3002\u8BF7\u5728\u9762\u677F\u9876\u90E8\u70B9\u300C\u4F7F\u7528\u300D\u9009\u62E9\u4E00\u4E2A\u5DE5\u4F5C\u533A\u540E\u91CD\u8BD5\u3002",
     "error.workspaceNone": "\u6CA1\u6709\u53EF\u7528\u7684\u5DE5\u4F5C\u533A\u3002\u8BF7\u5148\u5728 Orca \u91CC\u6253\u5F00\u4E00\u4E2A\u4ED3\u5E93\u540E\u91CD\u8BD5\u3002",
     "error.skillSourceMissing": "\u63D2\u4EF6\u76EE\u5F55\u91CC\u627E\u4E0D\u5230 skills \u6E90\u6587\u4EF6",
+    "error.skillWriteSymlink": "\u62D2\u7EDD\u901A\u8FC7\u7B26\u53F7\u94FE\u63A5\u5199\u5165\u6280\u80FD\u6587\u4EF6",
+    "error.skillSkippedAfterFailure": "\u56E0\u4E3A {file} \u5199\u5165\u5931\u8D25\uFF0C\u672A\u5199\u5165\u6B64\u6587\u4EF6",
     "error.worktreeNoUrl": "\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\uFF08{backend}\uFF09\u3002",
     "error.worktreeLocalTicket": "\u672C\u5730\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\u3002",
     "error.worktreeNoNumber": "\u5DE5\u5355\u6CA1\u6709\u7F16\u53F7\uFF0C\u65E0\u6CD5\u63A8\u5BFC\u5206\u652F\u540D\u3002",
@@ -25139,9 +25151,19 @@
     "env.remedy.install": "Install intake skills",
     "env.remedy.installFailed": "Installation failed: {detail}",
     "env.remedy.installSummary": "Installed {count} skills.",
-    "env.remedy.installSummaryPartial": "Installed {installed} skills; {failed} failed: {reason}",
+    "env.remedy.installSummaryPartial": "Installed {installed} skills; {failed} files could not be written.",
+    "env.remedy.installFailureItem": "{file}: {reason}",
     "env.remedy.installKept": "Kept {count} skill folders that differ from the plugin version: {folders}. Delete a folder and install again to replace it.",
+    "env.remedy.installManaged": "Left {count} skill folders managed by another tool alone: {folders}.",
     "env.remedy.unknownReason": "Unknown reason",
+    "env.skills.title": "Intake skills",
+    "env.skills.noFolders": "No existing agent skill folders were found. Install only writes into folders that already exist.",
+    "env.skills.state.missing": "Missing",
+    "env.skills.state.current": "Current",
+    "env.skills.state.different": "Different",
+    "env.skills.state.managed": "Managed by another tool",
+    "env.skills.stateHint.different": "Does not match the plugin version; it may be an older version or edited by you.",
+    "env.skills.stateHint.managed": "The skill or its folder is a symbolic link; the panel leaves it alone.",
     "detail.loading": "Loading ticket details\u2026",
     "relationships.title": "Relationships",
     "relationships.start": "Start",
@@ -25343,6 +25365,8 @@
     "error.workspaceAmbiguous": "Could not determine the current workspace. Click \u201CUse\u201D at the top of the panel to pick one, then retry.",
     "error.workspaceNone": "No workspace is available. Open a repository in Orca first, then retry.",
     "error.skillSourceMissing": "The skill source files were not found in the plugin directory",
+    "error.skillWriteSymlink": "Refused to write a skill file through a symbolic link",
+    "error.skillSkippedAfterFailure": "Not written because writing {file} failed",
     "error.worktreeNoUrl": "The ticket has no remote link, so it cannot be attached to a worktree ({backend}).",
     "error.worktreeLocalTicket": "Local tickets have no remote link, so they cannot be attached to a worktree.",
     "error.worktreeNoNumber": "The ticket has no number, so a branch name cannot be derived.",
@@ -25700,6 +25724,42 @@
     }, []);
     return { state, copy, showManual, dismiss };
   }
+
+  // src/protocol/env-check.ts
+  var INSTALLED_SKILL_STATES = ["missing", "current", "different", "managed"];
+  var MATT_PLUGIN = "mattpocock-skills";
+  var PANEL_SKILLS = {
+    setup: "setup-matt-pocock-skills",
+    grillWithDocs: "grill-with-docs",
+    toSpec: "to-spec",
+    toTickets: "to-tickets",
+    triage: "triage",
+    diagnosingBugs: "diagnosing-bugs",
+    wayfinder: "wayfinder",
+    implement: "implement",
+    codeReview: "code-review",
+    pr: "pr",
+    research: "research",
+    codebaseDesign: "codebase-design",
+    prototype: "prototype",
+    waitWhat: "wait-what"
+  };
+  var REQUIRED_SKILLS = [
+    PANEL_SKILLS.setup,
+    PANEL_SKILLS.grillWithDocs,
+    PANEL_SKILLS.toSpec,
+    PANEL_SKILLS.toTickets,
+    PANEL_SKILLS.triage,
+    PANEL_SKILLS.diagnosingBugs,
+    PANEL_SKILLS.implement,
+    PANEL_SKILLS.codeReview
+  ];
+  var SKILL_ACTION_SKILLS = {
+    implement: PANEL_SKILLS.implement,
+    diagnose: PANEL_SKILLS.diagnosingBugs,
+    triage: PANEL_SKILLS.triage,
+    wayfinder: PANEL_SKILLS.wayfinder
+  };
 
   // src/protocol/link-open.ts
   var LINK_OPEN_METHOD = "link.open";
@@ -26110,7 +26170,16 @@
     if (value.repository !== null && typeof value.repository !== "string") return false;
     if (!("items" in value) || !Array.isArray(value.items)) return false;
     if (!("capabilities" in value) || !Array.isArray(value.capabilities)) return false;
+    if (!("installedSkills" in value) || !Array.isArray(value.installedSkills) || !value.installedSkills.every(isInstalledSkillEntry)) {
+      return false;
+    }
     return true;
+  }
+  function isInstalledSkillState(value) {
+    return INSTALLED_SKILL_STATES.some((state) => state === value);
+  }
+  function isInstalledSkillEntry(value) {
+    return isObject(value) && typeof value["skill"] === "string" && value["skill"].length > 0 && typeof value["directory"] === "string" && value["directory"].length > 0 && typeof value["folder"] === "string" && value["folder"].length > 0 && isInstalledSkillState(value["state"]);
   }
   function isTicketDetailResult(value) {
     return isRpcResult(value, isTicketDetail);
@@ -26221,12 +26290,21 @@
     return isRpcResult(value, isSkillsInstallResultPayload);
   }
   function isSkillsInstallResultPayload(value) {
-    if (typeof value !== "object" || value === null) return false;
-    if (!("targets" in value) || !Array.isArray(value.targets)) return false;
-    if (!("installed" in value) || !Array.isArray(value.installed)) return false;
-    if (!("kept" in value) || !Array.isArray(value.kept)) return false;
-    if (!("failed" in value) || !Array.isArray(value.failed)) return false;
+    if (!isObject(value)) return false;
+    if (!Array.isArray(value["targets"])) return false;
+    if (!Array.isArray(value["installed"])) return false;
+    if (!Array.isArray(value["kept"])) return false;
+    if (!Array.isArray(value["managed"])) return false;
+    if (!Array.isArray(value["failed"]) || !value["failed"].every(isSkillWriteFailure)) {
+      return false;
+    }
+    if (!Array.isArray(value["states"]) || !value["states"].every(isInstalledSkillEntry)) {
+      return false;
+    }
     return true;
+  }
+  function isSkillWriteFailure(value) {
+    return isObject(value) && typeof value["skill"] === "string" && typeof value["directory"] === "string" && typeof value["file"] === "string" && isDisplayText(value["reason"]);
   }
   function isObject(value) {
     return typeof value === "object" && value !== null;
@@ -27122,6 +27200,71 @@ ${MARKDOWN_SHEET}
     overflowWrap: "anywhere",
     paddingBottom: 2
   };
+  var ENV_SKILLS_SECTION_STYLE = {
+    display: "flex",
+    flexDirection: "column",
+    gap: 8,
+    padding: "9px 12px",
+    border: `1px solid ${COLORS.border}`,
+    borderRadius: 10,
+    background: COLORS.surface,
+    color: COLORS.text
+  };
+  var ENV_SKILL_LIST_STYLE = {
+    display: "flex",
+    flexDirection: "column",
+    gap: 6
+  };
+  var ENV_SKILL_ROW_STYLE = {
+    display: "flex",
+    flexDirection: "column",
+    gap: 2,
+    padding: "6px 8px",
+    border: `1px solid ${COLORS.border}`,
+    borderRadius: 8,
+    background: COLORS.surfaceActive
+  };
+  var ENV_SKILL_ROW_HEAD_STYLE = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8
+  };
+  var ENV_SKILL_FOLDER_STYLE = {
+    color: COLORS.secondary,
+    fontFamily: MONO_FONT,
+    fontSize: 11,
+    overflowWrap: "anywhere",
+    userSelect: "text"
+  };
+  var ENV_SKILL_STATE_COLORS = {
+    current: COLORS.success,
+    missing: COLORS.error,
+    different: COLORS.warn,
+    managed: COLORS.secondary
+  };
+  var ENV_INSTALL_WRAP_STYLE = {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: 6
+  };
+  var ENV_INSTALL_FAILURES_STYLE = {
+    margin: 0,
+    paddingLeft: 16,
+    display: "flex",
+    flexDirection: "column",
+    gap: 4,
+    color: COLORS.error,
+    fontSize: 12,
+    overflowWrap: "anywhere"
+  };
+  var ENV_INSTALL_FAILURE_ITEM_STYLE = {
+    fontFamily: MONO_FONT,
+    fontSize: 11,
+    overflowWrap: "anywhere",
+    userSelect: "text"
+  };
 
   // src/protocol/backend.ts
   var BACKEND_LABELS = {
@@ -27534,41 +27677,6 @@ ${MARKDOWN_SHEET}
     fontSize: 12
   };
 
-  // src/protocol/env-check.ts
-  var MATT_PLUGIN = "mattpocock-skills";
-  var PANEL_SKILLS = {
-    setup: "setup-matt-pocock-skills",
-    grillWithDocs: "grill-with-docs",
-    toSpec: "to-spec",
-    toTickets: "to-tickets",
-    triage: "triage",
-    diagnosingBugs: "diagnosing-bugs",
-    wayfinder: "wayfinder",
-    implement: "implement",
-    codeReview: "code-review",
-    pr: "pr",
-    research: "research",
-    codebaseDesign: "codebase-design",
-    prototype: "prototype",
-    waitWhat: "wait-what"
-  };
-  var REQUIRED_SKILLS = [
-    PANEL_SKILLS.setup,
-    PANEL_SKILLS.grillWithDocs,
-    PANEL_SKILLS.toSpec,
-    PANEL_SKILLS.toTickets,
-    PANEL_SKILLS.triage,
-    PANEL_SKILLS.diagnosingBugs,
-    PANEL_SKILLS.implement,
-    PANEL_SKILLS.codeReview
-  ];
-  var SKILL_ACTION_SKILLS = {
-    implement: PANEL_SKILLS.implement,
-    diagnose: PANEL_SKILLS.diagnosingBugs,
-    triage: PANEL_SKILLS.triage,
-    wayfinder: PANEL_SKILLS.wayfinder
-  };
-
   // src/panel/env-remedy-text.ts
   var CLI = {
     github: {
@@ -27788,12 +27896,14 @@ ${MARKDOWN_SHEET}
         );
     }
   }
-  function InstallPoolSkillsAction() {
+  function InstallPoolSkillsAction(props) {
     const t = useMessages();
     const [busy, setBusy] = React6.useState(false);
-    const [result, setResult] = React6.useState(null);
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: ENV_REMEDY_ACTIONS_STYLE, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+    const [outcome, setOutcome] = React6.useState(null);
+    if (!props.showButton && outcome === null) return null;
+    const failures = outcome !== null && outcome.ok ? outcome.result.failed : [];
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: ENV_INSTALL_WRAP_STYLE, children: [
+      props.showButton ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         "button",
         {
           type: "button",
@@ -27801,33 +27911,50 @@ ${MARKDOWN_SHEET}
           disabled: busy,
           onClick: () => {
             setBusy(true);
-            void installSkills().then((outcome) => {
+            void installSkills().then((next) => {
               setBusy(false);
-              setResult(installSummary(outcome, t));
+              setOutcome(next);
+              if (next.ok) props.onInstalled(next.result);
             });
           },
           style: BUTTON_STYLE,
           children: busy ? t("env.remedy.installing") : t("env.remedy.install")
         }
-      ),
-      result === null ? null : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { role: "status", "data-testid": "env-remedy-install-result", style: ENV_REMEDY_NOTICE_STYLE, children: result })
+      ) : null,
+      outcome === null ? null : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { role: "status", "data-testid": "env-remedy-install-result", style: ENV_REMEDY_NOTICE_STYLE, children: installSummary(outcome, t) }),
+      failures.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ul", { "data-testid": "env-install-failures", style: ENV_INSTALL_FAILURES_STYLE, children: failures.map((entry, index) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        "li",
+        {
+          "data-testid": "env-install-failure",
+          style: ENV_INSTALL_FAILURE_ITEM_STYLE,
+          children: t("env.remedy.installFailureItem", {
+            file: entry.file,
+            reason: t.text(entry.reason)
+          })
+        },
+        `${entry.file}:${String(index)}`
+      )) }) : null
     ] });
   }
   function installSummary(outcome, t) {
     if (!outcome.ok) return t("env.remedy.installFailed", { detail: errorText(outcome.error, t) });
-    const { kept } = outcome.result;
-    const summary = writeSummary(outcome.result, t);
-    if (kept.length === 0) return summary;
-    const folders = kept.map((entry) => `${entry.directory}/${entry.skill}`).join(", ");
-    return `${summary} ${t("env.remedy.installKept", { count: kept.length, folders })}`;
+    const parts = [writeSummary(outcome.result, t)];
+    const { kept, managed } = outcome.result;
+    if (kept.length > 0) {
+      const folders = kept.map((entry) => `${entry.directory}/${entry.skill}`).join(", ");
+      parts.push(t("env.remedy.installKept", { count: kept.length, folders }));
+    }
+    if (managed.length > 0) {
+      const folders = managed.map((entry) => `${entry.directory}/${entry.skill}`).join(", ");
+      parts.push(t("env.remedy.installManaged", { count: managed.length, folders }));
+    }
+    return parts.join(" ");
   }
   function writeSummary({ installed, failed }, t) {
     if (failed.length === 0) return t("env.remedy.installSummary", { count: installed.length });
-    const reason = t.text(failed[0]?.reason ?? { id: "env.remedy.unknownReason" });
     return t("env.remedy.installSummaryPartial", {
       installed: installed.length,
-      failed: failed.length,
-      reason
+      failed: failed.length
     });
   }
   function PromptAction(props) {
@@ -28375,6 +28502,7 @@ ${MARKDOWN_SHEET}
                 handlers
               }
             ),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(InstalledSkillsSection, { skills: report.installedSkills }),
             /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(CapabilityPanel, { capabilities })
           ] }),
           props.workspaceRoot === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(CacheSection, { state: cache })
@@ -28663,19 +28791,60 @@ ${MARKDOWN_SHEET}
     fail: "env.status.fail",
     skipped: "env.status.skipped"
   };
+  var SKILL_STATE_KEYS = {
+    missing: "env.skills.state.missing",
+    current: "env.skills.state.current",
+    different: "env.skills.state.different",
+    managed: "env.skills.state.managed"
+  };
+  function InstalledSkillsSection(props) {
+    const t = useMessages();
+    const [skills, setSkills] = React9.useState(props.skills);
+    React9.useEffect(() => {
+      setSkills(props.skills);
+    }, [props.skills]);
+    const handleInstalled = React9.useCallback((result) => {
+      setSkills(result.states);
+    }, []);
+    const hasMissing = skills.some((entry) => entry.state === "missing");
+    return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { "data-testid": "env-skills", style: ENV_SKILLS_SECTION_STYLE, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: ENV_TITLE_STYLE, children: t("env.skills.title") }),
+      skills.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { "data-testid": "env-skills-empty", style: ENV_DETAIL_STYLE, children: t("env.skills.noFolders") }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { role: "list", "data-testid": "env-skill-list", style: ENV_SKILL_LIST_STYLE, children: skills.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+        "div",
+        {
+          role: "listitem",
+          "data-testid": "env-skill-row",
+          "data-skill": entry.skill,
+          "data-state": entry.state,
+          style: ENV_SKILL_ROW_STYLE,
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: ENV_SKILL_ROW_HEAD_STYLE, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { "data-testid": "env-skill-name", style: ENV_TITLE_STYLE, children: entry.skill }),
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+                "span",
+                {
+                  "data-testid": "env-skill-state",
+                  style: { color: ENV_SKILL_STATE_COLORS[entry.state], fontSize: 12, fontWeight: 500 },
+                  children: t(SKILL_STATE_KEYS[entry.state])
+                }
+              )
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { "data-testid": "env-skill-folder", style: ENV_SKILL_FOLDER_STYLE, children: entry.folder }),
+            entry.state === "different" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: ENV_SKIP_STYLE, children: t("env.skills.stateHint.different") }) : entry.state === "managed" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: ENV_SKIP_STYLE, children: t("env.skills.stateHint.managed") }) : null
+          ]
+        },
+        `${entry.directory}\0${entry.skill}`
+      )) }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(InstallPoolSkillsAction, { showButton: hasMissing, onInstalled: handleInstalled })
+    ] });
+  }
   function CapabilityPanel(props) {
     const t = useMessages();
     const present = props.capabilities.filter((entry) => entry.status === "present").length;
     const missing = props.capabilities.length - present;
-    const poolSkillMissing = props.capabilities.some(
-      (entry) => entry.status === "missing" && entry.id.startsWith("skill.")
-    );
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("details", { "data-testid": "capabilities", style: CAPABILITIES_STYLE, children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("summary", { "data-testid": "capabilities-summary", style: { cursor: "pointer" }, children: t("env.capabilities", { present, missing }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { paddingTop: 4 }, children: [
-        props.capabilities.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(CapabilityRow, { diagnostic: entry }, `${entry.category}:${entry.id}`)),
-        poolSkillMissing ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(InstallPoolSkillsAction, {}) : null
-      ] })
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { paddingTop: 4 }, children: props.capabilities.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(CapabilityRow, { diagnostic: entry }, `${entry.category}:${entry.id}`)) })
     ] });
   }
   function CapabilityRow(props) {

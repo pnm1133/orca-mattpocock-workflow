@@ -131,6 +131,55 @@ export interface EnvCheckReport {
   readonly items: readonly EnvCheckItem[]
   /** 宿主侧能力诊断；界面会再合并自己探测到的扩展点。 */
   readonly capabilities: readonly CapabilityDiagnostic[]
+  /** 已存在的 CLI 技能目录里两个入池技能的状态与确切目录。 */
+  readonly installedSkills: readonly InstalledSkillEntry[]
+}
+
+/** 一个入池技能在某个技能目录里的全部可能状态。 */
+export const INSTALLED_SKILL_STATES = ['missing', 'current', 'different', 'managed'] as const
+
+/** 一个入池技能在某个技能目录里的状态。 */
+export type InstalledSkillState = (typeof INSTALLED_SKILL_STATES)[number]
+
+/** 某个已存在 CLI 技能目录里一个入池技能的状态。 */
+export interface InstalledSkillEntry {
+  /** 技能名（如 `matt-bug`、`matt-feature`）。 */
+  readonly skill: string
+  /** CLI 技能目录（如 `~/.claude/skills`）。 */
+  readonly directory: string
+  /** 该技能的确切目录（如 `~/.claude/skills/matt-bug`）。 */
+  readonly folder: string
+  /** 当前状态：缺失、已是最新、与插件版本不同，或由其他工具管理。 */
+  readonly state: InstalledSkillState
+}
+
+/** 一次入池技能安装里某个技能与目录的记录。 */
+export interface SkillInstallTarget {
+  readonly skill: string
+  readonly directory: string
+}
+
+/** 写入失败的单个技能文件与原因。 */
+export interface SkillWriteFailure extends SkillInstallTarget {
+  /** 未能写入的具体文件路径。 */
+  readonly file: string
+  readonly reason: DisplayText
+}
+
+/** 一次入池技能安装的结果。 */
+export interface SkillsInstallResult {
+  /** 检测到的目标目录：已存在的 CLI 技能目录。 */
+  readonly targets: readonly string[]
+  /** 写入成功，或已经是同样内容的技能与目录。 */
+  readonly installed: readonly SkillInstallTarget[]
+  /** 已有内容不同的技能文件、因此原样保留的技能与目录。 */
+  readonly kept: readonly SkillInstallTarget[]
+  /** 由其他工具通过符号链接管理、因此原样跳过的技能与目录。 */
+  readonly managed: readonly SkillInstallTarget[]
+  /** 未能写入的文件与原因；每个未写入的文件一条。 */
+  readonly failed: readonly SkillWriteFailure[]
+  /** 安装完成后各已存在目录里入池技能的最新状态。 */
+  readonly states: readonly InstalledSkillEntry[]
 }
 
 /** `env.check` 的参数。 */
@@ -149,8 +198,8 @@ export const MATT_PLUGIN = 'mattpocock-skills'
 
 /**
  * 面板用到的 mattpocock/skills 技能名。提示词模板、流程定义和必需技能清单都从这里取，
- * 不会写错名字。`REQUIRED_SKILLS` 只列处理阶段的前提；`wayfinder` 与 `pr` 是按需
- * 出现的处理命令，缺装时由流程说明引导用户安装，不参与环境检查。
+ * 不会写错名字。`REQUIRED_SKILLS` 覆盖处理阶段的前提以及面板会复制出去的每一个
+ * Matt Pocock 技能；`pr` 从不由面板复制，按需使用，不参与环境检查。
  */
 export const PANEL_SKILLS = {
   setup: 'setup-matt-pocock-skills',
@@ -161,6 +210,7 @@ export const PANEL_SKILLS = {
   diagnosingBugs: 'diagnosing-bugs',
   wayfinder: 'wayfinder',
   implement: 'implement',
+  implementSpec: 'implement-spec',
   codeReview: 'code-review',
   pr: 'pr',
   research: 'research',
@@ -174,7 +224,8 @@ export type PanelSkill = (typeof PANEL_SKILLS)[keyof typeof PANEL_SKILLS]
 
 /**
  * 插件必须带齐的技能，顺序按工作流：先初始化工作区，再是需求链
- * （访谈 → 规格 → 拆票）、缺陷链（定性 → 诊断）、实现与实现之后的评审。
+ * （访谈 → 规格 → 拆票）、缺陷链（定性 → 决策 → 诊断）、实现（单票与整份规格）、
+ * 评审，以及面板手动技能菜单会复制的技能。
  */
 export const REQUIRED_SKILLS = [
   PANEL_SKILLS.setup,
@@ -182,9 +233,15 @@ export const REQUIRED_SKILLS = [
   PANEL_SKILLS.toSpec,
   PANEL_SKILLS.toTickets,
   PANEL_SKILLS.triage,
+  PANEL_SKILLS.wayfinder,
   PANEL_SKILLS.diagnosingBugs,
   PANEL_SKILLS.implement,
+  PANEL_SKILLS.implementSpec,
   PANEL_SKILLS.codeReview,
+  PANEL_SKILLS.research,
+  PANEL_SKILLS.codebaseDesign,
+  PANEL_SKILLS.prototype,
+  PANEL_SKILLS.waitWhat,
 ] as const
 
 /**
@@ -193,6 +250,7 @@ export const REQUIRED_SKILLS = [
  */
 export const SKILL_ACTION_SKILLS = {
   implement: PANEL_SKILLS.implement,
+  'implement-spec': PANEL_SKILLS.implementSpec,
   diagnose: PANEL_SKILLS.diagnosingBugs,
   triage: PANEL_SKILLS.triage,
   wayfinder: PANEL_SKILLS.wayfinder,
