@@ -19,7 +19,7 @@ node scripts/release.mjs bump X.Y.Z
 pnpm build:release
 ```
 
-Run `commands.check` from `docs/agents/project.toml`, commit `chore(release): bump MattWorkflow to vX.Y.Z`, push, and open a PR.
+Run `pnpm typecheck && pnpm test`, commit `chore(release): bump MattWorkflow to vX.Y.Z`, push, and open a PR.
 
 Done when the PR is open. Give the Owner its link and end your turn: the Owner merges.
 

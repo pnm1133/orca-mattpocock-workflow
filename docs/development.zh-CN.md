@@ -219,7 +219,7 @@ PR 用合并提交（GitHub 的 "Create a merge commit"）合入 `main`，不用
    pnpm build:release
    ```
 
-2. 跑 `commands.check`，确认 `LICENSE` 与清单 `license` 字段一致，开 PR。
+2. 跑 `pnpm typecheck && pnpm test`，确认 `LICENSE` 与清单 `license` 字段一致，开 PR。
 
 3. PR 合并后：
 

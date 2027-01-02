@@ -1,13 +1,14 @@
 # ADR 0008: replace agent-harness with skills of this plugin
 
-- Status: accepted on 2026-12-31, not implemented
+- Status: accepted on 2026-12-31, implemented on 2027-01-02
+  ([#51](https://github.com/pnm1133/orca-mattpocock-workflow/issues/51))
 
 ## Context
 
-This repository depends on `agent-harness`, a separate repository with its own releases. It brings a
-plugin that each clone and worktree installs, vendored files that copier updates, and a manifest that
-pins both. The panel also has its own detection and flows for harness repositories
-([ADR 0002](0002-harness-repo-commands.md)). The Owner finds this dependency too complex to manage.
+This repository depended on `agent-harness`, a separate repository with its own releases. It brought a
+plugin that each clone and worktree installed, vendored files that copier updated, and a manifest that
+pinned both. The panel also had its own detection and flows for harness repositories
+([ADR 0002](0002-harness-repo-commands.md)). The Owner found this dependency too complex to manage.
 
 The Matt Pocock skills are small and composable, and leave the user in control of the process.
 
@@ -78,12 +79,13 @@ The Matt Pocock skills are small and composable, and leave the user in control o
 
 ## Consequences
 
-- Until the replacement is built, the current harness files, checks and ADR 0002 stay in force. The
-  change that removes harness support from the panel also marks ADR 0002 as superseded.
-- What the harness provides today, such as worker roles and the integrity checks, goes away unless a
+- The harness files and checks are gone from this repository, and ADR 0002 is superseded. The check is
+  `pnpm typecheck && pnpm test`.
+- What the harness provides today, such as worker roles and the integrity checks, is gone unless a
   later decision brings it back.
-- `main` has no protection on GitHub yet (checked on 2027-01-01). It must be on before the guard goes, and
-  it must apply to administrators, because agents use the account of the Owner.
+- `main` is protected on GitHub since 2027-01-02
+  ([#86](https://github.com/pnm1133/orca-mattpocock-workflow/issues/86)). The rules also apply to
+  administrators, because agents use the account of the Owner.
 - Nothing replaces the guard for destructive commands on the machine itself.
 - `factory-claimed` no longer says that a ticket is in progress, so the work progress rule of #42 loses
   that signal. Linked pull requests and branch names stay.
