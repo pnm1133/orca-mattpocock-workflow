@@ -53,6 +53,10 @@ Besides the ticket RPC methods, the plugin has extra handlers in `src/worker/rpc
   folder after user confirmation, refuses when the files changed since they were inspected or when a
   symbolic link is involved, reports each unwritable file with its reason, and returns the updated
   skill states.
+- `skills.remove`: deletes `SKILL.md` then `agents/openai.yaml` of one `current` or `different`
+  intake skill folder (after user confirmation when `different`) and removes empty `agents` and
+  skill folders, refuses `missing`/`managed` skills, symbolic links, or files that changed since
+  inspection, reports each undeletable file with its reason, and returns the updated skill states.
 - `skill.command`: the skill command style in effect (style, where it came from, and the plugins
   whose skills need a namespace in Codex). The panel asks
   for it right before copying a gesture, so the copied text matches the client the user pastes

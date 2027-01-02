@@ -182,6 +182,28 @@ export interface SkillsUpdateResult extends SkillInstallTarget {
   readonly states: readonly InstalledSkillEntry[]
 }
 
+/** `skills.remove` 的参数：指定要移除的技能目录，以及用户看到的状态与（`different` 时的）文件摘要。 */
+export interface SkillRemoveParams extends SkillInstallTarget {
+  readonly state: Extract<InstalledSkillState, 'current' | 'different'>
+  readonly digest?: string
+}
+
+/** 一次入池技能移除的结果状态。 */
+export const SKILL_REMOVE_STATUSES = ['removed', 'changed', 'not-removable', 'failed'] as const
+
+/** 一次入池技能移除的结果状态类型。 */
+export type SkillRemoveStatus = (typeof SKILL_REMOVE_STATUSES)[number]
+
+/** 一次入池技能移除的结果。 */
+export interface SkillsRemoveResult extends SkillInstallTarget {
+  /** 本次移除的结果：已删除、检查后文件已变化、当前不可移除（缺失或由其他工具管理），或删除失败。 */
+  readonly status: SkillRemoveStatus
+  /** 未能删除的文件与原因；每个未删除的文件一条。 */
+  readonly failed: readonly SkillWriteFailure[]
+  /** 移除操作后各已存在目录里入池技能的最新状态。 */
+  readonly states: readonly InstalledSkillEntry[]
+}
+
 /** 写入失败的单个技能文件与原因。 */
 export interface SkillWriteFailure extends SkillInstallTarget {
   /** 未能写入的具体文件路径。 */

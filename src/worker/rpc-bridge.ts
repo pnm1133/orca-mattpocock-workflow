@@ -6,7 +6,12 @@
  */
 import { errorBody } from '../core/tracker-error.ts'
 import { isRecord } from '../core/json.ts'
-import type { SkillUpdateParams, SkillsUpdateResult } from '../protocol/env-check.ts'
+import type {
+  SkillRemoveParams,
+  SkillsRemoveResult,
+  SkillUpdateParams,
+  SkillsUpdateResult,
+} from '../protocol/env-check.ts'
 import { LINK_OPEN_METHOD } from '../protocol/link-open.ts'
 import { LOG_EVENTS } from '../protocol/log-events.ts'
 import { SKILL_COMMAND_METHOD } from '../protocol/skill-command.ts'
@@ -24,7 +29,7 @@ import type { OrcaWorkerApi } from './orca-types.ts'
 import { readWorkspaceRoot } from './rpc-params.ts'
 import type { SnapshotService } from './snapshot-service.ts'
 import type { SkillCommandService } from './skill-command-service.ts'
-import { installPoolSkills, updatePoolSkill } from './skill-installer.ts'
+import { installPoolSkills, removePoolSkill, updatePoolSkill } from './skill-installer.ts'
 import type { TicketService } from './ticket-service.ts'
 import type { TicketWorktreeService } from './ticket-worktree-service.ts'
 import type {
@@ -57,6 +62,8 @@ export const SNAPSHOT_REFRESHED_EVENT = 'snapshot.refreshed'
 export const SKILL_INSTALL_REQUEST = 'skills.install'
 /** 面板请求名：更新单个 `different` 状态的入池技能（用户确认后替换两个技能文件）。 */
 export const SKILL_UPDATE_REQUEST = 'skills.update'
+/** 面板请求名：移除单个 `current` 或 `different` 状态的入池技能。 */
+export const SKILL_REMOVE_REQUEST = 'skills.remove'
 /** 把工作区切到 Orca 前台的请求名。 */
 export const OPEN_WORKSPACE_REQUEST = 'workspace.open'
 
@@ -79,6 +86,7 @@ export interface RpcBridgeDeps {
   readonly linkOpen: LinkOpenService
   readonly skillCommand: SkillCommandService
   readonly updateSkill?: (params: SkillUpdateParams) => Promise<SkillsUpdateResult>
+  readonly removeSkill?: (params: SkillRemoveParams) => Promise<SkillsRemoveResult>
   readonly log: LogSink
 }
 
@@ -146,6 +154,31 @@ export function registerRpcHandlers(orca: OrcaWorkerApi, deps: RpcBridgeDeps): v
     }
     try {
       const result = await (deps.updateSkill ?? updatePoolSkill)(parsed)
+      return { ok: true, result }
+    } catch (error) {
+      return {
+        ok: false,
+        error: {
+          code: ERROR_CODES.internal,
+          message: error instanceof Error ? error.message : String(error),
+        },
+      }
+    }
+  })
+
+  orca.panels.handle(SKILL_REMOVE_REQUEST, async (input) => {
+    const parsed = readSkillRemoveParams(input)
+    if (parsed === undefined) {
+      return {
+        ok: false,
+        error: errorBody(ERROR_CODES.invalidParams, {
+          id: 'error.missingParams',
+          params: { params: 'skill, directory, state' },
+        }),
+      }
+    }
+    try {
+      const result = await (deps.removeSkill ?? removePoolSkill)(parsed)
       return { ok: true, result }
     } catch (error) {
       return {
@@ -390,4 +423,22 @@ function readSkillUpdateParams(input: unknown): SkillUpdateParams | undefined {
   if (typeof directory !== 'string' || directory.length === 0) return undefined
   if (typeof digest !== 'string') return undefined
   return { skill, directory, digest }
+}
+
+function readSkillRemoveParams(input: unknown): SkillRemoveParams | undefined {
+  if (!isRecord(input)) return undefined
+  const skill = input['skill']
+  const directory = input['directory']
+  const state = input['state']
+  const digest = input['digest']
+  if (typeof skill !== 'string' || skill.length === 0) return undefined
+  if (typeof directory !== 'string' || directory.length === 0) return undefined
+  if (state !== 'current' && state !== 'different') return undefined
+  if (state === 'different' && typeof digest !== 'string') return undefined
+  return {
+    skill,
+    directory,
+    state,
+    ...(typeof digest === 'string' ? { digest } : {}),
+  }
 }

@@ -36,6 +36,7 @@ RPC 方法（面板用 `orca.plugin.request(方法名, 参数)` 调用，worker 
 - `workspace.current`：worker 认领到的工作区；认领不到时一并给出候选；
 - `skills.install`：把缺失的入池技能写进已存在的 agent 技能目录，绝不通过符号链接写入，逐个报告写失败的文件与原因，并返回最新状态；
 - `skills.update`：在用户逐目录确认后替换单个 `different` 入池技能目录里的 `agents/openai.yaml` 与 `SKILL.md`，文件在检查后已变化或涉及符号链接时拒绝替换，逐个报告写失败的文件与原因，并返回最新状态；
+- `skills.remove`：移除单个 `current` 或（经用户确认的）`different` 入池技能目录里的 `SKILL.md` 与 `agents/openai.yaml`，并在为空时移除 `agents` 与技能目录；遇到 `missing`/`managed`、符号链接或检查后文件已变化时拒绝删除，逐个报告删失败的文件与原因，并返回最新状态；
 - `skill.command`：当前生效的技能命令写法（写法、来源，以及 Codex 下要带命名空间的插件）。面板在复制手势前问一次，
   复制出去的文本才和用户要粘贴进去的客户端对得上。
 

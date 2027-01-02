@@ -490,6 +490,16 @@ const ZH_CN = {
   'env.skills.update.changed': '{folder} 在检查后已发生变化，未替换文件。',
   'env.skills.update.failedSummary': '更新 {folder} 失败：{failed} 个文件无法写入。',
   'env.skills.update.failed': '更新失败：{detail}',
+  'env.skills.remove': '移除',
+  'env.skills.removing': '移除中…',
+  'env.skills.remove.confirmTitle': '删除 {folder} 中的两个技能文件？',
+  'env.skills.remove.confirmBody':
+    '将删除 {folder} 中的 SKILL.md 与 agents/openai.yaml，并在为空时移除 agents 与技能目录；目录里的其他文件保持不变。',
+  'env.skills.remove.confirm': '删除',
+  'env.skills.remove.summary': '已从 {folder} 移除技能。',
+  'env.skills.remove.changed': '{folder} 在检查后已发生变化，未删除文件。',
+  'env.skills.remove.failedSummary': '移除 {folder} 失败：{failed} 项无法删除。',
+  'env.skills.remove.failed': '移除失败：{detail}',
 
   // ── 工单详情 ────────────────────────────────────────────────────────────
   'detail.loading': '正在读取工单详情…',
@@ -706,6 +716,7 @@ const ZH_CN = {
   'error.skillSourceMissing': '插件目录里找不到 skills 源文件',
   'error.skillWriteSymlink': '拒绝通过符号链接写入技能文件',
   'error.skillSkippedAfterFailure': '因为 {file} 写入失败，未写入此文件',
+  'error.skillDeleteSkippedAfterFailure': '因为 {file} 删除失败，未删除此文件',
   'error.worktreeNoUrl': '工单没有远端链接，无法挂到 worktree（{backend}）。',
   'error.worktreeLocalTicket': '本地工单没有远端链接，无法挂到 worktree。',
   'error.worktreeNoNumber': '工单没有编号，无法推导分支名。',
@@ -1370,6 +1381,18 @@ const EN = {
   'env.skills.update.failedSummary':
     'Could not update {folder}: {failed} files could not be written.',
   'env.skills.update.failed': 'Update failed: {detail}',
+  'env.skills.remove': 'Remove',
+  'env.skills.removing': 'Removing…',
+  'env.skills.remove.confirmTitle': 'Remove the two skill files in {folder}?',
+  'env.skills.remove.confirmBody':
+    'This deletes SKILL.md and agents/openai.yaml in {folder}, and removes empty agents and skill folders. Other files in the folder stay as they are.',
+  'env.skills.remove.confirm': 'Remove',
+  'env.skills.remove.summary': 'Removed skill from {folder}.',
+  'env.skills.remove.changed':
+    'The skill in {folder} changed after it was checked, so no files were deleted.',
+  'env.skills.remove.failedSummary':
+    'Could not remove {folder}: {failed} items could not be removed.',
+  'env.skills.remove.failed': 'Remove failed: {detail}',
   'detail.loading': 'Loading ticket details…',
   'relationships.title': 'Relationships',
   'relationships.start': 'Start',
@@ -1584,6 +1607,7 @@ const EN = {
   'error.skillSourceMissing': 'The skill source files were not found in the plugin directory',
   'error.skillWriteSymlink': 'Refused to write a skill file through a symbolic link',
   'error.skillSkippedAfterFailure': 'Not written because writing {file} failed',
+  'error.skillDeleteSkippedAfterFailure': 'Not deleted because deleting {file} failed',
   'error.worktreeNoUrl':
     'The ticket has no remote link, so it cannot be attached to a worktree ({backend}).',
   'error.worktreeLocalTicket':
@@ -1918,6 +1942,12 @@ export interface MessageParams {
   'env.skills.update.changed': { readonly folder: string }
   'env.skills.update.failedSummary': { readonly folder: string; readonly failed: number }
   'env.skills.update.failed': { readonly detail: string }
+  'env.skills.remove.confirmTitle': { readonly folder: string }
+  'env.skills.remove.confirmBody': { readonly folder: string }
+  'env.skills.remove.summary': { readonly folder: string }
+  'env.skills.remove.changed': { readonly folder: string }
+  'env.skills.remove.failedSummary': { readonly folder: string; readonly failed: number }
+  'env.skills.remove.failed': { readonly detail: string }
   'detail.openInBrowser': { readonly url: string }
   'detail.createdAt': { readonly time: string }
   'detail.updatedAt': { readonly time: string }
@@ -1962,6 +1992,7 @@ export interface MessageParams {
   'error.linkExternalFailed': { readonly detail: string }
   'error.workspaceNotInOrca': { readonly path: string }
   'error.skillSkippedAfterFailure': { readonly file: string }
+  'error.skillDeleteSkippedAfterFailure': { readonly file: string }
   'error.worktreeNoUrl': { readonly backend: string }
   'error.worktreeTimeout': { readonly detail: string }
   'error.worktreeFailed': { readonly detail: string }
