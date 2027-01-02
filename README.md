@@ -2,6 +2,8 @@ English | [简体中文](README.zh-CN.md)
 
 # orca-mattpocock-workflow
 
+> **Unofficial community plugin.** This project is not affiliated with, endorsed by, or maintained by Matt Pocock.
+
 An Orca plugin that runs the [mattpocock/skills](https://github.com/mattpocock/skills) workflow as a
 ticket panel in the right sidebar.
 
