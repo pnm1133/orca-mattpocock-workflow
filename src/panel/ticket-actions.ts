@@ -70,8 +70,8 @@ export function useTicketActions(
 
   const onSkillAction = (ticket: TicketSnapshot): void => {
     void (async () => {
-      const { style, harness, plugins } = await resolveSkillCommandContext(client, workspaceRoot)
-      const prompt = ticketPrompt(ticket, style, harness, plugins)
+      const { style, plugins } = await resolveSkillCommandContext(client, workspaceRoot)
+      const prompt = ticketPrompt(ticket, style, plugins)
       if (prompt === null) return
       const result = await copy(prompt)
       setCopied(result.outcome === 'copied' ? ticket.ref : null)

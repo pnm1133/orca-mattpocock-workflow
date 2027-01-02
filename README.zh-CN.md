@@ -250,7 +250,7 @@ orca plugin install pnm1133/orca-mattpocock-workflow@v0.18.0
 3. 上次探测到的写法（存在插件私有存储里）：一个 agent 都没开时用它。
 4. 默认 Claude Code 写法：与上游 matt 技能一致，存量用户看到的输出不变。
 
-Codex 不认插件技能的裸名：`mattpocock-skills` 或 `agent-harness` 装成 Codex 插件时，手势自动带上
+Codex 不认插件技能的裸名：`mattpocock-skills` 装成 Codex 插件时，手势自动带上
 插件名，例如 `$mattpocock-skills:implement #40`。Claude Code 两种都认，保持裸名。
 
 探测发生在复制那一刻：刚开起另一个客户端，手势就跟着换，不用重开面板。

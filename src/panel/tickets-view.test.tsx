@@ -522,6 +522,11 @@ describe('关键词搜索', () => {
   })
 })
 
+const resolution = (extra: object) => async () => ({
+  ok: true,
+  result: { style: 'claude', source: 'default', ...extra },
+})
+
 describe('intake skill warning', () => {
   beforeEach(() => {
     setupDom()
@@ -530,11 +535,6 @@ describe('intake skill warning', () => {
   afterEach(async () => {
     await teardownDom()
     Reflect.deleteProperty(window, 'orca')
-  })
-
-  const resolution = (extra: object) => async () => ({
-    ok: true,
-    result: { style: 'claude', source: 'default', ...extra },
   })
 
   it('names the missing skills and opens the environment check', async () => {
@@ -576,5 +576,119 @@ describe('intake skill warning', () => {
 
     expect(find('new-feature')).not.toBeNull()
     expect(find('intake-skill-missing')).toBeNull()
+  })
+})
+
+describe('ticket badge commands', () => {
+  beforeEach(() => {
+    setupDom()
+  })
+
+  afterEach(async () => {
+    await teardownDom()
+    Reflect.deleteProperty(window, 'orca')
+  })
+
+  const BADGE_TICKETS: readonly TicketSnapshot[] = [
+    menuTicket({
+      ref: '#1',
+      number: 1,
+      category: 'enhancement',
+      skillAction: 'implement',
+      skillActionReason: 'ready-for-agent',
+    }),
+    menuTicket({
+      ref: '#2',
+      number: 2,
+      category: 'bug',
+      skillAction: 'diagnose',
+      skillActionReason: 'bug',
+    }),
+    menuTicket({
+      ref: '#3',
+      number: 3,
+      category: 'bug',
+      skillAction: 'triage',
+      skillActionReason: 'needs-triage',
+    }),
+    menuTicket({
+      ref: '#4',
+      number: 4,
+      category: 'enhancement',
+      skillAction: 'triage',
+      skillActionReason: 'needs-triage',
+    }),
+    menuTicket({
+      ref: '#5',
+      number: 5,
+      category: null,
+      skillAction: 'triage',
+      skillActionReason: 'untriaged',
+    }),
+  ]
+
+  function badgeOf(ref: string): HTMLButtonElement {
+    const node = document.querySelector(`[data-testid="skill-badge"][data-ref="${ref}"]`)
+    if (!(node instanceof HTMLButtonElement)) {
+      throw new Error(`expected skill badge for ${ref}`)
+    }
+    return node
+  }
+
+  async function copyAllBadges(extra: object): Promise<string[]> {
+    const copied: string[] = []
+    await mount(
+      view({
+        tickets: BADGE_TICKETS,
+        request: resolution(extra),
+        onCopy: (text) => copied.push(text),
+      }),
+    )
+    for (const ticket of BADGE_TICKETS) {
+      await click(badgeOf(ticket.ref))
+    }
+    await flush()
+    return copied
+  }
+
+  it('copies the same Matt Pocock commands in a harness repo as in one without it', async () => {
+    const plain = await copyAllBadges({})
+    const withHarness = await copyAllBadges({ harness: true, featureChain: true })
+
+    expect(plain).toEqual([
+      '/implement #1',
+      '/diagnosing-bugs #2',
+      '/triage #3',
+      '/triage #4',
+      '/triage #5',
+    ])
+    expect(withHarness).toEqual(plain)
+    for (const command of withHarness) {
+      expect(command).not.toContain('supervise-')
+    }
+  })
+
+  it.each([
+    [
+      {
+        style: 'codex',
+        harness: true,
+        featureChain: true,
+        plugins: ['mattpocock-skills', 'agent-harness'],
+      },
+      [
+        '$mattpocock-skills:implement #1',
+        '$mattpocock-skills:diagnosing-bugs #2',
+        '$mattpocock-skills:triage #3',
+        '$mattpocock-skills:triage #4',
+        '$mattpocock-skills:triage #5',
+      ],
+    ],
+    [
+      { style: 'codex', harness: true, plugins: ['agent-harness'] },
+      ['$implement #1', '$diagnosing-bugs #2', '$triage #3', '$triage #4', '$triage #5'],
+    ],
+  ])('keeps the Codex prefix and plugin namespace for %o', async (extra, expected) => {
+    expect(await copyAllBadges(extra)).toEqual(expected)
   })
 })
