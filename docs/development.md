@@ -196,20 +196,32 @@ again according to its own permissions.
 
 ## Branches and merging
 
-`main` is trunk. Fork a short-lived `<bugfix|feat>/<ticket>[-<slug>]` branch and land it linearly:
+`main` is trunk. Changes reach `main` only through a pull request — do not commit, merge locally, or
+push directly to `main`. Fork a short-lived `<bugfix|feat>/<ticket>[-<slug>]` branch from
+`origin/main`, push it, and open a pull request targeting `main` (with a closing keyword such as
+`Closes #12` so merging closes the ticket):
 
 ```bash
-git switch main && git pull --ff-only
-git switch bugfix/12-gitlab
-git rebase main
-git switch main && git merge --ff-only bugfix/12-gitlab
-git branch -d bugfix/12-gitlab
+git fetch origin
+git switch -c bugfix/12-gitlab origin/main
+# ... commit changes ...
+git push -u origin bugfix/12-gitlab
+gh pr create --base main
 ```
 
-A merge commit (`git merge --no-ff`, or GitHub's "Create a merge commit") is not used: it splits
-`main` into two lines, so `git log --oneline`, `git bisect` and commit counts stop matching the
-release sequence. The local configuration sets `merge.ff=only` and `pull.rebase=true`; PRs are
-squash- or rebase-merged on GitHub.
+If `origin/main` moves ahead while you work, merge `origin/main` into the feature branch
+(`git fetch origin && git merge origin/main`) and push normally — no forced push is needed. Do not
+set `merge.ff=only` in local git config — it blocks merging `origin/main` into a feature branch —
+and leave `pull.rebase` off so pulls do not rewrite branch commits. After the pull request is
+merged on GitHub, update your local `main` (`git switch main && git pull --ff-only`) and delete the
+short-lived branch (`git branch -d bugfix/12-gitlab`).
+
+Pull requests merge into `main` with a merge commit (GitHub's "Create a merge commit"), never
+squash or rebase merge. Dependent tickets are built as a chain of branches: a merge commit keeps
+earlier commits intact so Git does not apply the same change twice (two branches changing the same
+lines can still conflict), while squash and rebase rewrite commits and break the chain. To read or
+bisect `main` one pull request at a time, use `git log --first-parent main` and
+`git bisect start --first-parent main <known-good>`.
 
 ## Publishing
 

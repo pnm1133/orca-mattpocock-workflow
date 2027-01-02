@@ -34,6 +34,7 @@ import {
   REQUIRED_SKILLS,
   type CapabilityDiagnostic,
   type EnvCheckReport,
+  type InstalledSkillEntry,
 } from '../protocol/env-check.ts'
 import {
   ERROR_BACKENDS,
@@ -49,6 +50,7 @@ import type { LogSink } from './log.ts'
 import { resolveOrcaCli } from './orca-cli.ts'
 import type { ProbeDeadline } from './probe-deadline.ts'
 import { resolveExecutable } from './subprocess-runner.ts'
+import { inspectPoolSkills } from './skill-installer.ts'
 import { FLOW_COMMANDS } from '../protocol/flow.ts'
 import type { DisplayText } from '../protocol/message.ts'
 
@@ -112,6 +114,8 @@ export interface EnvCheckServiceDeps {
   readonly localIssues: LocalIssuesProbe
   /** 技能目录扫描；Orca 没有技能服务，只能看磁盘。 */
   readonly skills: SkillCatalog
+  /** 读取已存在 CLI 技能目录里两个入池技能的状态；省略时按 homeDirectory 扫描磁盘。 */
+  readonly inspectSkills?: () => Promise<readonly InstalledSkillEntry[]>
   /** Claude Code 与 Codex 的插件安装记录。 */
   readonly plugins: AgentPluginCatalog
   /** 命令执行器；能力诊断要自己确认三个 CLI 装没装、登录没登录。 */
@@ -209,7 +213,9 @@ async function cachedOrRunCheck(
   if (!force) {
     const hit = cached.get(key)
     if (hit !== undefined && now - hit.storedAt < ENV_CHECK_CACHE_TTL_MS) {
-      return { ok: true, result: hit.report }
+      // 技能状态只做本地 lstat/readFile，命中缓存时也重读，确保安装或手改后立刻反映最新状态。
+      const installedSkills = await readInstalledSkills(deps, safeHomeDirectory(deps.files))
+      return { ok: true, result: { ...hit.report, installedSkills } }
     }
     const blocked = failures.get(key)
     if (blocked !== undefined && now < blocked.nextAt) {
@@ -288,6 +294,7 @@ async function runCheck(
       repository: collected.repository,
       items,
       capabilities: collected.capabilities,
+      installedSkills: collected.installedSkills,
     }
     logSummary(deps, report, startedAt)
     return { ok: true, result: report }
@@ -306,6 +313,8 @@ interface CollectedFacts {
   readonly repository: string | null
   /** Orca 侧的能力诊断。 */
   readonly capabilities: readonly CapabilityDiagnostic[]
+  /** 已存在 CLI 技能目录里两个入池技能的状态。 */
+  readonly installedSkills: readonly InstalledSkillEntry[]
 }
 
 async function collectFacts(
@@ -319,12 +328,13 @@ async function collectFacts(
       : { status: 'pass', detail: home }
 
   // 主目录、后端、工作区与技能插件互不依赖，并发探测；本地工单目录与命令行链等后端结果。
-  const [backend, workspace, plugin, tools, orca] = await Promise.all([
+  const [backend, workspace, plugin, tools, orca, installedSkills] = await Promise.all([
     probeBackend(deps, workspaceRoot),
     probeWorkspace(deps.files, workspaceRoot),
     home === undefined ? Promise.resolve(undefined) : probePlugin(deps, workspaceRoot),
     probeTools(deps),
     probeOrcaCli(deps),
+    readInstalledSkills(deps, home),
   ])
   // 托管后端的工单完全来自远端：不探测本地目录，也就不会产出这一项。
   const [commands, localIssues] = await Promise.all([
@@ -359,6 +369,28 @@ async function collectFacts(
       localIssues,
       workspace,
     ),
+    installedSkills,
+  }
+}
+
+async function readInstalledSkills(
+  deps: EnvCheckServiceDeps,
+  home: string | undefined,
+): Promise<readonly InstalledSkillEntry[]> {
+  try {
+    if (deps.inspectSkills !== undefined) return await deps.inspectSkills()
+    if (home === undefined) return []
+    return await inspectPoolSkills({ home })
+  } catch {
+    return []
+  }
+}
+
+function safeHomeDirectory(files: EnvFiles): string | undefined {
+  try {
+    return files.homeDirectory()
+  } catch {
+    return undefined
   }
 }
 
@@ -580,7 +612,9 @@ async function probePlugin(
       status: 'fail',
       detail:
         plugins.length === 0
-          ? { id: 'env.detail.pluginNotEnabled' }
+          ? missing.length === REQUIRED_SKILLS.length
+            ? { id: 'env.detail.pluginNotEnabled' }
+            : { id: 'env.detail.pluginSkillsMissing', params: { skills: missing } }
           : { id: 'env.detail.pluginMissingSkills', params: { installs, skills: missing } },
       reason: 'plugin-missing',
     }

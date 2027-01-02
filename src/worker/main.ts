@@ -34,6 +34,7 @@ import {
   workspaceFailureMessage,
 } from './rpc-bridge.ts'
 import { createSkillCatalog } from './skill-catalog.ts'
+import { inspectPoolSkills } from './skill-installer.ts'
 import {
   createSkillCommandService,
   SKILL_COMMAND_STORAGE_KEY,
@@ -107,7 +108,8 @@ export default function activate(orca: OrcaWorkerApi): void {
     files: createNodeEnvFiles(),
     localIssues: createLocalIssuesProbe({ files }),
     skills,
-      plugins: agentPlugins,
+    inspectSkills: () => inspectPoolSkills(),
+    plugins: agentPlugins,
     run,
     now,
     deadline: createProbeDeadline(timer, ENV_PROBE_TIMEOUT_MS),

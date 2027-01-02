@@ -11,6 +11,9 @@ import type {
   EnvCheckRef,
   EnvCheckReport,
   EnvCheckStatus,
+  InstalledSkillEntry,
+  InstalledSkillState,
+  SkillsInstallResult,
 } from '../protocol/env-check.ts'
 import type { RpcErrorBody, RpcResult, SnapshotCacheInfo } from '../protocol/tracker.ts'
 import type { MessageId } from '../protocol/i18n.ts'
@@ -23,6 +26,12 @@ import {
   ENV_DETAIL_STYLE,
   ENV_HEADER_STYLE,
   ENV_HIGHLIGHT_STYLE,
+  ENV_SKILL_FOLDER_STYLE,
+  ENV_SKILL_LIST_STYLE,
+  ENV_SKILL_ROW_HEAD_STYLE,
+  ENV_SKILL_ROW_STYLE,
+  ENV_SKILL_STATE_COLORS,
+  ENV_SKILLS_SECTION_STYLE,
   ENV_SKIP_STYLE,
   ENV_STATUS_COLORS,
   ENV_SUMMARY_STYLE,
@@ -158,6 +167,7 @@ export function EnvCheckView(props: EnvCheckViewProps): React.ReactElement {
             onJump={jumpTo}
             handlers={handlers}
           />
+          <InstalledSkillsSection skills={report.installedSkills} />
           <CapabilityPanel capabilities={capabilities} />
         </div>
       )}
@@ -568,6 +578,79 @@ const ENV_STATUS_KEYS: Readonly<Record<EnvCheckStatus, MessageId>> = {
   skipped: 'env.status.skipped',
 }
 
+const SKILL_STATE_KEYS: Readonly<Record<InstalledSkillState, MessageId>> = {
+  missing: 'env.skills.state.missing',
+  current: 'env.skills.state.current',
+  different: 'env.skills.state.different',
+  managed: 'env.skills.state.managed',
+}
+
+/**
+ * 入池技能状态区：逐个展示每个已存在 CLI 技能目录里两个入池技能的状态与确切目录，
+ * 并在存在缺失技能时提供安全安装入口。
+ */
+function InstalledSkillsSection(props: {
+  readonly skills: readonly InstalledSkillEntry[]
+}): React.ReactElement {
+  const t = useMessages()
+  const [skills, setSkills] = React.useState(props.skills)
+
+  React.useEffect(() => {
+    setSkills(props.skills)
+  }, [props.skills])
+
+  const handleInstalled = React.useCallback((result: SkillsInstallResult): void => {
+    setSkills(result.states)
+  }, [])
+
+  const hasMissing = skills.some((entry) => entry.state === 'missing')
+
+  return (
+    <section data-testid="env-skills" style={ENV_SKILLS_SECTION_STYLE}>
+      <div style={ENV_TITLE_STYLE}>{t('env.skills.title')}</div>
+      {skills.length === 0 ? (
+        <div data-testid="env-skills-empty" style={ENV_DETAIL_STYLE}>
+          {t('env.skills.noFolders')}
+        </div>
+      ) : (
+        <div role="list" data-testid="env-skill-list" style={ENV_SKILL_LIST_STYLE}>
+          {skills.map((entry) => (
+            <div
+              role="listitem"
+              key={`${entry.directory}\0${entry.skill}`}
+              data-testid="env-skill-row"
+              data-skill={entry.skill}
+              data-state={entry.state}
+              style={ENV_SKILL_ROW_STYLE}
+            >
+              <div style={ENV_SKILL_ROW_HEAD_STYLE}>
+                <span data-testid="env-skill-name" style={ENV_TITLE_STYLE}>
+                  {entry.skill}
+                </span>
+                <span
+                  data-testid="env-skill-state"
+                  style={{ color: ENV_SKILL_STATE_COLORS[entry.state], fontSize: 12, fontWeight: 500 }}
+                >
+                  {t(SKILL_STATE_KEYS[entry.state])}
+                </span>
+              </div>
+              <div data-testid="env-skill-folder" style={ENV_SKILL_FOLDER_STYLE}>
+                {entry.folder}
+              </div>
+              {entry.state === 'different' ? (
+                <div style={ENV_SKIP_STYLE}>{t('env.skills.stateHint.different')}</div>
+              ) : entry.state === 'managed' ? (
+                <div style={ENV_SKIP_STYLE}>{t('env.skills.stateHint.managed')}</div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      )}
+      <InstallPoolSkillsAction showButton={hasMissing} onInstalled={handleInstalled} />
+    </section>
+  )
+}
+
 /**
  * 能力诊断面板：worker 侧的服务与面板侧的能力是否可用。
  * 缺失项除状态外还写明影响与补法，文案来自 env-check-text。
@@ -580,9 +663,6 @@ function CapabilityPanel(props: {
   const t = useMessages()
   const present = props.capabilities.filter((entry) => entry.status === 'present').length
   const missing = props.capabilities.length - present
-  const poolSkillMissing = props.capabilities.some(
-    (entry) => entry.status === 'missing' && entry.id.startsWith('skill.'),
-  )
 
   return (
     <details data-testid="capabilities" style={CAPABILITIES_STYLE}>
@@ -593,7 +673,6 @@ function CapabilityPanel(props: {
         {props.capabilities.map((entry) => (
           <CapabilityRow key={`${entry.category}:${entry.id}`} diagnostic={entry} />
         ))}
-        {poolSkillMissing ? <InstallPoolSkillsAction /> : null}
       </div>
     </details>
   )

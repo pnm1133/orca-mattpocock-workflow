@@ -292,6 +292,7 @@ var ZH_CN = {
   "env.detail.pluginVersions": "{installs}",
   "env.detail.pluginFromSkills": "\u672A\u88C5\u63D2\u4EF6\uFF1B\u6280\u80FD\u76EE\u5F55\u91CC\u5DF2\u6709\u5168\u90E8\u5FC5\u9700\u6280\u80FD",
   "env.detail.pluginNotEnabled": "Claude Code \u4E0E Codex \u91CC\u90FD\u6CA1\u6709\u542F\u7528\u8FD9\u4E2A\u63D2\u4EF6",
+  "env.detail.pluginSkillsMissing": "\u672A\u88C5\u63D2\u4EF6\uFF1B\u6280\u80FD\u76EE\u5F55\u91CC\u7F3A\u5C11\u6280\u80FD\uFF1A{skills}",
   "env.detail.pluginMissingSkills": "{installs} \u7684\u63D2\u4EF6\u7F3A\u5C11\u6280\u80FD\uFF1A{skills}",
   "env.detail.pluginFailed": "\u63D2\u4EF6\u63A2\u6D4B\u5931\u8D25",
   "env.detail.localFound": "\u627E\u5230 {n} \u5F20\u672C\u5730\u5DE5\u5355\uFF1A{files}",
@@ -408,9 +409,19 @@ var ZH_CN = {
   "env.remedy.install": "\u5B89\u88C5\u5165\u6C60\u6280\u80FD",
   "env.remedy.installFailed": "\u5B89\u88C5\u5931\u8D25\uFF1A{detail}",
   "env.remedy.installSummary": "\u5DF2\u5B89\u88C5 {count} \u4E2A\u6280\u80FD\u3002",
-  "env.remedy.installSummaryPartial": "\u5DF2\u5B89\u88C5 {installed} \u4E2A\u6280\u80FD\uFF0C{failed} \u4E2A\u5931\u8D25\uFF1A{reason}",
+  "env.remedy.installSummaryPartial": "\u5DF2\u5B89\u88C5 {installed} \u4E2A\u6280\u80FD\uFF0C{failed} \u4E2A\u6587\u4EF6\u5199\u5165\u5931\u8D25\u3002",
+  "env.remedy.installFailureItem": "{file}\uFF1A{reason}",
   "env.remedy.installKept": "\u4FDD\u7559\u4E86 {count} \u4E2A\u5185\u5BB9\u4E0D\u540C\u7684\u6280\u80FD\u76EE\u5F55\uFF1A{folders}\u3002\u5220\u6389\u8BE5\u76EE\u5F55\u540E\u91CD\u65B0\u5B89\u88C5\u5373\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
+  "env.remedy.installManaged": "\u8DF3\u8FC7\u4E86 {count} \u4E2A\u7531\u5176\u4ED6\u5DE5\u5177\u7BA1\u7406\u7684\u6280\u80FD\u76EE\u5F55\uFF1A{folders}\u3002",
   "env.remedy.unknownReason": "\u672A\u77E5\u539F\u56E0",
+  "env.skills.title": "\u5165\u6C60\u6280\u80FD",
+  "env.skills.noFolders": "\u672A\u627E\u5230\u5DF2\u5B58\u5728\u7684 agent \u6280\u80FD\u76EE\u5F55\uFF1B\u5B89\u88C5\u53EA\u5199\u5DF2\u5B58\u5728\u7684\u76EE\u5F55\u3002",
+  "env.skills.state.missing": "\u7F3A\u5931",
+  "env.skills.state.current": "\u5DF2\u662F\u6700\u65B0",
+  "env.skills.state.different": "\u4E0E\u63D2\u4EF6\u7248\u672C\u4E0D\u540C",
+  "env.skills.state.managed": "\u7531\u5176\u4ED6\u5DE5\u5177\u7BA1\u7406",
+  "env.skills.stateHint.different": "\u6587\u4EF6\u5185\u5BB9\u4E0E\u63D2\u4EF6\u7248\u672C\u4E0D\u540C\uFF0C\u53EF\u80FD\u662F\u65E7\u7248\u672C\u6216\u7528\u6237\u4FEE\u6539\u8FC7\u3002",
+  "env.skills.stateHint.managed": "\u6280\u80FD\u6216\u5176\u76EE\u5F55\u662F\u7B26\u53F7\u94FE\u63A5\uFF0C\u9762\u677F\u4E0D\u4F1A\u6539\u52A8\u5B83\u3002",
   // ── 工单详情 ────────────────────────────────────────────────────────────
   "detail.loading": "\u6B63\u5728\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5\u2026",
   "relationships.title": "\u5173\u8054\u5DE5\u5355",
@@ -535,6 +546,7 @@ var ZH_CN = {
   "skill.hint.needsInfo": "\u5E26 needs-info\uFF0C\u5148\u8FFD\u95EE\u7F3A\u5931\u4FE1\u606F",
   "skill.hint.bug": "\u5E26 ready-for-agent \u4E14\u5206\u7C7B\u4E3A bug\uFF0C\u5148\u5EFA\u7ACB\u590D\u73B0\u56DE\u8DEF\u518D\u5B9A\u4F4D\u6839\u56E0",
   "skill.hint.readyForAgent": "\u5E26 ready-for-agent\uFF0C\u6309\u89C4\u683C\u5B9E\u73B0",
+  "skill.hint.implementSpec": "\u5E26 ready-for-agent \u4E14\u6709\u5B50\u5DE5\u5355\uFF0C\u7528 implement-spec \u5B9E\u73B0\u6574\u4EFD\u89C4\u683C",
   "skill.hint.wayfinder": "\u5E26 wayfinder \u6807\u7B7E\uFF1A\u8FD9\u662F\u51B3\u7B56\u7968\uFF0C\u4E0D\u8D70 triage\uFF0C\u7528 wayfinder \u5904\u7406",
   "skill.hint.untriaged": "\u6CA1\u6709 triage \u72B6\u6001\u6807\u7B7E\uFF0C\u5148\u6309\u72B6\u6001\u673A\u5206\u7C7B",
   "skill.badge.aria": "{label}\uFF1A{hint}",
@@ -618,6 +630,8 @@ var ZH_CN = {
   "error.workspaceAmbiguous": "\u65E0\u6CD5\u786E\u5B9A\u5F53\u524D\u5DE5\u4F5C\u533A\u3002\u8BF7\u5728\u9762\u677F\u9876\u90E8\u70B9\u300C\u4F7F\u7528\u300D\u9009\u62E9\u4E00\u4E2A\u5DE5\u4F5C\u533A\u540E\u91CD\u8BD5\u3002",
   "error.workspaceNone": "\u6CA1\u6709\u53EF\u7528\u7684\u5DE5\u4F5C\u533A\u3002\u8BF7\u5148\u5728 Orca \u91CC\u6253\u5F00\u4E00\u4E2A\u4ED3\u5E93\u540E\u91CD\u8BD5\u3002",
   "error.skillSourceMissing": "\u63D2\u4EF6\u76EE\u5F55\u91CC\u627E\u4E0D\u5230 skills \u6E90\u6587\u4EF6",
+  "error.skillWriteSymlink": "\u62D2\u7EDD\u901A\u8FC7\u7B26\u53F7\u94FE\u63A5\u5199\u5165\u6280\u80FD\u6587\u4EF6",
+  "error.skillSkippedAfterFailure": "\u56E0\u4E3A {file} \u5199\u5165\u5931\u8D25\uFF0C\u672A\u5199\u5165\u6B64\u6587\u4EF6",
   "error.worktreeNoUrl": "\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\uFF08{backend}\uFF09\u3002",
   "error.worktreeLocalTicket": "\u672C\u5730\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree\u3002",
   "error.worktreeNoNumber": "\u5DE5\u5355\u6CA1\u6709\u7F16\u53F7\uFF0C\u65E0\u6CD5\u63A8\u5BFC\u5206\u652F\u540D\u3002",
@@ -740,6 +754,7 @@ var ZH_CN = {
   "flow.command.wayfinder.summary": "\u753B\u51B3\u7B56\u5730\u56FE",
   "flow.command.diagnosingBugs.summary": "\u8BCA\u65AD\u96BE\u67E5\u7684\u7F3A\u9677",
   "flow.command.implement.summary": "\u6309\u89C4\u683C\u5B9E\u73B0",
+  "flow.command.implementSpec.summary": "\u5B9E\u73B0\u5E26\u5B50\u5DE5\u5355\u7684\u6574\u4EFD\u89C4\u683C",
   "flow.command.codeReview.summary": "\u4E24\u8F74\u8BC4\u5BA1\u6539\u52A8",
   "flow.command.pr.summary": "\u5199 PR \u6B63\u6587",
   "flow.command.intakeBug.description": "\u628A\u7F3A\u9677\u62A5\u544A\u5199\u6210\u539F\u59CB\u5DE5\u5355\uFF1B\u53EA\u5165\u6C60\uFF0C\u4E0D\u5904\u7406\u3002",
@@ -765,6 +780,8 @@ var ZH_CN = {
   "flow.node.feature-chain.grillWithDocs": "\u9700\u6C42\u8FD8\u6A21\u7CCA",
   "flow.node.feature-chain.wayfinder": "\u4E00\u4E2A\u4F1A\u8BDD\u88C5\u4E0D\u4E0B",
   "flow.node.feature-chain.toSpecAfter": "\u8D70\u5B8C\u4E4B\u540E",
+  "flow.node.feature-chain.implementSpec": "\u5E26\u5B50\u5DE5\u5355\u7684\u89C4\u683C",
+  "flow.node.feature-chain.implement": "\u5355\u5F20\u5DE5\u5355",
   "flow.node.bug-chain.intakeBug": "\u4E09\u884C\u69FD\u4F4D",
   "flow.node.bug-chain.diagnose": "\u786E\u5B9E\u96BE\u67E5",
   "flow.node.bug-chain.implement": "\u6839\u56E0\u5DF2\u7ECF\u6E05\u695A",
@@ -1062,6 +1079,7 @@ var EN = {
   "env.detail.pluginVersions": "{installs}",
   "env.detail.pluginFromSkills": "Plugin not installed; the skill directories already have every required skill",
   "env.detail.pluginNotEnabled": "The plugin is not enabled in Claude Code or Codex",
+  "env.detail.pluginSkillsMissing": "Plugin not installed; the skill directories are missing skills: {skills}",
   "env.detail.pluginMissingSkills": "The plugin in {installs} is missing skills: {skills}",
   "env.detail.pluginFailed": "Checking the plugin failed",
   "env.detail.localFound": "Local ticket files found ({n}): {files}",
@@ -1176,9 +1194,19 @@ var EN = {
   "env.remedy.install": "Install intake skills",
   "env.remedy.installFailed": "Installation failed: {detail}",
   "env.remedy.installSummary": "Installed {count} skills.",
-  "env.remedy.installSummaryPartial": "Installed {installed} skills; {failed} failed: {reason}",
+  "env.remedy.installSummaryPartial": "Installed {installed} skills; {failed} files could not be written.",
+  "env.remedy.installFailureItem": "{file}: {reason}",
   "env.remedy.installKept": "Kept {count} skill folders that differ from the plugin version: {folders}. Delete a folder and install again to replace it.",
+  "env.remedy.installManaged": "Left {count} skill folders managed by another tool alone: {folders}.",
   "env.remedy.unknownReason": "Unknown reason",
+  "env.skills.title": "Intake skills",
+  "env.skills.noFolders": "No existing agent skill folders were found. Install only writes into folders that already exist.",
+  "env.skills.state.missing": "Missing",
+  "env.skills.state.current": "Current",
+  "env.skills.state.different": "Different",
+  "env.skills.state.managed": "Managed by another tool",
+  "env.skills.stateHint.different": "Does not match the plugin version; it may be an older version or edited by you.",
+  "env.skills.stateHint.managed": "The skill or its folder is a symbolic link; the panel leaves it alone.",
   "detail.loading": "Loading ticket details\u2026",
   "relationships.title": "Relationships",
   "relationships.start": "Start",
@@ -1299,6 +1327,7 @@ var EN = {
   "skill.hint.needsInfo": "Carries needs-info; ask for the missing information first.",
   "skill.hint.bug": "Ready-for-agent and classified as bug; build a reproduction before locating the root cause.",
   "skill.hint.readyForAgent": "Carries ready-for-agent; implement to spec.",
+  "skill.hint.implementSpec": "Carries ready-for-agent and has sub-issues; implement the whole spec with implement-spec.",
   "skill.hint.wayfinder": "Carries a wayfinder label: a decision ticket that skips triage. Work it with wayfinder.",
   "skill.hint.untriaged": "No triage status label; classify it with the state machine first.",
   "skill.badge.aria": "{label}: {hint}",
@@ -1380,6 +1409,8 @@ var EN = {
   "error.workspaceAmbiguous": "Could not determine the current workspace. Click \u201CUse\u201D at the top of the panel to pick one, then retry.",
   "error.workspaceNone": "No workspace is available. Open a repository in Orca first, then retry.",
   "error.skillSourceMissing": "The skill source files were not found in the plugin directory",
+  "error.skillWriteSymlink": "Refused to write a skill file through a symbolic link",
+  "error.skillSkippedAfterFailure": "Not written because writing {file} failed",
   "error.worktreeNoUrl": "The ticket has no remote link, so it cannot be attached to a worktree ({backend}).",
   "error.worktreeLocalTicket": "Local tickets have no remote link, so they cannot be attached to a worktree.",
   "error.worktreeNoNumber": "The ticket has no number, so a branch name cannot be derived.",
@@ -1500,6 +1531,7 @@ var EN = {
   "flow.command.wayfinder.summary": "Draw the decision map",
   "flow.command.diagnosingBugs.summary": "Diagnose hard bugs",
   "flow.command.implement.summary": "Implement to spec",
+  "flow.command.implementSpec.summary": "Implement a whole spec and its sub-issues",
   "flow.command.codeReview.summary": "Review the change on two axes",
   "flow.command.pr.summary": "Write the PR body",
   "flow.command.intakeBug.description": "Write bug reports as raw tickets; intake only.",
@@ -1525,6 +1557,8 @@ var EN = {
   "flow.node.feature-chain.grillWithDocs": "Still vague",
   "flow.node.feature-chain.wayfinder": "Too big for one session",
   "flow.node.feature-chain.toSpecAfter": "After the detour",
+  "flow.node.feature-chain.implementSpec": "Spec with sub-issues",
+  "flow.node.feature-chain.implement": "One ticket",
   "flow.node.bug-chain.intakeBug": "Three-line prompt",
   "flow.node.bug-chain.diagnose": "Genuinely hard",
   "flow.node.bug-chain.implement": "Root cause clear",
@@ -2169,6 +2203,7 @@ function readTicket(value) {
   if (closedAt !== void 0 && typeof closedAt !== "string") return void 0;
   const parent = value.parent;
   if (parent !== void 0 && (typeof parent !== "string" || parent.length === 0)) return void 0;
+  const subIssueCount = typeof value.subIssueCount === "number" && Number.isInteger(value.subIssueCount) && value.subIssueCount >= 0 ? value.subIssueCount : void 0;
   const url = value.url;
   if (url !== void 0 && (typeof url !== "string" || url.length === 0)) return void 0;
   const excerpt = typeof value.excerpt === "string" && value.excerpt.length > 0 ? value.excerpt : void 0;
@@ -2187,6 +2222,7 @@ function readTicket(value) {
     openBlockers,
     ...closedAt === void 0 ? {} : { closedAt },
     ...parent === void 0 ? {} : { parent },
+    ...subIssueCount === void 0 ? {} : { subIssueCount },
     ...url === void 0 ? {} : { url },
     ...excerpt === void 0 ? {} : { excerpt },
     ...commentCount === void 0 ? {} : { commentCount },
@@ -4158,6 +4194,7 @@ var PANEL_SKILLS = {
   diagnosingBugs: "diagnosing-bugs",
   wayfinder: "wayfinder",
   implement: "implement",
+  implementSpec: "implement-spec",
   codeReview: "code-review",
   pr: "pr",
   research: "research",
@@ -4171,12 +4208,19 @@ var REQUIRED_SKILLS = [
   PANEL_SKILLS.toSpec,
   PANEL_SKILLS.toTickets,
   PANEL_SKILLS.triage,
+  PANEL_SKILLS.wayfinder,
   PANEL_SKILLS.diagnosingBugs,
   PANEL_SKILLS.implement,
-  PANEL_SKILLS.codeReview
+  PANEL_SKILLS.implementSpec,
+  PANEL_SKILLS.codeReview,
+  PANEL_SKILLS.research,
+  PANEL_SKILLS.codebaseDesign,
+  PANEL_SKILLS.prototype,
+  PANEL_SKILLS.waitWhat
 ];
 var SKILL_ACTION_SKILLS = {
   implement: PANEL_SKILLS.implement,
+  "implement-spec": PANEL_SKILLS.implementSpec,
   diagnose: PANEL_SKILLS.diagnosingBugs,
   triage: PANEL_SKILLS.triage,
   wayfinder: PANEL_SKILLS.wayfinder
@@ -5578,6 +5622,7 @@ function parseIssueNode(value, index, repository) {
   const state = readState5(value.state, number);
   const closedAt = readClosedAt3(value.closedAt, number);
   const parent = readParent2(value.parent, repository);
+  const subIssueCount = readSubIssueCount(value.subIssuesSummary);
   const url = readOptionalString(value.url);
   const bodyText = typeof value.bodyText === "string" ? value.bodyText : void 0;
   const excerpt = bodyText === void 0 ? void 0 : plainExcerpt(bodyText);
@@ -5597,6 +5642,7 @@ function parseIssueNode(value, index, repository) {
     openBlockers: readOpenBlockers(value.issueDependenciesSummary),
     ...closedAt === void 0 ? {} : { closedAt },
     ...parent === void 0 ? {} : { parent },
+    ...subIssueCount === void 0 ? {} : { subIssueCount },
     ...url === null ? {} : { url },
     ...excerpt === void 0 ? {} : { excerpt },
     ...commentCount === void 0 ? {} : { commentCount },
@@ -5678,6 +5724,12 @@ function readOpenBlockers(value) {
     throw invalid3(problem("notCount", "issueDependenciesSummary.blockedBy"));
   }
   return blockedBy;
+}
+function readSubIssueCount(value) {
+  if (!isRecord(value)) return void 0;
+  const total = value.total;
+  if (typeof total !== "number" || !Number.isInteger(total) || total < 0) return void 0;
+  return total;
 }
 function readCommentTotal(value) {
   if (!isRecord(value)) return void 0;
@@ -6181,6 +6233,7 @@ var ISSUE_NODES = `nodes {
         author { ${GITHUB_USER_FIELDS} }
         assignees(first: 10) { nodes { ${GITHUB_USER_FIELDS} } }
         issueDependenciesSummary { blockedBy }
+        subIssuesSummary { total }
         parent { number repository { nameWithOwner } }
         ${GITHUB_LINKED_PULL_REQUEST_FIELDS}
       }`;
@@ -6605,8 +6658,8 @@ function readInstanceBase(instanceUrl) {
   return { origin: url.origin, path: url.pathname.replace(/\/+$/, "") };
 }
 function resolveUpload(raw, base, project) {
-  const relative = /^\/uploads\/([^/?#]+)\/([^/?#]+)$/.exec(raw);
-  if (relative !== null) return readRef(relative[1], relative[2]);
+  const relative2 = /^\/uploads\/([^/?#]+)\/([^/?#]+)$/.exec(raw);
+  if (relative2 !== null) return readRef(relative2[1], relative2[2]);
   let url;
   try {
     url = new URL(raw);
@@ -7214,19 +7267,19 @@ function isLocalRef(ref) {
   return feature !== "." && feature !== "..";
 }
 async function readMarkdownDetail(deps, workspaceRoot, reference) {
-  const relative = reference.ref;
-  if (!isLocalRef(relative)) {
+  const relative2 = reference.ref;
+  if (!isLocalRef(relative2)) {
     throw new TrackerError(
       "ticket-not-found",
       { id: "error.notLocalRef" }
     );
   }
-  const path = joinPath(workspaceRoot, relative);
+  const path = joinPath(workspaceRoot, relative2);
   const { content, timestamps } = await readTicketFile3(deps.files, path);
-  const name = relative.slice(relative.lastIndexOf("/") + 1);
+  const name = relative2.slice(relative2.lastIndexOf("/") + 1);
   const parsed = parseMarkdownDetail(content, titleFromFileName(name));
   return {
-    ref: relative,
+    ref: relative2,
     number: null,
     title: parsed.title,
     state: markdownState(content),
@@ -7442,7 +7495,7 @@ async function readTeaLogins(run, workspaceRoot) {
 }
 
 // src/worker/env-check-service.ts
-import { join as join5 } from "node:path";
+import { join as join6 } from "node:path";
 
 // src/core/env-check.ts
 function hostedBackend(backend) {
@@ -7845,6 +7898,11 @@ var OutputCollector = class {
   }
 };
 
+// src/worker/skill-installer.ts
+import { constants as constants3, copyFile, lstat, mkdir as mkdir2, readFile as readFile4, stat as stat7 } from "node:fs/promises";
+import { homedir as homedir5 } from "node:os";
+import { dirname, isAbsolute, join as join5, relative, resolve, sep } from "node:path";
+
 // src/protocol/flow.ts
 var FLOW_COMMANDS = {
   intakeBug: {
@@ -7883,6 +7941,11 @@ var FLOW_COMMANDS = {
     name: PANEL_SKILLS.implement,
     owner: "matt",
     summaryKey: "flow.command.implement.summary"
+  },
+  implementSpec: {
+    name: PANEL_SKILLS.implementSpec,
+    owner: "matt",
+    summaryKey: "flow.command.implementSpec.summary"
   },
   codeReview: {
     name: PANEL_SKILLS.codeReview,
@@ -8014,7 +8077,18 @@ var FLOW_DIAGRAMS = [
       { nodes: [{ ...STOPPING_COMMAND_NODE, command: "toTickets", noteKey: null }] },
       {
         nodes: [
-          { ...STOPPING_COMMAND_NODE, command: "implement", noteKey: null, stops: false }
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "implementSpec",
+            noteKey: "flow.node.feature-chain.implementSpec",
+            stops: false
+          },
+          {
+            ...STOPPING_COMMAND_NODE,
+            command: "implement",
+            noteKey: "flow.node.feature-chain.implement",
+            stops: false
+          }
         ]
       }
     ]
@@ -8166,6 +8240,228 @@ var MANUAL_SKILLS = {
   waitWhat: { name: PANEL_SKILLS.waitWhat }
 };
 
+// src/worker/workflow-skills.ts
+var EN2 = MESSAGES["en"];
+var WORKFLOW_SKILL_FILES = ["agents/openai.yaml", "SKILL.md"];
+
+// src/worker/skill-installer.ts
+var POOL_SKILL_NAMES = [FLOW_COMMANDS.intakeBug.name, FLOW_COMMANDS.intakeFeature.name];
+async function inspectSkillState(sourceDirectory, skill, targetDirectory, home) {
+  if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) return "managed";
+  let existingCount = 0;
+  let currentCount = 0;
+  for (const relFile of WORKFLOW_SKILL_FILES) {
+    const status = await inspectSingleFile(
+      join5(sourceDirectory, skill, relFile),
+      join5(targetDirectory, skill, relFile)
+    );
+    if (status === "managed") return "managed";
+    if (status !== "missing") existingCount += 1;
+    if (status === "current") currentCount += 1;
+  }
+  if (existingCount === 0) return "missing";
+  return currentCount === WORKFLOW_SKILL_FILES.length ? "current" : "different";
+}
+async function inspectPoolSkills(options = {}) {
+  const { home, targets, source } = await resolveInstallContext(options);
+  return source === void 0 ? [] : await inspectEntries(source, targets, home);
+}
+async function installPoolSkills(options = {}) {
+  const { home, targets, source } = await resolveInstallContext(options);
+  const installed = [];
+  const kept = [];
+  const managed = [];
+  const failed = [];
+  if (source === void 0) {
+    for (const directory of targets) {
+      for (const skill of POOL_SKILL_NAMES) {
+        for (const relFile of WORKFLOW_SKILL_FILES) {
+          failed.push({
+            skill,
+            directory,
+            file: join5(directory, skill, relFile),
+            reason: { id: "error.skillSourceMissing" }
+          });
+        }
+      }
+    }
+    return { targets, installed, kept, managed, failed, states: [] };
+  }
+  for (const directory of targets) {
+    for (const skill of POOL_SKILL_NAMES) {
+      const state = await inspectSkillState(source, skill, directory, home);
+      if (state === "managed") managed.push({ skill, directory });
+      else if (state === "current") installed.push({ skill, directory });
+      else if (state === "different") kept.push({ skill, directory });
+      else {
+        const failures = await writeSkillFiles(source, skill, directory, home);
+        if (failures.length > 0) failed.push(...failures);
+        else installed.push({ skill, directory });
+      }
+    }
+  }
+  const states = await inspectEntries(source, targets, home);
+  return { targets, installed, kept, managed, failed, states };
+}
+async function resolveInstallContext(options) {
+  const home = resolveHome3(options.home);
+  const targets = options.targets === void 0 ? await existingProviderDirectories(home) : options.targets;
+  const source = options.source ?? await locatePluginSkillsDirectory();
+  return { home, targets, source };
+}
+async function inspectEntries(source, targets, home) {
+  const entries = [];
+  for (const directory of targets) {
+    for (const skill of POOL_SKILL_NAMES) {
+      const state = await inspectSkillState(source, skill, directory, home);
+      entries.push({ skill, directory, folder: join5(directory, skill), state });
+    }
+  }
+  return entries;
+}
+async function inspectSingleFile(sourceFile, targetFile) {
+  let info;
+  try {
+    info = await lstat(targetFile);
+  } catch (error) {
+    const code = error.code;
+    return code === "ENOENT" || code === "ENOTDIR" ? "missing" : "different";
+  }
+  if (info.isSymbolicLink()) return "managed";
+  if (!info.isFile()) return "different";
+  try {
+    const [expected, actual] = await Promise.all([readFile4(sourceFile), readFile4(targetFile)]);
+    return expected.equals(actual) ? "current" : "different";
+  } catch {
+    return "different";
+  }
+}
+async function hasSymbolicLinkInSkill(targetDirectory, skill, home) {
+  const paths = /* @__PURE__ */ new Set();
+  if (home !== void 0 && home.length > 0) {
+    const resolvedHome = resolve(home);
+    const rel = relative(resolvedHome, resolve(targetDirectory));
+    if (rel.length > 0 && !rel.startsWith("..") && !isAbsolute(rel)) {
+      let current = resolvedHome;
+      for (const part of rel.split(sep)) {
+        current = join5(current, part);
+        paths.add(current);
+      }
+    }
+  }
+  const folder = join5(targetDirectory, skill);
+  paths.add(targetDirectory);
+  paths.add(folder);
+  for (const relFile of WORKFLOW_SKILL_FILES) {
+    let current = folder;
+    for (const part of relFile.split("/")) {
+      current = join5(current, part);
+      paths.add(current);
+    }
+  }
+  for (const path of paths) {
+    if (await isSymbolicLink(path)) return true;
+  }
+  return false;
+}
+async function writeSkillFiles(sourceDirectory, skill, targetDirectory, home) {
+  const folder = join5(targetDirectory, skill);
+  for (let index = 0; index < WORKFLOW_SKILL_FILES.length; index += 1) {
+    const relFile = WORKFLOW_SKILL_FILES[index];
+    try {
+      if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) {
+        return reportFailedAndSkipped(skill, targetDirectory, index, { id: "error.skillWriteSymlink" });
+      }
+      await ensureDirectory(folder);
+      const parts = relFile.split("/");
+      let current = folder;
+      for (let i = 0; i < parts.length - 1; i += 1) {
+        current = join5(current, parts[i]);
+        await ensureDirectory(current);
+      }
+      await copyFile(join5(sourceDirectory, skill, relFile), join5(folder, relFile), constants3.COPYFILE_EXCL);
+    } catch (error) {
+      return reportFailedAndSkipped(
+        skill,
+        targetDirectory,
+        index,
+        error instanceof Error ? error.message : String(error)
+      );
+    }
+  }
+  return [];
+}
+function reportFailedAndSkipped(skill, directory, failedIndex, reason) {
+  const failedRel = WORKFLOW_SKILL_FILES[failedIndex];
+  return WORKFLOW_SKILL_FILES.slice(failedIndex).map((relFile, offset) => ({
+    skill,
+    directory,
+    file: join5(directory, skill, relFile),
+    reason: offset === 0 ? reason : { id: "error.skillSkippedAfterFailure", params: { file: failedRel } }
+  }));
+}
+async function ensureDirectory(path) {
+  try {
+    await mkdir2(path);
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+    if (!(await lstat(path)).isDirectory()) throw error;
+  }
+}
+function resolveHome3(homeOverride) {
+  if (homeOverride !== void 0) return homeOverride.length > 0 ? homeOverride : void 0;
+  try {
+    const home = homedir5();
+    return home.length > 0 ? home : void 0;
+  } catch {
+    return void 0;
+  }
+}
+async function existingProviderDirectories(home) {
+  if (home === void 0) return [];
+  const existing = [];
+  for (const directory of providerSkillDirectories(home)) {
+    if (await isDirectoryOrLink(directory)) existing.push(directory);
+  }
+  return existing;
+}
+async function isDirectoryOrLink(path) {
+  try {
+    const info = await lstat(path);
+    return info.isDirectory() || info.isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+async function isSymbolicLink(path) {
+  try {
+    return (await lstat(path)).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+async function isFile3(path) {
+  try {
+    return (await stat7(path)).isFile();
+  } catch {
+    return false;
+  }
+}
+async function locatePluginSkillsDirectory() {
+  let current = resolve(import.meta.dirname);
+  for (let depth = 0; depth < 6; depth += 1) {
+    const candidate = join5(current, "skills");
+    const hasAllFiles = await Promise.all(
+      WORKFLOW_SKILL_FILES.map((file) => isFile3(join5(candidate, POOL_SKILL_NAMES[0], file)))
+    );
+    if (hasAllFiles.every(Boolean)) return candidate;
+    const parent = dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return void 0;
+}
+
 // src/worker/env-check-service.ts
 var TRACKER_DOC = "docs/agents/issue-tracker.md";
 var ENV_CHECK_CACHE_TTL_MS = 10 * 60 * 1e3;
@@ -8235,7 +8531,8 @@ async function cachedOrRunCheck(deps, workspaceRoot, force, cached, failures) {
   if (!force) {
     const hit = cached.get(key);
     if (hit !== void 0 && now - hit.storedAt < ENV_CHECK_CACHE_TTL_MS) {
-      return { ok: true, result: hit.report };
+      const installedSkills = await readInstalledSkills(deps, safeHomeDirectory(deps.files));
+      return { ok: true, result: { ...hit.report, installedSkills } };
     }
     const blocked2 = failures.get(key);
     if (blocked2 !== void 0 && now < blocked2.nextAt) {
@@ -8288,7 +8585,8 @@ async function runCheck(deps, workspaceRoot) {
       backend: collected.facts.backend.status === "pass" ? collected.facts.backend.choice.kind : null,
       repository: collected.repository,
       items,
-      capabilities: collected.capabilities
+      capabilities: collected.capabilities,
+      installedSkills: collected.installedSkills
     };
     logSummary(deps, report, startedAt);
     return { ok: true, result: report };
@@ -8303,12 +8601,13 @@ async function runCheck(deps, workspaceRoot) {
 async function collectFacts(deps, workspaceRoot) {
   const home = deps.files.homeDirectory();
   const homeOutcome = home === void 0 ? { status: "fail", detail: { id: "env.detail.homeUnresolved" }, reason: "home-unresolved" } : { status: "pass", detail: home };
-  const [backend, workspace, plugin, tools, orca] = await Promise.all([
+  const [backend, workspace, plugin, tools, orca, installedSkills] = await Promise.all([
     probeBackend(deps, workspaceRoot),
     probeWorkspace(deps.files, workspaceRoot),
     home === void 0 ? Promise.resolve(void 0) : probePlugin(deps, workspaceRoot),
     probeTools(deps),
-    probeOrcaCli(deps)
+    probeOrcaCli(deps),
+    readInstalledSkills(deps, home)
   ]);
   const [commands, localIssues] = await Promise.all([
     probeCommands(deps, workspaceRoot, backend),
@@ -8337,8 +8636,25 @@ async function collectFacts(deps, workspaceRoot) {
       plugin,
       localIssues,
       workspace
-    )
+    ),
+    installedSkills
   };
+}
+async function readInstalledSkills(deps, home) {
+  try {
+    if (deps.inspectSkills !== void 0) return await deps.inspectSkills();
+    if (home === void 0) return [];
+    return await inspectPoolSkills({ home });
+  } catch {
+    return [];
+  }
+}
+function safeHomeDirectory(files) {
+  try {
+    return files.homeDirectory();
+  } catch {
+    return void 0;
+  }
 }
 async function probeOrcaCli(deps) {
   try {
@@ -8426,7 +8742,7 @@ function backendDetail(choice, address) {
   return address === void 0 ? basis : { id: "env.detail.backendWithHost", params: { basis, host: address.host } };
 }
 async function probeWorkspace(files, workspaceRoot) {
-  const exists = await files.isFile(join5(workspaceRoot, TRACKER_DOC));
+  const exists = await files.isFile(join6(workspaceRoot, TRACKER_DOC));
   return exists ? { status: "pass", detail: { id: "env.detail.fileExists", params: { path: TRACKER_DOC } } } : { status: "fail", detail: { id: "env.detail.fileMissing", params: { path: TRACKER_DOC } }, reason: "workspace-uninitialized" };
 }
 async function probeCommands(deps, workspaceRoot, backend) {
@@ -8480,7 +8796,7 @@ async function probePlugin(deps, workspaceRoot) {
     }
     return {
       status: "fail",
-      detail: plugins.length === 0 ? { id: "env.detail.pluginNotEnabled" } : { id: "env.detail.pluginMissingSkills", params: { installs, skills: missing2 } },
+      detail: plugins.length === 0 ? missing2.length === REQUIRED_SKILLS.length ? { id: "env.detail.pluginNotEnabled" } : { id: "env.detail.pluginSkillsMissing", params: { skills: missing2 } } : { id: "env.detail.pluginMissingSkills", params: { installs, skills: missing2 } },
       reason: "plugin-missing"
     };
   } catch {
@@ -8762,7 +9078,7 @@ function createProbeDeadline(timer, timeoutMs) {
 }
 
 // src/worker/repository-scope.ts
-import { stat as stat7 } from "node:fs/promises";
+import { stat as stat8 } from "node:fs/promises";
 import { normalize } from "node:path";
 function createRepositoryScopeResolver(deps) {
   const exists = deps.exists ?? directoryExists;
@@ -8793,7 +9109,7 @@ async function resolveScope(deps, exists, workspaceRoot) {
 }
 async function directoryExists(path) {
   try {
-    await stat7(path);
+    await stat8(path);
     return true;
   } catch (error) {
     return error.code !== "ENOENT";
@@ -8822,113 +9138,6 @@ function readTicketParams(params) {
     return void 0;
   }
   return { workspaceRoot, ref, number };
-}
-
-// src/worker/skill-installer.ts
-import { constants as constants3, copyFile, mkdir as mkdir2, readFile as readFile4, stat as stat8 } from "node:fs/promises";
-import { homedir as homedir5 } from "node:os";
-import { dirname, join as join6, resolve } from "node:path";
-
-// src/worker/workflow-skills.ts
-var EN2 = MESSAGES["en"];
-var WORKFLOW_SKILL_FILES = ["agents/openai.yaml", "SKILL.md"];
-
-// src/worker/skill-installer.ts
-var POOL_SKILL_NAMES = [
-  FLOW_COMMANDS.intakeBug.name,
-  FLOW_COMMANDS.intakeFeature.name
-];
-async function installPoolSkills(options = {}) {
-  const targets = options.targets === void 0 ? await existingProviderDirectories() : options.targets;
-  const source = await locatePluginSkillsDirectory();
-  const installed = [];
-  const kept = [];
-  const failed = [];
-  if (source === void 0) {
-    for (const directory of targets) {
-      for (const skill of POOL_SKILL_NAMES) {
-        failed.push({ skill, directory, reason: { id: "error.skillSourceMissing" } });
-      }
-    }
-    return { targets, installed, kept, failed };
-  }
-  for (const directory of targets) {
-    for (const skill of POOL_SKILL_NAMES) {
-      try {
-        const outcome = await installSkill(source, skill, directory);
-        (outcome === "kept" ? kept : installed).push({ skill, directory });
-      } catch (error) {
-        failed.push({
-          skill,
-          directory,
-          reason: error instanceof Error ? error.message : String(error)
-        });
-      }
-    }
-  }
-  return { targets, installed, kept, failed };
-}
-async function installSkill(source, skill, target) {
-  let kept = false;
-  for (const file of WORKFLOW_SKILL_FILES) {
-    const outcome = await installFile(join6(source, skill, file), join6(target, skill, file));
-    if (outcome === "kept") kept = true;
-  }
-  return kept ? "kept" : "installed";
-}
-async function installFile(from, to) {
-  await mkdir2(dirname(to), { recursive: true });
-  try {
-    await copyFile(from, to, constants3.COPYFILE_EXCL);
-  } catch (error) {
-    if (error.code !== "EEXIST") throw error;
-    return (await readFile4(from)).equals(await readFile4(to)) ? "installed" : "kept";
-  }
-  return "installed";
-}
-async function existingProviderDirectories() {
-  let home;
-  try {
-    home = homedir5();
-  } catch {
-    return [];
-  }
-  if (home.length === 0) return [];
-  const existing = [];
-  for (const directory of providerSkillDirectories(home)) {
-    if (await isDirectory2(directory)) existing.push(directory);
-  }
-  return existing;
-}
-async function isDirectory2(path) {
-  try {
-    return (await stat8(path)).isDirectory();
-  } catch {
-    return false;
-  }
-}
-async function isFile3(path) {
-  try {
-    return (await stat8(path)).isFile();
-  } catch {
-    return false;
-  }
-}
-async function locatePluginSkillsDirectory() {
-  let current = resolve(import.meta.dirname);
-  for (let depth = 0; depth < 6; depth += 1) {
-    const candidate = join6(current, "skills");
-    const hasAllFiles = await Promise.all(
-      WORKFLOW_SKILL_FILES.map((file) => isFile3(join6(candidate, POOL_SKILL_NAMES[0], file)))
-    );
-    if (hasAllFiles.every(Boolean)) {
-      return candidate;
-    }
-    const parent = dirname(current);
-    if (parent === current) break;
-    current = parent;
-  }
-  return void 0;
 }
 
 // src/worker/rpc-bridge.ts
@@ -9295,7 +9504,7 @@ function timestamp(value) {
 }
 
 // src/core/skill-action.ts
-function decideSkillAction(ticket, names) {
+function decideSkillAction(ticket, names, options) {
   const status = classify(ticket, names);
   if (status === "closed") return blocked("closed");
   if (status === "blocked") return blocked("blocked");
@@ -9308,7 +9517,14 @@ function decideSkillAction(ticket, names) {
     return { skillAction: "triage", skillActionReason: "needs-info" };
   }
   if (status === "ready") {
-    return categorize(ticket.labels, names) === "bug" ? { skillAction: "diagnose", skillActionReason: "bug" } : { skillAction: "implement", skillActionReason: "ready-for-agent" };
+    if (categorize(ticket.labels, names) === "bug") {
+      return { skillAction: "diagnose", skillActionReason: "bug" };
+    }
+    const hasSubIssues = options?.hasSubIssues === true || (ticket.subIssueCount ?? 0) > 0;
+    return {
+      skillAction: hasSubIssues ? "implement-spec" : "implement",
+      skillActionReason: "ready-for-agent"
+    };
   }
   if (isWayfinderTicket(ticket.labels)) {
     return { skillAction: "wayfinder", skillActionReason: "wayfinder" };
@@ -9316,7 +9532,16 @@ function decideSkillAction(ticket, names) {
   return { skillAction: "triage", skillActionReason: "untriaged" };
 }
 function withSkillActions(tickets, names) {
-  return tickets.map((ticket) => ({ ...ticket, ...decideSkillAction(ticket, names) }));
+  const parentsWithChildren = /* @__PURE__ */ new Set();
+  for (const ticket of tickets) {
+    if (ticket.parent !== void 0 && ticket.parent !== ticket.ref) {
+      parentsWithChildren.add(ticket.parent);
+    }
+  }
+  return tickets.map((ticket) => ({
+    ...ticket,
+    ...decideSkillAction(ticket, names, { hasSubIssues: parentsWithChildren.has(ticket.ref) })
+  }));
 }
 function blocked(reason) {
   return { skillAction: "none", skillActionReason: reason };
@@ -10129,13 +10354,21 @@ async function refreshSnapshot(deps, cache, target, request, guard) {
         guard
       );
     }
+    const previous = cachedWorkspace(cache, target)?.snapshot;
     const published = await publish(deps, cache, target, resolved2, raw, startedAt, "full");
     if (!published.ok) {
       guard.noteFailure(target.workspaceRoot, deps.now());
       return asFull(published);
     }
     guard.noteSuccess(target.workspaceRoot);
-    return await shapeRefresh(deps, target, resolved2, published.result, request.storeRevision);
+    return await shapeRefresh(
+      deps,
+      target,
+      resolved2,
+      published.result,
+      request.storeRevision,
+      previous
+    );
   } catch (error) {
     return await failWith(mapError(error));
   }
@@ -10254,7 +10487,14 @@ async function mergeIncremental(deps, cache, target, resolved2, base, request, s
     return asFull(published);
   }
   guard.noteSuccess(target.workspaceRoot);
-  return await shapeRefresh(deps, target, resolved2, published.result, request.storeRevision);
+  return await shapeRefresh(
+    deps,
+    target,
+    resolved2,
+    published.result,
+    request.storeRevision,
+    cachedBefore?.snapshot
+  );
 }
 async function respondUnchanged(deps, cache, target, resolved2, base, raw, storeRevision, startedAt, guard) {
   if (storeRevision !== void 0 && storeRevision === base.storeRevision) {
@@ -10291,6 +10531,7 @@ async function respondUnchanged(deps, cache, target, resolved2, base, raw, store
       }
     };
   }
+  const previous = cachedWorkspace(cache, target)?.snapshot;
   const published = await publish(deps, cache, target, resolved2, raw, startedAt, "full", void 0, {
     skipWrite: true,
     versionFallback: base.storeRevision
@@ -10300,10 +10541,10 @@ async function respondUnchanged(deps, cache, target, resolved2, base, raw, store
     return asFull(published);
   }
   guard.noteSuccess(target.workspaceRoot);
-  return await shapeRefresh(deps, target, resolved2, published.result, storeRevision);
+  return await shapeRefresh(deps, target, resolved2, published.result, storeRevision, previous);
 }
-async function shapeRefresh(deps, target, resolved2, snapshot, storeRevision) {
-  const delta = await deltaSince(deps, target, resolved2, snapshot, storeRevision);
+async function shapeRefresh(deps, target, resolved2, snapshot, storeRevision, previous) {
+  const delta = await deltaSince(deps, target, resolved2, snapshot, storeRevision, previous);
   if (delta === void 0) {
     return { ok: true, result: { kind: "snapshot", snapshot } };
   }
@@ -10324,7 +10565,7 @@ function logIncrementalFallback(deps, backend, reason, startedAt) {
     durationMs: Math.max(0, deps.now() - startedAt)
   });
 }
-async function deltaSince(deps, target, resolved2, snapshot, baseline) {
+async function deltaSince(deps, target, resolved2, snapshot, baseline, previous) {
   if (baseline === void 0 || deps.store === void 0) return void 0;
   if (baseline >= snapshot.storeRevision) return void 0;
   const key = storeKeyOf(resolved2.kind, target.scopeRoot, target.workspaceRoot);
@@ -10335,10 +10576,31 @@ async function deltaSince(deps, target, resolved2, snapshot, baseline) {
     return void 0;
   }
   if (changes === void 0 || changes.revision !== snapshot.storeRevision) return void 0;
-  const changed = withSkillActions(
-    classifyTickets(changes.tickets, deps.labels),
-    deps.labels
-  );
+  const byRef = new Map(snapshot.tickets.map((ticket) => [ticket.ref, ticket]));
+  const changedRefs = new Set(changes.tickets.map((ticket) => ticket.ref));
+  if (previous !== void 0 && previous.storeRevision === baseline) {
+    const previousActions = new Map(
+      previous.tickets.map((ticket) => [ticket.ref, ticket.skillAction])
+    );
+    for (const ticket of snapshot.tickets) {
+      if (previousActions.get(ticket.ref) !== ticket.skillAction) {
+        changedRefs.add(ticket.ref);
+      }
+    }
+  } else {
+    if ((changes.removed.length > 0 || changes.tickets.length > 0) && snapshot.tickets.some((ticket) => ticket.skillAction === "implement")) {
+      return void 0;
+    }
+    for (const ticket of changes.tickets) {
+      if (ticket.parent !== void 0 && byRef.get(ticket.parent)?.skillAction === "implement-spec") {
+        changedRefs.add(ticket.parent);
+      }
+    }
+  }
+  const changed = [...changedRefs].flatMap((ref) => {
+    const ticket = byRef.get(ref);
+    return ticket === void 0 ? [] : [ticket];
+  });
   return {
     kind: "delta",
     backend: snapshot.backend,
@@ -10357,7 +10619,7 @@ async function deltaSince(deps, target, resolved2, snapshot, baseline) {
     source: snapshot.source,
     stale: snapshot.stale,
     refreshError: snapshot.refreshError,
-    changed: ticketSnapshotsOf(changed),
+    changed,
     removed: changes.removed
   };
 }
@@ -11387,6 +11649,7 @@ function activate(orca) {
     files: createNodeEnvFiles(),
     localIssues: createLocalIssuesProbe({ files }),
     skills,
+    inspectSkills: () => inspectPoolSkills(),
     plugins: agentPlugins,
     run,
     now,

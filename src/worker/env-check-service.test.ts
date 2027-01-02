@@ -3,7 +3,14 @@ import { describe, expect, it, vi, type Mock } from 'vitest'
 import type { EnvCommandProbe, ProbeOutcome } from '../core/env-check.ts'
 import type { CommandRunner, Tracker } from '../core/ticket.ts'
 import { RPC_METHODS, type RpcResult } from '../protocol/tracker.ts'
-import { REQUIRED_SKILLS, type EnvCheckReport } from '../protocol/env-check.ts'
+import {
+  PANEL_SKILLS,
+  REQUIRED_SKILLS,
+  SKILL_ACTION_SKILLS,
+  type EnvCheckReport,
+  type InstalledSkillEntry,
+} from '../protocol/env-check.ts'
+import { MANUAL_SKILLS } from '../protocol/flow.ts'
 import type { AgentPlugin } from './agent-plugins.ts'
 import type { ResolvedBackend } from './backend-resolver.ts'
 import {
@@ -51,6 +58,8 @@ function harness(
     plugins?: readonly AgentPlugin[]
     /** 技能目录里有没有技能；默认什么都有。 */
     skillsOnDisk?: boolean | readonly string[]
+    /** 入池技能状态检查；省略时默认返回空数组，避免测试读本机主目录。 */
+    inspectSkills?: () => Promise<readonly InstalledSkillEntry[]>
   } = {},
 ): {
   readonly service: EnvCheckService
@@ -92,6 +101,7 @@ function harness(
         return `/skills/${name}`
       },
     },
+    inspectSkills: options.inspectSkills ?? (async () => []),
     plugins: { find: async () => options.plugins ?? [] },
     run,
     resolveExecutable: async (command) => `/usr/bin/${command}`,
@@ -278,6 +288,23 @@ describe('技能插件检查', () => {
     const { items, capability } = await check({ skillsOnDisk: false, plugins: [] })
     expect(items[0]).toMatchObject({
       status: 'fail',
+      detail: { id: 'env.detail.pluginNotEnabled' },
+      remedy: { code: 'install-plugin', subject: 'mattpocock-skills' },
+    })
+    expect(capability).toBe('missing')
+  })
+
+  it('没装插件但技能目录里只缺 implement-spec 时点名报告缺失', async () => {
+    const { items, capability } = await check({
+      skillsOnDisk: REQUIRED_SKILLS.filter((name) => name !== 'implement-spec'),
+      plugins: [],
+    })
+    expect(items[0]).toMatchObject({
+      status: 'fail',
+      detail: {
+        id: 'env.detail.pluginSkillsMissing',
+        params: { skills: ['implement-spec'] },
+      },
       remedy: { code: 'install-plugin', subject: 'mattpocock-skills' },
     })
     expect(capability).toBe('missing')
@@ -299,6 +326,38 @@ describe('技能插件检查', () => {
       id: 'env.detail.pluginMissingSkills',
       params: { installs: ['Claude Code 1.0.0'], skills: ['code-review'] },
     })
+  })
+
+  it('缺少 implement-spec 时点名报告缺失', async () => {
+    const { items, capability } = await check({
+      skillsOnDisk: false,
+      plugins: [
+        {
+          agent: 'claude',
+          version: '1.3.2',
+          skills: REQUIRED_SKILLS.filter((name) => name !== 'implement-spec'),
+        },
+      ],
+    })
+    expect(items[0]?.status).toBe('fail')
+    expect(items[0]?.detail).toEqual({
+      id: 'env.detail.pluginMissingSkills',
+      params: { installs: ['Claude Code 1.3.2'], skills: ['implement-spec'] },
+    })
+    expect(capability).toBe('missing')
+  })
+
+  it('必需技能覆盖面板会复制的每一个 Matt Pocock 技能，且不收从不复制的技能', () => {
+    const copied = [
+      PANEL_SKILLS.setup,
+      ...Object.values(SKILL_ACTION_SKILLS),
+      ...Object.values(MANUAL_SKILLS).map((skill) => skill.name),
+    ]
+    for (const skill of copied) {
+      expect(REQUIRED_SKILLS).toContain(skill)
+    }
+    expect(REQUIRED_SKILLS).toContain('implement-spec')
+    expect(REQUIRED_SKILLS).not.toContain(PANEL_SKILLS.pr)
   })
 })
 
@@ -325,5 +384,49 @@ describe('入池技能检查', () => {
       { id: 'skill.matt-bug', category: 'host-service', status: 'present' },
       { id: 'skill.matt-feature', category: 'host-service', status: 'present' },
     ])
+  })
+
+  it('在环境检查报告里带上每个入池技能的状态与确切目录，命中缓存时也重读最新状态', async () => {
+    let currentState: InstalledSkillEntry['state'] = 'missing'
+    const inspectSkills = vi.fn(
+      async (): Promise<readonly InstalledSkillEntry[]> => [
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.claude/skills',
+          folder: '/home/me/.claude/skills/matt-bug',
+          state: currentState,
+        },
+        {
+          skill: 'matt-feature',
+          directory: '/home/me/.claude/skills',
+          folder: '/home/me/.claude/skills/matt-feature',
+          state: 'managed',
+        },
+      ],
+    )
+    const { service, auth, advance } = harness({ inspectSkills })
+
+    const first = reportOf(await service.handle(RPC_METHODS.envCheck, { workspaceRoot: WORKSPACE }))
+    expect(first.installedSkills).toEqual([
+      {
+        skill: 'matt-bug',
+        directory: '/home/me/.claude/skills',
+        folder: '/home/me/.claude/skills/matt-bug',
+        state: 'missing',
+      },
+      {
+        skill: 'matt-feature',
+        directory: '/home/me/.claude/skills',
+        folder: '/home/me/.claude/skills/matt-feature',
+        state: 'managed',
+      },
+    ])
+
+    currentState = 'current'
+    advance(60_000)
+    const second = reportOf(await service.handle(RPC_METHODS.envCheck, { workspaceRoot: WORKSPACE }))
+    expect(auth).toHaveBeenCalledTimes(1)
+    expect(second.checkedAt).toBe(first.checkedAt)
+    expect(second.installedSkills?.[0]?.state).toBe('current')
   })
 })

@@ -140,6 +140,83 @@ describe('技能动作判定', () => {
       [1, 'none', 'closed'],
     ])
   })
+
+  it('带 subIssueCount > 0 的可接需求指向 implement-spec，为 0 或缺失时仍是 implement', () => {
+    expect(
+      decideSkillAction(
+        ticket({ labels: ['ready-for-agent', 'enhancement'], subIssueCount: 2 }),
+        NAMES,
+      ),
+    ).toEqual({ skillAction: 'implement-spec', skillActionReason: 'ready-for-agent' })
+
+    expect(
+      decideSkillAction(
+        ticket({ labels: ['ready-for-agent', 'enhancement'], subIssueCount: 0 }),
+        NAMES,
+      ),
+    ).toEqual({ skillAction: 'implement', skillActionReason: 'ready-for-agent' })
+  })
+
+  it('批量判定时，有子工单（含已关闭子工单）的可接票指向 implement-spec，无子工单仍指向 implement', () => {
+    const result = withSkillActions(
+      [
+        ticket({ ref: '#10', number: 10, labels: ['ready-for-agent', 'enhancement'] }),
+        ticket({ ref: '#11', number: 11, parent: '#10', labels: ['ready-for-agent'] }),
+        ticket({ ref: '#20', number: 20, labels: ['ready-for-agent'] }),
+        ticket({ ref: '#21', number: 21, state: 'closed', parent: '#20', labels: [] }),
+        ticket({ ref: '#30', number: 30, parent: '#30', labels: ['ready-for-agent'] }),
+        ticket({ ref: '#40', number: 40, labels: ['ready-for-agent'], subIssueCount: 3 }),
+      ],
+      NAMES,
+    )
+
+    expect(result.map((item) => [item.ref, item.skillAction, item.skillActionReason])).toEqual([
+      ['#10', 'implement-spec', 'ready-for-agent'],
+      ['#11', 'implement', 'ready-for-agent'],
+      ['#20', 'implement-spec', 'ready-for-agent'],
+      ['#21', 'none', 'closed'],
+      ['#30', 'implement', 'ready-for-agent'],
+      ['#40', 'implement-spec', 'ready-for-agent'],
+    ])
+  })
+
+  it('有子工单的本地 Markdown 规格票同样指向 implement-spec', () => {
+    const spec = '.scratch/auth/issues/01-spec.md'
+    const child = '.scratch/auth/issues/02-task.md'
+    const result = withSkillActions(
+      [
+        ticket({ ref: spec, number: null, labels: ['ready-for-agent'] }),
+        ticket({ ref: child, number: null, parent: spec, labels: ['ready-for-agent'] }),
+      ],
+      NAMES,
+    )
+
+    expect(result.map((item) => [item.ref, item.skillAction])).toEqual([
+      [spec, 'implement-spec'],
+      [child, 'implement'],
+    ])
+  })
+
+  it('缺陷、阻塞、已关闭或非可接票即使有子工单也不改判为 implement-spec', () => {
+    const result = withSkillActions(
+      [
+        ticket({ ref: '#1', number: 1, labels: ['ready-for-agent', 'bug'], subIssueCount: 2 }),
+        ticket({ ref: '#2', number: 2, labels: ['ready-for-agent'], openBlockers: 1, subIssueCount: 2 }),
+        ticket({ ref: '#3', number: 3, state: 'closed', labels: ['ready-for-agent'], subIssueCount: 2 }),
+        ticket({ ref: '#4', number: 4, labels: ['needs-triage'], subIssueCount: 2 }),
+        ticket({ ref: '#5', number: 5, labels: ['wayfinder:map'], subIssueCount: 2 }),
+      ],
+      NAMES,
+    )
+
+    expect(result.map((item) => [item.ref, item.skillAction, item.skillActionReason])).toEqual([
+      ['#1', 'diagnose', 'bug'],
+      ['#2', 'none', 'blocked'],
+      ['#3', 'none', 'closed'],
+      ['#4', 'triage', 'needs-triage'],
+      ['#5', 'wayfinder', 'wayfinder'],
+    ])
+  })
 })
 
 describe('Factory labels are ignored', () => {

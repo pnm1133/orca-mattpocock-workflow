@@ -51,7 +51,14 @@ export const TRIAGE_LABELS: readonly string[] = [
 ]
 
 /** 由工单标签推导出的技能动作；`none` 表示不提供注入入口。 */
-export const TICKET_SKILL_ACTIONS = ['implement', 'diagnose', 'triage', 'wayfinder', 'none'] as const
+export const TICKET_SKILL_ACTIONS = [
+  'implement',
+  'implement-spec',
+  'diagnose',
+  'triage',
+  'wayfinder',
+  'none',
+] as const
 
 /** 技能动作的联合类型。 */
 export type TicketSkillAction = (typeof TICKET_SKILL_ACTIONS)[number]

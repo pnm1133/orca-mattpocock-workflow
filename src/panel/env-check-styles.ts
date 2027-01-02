@@ -3,7 +3,7 @@
  */
 import type { CSSProperties } from 'react'
 
-import type { EnvCheckStatus } from '../protocol/env-check.ts'
+import type { EnvCheckStatus, InstalledSkillState } from '../protocol/env-check.ts'
 import { BACKEND_BADGE_STYLE, COLORS, MONO_FONT } from './task-panel-styles.ts'
 
 export const ENV_HEADER_STYLE: CSSProperties = {
@@ -173,4 +173,79 @@ export const CAPABILITY_IMPACT_STYLE: CSSProperties = {
   fontSize: 12,
   overflowWrap: 'anywhere',
   paddingBottom: 2,
+}
+
+/** 入池技能状态区：与检查项卡片同一种边框，展示每个目录里两个技能的状态。 */
+export const ENV_SKILLS_SECTION_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 8,
+  padding: '9px 12px',
+  border: `1px solid ${COLORS.border}`,
+  borderRadius: 10,
+  background: COLORS.surface,
+  color: COLORS.text,
+}
+
+export const ENV_SKILL_LIST_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 6,
+}
+
+export const ENV_SKILL_ROW_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 2,
+  padding: '6px 8px',
+  border: `1px solid ${COLORS.border}`,
+  borderRadius: 8,
+  background: COLORS.surfaceActive,
+}
+
+export const ENV_SKILL_ROW_HEAD_STYLE: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+}
+
+export const ENV_SKILL_FOLDER_STYLE: CSSProperties = {
+  color: COLORS.secondary,
+  fontFamily: MONO_FONT,
+  fontSize: 11,
+  overflowWrap: 'anywhere',
+  userSelect: 'text',
+}
+
+export const ENV_SKILL_STATE_COLORS: Readonly<Record<InstalledSkillState, string>> = {
+  current: COLORS.success,
+  missing: COLORS.error,
+  different: COLORS.warn,
+  managed: COLORS.secondary,
+}
+
+export const ENV_INSTALL_WRAP_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: 6,
+}
+
+export const ENV_INSTALL_FAILURES_STYLE: CSSProperties = {
+  margin: 0,
+  paddingLeft: 16,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  color: COLORS.error,
+  fontSize: 12,
+  overflowWrap: 'anywhere',
+}
+
+export const ENV_INSTALL_FAILURE_ITEM_STYLE: CSSProperties = {
+  fontFamily: MONO_FONT,
+  fontSize: 11,
+  overflowWrap: 'anywhere',
+  userSelect: 'text',
 }

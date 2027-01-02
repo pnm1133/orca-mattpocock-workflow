@@ -261,6 +261,85 @@ describe('GraphQL 工单解析', () => {
 
     expect(() => parseIssueGraphql(output)).toThrow(/blockedBy/)
   })
+
+  it('把 subIssuesSummary.total 映射成 subIssueCount，缺失或畸形时省略', () => {
+    const output = JSON.stringify({
+      data: {
+        repository: {
+          nameWithOwner: 'cnzgray/repo',
+          issues: {
+            totalCount: 6,
+            pageInfo: { hasNextPage: false, endCursor: null },
+            nodes: [
+              {
+                number: 1,
+                title: '有子票',
+                state: 'OPEN',
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+                labels: { nodes: [] },
+                subIssuesSummary: { total: 3 },
+              },
+              {
+                number: 2,
+                title: '没有子票',
+                state: 'OPEN',
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+                labels: { nodes: [] },
+                subIssuesSummary: { total: 0 },
+              },
+              {
+                number: 3,
+                title: '汇总缺失',
+                state: 'OPEN',
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+                labels: { nodes: [] },
+              },
+              {
+                number: 4,
+                title: '汇总为 null',
+                state: 'OPEN',
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+                labels: { nodes: [] },
+                subIssuesSummary: null,
+              },
+              {
+                number: 5,
+                title: 'total 为 null',
+                state: 'OPEN',
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+                labels: { nodes: [] },
+                subIssuesSummary: { total: null },
+              },
+              {
+                number: 6,
+                title: 'total 非法',
+                state: 'OPEN',
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+                labels: { nodes: [] },
+                subIssuesSummary: { total: -1 },
+              },
+            ],
+          },
+        },
+      },
+    })
+
+    const tickets = parseIssueGraphql(output).tickets
+    expect(tickets.map((ticket) => ticket.subIssueCount)).toEqual([
+      3,
+      0,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ])
+  })
 })
 
 describe('GraphQL 详情解析', () => {
