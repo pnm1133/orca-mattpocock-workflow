@@ -2,6 +2,7 @@
  * 阻塞信息的合并规则。列表阶段先给出描述回退结果，补齐阶段拿到原生依赖后
  * 由这里合并；规则只实现一次，宿主不重复判定。
  */
+import { countOpenBlockers } from './blocked-by.ts'
 import type { BlockerResolution, Ticket, TicketState } from './ticket.ts'
 
 /**
@@ -54,28 +55,32 @@ export function recountBlockers(tickets: readonly Ticket[]): readonly Ticket[] {
     if (ticket.state !== 'open' || ticket.blockedBy === undefined || ticket.blockedBy.length === 0) {
       return ticket
     }
-    const openBlockers = ticket.blockedBy.filter((ref) => states.get(ref) !== 'closed').length
-    return { ...ticket, openBlockers }
+    return { ...ticket, openBlockers: countOpenBlockers(ticket.blockedBy, states) }
   })
 }
 
 /**
- * Finds the tickets whose native count a change can make wrong: those with a changed blocker, and
- * those with a count but no known blockers.
+ * Finds the tickets whose native count may be wrong after a change: those with a changed blocker, and
+ * those with an open blocker that no loaded ticket accounts for.
  * @param native - The native data of the previous snapshot.
  * @param changed - Refs of the tickets that changed.
+ * @param loaded - Refs of every loaded ticket.
  * @returns Refs to read again.
  */
 export function refsBlockedBy(
   native: BlockerResolution,
   changed: ReadonlySet<string>,
+  loaded: ReadonlySet<string>,
 ): readonly string[] {
   const refs = new Set<string>()
   for (const [ref, blockers] of native.blockedBy) {
     if (blockers.some((blocker) => changed.has(blocker))) refs.add(ref)
   }
   for (const [ref, count] of native.open) {
-    if (count > 0 && !native.blockedBy.has(ref)) refs.add(ref)
+    const blockers = native.blockedBy.get(ref)
+    if (count > 0 && (blockers === undefined || blockers.some((blocker) => !loaded.has(blocker)))) {
+      refs.add(ref)
+    }
   }
   return [...refs]
 }

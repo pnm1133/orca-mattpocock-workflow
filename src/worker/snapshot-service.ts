@@ -774,11 +774,19 @@ async function mergeIncremental(
   const cachedBefore = cachedWorkspace(cache, target)
   const previouslyUnfinalized =
     cachedBefore === undefined || !cachedBefore.snapshot.blockersFinalized
-  const native = cachedBefore?.native ?? NO_NATIVE_BLOCKERS
+  const native =
+    cachedBefore?.repositoryKey === base.repositoryKey ? cachedBefore.native : NO_NATIVE_BLOCKERS
+  // GitLab names the blockers only while one is open, so a reopened ticket can block any other one.
+  const closedBefore = new Set(
+    base.tickets.filter((ticket) => ticket.state === 'closed').map((ticket) => ticket.ref),
+  )
+  const reopened = changes.tickets.some(
+    (ticket) => ticket.state === 'open' && closedBefore.has(ticket.ref),
+  )
   const changedRefs = changes.tickets.map((ticket) => ticket.ref)
   const rereadRefs = [
     ...changedRefs,
-    ...refsBlockedBy(native, new Set(changedRefs)),
+    ...refsBlockedBy(native, new Set(changedRefs), new Set(merged.map((ticket) => ticket.ref))),
     ...(cachedBefore?.blockersFailed === true ? (cachedBefore.blockerTargets ?? []) : []),
   ]
   const published = await publish(
@@ -789,7 +797,7 @@ async function mergeIncremental(
     raw,
     startedAt,
     'incremental',
-    previouslyUnfinalized || changes.tickets.length === 0 ? undefined : rereadRefs,
+    previouslyUnfinalized || reopened || changes.tickets.length === 0 ? undefined : rereadRefs,
     { native },
   )
   if (!published.ok) {
@@ -811,6 +819,7 @@ async function mergeIncremental(
  * 刷新回来数据与库里一致：不写库、不升版本，按界面持有的版本回包。
  * 客户端正停在库版本上时回 not-modified；落后时从变化日志回净变化；
  * 其余情况回整份（内存缓存仍更新，界面能看到最新的核对时刻与身份）。
+ * 上一次阻塞补齐失败时也回整份并标为未定稿，界面才会再补一次。
  * @param deps - 服务依赖。
  * @param cache - 内存缓存。
  * @param target - 本次请求的定位。
@@ -833,7 +842,14 @@ async function respondUnchanged(
   startedAt: number,
   guard: RefreshGuard,
 ): Promise<RpcResult<SnapshotRefreshResult>> {
-  if (storeRevision !== undefined && storeRevision === base.storeRevision) {
+  const before = cachedWorkspace(cache, target)
+  const failedBefore =
+    before?.repositoryKey === base.repositoryKey && before.blockersFailed ? before : undefined
+  if (
+    storeRevision !== undefined &&
+    storeRevision === base.storeRevision &&
+    failedBefore === undefined
+  ) {
     const revision = raw.revision?.id ?? base.revision?.id ?? null
     const checkedAt = deps.now()
     // 这次核对过数据没变：内存缓存也要变成「已核验的最新」，
@@ -871,17 +887,27 @@ async function respondUnchanged(
   }
 
   // 数据没变：更新内存与界面，但不写库、不升版本。
-  const previous = cachedWorkspace(cache, target)?.snapshot
-  const published = await publish(deps, cache, target, resolved, raw, startedAt, 'full', undefined, {
-    skipWrite: true,
-    versionFallback: base.storeRevision,
-  })
+  const published = await publish(
+    deps,
+    cache,
+    target,
+    resolved,
+    raw,
+    startedAt,
+    'full',
+    failedBefore?.blockerTargets ?? undefined,
+    {
+      skipWrite: true,
+      versionFallback: base.storeRevision,
+      ...(failedBefore === undefined ? {} : { native: failedBefore.native }),
+    },
+  )
   if (!published.ok) {
     guard.noteFailure(target.workspaceRoot, deps.now())
     return asFull(published)
   }
   guard.noteSuccess(target.workspaceRoot)
-  return await shapeRefresh(deps, target, resolved, published.result, storeRevision, previous)
+  return await shapeRefresh(deps, target, resolved, published.result, storeRevision, before?.snapshot)
 }
 
 /**

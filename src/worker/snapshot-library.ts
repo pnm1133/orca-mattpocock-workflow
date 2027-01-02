@@ -73,7 +73,7 @@ export interface CachedWorkspace {
   readonly resolver: BlockerResolver | null
   /**
    * 这一代快照需要补齐的开放票引用；null 表示全部开放票。
-   * 增量刷新只补变更过的开放票，刷新成本才不随开放票总数增长。
+   * 增量刷新只补变更过的开放票和可能被它们影响的票，刷新成本才不随开放票总数增长。
    */
   readonly blockerTargets: readonly string[] | null
   /**
@@ -81,7 +81,7 @@ export interface CachedWorkspace {
    * some tickets again. Never stored.
    */
   native: BlockerResolution
-  /** The last completion failed: the next incremental refresh reads `blockerTargets` again. */
+  /** The last completion failed: the next refresh reads `blockerTargets` again. */
   blockersFailed: boolean
   pending: Promise<RpcResult<WorkspaceSnapshot>> | null
 }

@@ -18,6 +18,7 @@ import {
   hasDescriptionBlockers,
   remoteBlockerRefs,
   resolveOpenBlockers,
+  statesByNumber,
 } from '../../core/blocked-by.ts'
 import { mapWithConcurrency } from '../../core/concurrency.ts'
 import { isRecord } from '../../core/json.ts'
@@ -113,10 +114,7 @@ export function createGitlabTracker(deps: GitlabTrackerDeps): Tracker {
       const viewer = readCurrentViewer(deps, workspaceRoot)
       const revision = readGitlabRevision(deps, workspaceRoot, project.path)
       const issues = await readIssues(deps, workspaceRoot, project.path, pageSize)
-      const states = new Map<number, TicketState>()
-      for (const issue of issues) {
-        if (issue.ticket.number !== null) states.set(issue.ticket.number, issue.ticket.state)
-      }
+      const states = statesByNumber(issues)
       hints.set(workspaceRoot, blockerHint(project, issues))
 
       // 工作项层级是列表能力的增强：查询失败时列表照常，本次标为无父子能力。
@@ -163,10 +161,7 @@ export function createGitlabTracker(deps: GitlabTrackerDeps): Tracker {
       const workItems = await readWorkItemHierarchy(deps, workspaceRoot, project.path, issues)
       const login = await viewer
       // Only the changed tickets are known here; the host counts again over every loaded ticket.
-      const states = new Map<number, TicketState>()
-      for (const issue of issues) {
-        if (issue.ticket.number !== null) states.set(issue.ticket.number, issue.ticket.state)
-      }
+      const states = statesByNumber(issues)
 
       return {
         tickets: issues.map((issue) =>

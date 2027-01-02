@@ -326,4 +326,72 @@ describe('native blocker counts', () => {
     expect(row(await running.resolve(), 47)).toEqual({ status: 'ready', openBlockers: 0 })
     expect(running.reads[2]).toEqual(['#47', '#48'])
   })
+
+  it('tries a failed read again on the next refresh, even when nothing changed', async () => {
+    const backend = dependencies({ '#47': ['#46'] })
+    const running = service({
+      kind: 'gitea',
+      tickets: [ticket(46), ticket(47), ticket(48)],
+      changes: [{ tickets: [closed(46)] }, {}, {}],
+      native: backend.native,
+    })
+    const first = await running.get()
+    await running.resolve()
+
+    backend.close('#46')
+    backend.state.fail = true
+    await running.refresh(first.storeRevision)
+    const failed = await running.resolve()
+
+    backend.state.fail = false
+    const retried = await running.refresh(failed.storeRevision)
+    expect(retried).toMatchObject({
+      kind: 'snapshot',
+      snapshot: { blockersFinalized: false, storeRevision: failed.storeRevision },
+    })
+    const settled = await running.resolve()
+    expect(row(settled, 47)).toEqual({ status: 'ready', openBlockers: 0 })
+    expect(running.reads[2]).toEqual(['#47'])
+
+    expect((await running.refresh(settled.storeRevision)).kind).toBe('not-modified')
+  })
+
+  it('blocks a ticket again when its closed blocker reopens', async () => {
+    let open = 0
+    const running = service({
+      kind: 'gitlab',
+      tickets: [closed(46), ticket(47), ticket(48)],
+      changes: [{ tickets: [ticket(46, { updatedAt: '2026-11-04T00:00:00Z' })] }],
+      // GitLab gives no references for a ticket without an open blocker.
+      native: (refs) => ({
+        open: new Map(refs.map((ref) => [ref, ref === '#47' ? open : 0])),
+        blockedBy: new Map(open > 0 && refs.includes('#47') ? [['#47', ['#46']]] : []),
+      }),
+    })
+    const first = await running.get()
+    expect(row(await running.resolve(), 47)).toEqual({ status: 'ready', openBlockers: 0 })
+
+    open = 1
+    await running.refresh(first.storeRevision)
+
+    expect(row(await running.resolve(), 47)).toEqual({ status: 'blocked', openBlockers: 1 })
+  })
+
+  it('reads a ticket again when its blocker is not loaded, so nothing says whether it closed', async () => {
+    const backend = dependencies({ '#47': ['#900'] })
+    const running = service({
+      kind: 'gitea',
+      tickets: [ticket(47), ticket(48), ticket(49)],
+      changes: [rename(48)],
+      native: backend.native,
+    })
+    const first = await running.get()
+    await running.resolve()
+
+    backend.close('#900')
+    await running.refresh(first.storeRevision)
+
+    expect(row(await running.resolve(), 47)).toEqual({ status: 'ready', openBlockers: 0 })
+    expect(running.reads[1]).toEqual(['#47', '#48'])
+  })
 })
