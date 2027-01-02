@@ -189,9 +189,10 @@ git push -u origin bugfix/12-gitlab
 gh pr create --base main
 ```
 
-开发期间如果 `origin/main` 前进了，合并前先把分支 rebase 到 `origin/main`。PR 在 GitHub 上合并后，
-本地快进更新 `main`（`git switch main && git pull --ff-only`）并删掉短命分支（`git branch -d
-bugfix/12-gitlab`）。
+开发期间如果 `origin/main` 前进了，合并前先把分支 rebase 到 `origin/main`，再用 lease 重推该功能分支以
+更新 PR（`git push --force-with-lease origin bugfix/12-gitlab`；只用于功能分支，绝不对 `main` 使用）。
+PR 在 GitHub 上合并后，本地快进更新 `main`（`git switch main && git pull --ff-only`）并删掉短命分支
+（`git branch -d bugfix/12-gitlab`）。
 
 不用合并提交（GitHub 的 "Create a merge commit" 或 `git merge --no-ff`）：它把 `main` 分成两条线，
 `git log --oneline`、`git bisect` 与提交计数都不再和发布序列对应。PR 在 GitHub 上用 squash 或

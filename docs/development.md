@@ -209,7 +209,9 @@ git push -u origin bugfix/12-gitlab
 gh pr create --base main
 ```
 
-If `origin/main` moves ahead while you work, rebase the branch onto `origin/main` before merging.
+If `origin/main` moves ahead while you work, rebase the branch onto `origin/main` before merging,
+then update the pull request by pushing that feature branch with a lease
+(`git push --force-with-lease origin bugfix/12-gitlab`; only for the feature branch, never `main`).
 After the pull request is merged on GitHub, fast-forward your local `main` (`git switch main &&
 git pull --ff-only`) and delete the short-lived branch (`git branch -d bugfix/12-gitlab`).
 
