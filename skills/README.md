@@ -14,8 +14,10 @@ they are copied into the skill directories agents scan:
 Only existing directories are written: creating a new directory out of thin air does not make any
 agent recognize it.
 
-An existing skill file that differs from the plugin version is never overwritten; the panel lists the
-skill folders it kept. To take the plugin version, delete that skill folder and install again.
+An existing skill file that differs from the plugin version is never overwritten by Install; the
+panel lists the skill folders it kept. To take the plugin version, use Update on that skill folder
+in the environment check: the panel asks first and replaces only `agents/openai.yaml` and
+`SKILL.md`, leaving any other files in the folder as they are.
 
 | Skill | Purpose |
 | --- | --- |

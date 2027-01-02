@@ -151,12 +151,35 @@ export interface InstalledSkillEntry {
   readonly folder: string
   /** 当前状态：缺失、已是最新、与插件版本不同，或由其他工具管理。 */
   readonly state: InstalledSkillState
+  /** 状态为 `different` 时两个技能文件的摘要，用于更新或移除前核对文件是否被改动。 */
+  readonly digest?: string
 }
 
 /** 一次入池技能安装里某个技能与目录的记录。 */
 export interface SkillInstallTarget {
   readonly skill: string
   readonly directory: string
+}
+
+/** `skills.update` 的参数：指定要替换的技能目录，以及用户看到状态时的文件摘要。 */
+export interface SkillUpdateParams extends SkillInstallTarget {
+  readonly digest: string
+}
+
+/** 一次入池技能更新的结果状态。 */
+export const SKILL_UPDATE_STATUSES = ['updated', 'changed', 'not-different', 'failed'] as const
+
+/** 一次入池技能更新的结果状态类型。 */
+export type SkillUpdateStatus = (typeof SKILL_UPDATE_STATUSES)[number]
+
+/** 一次入池技能更新的结果。 */
+export interface SkillsUpdateResult extends SkillInstallTarget {
+  /** 本次更新的结果：已替换、检查后文件已变化、当前不是 `different`，或写入失败。 */
+  readonly status: SkillUpdateStatus
+  /** 未能写入的文件与原因；每个未写入的文件一条。 */
+  readonly failed: readonly SkillWriteFailure[]
+  /** 更新操作后各已存在目录里入池技能的最新状态。 */
+  readonly states: readonly InstalledSkillEntry[]
 }
 
 /** 写入失败的单个技能文件与原因。 */

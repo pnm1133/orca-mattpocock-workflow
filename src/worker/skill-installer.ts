@@ -4,7 +4,8 @@
  * Orca 插件不能注册运行时技能，只能把技能写成文件放进 agent 会扫描的目录。
  * 本模块不依赖 Orca API：状态判定规则由 Install、Update 与 Remove 共用。
  */
-import { constants, copyFile, lstat, mkdir, readFile, stat } from 'node:fs/promises'
+import { createHash, randomBytes } from 'node:crypto'
+import { constants, copyFile, lstat, mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
@@ -13,6 +14,8 @@ import type {
   InstalledSkillState,
   SkillInstallTarget,
   SkillsInstallResult,
+  SkillUpdateParams,
+  SkillsUpdateResult,
   SkillWriteFailure,
 } from '../protocol/env-check.ts'
 import { FLOW_COMMANDS } from '../protocol/flow.ts'
@@ -35,6 +38,44 @@ export interface SkillInstallOptions {
   readonly source?: string
 }
 
+/** 单个入池技能在目标目录里的状态与文件摘要（仅 `different` 状态带摘要）。 */
+export interface SkillStateSnapshot {
+  readonly state: InstalledSkillState
+  readonly digest?: string
+}
+
+/**
+ * 判定一个入池技能在某个技能目录里的状态，并在 `different` 时计算两个技能文件的摘要。
+ *
+ * Update 与 Remove 用同一份摘要核对用户在面板看到状态之后文件是否又被改动。
+ */
+export async function inspectSkillSnapshot(
+  sourceDirectory: string,
+  skill: string,
+  targetDirectory: string,
+  home?: string,
+): Promise<SkillStateSnapshot> {
+  if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) return { state: 'managed' }
+
+  let existingCount = 0
+  let currentCount = 0
+  const hash = createHash('sha256')
+  for (const relFile of WORKFLOW_SKILL_FILES) {
+    const outcome = await inspectSingleFile(
+      relFile,
+      join(sourceDirectory, skill, relFile),
+      join(targetDirectory, skill, relFile),
+    )
+    if (outcome.status === 'managed') return { state: 'managed' }
+    if (outcome.status !== 'missing') existingCount += 1
+    if (outcome.status === 'current') currentCount += 1
+    hash.update(outcome.piece)
+  }
+  if (existingCount === 0) return { state: 'missing' }
+  if (currentCount === WORKFLOW_SKILL_FILES.length) return { state: 'current' }
+  return { state: 'different', digest: hash.digest('hex') }
+}
+
 /**
  * 判定一个入池技能在某个技能目录里的状态。
  *
@@ -52,21 +93,7 @@ export async function inspectSkillState(
   targetDirectory: string,
   home?: string,
 ): Promise<InstalledSkillState> {
-  if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) return 'managed'
-
-  let existingCount = 0
-  let currentCount = 0
-  for (const relFile of WORKFLOW_SKILL_FILES) {
-    const status = await inspectSingleFile(
-      join(sourceDirectory, skill, relFile),
-      join(targetDirectory, skill, relFile),
-    )
-    if (status === 'managed') return 'managed'
-    if (status !== 'missing') existingCount += 1
-    if (status === 'current') currentCount += 1
-  }
-  if (existingCount === 0) return 'missing'
-  return currentCount === WORKFLOW_SKILL_FILES.length ? 'current' : 'different'
+  return (await inspectSkillSnapshot(sourceDirectory, skill, targetDirectory, home)).state
 }
 
 /** 读取全部已存在 CLI 技能目录里两个入池技能的状态与确切目录。 */
@@ -128,6 +155,83 @@ export async function installPoolSkills(
   return { targets, installed, kept, managed, failed, states }
 }
 
+/**
+ * 把单个状态为 `different` 且文件摘要未变化的入池技能替换为插件自带版本。
+ *
+ * - 只处理 `different` 状态（含缺少其中一个文件）；`missing`、`current` 与 `managed` 一律不碰；
+ * - 若磁盘上的文件在用户看到状态后又发生了变化（摘要不再匹配），拒绝替换并返回最新状态；
+ * - 按 `agents/openai.yaml` → `SKILL.md` 顺序替换，先写同目录临时文件再原子改名，不留半写文件；
+ * - 技能目录里的其他文件保持原样。
+ */
+export async function updatePoolSkill(
+  request: SkillUpdateParams,
+  options: SkillInstallOptions = {},
+): Promise<SkillsUpdateResult> {
+  const { home, targets, source } = await resolveInstallContext(options)
+  if (source === undefined) {
+    const failed: SkillWriteFailure[] = WORKFLOW_SKILL_FILES.map((relFile) => ({
+      skill: request.skill,
+      directory: request.directory,
+      file: join(request.directory, request.skill, relFile),
+      reason: { id: 'error.skillSourceMissing' },
+    }))
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: 'failed',
+      failed,
+      states: [],
+    }
+  }
+
+  const matchedDirectory = isPoolSkillName(request.skill)
+    ? targets.find((dir) => resolve(dir) === resolve(request.directory))
+    : undefined
+  if (matchedDirectory === undefined) {
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: 'not-different',
+      failed: [],
+      states: await inspectEntries(source, targets, home),
+    }
+  }
+
+  const snapshot = await inspectSkillSnapshot(source, request.skill, matchedDirectory, home)
+  if (snapshot.state !== 'different') {
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: 'not-different',
+      failed: [],
+      states: await inspectEntries(source, targets, home),
+    }
+  }
+  if (request.digest.length === 0 || snapshot.digest !== request.digest) {
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: 'changed',
+      failed: [],
+      states: await inspectEntries(source, targets, home),
+    }
+  }
+
+  const failed = await replaceSkillFiles(source, request.skill, matchedDirectory, home)
+  const states = await inspectEntries(source, targets, home)
+  return {
+    skill: request.skill,
+    directory: request.directory,
+    status: failed.length > 0 ? 'failed' : 'updated',
+    failed,
+    states,
+  }
+}
+
+function isPoolSkillName(name: string): boolean {
+  return (POOL_SKILL_NAMES as readonly string[]).includes(name)
+}
+
 async function resolveInstallContext(options: SkillInstallOptions): Promise<{
   readonly home: string | undefined
   readonly targets: readonly string[]
@@ -148,32 +252,71 @@ async function inspectEntries(
   const entries: InstalledSkillEntry[] = []
   for (const directory of targets) {
     for (const skill of POOL_SKILL_NAMES) {
-      const state = await inspectSkillState(source, skill, directory, home)
-      entries.push({ skill, directory, folder: join(directory, skill), state })
+      const snapshot = await inspectSkillSnapshot(source, skill, directory, home)
+      entries.push({
+        skill,
+        directory,
+        folder: join(directory, skill),
+        state: snapshot.state,
+        ...(snapshot.digest === undefined ? {} : { digest: snapshot.digest }),
+      })
     }
   }
   return entries
 }
 
-/** 检查单个技能文件与插件版本是否一致；用 lstat 识别符号链接与非普通文件。 */
+type SingleFileOutcome =
+  | { readonly status: 'managed' }
+  | { readonly status: 'missing' | 'current' | 'different'; readonly piece: Buffer }
+
+/** 检查单个技能文件与插件版本是否一致，并生成用于变更检测的摘要片段；用 lstat 识别符号链接与非普通文件。 */
 async function inspectSingleFile(
+  relFile: string,
   sourceFile: string,
   targetFile: string,
-): Promise<'missing' | 'current' | 'different' | 'managed'> {
+): Promise<SingleFileOutcome> {
   let info
   try {
     info = await lstat(targetFile)
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code
-    return code === 'ENOENT' || code === 'ENOTDIR' ? 'missing' : 'different'
+    if (code === 'ENOENT' || code === 'ENOTDIR') {
+      return { status: 'missing', piece: Buffer.from(`missing:${relFile}\0`) }
+    }
+    return {
+      status: 'different',
+      piece: Buffer.from(`lstat-error:${relFile}:${String(code ?? '')}\0`),
+    }
   }
-  if (info.isSymbolicLink()) return 'managed'
-  if (!info.isFile()) return 'different'
+  if (info.isSymbolicLink()) return { status: 'managed' }
+  if (!info.isFile()) {
+    return {
+      status: 'different',
+      piece: Buffer.from(
+        `other:${relFile}:${String(info.mode)}:${String(info.size)}:${String(info.ctimeMs)}\0`,
+      ),
+    }
+  }
+  let actual: Buffer
   try {
-    const [expected, actual] = await Promise.all([readFile(sourceFile), readFile(targetFile)])
-    return expected.equals(actual) ? 'current' : 'different'
+    actual = await readFile(targetFile)
   } catch {
-    return 'different'
+    return {
+      status: 'different',
+      piece: Buffer.from(
+        `unreadable:${relFile}:${String(info.mode)}:${String(info.size)}:${String(info.mtimeMs)}:${String(info.ctimeMs)}\0`,
+      ),
+    }
+  }
+  const piece = Buffer.concat([
+    Buffer.from(`file:${relFile}:${String(actual.byteLength)}\0`),
+    actual,
+  ])
+  try {
+    const expected = await readFile(sourceFile)
+    return { status: expected.equals(actual) ? 'current' : 'different', piece }
+  } catch {
+    return { status: 'different', piece }
   }
 }
 
@@ -235,6 +378,61 @@ async function writeSkillFiles(
       }
       await copyFile(join(sourceDirectory, skill, relFile), join(folder, relFile), constants.COPYFILE_EXCL)
     } catch (error) {
+      return reportFailedAndSkipped(
+        skill,
+        targetDirectory,
+        index,
+        error instanceof Error ? error.message : String(error),
+      )
+    }
+  }
+  return []
+}
+
+/** 按固定顺序用同目录临时文件 + rename 原子替换技能的两个文件；失败时清理临时文件并报告全部未写入文件。 */
+async function replaceSkillFiles(
+  sourceDirectory: string,
+  skill: string,
+  targetDirectory: string,
+  home?: string,
+): Promise<readonly SkillWriteFailure[]> {
+  const folder = join(targetDirectory, skill)
+  for (let index = 0; index < WORKFLOW_SKILL_FILES.length; index += 1) {
+    const relFile = WORKFLOW_SKILL_FILES[index]!
+    let tempFile: string | undefined
+    try {
+      if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) {
+        return reportFailedAndSkipped(skill, targetDirectory, index, {
+          id: 'error.skillWriteSymlink',
+        })
+      }
+      await ensureDirectory(folder)
+      const parts = relFile.split('/')
+      let current = folder
+      for (let i = 0; i < parts.length - 1; i += 1) {
+        current = join(current, parts[i]!)
+        await ensureDirectory(current)
+      }
+      const destFile = join(folder, relFile)
+      const content = await readFile(join(sourceDirectory, skill, relFile))
+      tempFile = join(
+        dirname(destFile),
+        `.${parts[parts.length - 1]!}.${String(process.pid)}.${randomBytes(6).toString('hex')}.tmp`,
+      )
+      await writeFile(tempFile, content, { flag: 'wx' })
+      if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) {
+        await unlink(tempFile).catch(() => undefined)
+        tempFile = undefined
+        return reportFailedAndSkipped(skill, targetDirectory, index, {
+          id: 'error.skillWriteSymlink',
+        })
+      }
+      await rename(tempFile, destFile)
+      tempFile = undefined
+    } catch (error) {
+      if (tempFile !== undefined) {
+        await unlink(tempFile).catch(() => undefined)
+      }
       return reportFailedAndSkipped(
         skill,
         targetDirectory,

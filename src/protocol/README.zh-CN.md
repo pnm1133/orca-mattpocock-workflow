@@ -31,10 +31,11 @@ RPC 方法（面板用 `orca.plugin.request(方法名, 参数)` 调用，worker 
 - `avatar.read`：把后端给出的 http(s) 头像地址读成 `data:image/…`。面板 frame 的 CSP 只放行
   `data:` 图片，远程地址会被宿主拦掉；worker 代理下载，响应只接受 `image/*`、上限 1 MiB。
 
-工单 RPC 之外，插件还有三个额外处理器：
+工单 RPC 之外，插件还有四个额外处理器：
 
 - `workspace.current`：worker 认领到的工作区；认领不到时一并给出候选；
 - `skills.install`：把缺失的入池技能写进已存在的 agent 技能目录，绝不通过符号链接写入，逐个报告写失败的文件与原因，并返回最新状态；
+- `skills.update`：在用户逐目录确认后替换单个 `different` 入池技能目录里的 `agents/openai.yaml` 与 `SKILL.md`，文件在检查后已变化或涉及符号链接时拒绝替换，逐个报告写失败的文件与原因，并返回最新状态；
 - `skill.command`：当前生效的技能命令写法（写法、来源，以及 Codex 下要带命名空间的插件）。面板在复制手势前问一次，
   复制出去的文本才和用户要粘贴进去的客户端对得上。
 

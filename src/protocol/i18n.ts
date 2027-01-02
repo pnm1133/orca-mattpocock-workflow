@@ -468,7 +468,7 @@ const ZH_CN = {
   'env.remedy.installSummary': '已安装 {count} 个技能。',
   'env.remedy.installSummaryPartial': '已安装 {installed} 个技能，{failed} 个文件写入失败。',
   'env.remedy.installFailureItem': '{file}：{reason}',
-  'env.remedy.installKept': '保留了 {count} 个内容不同的技能目录：{folders}。删掉该目录后重新安装即可换成插件版本。',
+  'env.remedy.installKept': '保留了 {count} 个内容不同的技能目录：{folders}。点对应目录的「更新」可换成插件版本。',
   'env.remedy.installManaged': '跳过了 {count} 个由其他工具管理的技能目录：{folders}。',
   'env.remedy.unknownReason': '未知原因',
   'env.skills.title': '入池技能',
@@ -477,8 +477,18 @@ const ZH_CN = {
   'env.skills.state.current': '已是最新',
   'env.skills.state.different': '与插件版本不同',
   'env.skills.state.managed': '由其他工具管理',
-  'env.skills.stateHint.different': '文件内容与插件版本不同，可能是旧版本或用户修改过。',
+  'env.skills.stateHint.different': '文件内容与插件版本不同，可能是旧版本或用户修改过；点「更新」可换成插件版本。',
   'env.skills.stateHint.managed': '技能或其目录是符号链接，面板不会改动它。',
+  'env.skills.update': '更新',
+  'env.skills.updating': '更新中…',
+  'env.skills.update.confirmTitle': '替换 {folder} 中的两个技能文件？',
+  'env.skills.update.confirmBody':
+    '将用插件版本替换 {folder} 中的 agents/openai.yaml 与 SKILL.md；目录里的其他文件保持不变。',
+  'env.skills.update.confirm': '替换',
+  'env.skills.update.summary': '已更新 {folder}。',
+  'env.skills.update.changed': '{folder} 在检查后已发生变化，未替换文件。',
+  'env.skills.update.failedSummary': '更新 {folder} 失败：{failed} 个文件无法写入。',
+  'env.skills.update.failed': '更新失败：{detail}',
 
   // ── 工单详情 ────────────────────────────────────────────────────────────
   'detail.loading': '正在读取工单详情…',
@@ -1325,7 +1335,7 @@ const EN = {
   'env.remedy.installSummaryPartial': 'Installed {installed} skills; {failed} files could not be written.',
   'env.remedy.installFailureItem': '{file}: {reason}',
   'env.remedy.installKept':
-    'Kept {count} skill folders that differ from the plugin version: {folders}. Delete a folder and install again to replace it.',
+    'Kept {count} skill folders that differ from the plugin version: {folders}. Use Update on a folder to replace it with the plugin version.',
   'env.remedy.installManaged':
     'Left {count} skill folders managed by another tool alone: {folders}.',
   'env.remedy.unknownReason': 'Unknown reason',
@@ -1337,9 +1347,21 @@ const EN = {
   'env.skills.state.different': 'Different',
   'env.skills.state.managed': 'Managed by another tool',
   'env.skills.stateHint.different':
-    'Does not match the plugin version; it may be an older version or edited by you.',
+    'Does not match the plugin version; it may be an older version or edited by you. Use Update to replace it with the plugin version.',
   'env.skills.stateHint.managed':
     'The skill or its folder is a symbolic link; the panel leaves it alone.',
+  'env.skills.update': 'Update',
+  'env.skills.updating': 'Updating…',
+  'env.skills.update.confirmTitle': 'Replace the two skill files in {folder}?',
+  'env.skills.update.confirmBody':
+    'This replaces agents/openai.yaml and SKILL.md in {folder} with the plugin version. Other files in the folder stay as they are.',
+  'env.skills.update.confirm': 'Replace',
+  'env.skills.update.summary': 'Updated {folder}.',
+  'env.skills.update.changed':
+    'The skill in {folder} changed after it was checked, so it was not replaced.',
+  'env.skills.update.failedSummary':
+    'Could not update {folder}: {failed} files could not be written.',
+  'env.skills.update.failed': 'Update failed: {detail}',
   'detail.loading': 'Loading ticket details…',
   'relationships.title': 'Relationships',
   'relationships.start': 'Start',
@@ -1876,6 +1898,12 @@ export interface MessageParams {
     readonly installed: number
     readonly failed: number
   }
+  'env.skills.update.confirmTitle': { readonly folder: string }
+  'env.skills.update.confirmBody': { readonly folder: string }
+  'env.skills.update.summary': { readonly folder: string }
+  'env.skills.update.changed': { readonly folder: string }
+  'env.skills.update.failedSummary': { readonly folder: string; readonly failed: number }
+  'env.skills.update.failed': { readonly detail: string }
   'detail.openInBrowser': { readonly url: string }
   'detail.createdAt': { readonly time: string }
   'detail.updatedAt': { readonly time: string }

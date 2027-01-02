@@ -43,12 +43,16 @@ same-named handler):
   frame's CSP allows only `data:` images, so remote URLs are blocked by the host; the worker proxies
   the download, accepting only `image/*` with a 1 MiB cap.
 
-Besides the ticket RPC methods, the plugin has three extra handlers:
+Besides the ticket RPC methods, the plugin has four extra handlers:
 
 - `workspace.current`: the workspace the worker claimed, plus candidates when it cannot claim one.
 - `skills.install`: writes missing intake skills into existing agent skill directories, never
   writes through a symbolic link, reports each unwritable file with its reason, and returns the
   updated skill states.
+- `skills.update`: replaces `agents/openai.yaml` and `SKILL.md` of one `different` intake skill
+  folder after user confirmation, refuses when the files changed since they were inspected or when a
+  symbolic link is involved, reports each unwritable file with its reason, and returns the updated
+  skill states.
 - `skill.command`: the skill command style in effect (style, where it came from, and the plugins
   whose skills need a namespace in Codex). The panel asks
   for it right before copying a gesture, so the copied text matches the client the user pastes

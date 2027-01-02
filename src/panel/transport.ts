@@ -8,10 +8,14 @@
  */
 import {
   INSTALLED_SKILL_STATES,
+  SKILL_UPDATE_STATUSES,
   type EnvCheckReport,
   type InstalledSkillEntry,
   type InstalledSkillState,
   type SkillsInstallResult,
+  type SkillUpdateParams,
+  type SkillUpdateStatus,
+  type SkillsUpdateResult,
 } from '../protocol/env-check.ts'
 import {
   LINK_OPEN_METHOD,
@@ -167,8 +171,13 @@ export const WORKSPACE_CURRENT_METHOD = 'workspace.current'
  */
 export const SKILLS_INSTALL_METHOD = 'skills.install'
 
-/** 一次技能安装的结果；类型定义在协议里，这里转出供面板复用。 */
-export type { SkillsInstallResult }
+/**
+ * 更新单个 `different` 状态入池技能的方法名：用户逐个技能目录确认后调用。
+ */
+export const SKILLS_UPDATE_METHOD = 'skills.update'
+
+/** 技能安装与更新的协议类型，转出供面板复用。 */
+export type { SkillsInstallResult, SkillUpdateParams, SkillsUpdateResult }
 
 /** worker 推送的工作区候选：认领不到当前工作区时让用户选一个。 */
 export interface WorkspaceCandidate {
@@ -303,6 +312,19 @@ export function installSkills(
   request: RequestLike = defaultRequest,
 ): Promise<RpcResult<SkillsInstallResult>> {
   return call(request, SKILLS_INSTALL_METHOD, {}, isSkillsInstallResult)
+}
+
+/**
+ * 让 worker 用插件版本替换指定技能目录里状态为 `different` 的入池技能。
+ * @param params - 技能名、技能父目录与用户看到状态时的文件摘要。
+ * @param request - 请求实现，默认用 `orca.plugin.request`。
+ * @returns 更新结果；worker 不可用时是一条失败结果。
+ */
+export function updateSkill(
+  params: SkillUpdateParams,
+  request: RequestLike = defaultRequest,
+): Promise<RpcResult<SkillsUpdateResult>> {
+  return call(request, SKILLS_UPDATE_METHOD, params, isSkillsUpdateResult)
 }
 
 /**
@@ -629,7 +651,9 @@ function isInstalledSkillEntry(value: unknown): value is InstalledSkillEntry {
     value['directory'].length > 0 &&
     typeof value['folder'] === 'string' &&
     value['folder'].length > 0 &&
-    isInstalledSkillState(value['state'])
+    isInstalledSkillState(value['state']) &&
+    (value['digest'] === undefined ||
+      (typeof value['digest'] === 'string' && value['digest'].length > 0))
   )
 }
 
@@ -795,6 +819,28 @@ function isSkillsInstallResultPayload(value: unknown): value is SkillsInstallRes
   if (!Array.isArray(value['installed'])) return false
   if (!Array.isArray(value['kept'])) return false
   if (!Array.isArray(value['managed'])) return false
+  if (!Array.isArray(value['failed']) || !value['failed'].every(isSkillWriteFailure)) {
+    return false
+  }
+  if (!Array.isArray(value['states']) || !value['states'].every(isInstalledSkillEntry)) {
+    return false
+  }
+  return true
+}
+
+function isSkillsUpdateResult(value: unknown): value is RpcResult<SkillsUpdateResult> {
+  return isRpcResult(value, isSkillsUpdateResultPayload)
+}
+
+function isSkillUpdateStatus(value: unknown): value is SkillUpdateStatus {
+  return SKILL_UPDATE_STATUSES.some((status) => status === value)
+}
+
+function isSkillsUpdateResultPayload(value: unknown): value is SkillsUpdateResult {
+  if (!isObject(value)) return false
+  if (typeof value['skill'] !== 'string' || value['skill'].length === 0) return false
+  if (typeof value['directory'] !== 'string' || value['directory'].length === 0) return false
+  if (!isSkillUpdateStatus(value['status'])) return false
   if (!Array.isArray(value['failed']) || !value['failed'].every(isSkillWriteFailure)) {
     return false
   }

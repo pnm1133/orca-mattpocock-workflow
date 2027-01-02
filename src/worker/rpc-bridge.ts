@@ -6,6 +6,7 @@
  */
 import { errorBody } from '../core/tracker-error.ts'
 import { isRecord } from '../core/json.ts'
+import type { SkillUpdateParams, SkillsUpdateResult } from '../protocol/env-check.ts'
 import { LINK_OPEN_METHOD } from '../protocol/link-open.ts'
 import { LOG_EVENTS } from '../protocol/log-events.ts'
 import { SKILL_COMMAND_METHOD } from '../protocol/skill-command.ts'
@@ -23,7 +24,7 @@ import type { OrcaWorkerApi } from './orca-types.ts'
 import { readWorkspaceRoot } from './rpc-params.ts'
 import type { SnapshotService } from './snapshot-service.ts'
 import type { SkillCommandService } from './skill-command-service.ts'
-import { installPoolSkills } from './skill-installer.ts'
+import { installPoolSkills, updatePoolSkill } from './skill-installer.ts'
 import type { TicketService } from './ticket-service.ts'
 import type { TicketWorktreeService } from './ticket-worktree-service.ts'
 import type {
@@ -54,6 +55,8 @@ export const SNAPSHOT_REFRESHED_EVENT = 'snapshot.refreshed'
 
 /** 面板请求名：安装入池技能。这个动作不属于工单 RPC，单独一个处理器。 */
 export const SKILL_INSTALL_REQUEST = 'skills.install'
+/** 面板请求名：更新单个 `different` 状态的入池技能（用户确认后替换两个技能文件）。 */
+export const SKILL_UPDATE_REQUEST = 'skills.update'
 /** 把工作区切到 Orca 前台的请求名。 */
 export const OPEN_WORKSPACE_REQUEST = 'workspace.open'
 
@@ -75,6 +78,7 @@ export interface RpcBridgeDeps {
   readonly avatar: AvatarService
   readonly linkOpen: LinkOpenService
   readonly skillCommand: SkillCommandService
+  readonly updateSkill?: (params: SkillUpdateParams) => Promise<SkillsUpdateResult>
   readonly log: LogSink
 }
 
@@ -118,6 +122,31 @@ export function registerRpcHandlers(orca: OrcaWorkerApi, deps: RpcBridgeDeps): v
   orca.panels.handle(SKILL_INSTALL_REQUEST, async () => {
     try {
       return { ok: true, result: await installPoolSkills() }
+    } catch (error) {
+      return {
+        ok: false,
+        error: {
+          code: ERROR_CODES.internal,
+          message: error instanceof Error ? error.message : String(error),
+        },
+      }
+    }
+  })
+
+  orca.panels.handle(SKILL_UPDATE_REQUEST, async (input) => {
+    const parsed = readSkillUpdateParams(input)
+    if (parsed === undefined) {
+      return {
+        ok: false,
+        error: errorBody(ERROR_CODES.invalidParams, {
+          id: 'error.missingParams',
+          params: { params: 'skill, directory, digest' },
+        }),
+      }
+    }
+    try {
+      const result = await (deps.updateSkill ?? updatePoolSkill)(parsed)
+      return { ok: true, result }
     } catch (error) {
       return {
         ok: false,
@@ -350,4 +379,15 @@ async function resolveWorkspaceTarget(
   const resolution = await deps.workspace.resolve()
   if (resolution.status !== 'resolved') return undefined
   return { id: resolution.candidate.id, path: resolution.root }
+}
+
+function readSkillUpdateParams(input: unknown): SkillUpdateParams | undefined {
+  if (!isRecord(input)) return undefined
+  const skill = input['skill']
+  const directory = input['directory']
+  const digest = input['digest']
+  if (typeof skill !== 'string' || skill.length === 0) return undefined
+  if (typeof directory !== 'string' || directory.length === 0) return undefined
+  if (typeof digest !== 'string') return undefined
+  return { skill, directory, digest }
 }

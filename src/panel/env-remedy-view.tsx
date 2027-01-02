@@ -18,6 +18,10 @@ import {
   ENV_REMEDY_LINK_STYLE,
   ENV_REMEDY_NOTICE_STYLE,
   ENV_REMEDY_STYLE,
+  ENV_SKILL_CONFIRM_ACTIONS_STYLE,
+  ENV_SKILL_CONFIRM_STYLE,
+  ENV_SKILL_CONFIRM_TEXT_STYLE,
+  ENV_SKILL_CONFIRM_TITLE_STYLE,
 } from './env-check-styles.ts'
 import { envCheckTitle } from './env-check-text.ts'
 import { errorText } from './error-text.ts'
@@ -26,7 +30,7 @@ import { useMessages, type Translate } from './i18n.ts'
 import { usePromptCopy, type PromptCopy } from './injection.ts'
 import { PromptCopyArea } from './prompt-copy.tsx'
 import { remedyContent, type RemedyAction } from './env-remedy-text.ts'
-import { installSkills, type SkillsInstallResult } from './transport.ts'
+import { installSkills, type SkillsInstallResult, type SkillsUpdateResult } from './transport.ts'
 import { BUTTON_STYLE } from './task-panel-styles.ts'
 
 /** 解决动作需要的界面能力与回调。 */
@@ -123,6 +127,10 @@ function RemedyActionView(props: {
 export function InstallPoolSkillsAction(props: {
   /** 是否显示安装按钮；没有缺失技能时隐藏按钮，但保留刚完成那次安装的结果与失败列表。 */
   readonly showButton: boolean
+  /** 其他技能操作进行中时禁用安装按钮，避免并发写目录。 */
+  readonly disabled?: boolean
+  /** 安装进行中状态变化时通知外层。 */
+  readonly onBusyChange?: (busy: boolean) => void
   /** 安装完成后通知外层用最新状态刷新列表。 */
   readonly onInstalled: (result: SkillsInstallResult) => void
 }): React.ReactElement | null {
@@ -140,11 +148,13 @@ export function InstallPoolSkillsAction(props: {
         <button
           type="button"
           data-testid="env-install-pool-skills"
-          disabled={busy}
+          disabled={busy || props.disabled === true}
           onClick={() => {
             setBusy(true)
+            props.onBusyChange?.(true)
             void installSkills().then((next) => {
               setBusy(false)
+              props.onBusyChange?.(false)
               setOutcome(next)
               if (next.ok) props.onInstalled(next.result)
             })
@@ -201,6 +211,120 @@ function writeSummary({ installed, failed }: SkillsInstallResult, t: Translate):
     installed: installed.length,
     failed: failed.length,
   })
+}
+
+/**
+ * 面板内按技能目录询问确认的组件（不调用浏览器弹窗），供 Update 与后续 Remove 共用。
+ */
+export function SkillFolderConfirm(props: {
+  readonly title: string
+  readonly body: string
+  readonly confirmLabel: string
+  readonly busyLabel: string
+  readonly busy: boolean
+  readonly onCancel: () => void
+  readonly onConfirm: () => void
+}): React.ReactElement {
+  const t = useMessages()
+  const titleId = React.useId()
+  const bodyId = React.useId()
+
+  return (
+    <section
+      role="alertdialog"
+      aria-labelledby={titleId}
+      aria-describedby={bodyId}
+      data-testid="env-skill-confirm"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !props.busy) {
+          event.stopPropagation()
+          props.onCancel()
+        }
+      }}
+      style={ENV_SKILL_CONFIRM_STYLE}
+    >
+      <div id={titleId} style={ENV_SKILL_CONFIRM_TITLE_STYLE}>
+        {props.title}
+      </div>
+      <p id={bodyId} style={ENV_SKILL_CONFIRM_TEXT_STYLE}>
+        {props.body}
+      </p>
+      <div style={ENV_SKILL_CONFIRM_ACTIONS_STYLE}>
+        <button
+          type="button"
+          data-testid="env-skill-confirm-cancel"
+          autoFocus
+          disabled={props.busy}
+          onClick={props.onCancel}
+          style={BUTTON_STYLE}
+        >
+          {t('common.cancel')}
+        </button>
+        <button
+          type="button"
+          data-testid="env-skill-confirm-accept"
+          disabled={props.busy}
+          onClick={props.onConfirm}
+          style={BUTTON_STYLE}
+        >
+          {props.busy ? props.busyLabel : props.confirmLabel}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/** 更新单个技能目录后的结果与未能写入的文件原因列表。 */
+export function SkillUpdateNotice(props: {
+  readonly folder: string
+  readonly outcome: RpcResult<SkillsUpdateResult>
+}): React.ReactElement {
+  const t = useMessages()
+  const failures = props.outcome.ok ? props.outcome.result.failed : []
+
+  return (
+    <div style={ENV_INSTALL_WRAP_STYLE}>
+      <span role="status" data-testid="env-skill-update-result" style={ENV_REMEDY_NOTICE_STYLE}>
+        {updateSummary(props.folder, props.outcome, t)}
+      </span>
+      {failures.length > 0 ? (
+        <ul data-testid="env-skill-update-failures" style={ENV_INSTALL_FAILURES_STYLE}>
+          {failures.map((entry, index) => (
+            <li
+              key={`${entry.file}:${String(index)}`}
+              data-testid="env-skill-update-failure"
+              style={ENV_INSTALL_FAILURE_ITEM_STYLE}
+            >
+              {t('env.remedy.installFailureItem', {
+                file: entry.file,
+                reason: t.text(entry.reason),
+              })}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  )
+}
+
+function updateSummary(
+  folder: string,
+  outcome: RpcResult<SkillsUpdateResult>,
+  t: Translate,
+): string {
+  if (!outcome.ok) return t('env.skills.update.failed', { detail: errorText(outcome.error, t) })
+  switch (outcome.result.status) {
+    case 'updated':
+      return t('env.skills.update.summary', { folder })
+    case 'changed':
+    case 'not-different':
+      return t('env.skills.update.changed', { folder })
+    case 'failed':
+      return t('env.skills.update.failedSummary', {
+        folder,
+        failed: outcome.result.failed.length,
+      })
+  }
 }
 
 /** 解决提示词：复制到剪贴板，或展开只读的手动复制区。 */
