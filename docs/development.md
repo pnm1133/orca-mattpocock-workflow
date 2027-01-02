@@ -196,20 +196,27 @@ again according to its own permissions.
 
 ## Branches and merging
 
-`main` is trunk. Fork a short-lived `<bugfix|feat>/<ticket>[-<slug>]` branch and land it linearly:
+`main` is trunk. Changes reach `main` only through a pull request — do not commit, merge locally, or
+push directly to `main`. Fork a short-lived `<bugfix|feat>/<ticket>[-<slug>]` branch from
+`origin/main`, push it, and open a pull request targeting `main` (with a closing keyword such as
+`Closes #12` so merging closes the ticket):
 
 ```bash
-git switch main && git pull --ff-only
-git switch bugfix/12-gitlab
-git rebase main
-git switch main && git merge --ff-only bugfix/12-gitlab
-git branch -d bugfix/12-gitlab
+git fetch origin
+git switch -c bugfix/12-gitlab origin/main
+# ... commit changes ...
+git push -u origin bugfix/12-gitlab
+gh pr create --base main
 ```
 
-A merge commit (`git merge --no-ff`, or GitHub's "Create a merge commit") is not used: it splits
+If `origin/main` moves ahead while you work, rebase the branch onto `origin/main` before merging.
+After the pull request is merged on GitHub, fast-forward your local `main` (`git switch main &&
+git pull --ff-only`) and delete the short-lived branch (`git branch -d bugfix/12-gitlab`).
+
+A merge commit (GitHub's "Create a merge commit" or `git merge --no-ff`) is not used: it splits
 `main` into two lines, so `git log --oneline`, `git bisect` and commit counts stop matching the
-release sequence. The local configuration sets `merge.ff=only` and `pull.rebase=true`; PRs are
-squash- or rebase-merged on GitHub.
+release sequence. Pull requests are squash- or rebase-merged on GitHub; local configuration sets
+`merge.ff=only` and `pull.rebase=true` for pulling updates.
 
 ## Publishing
 
