@@ -177,19 +177,29 @@ orca plugin dev unload .        # 摘掉开发目录
 
 ## 分支与合并
 
-`main` 是主干。从 `main` 切短命分支 `<bugfix|feat>/<ticket>[-<slug>]`，合入时保持线性：
+`main` 是主干。所有改动只通过 PR 合入 `main`——不要直接在 `main` 上提交、在本地合并到 `main`，
+或直接推送到 `main`。从 `origin/main` 切短命分支 `<bugfix|feat>/<ticket>[-<slug>]`，推送后向
+`main` 开 PR（附上 `Closes #12` 这类关闭关键字，合并时自动关闭工单）：
 
 ```bash
-git switch main && git pull --ff-only
-git switch bugfix/12-gitlab
-git rebase main
-git switch main && git merge --ff-only bugfix/12-gitlab
-git branch -d bugfix/12-gitlab
+git fetch origin
+git switch -c bugfix/12-gitlab origin/main
+# ... 提交改动 ...
+git push -u origin bugfix/12-gitlab
+gh pr create --base main
 ```
 
-不用合并提交（`git merge --no-ff` 或 GitHub 的 "Create a merge commit"）：它把 `main` 分成两条线，
-`git log --oneline`、`git bisect` 与提交计数都不再和发布序列对应。本地设置 `merge.ff=only` 与
-`pull.rebase=true` 兜底；PR 在 GitHub 上用 squash 或 rebase 合并。
+开发期间如果 `origin/main` 前进了，把 `origin/main` 合并进功能分支（`git fetch origin &&
+git merge origin/main`）再正常推送，不需要强制推送。不要在本地 git 配置里设 `merge.ff=only`
+（它会拦住把 `origin/main` 合并进功能分支），也不要开 `pull.rebase`，避免拉取时重写分支提交。
+PR 在 GitHub 上合并后，更新本地 `main`（`git switch main && git pull --ff-only`）并删掉短命分支
+（`git branch -d bugfix/12-gitlab`）。
+
+PR 用合并提交（GitHub 的 "Create a merge commit"）合入 `main`，不用 squash 或 rebase 合并。
+相互依赖的工单按分支链依次开发：合并提交会保留前序提交，让 Git 不会重复应用同一处改动（改到同一行
+的两个分支仍可能冲突），而 squash 与 rebase 会重写提交，打断这条链。要按每次 PR 读或二分排查
+`main` 历史，用 `git log --first-parent main` 和
+`git bisect start --first-parent main <known-good>`。
 
 ## 发布
 
