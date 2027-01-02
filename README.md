@@ -64,7 +64,7 @@ Orca defines what a plugin may do. These are the choices this plugin makes insid
 | Put a prompt into a new session | Not provided | Orca's `agent.launch` starts terminal agents, which is not a session draft |
 | Register runtime skills `/matt-feature`, `/matt-bug` | Skill files ship with the plugin and the environment check installs them | Orca plugins cannot contribute skills (`contributes.skills` is reserved) |
 | Plugin-private HTTP routes | In-process panel ↔ worker bridge (`orca.plugin.request`) | The panel and worker belong to the same plugin; use the bridge directly |
-| Cache directory under the host data root | `~/.orca-mattpocock-workflow/cache/` | Orca has no matching data root |
+| Cache directory under the host data root | `~/.orca-mattpocock-workflow-dev/cache/` | Orca has no matching data root |
 | Browser `localStorage` for view preferences | `orca.storage` | Plugin-private storage; filters, sorting, people toggles and row-display toggles are kept per repository |
 | Host `subprocess` service | `node:child_process` inside the worker | The worker is a separate Node process |
 
@@ -84,7 +84,7 @@ Triage semantics are one set: ready / blocked / closed, triage labels (`needs-tr
 
 As an alternative to the plugin’s environment check, use the [Skills CLI](https://github.com/vercel-labs/skills)
 to install `matt-bug` and `matt-feature` globally for your user account. This requires Node.js
-22.20 or later and Git access to this private repository.
+22.20 or later and Git access to this repository.
 
 ```bash
 npx skills add pnm1133/orca-mattpocock-workflow -g --skill matt-bug matt-feature
@@ -163,7 +163,7 @@ GitHub fetches `viewer.login` and `assignees[].login` in the same GraphQL query;
 responses already carry assignees, plus one separate identity lookup. Local Markdown has no creators
 or assignees, so the people-filter row is not shown.
 
-The local snapshot store (`~/.orca-mattpocock-workflow/cache/`) keeps one directory per cache key:
+The local snapshot store (`~/.orca-mattpocock-workflow-dev/cache/`) keeps one directory per cache key:
 each write stores the signed-in user and each ticket's assignees, committing in the order
 "ticket files → change log → meta". Its format version is now 4; entries of older versions are
 treated as no cache, so the first open after upgrading does one full refetch. When the identity
