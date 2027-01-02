@@ -5,7 +5,6 @@ File này viết tiếng Việt vì dành cho owner đọc và theo dõi. Agent 
 - **Ngày lấy nguồn:** 2026-12-25, repo `mattpocock/skills`, commit `688f28b1`.
 - **Thứ tự mục:** theo phần 05 "Codebase Design" của khóa Software Factories for Real Engineers.
 - **Giới hạn:** chưa ai xem video của khóa học. Nội dung lấy từ skill, trang docs và pull request công khai của Matt. Không trang nào ghi rõ nó ứng với bài học nào, nên việc ghép nguồn vào từng bài là suy luận.
-- **Ngôn ngữ:** ví dụ của Matt là TypeScript. Chỗ nào nói về Dart là đề xuất riêng, không phải lời Matt.
 - **File liên quan:** [matt-domain-modeling.md](matt-domain-modeling.md), [matt-wayfinder.md](matt-wayfinder.md).
 
 ## 1. Rescuing A Legacy Codebase
@@ -38,7 +37,7 @@ Nguồn là skill `codebase-design`. Skill này là bộ từ để nói về th
 
 Hai điểm dễ hiểu sai:
 
-- Interface ở đây rộng hơn `abstract class` trong Dart. "Phải gọi `init()` trước" cũng là một phần của interface.
+- Interface ở đây rộng hơn `interface` trong TypeScript. "Phải gọi `init()` trước" cũng là một phần của interface.
 - Không đo depth bằng số dòng code. Đo kiểu đó thì viết code dài ra cũng được điểm.
 
 **Lỗi hay gặp:** gõ `/codebase-design` rồi bảo agent "làm đi". Skill không có bước nào để dừng, nên từng có phiên đốt 100k token để thiết kế lại thứ không ai hỏi. Hãy chạy `/improve-codebase-architecture`, `/grill-with-docs` hoặc `/tdd`, và để chúng tự dùng bộ từ này.
@@ -105,14 +104,6 @@ Nên có vài cửa nhỏ, không nên gom hết vào một file export khổng 
 
 **Nguồn không khớp nhau:** trang docs `codebase-design` nói skill beta này không kèm luật lint. Nhưng thư mục skill ở commit này có file config với đủ luật. File này tin vào code của skill.
 
-**Đề xuất cho Dart, không phải lời Matt:** Dart đã có quy ước tương tự. Code trong `lib/src/` là phần riêng của package. Lint `implementation_imports` báo khi package khác import vào đó. Mặc định nó chỉ ở mức `info`, nên không chặn gì. Muốn chặn thì nâng mức trong `analysis_options.yaml`:
-
-```yaml
-analyzer:
-  errors:
-    implementation_imports: error
-```
-
 ## 7. The /improve-codebase-architecture Skill
 
 Skill này đi khảo sát, không sửa code. Kết quả là một file HTML trong thư mục tạm và một cuộc trò chuyện. Phải tự gõ lệnh, agent không tự chạy.
@@ -162,5 +153,4 @@ Những điều cần nhớ:
 - [Skill beta setup-ts-deep-modules](https://github.com/mattpocock/skills/blob/main/skills/in-progress/setup-ts-deep-modules/SKILL.md)
 - Refactor: [docs implement-spec](https://github.com/mattpocock/skills/blob/main/docs/engineering/implement-spec.md), [docs to-tickets, mục wide refactor](https://github.com/mattpocock/skills/blob/main/docs/engineering/to-tickets.md), [docs to-spec](https://github.com/mattpocock/skills/blob/main/docs/engineering/to-spec.md)
 - [PR #533: ưu tiên khảo sát chỗ hay thay đổi](https://github.com/mattpocock/skills/pull/533)
-- [Dart: đổi mức của lint](https://github.com/dart-lang/site-www/blob/main/src/content/tools/analysis.md)
 - [Trang khóa học](https://www.aihero.dev/cohorts/software-factories-for-real-engineers-xdy1m)

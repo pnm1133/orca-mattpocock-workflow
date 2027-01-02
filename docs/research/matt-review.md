@@ -3,7 +3,7 @@
 File này viết tiếng Việt vì dành cho owner đọc và theo dõi. Agent cần luật gốc thì đọc skill `pr`, `code-review` và `retro`. Phần nói về một dự án cụ thể đã được bỏ ra. File này chỉ giữ phần dùng chung được cho mọi repo.
 
 - **Ngày lấy nguồn:** 2026-12-25, repo `mattpocock/skills`, commit `688f28b1`.
-- **Bản harness đang ghim (2026-12-26):** commit `3e16bfae`, cũ hơn bản trong file này. Việc bỏ giới hạn 400 từ (PR #1605) chưa có trong bản đó.
+- **Bản plugin đã so (2027-01-02):** 1.3.2. Việc bỏ giới hạn 400 từ (PR #1605) chưa có trong bản này.
 - **Thứ tự mục:** theo phần 04 "Review" của khóa Software Factories for Real Engineers.
 - **Giới hạn:** chưa ai xem video của khóa học. Nội dung lấy từ skill, trang docs, pull request và từ điển công khai của Matt. Ba bài thực hành (mục 3, 5, 7) không có nguồn riêng.
 - **File liên quan:** [matt-domain-modeling.md](matt-domain-modeling.md), [matt-wayfinder.md](matt-wayfinder.md).
@@ -12,7 +12,7 @@ File này viết tiếng Việt vì dành cho owner đọc và theo dõi. Agent 
 
 | Từ | Nghĩa |
 | --- | --- |
-| Automated check | Máy kiểm tra, cùng một code luôn ra cùng một kết quả. Ví dụ: `flutter analyze`, test |
+| Automated check | Máy kiểm tra, cùng một code luôn ra cùng một kết quả. Ví dụ: `pnpm typecheck`, test |
 | Automated review | Một agent khác đọc diff rồi nhận xét |
 | Human review | Người thật đọc diff rồi tự đánh giá |
 | Two-way door | Thay đổi dễ quay lại, chỉ cần revert |

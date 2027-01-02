@@ -185,8 +185,6 @@ Ratchet là bánh cóc, chỉ quay được một chiều. Ở đây nghĩa là 
 1. Bật một luật lint mới. File nào chưa đạt thì đưa vào danh sách ngoại lệ.
 2. Mỗi ngày một run lấy một file ra khỏi danh sách, sửa cho đạt, rồi mở pull request nhỏ. Danh sách trống thì xong.
 
-Đề xuất cho Dart, không phải ý của Matt: dùng dòng `// ignore_for_file: <tên luật>` làm danh sách ngoại lệ. Mỗi lần xóa một dòng rồi sửa file đó.
-
 ### 15. The Morning Rebase
 
 Không tìm thấy nguồn công khai. Repo skill không có task nào như vậy, và một lần tìm trên web cũng không ra. File này không đoán nội dung bài.

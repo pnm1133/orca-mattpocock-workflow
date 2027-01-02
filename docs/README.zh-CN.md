@@ -9,6 +9,7 @@
   改内容时在同一个 PR 里同时更新两份。
 - **代理运行文档**（`AGENTS.md`、`CLAUDE.md`、`docs/agents/*.md`）只用英文，不配 `*.zh-CN.md` 译文：
   它们配置代理工作流，不属于面向用户的文档。
+- **研究笔记**（`docs/research/*.md`）只用越南文：它们是给项目所有者看的笔记，不是代理要遵守的规则。
 - **技能正文**（`skills/*/SKILL.md`）只用英文：它们是提示词内容，不是界面文案，不跟随面板语言设置。
 - **面板界面**通过 `language` 插件设置（`auto` / `zh-CN` / `en`）在运行时切换语言。
   消息目录在 `src/protocol/i18n.ts`；`src/panel/i18n-guard.test.ts` 拦住面板组件里的中文字面量。
@@ -34,3 +35,12 @@
 - [工单后端与 spec 流程](agents/issue-tracker.md)
 - [Triage 标签](agents/triage-labels.md)
 - [域文档](agents/domain.md)
+
+Matt Pocock 课程的研究笔记（只有越南文）：
+
+- [Wayfinder](research/matt-wayfinder.md)
+- [领域建模](research/matt-domain-modeling.md)
+- [代码库设计](research/matt-codebase-design.md)
+- [评审](research/matt-review.md)
+- [反馈循环](research/matt-feedback-loops.md)
+- [软件工厂](research/matt-software-factory.md)

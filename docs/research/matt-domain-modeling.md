@@ -3,7 +3,7 @@
 File này viết tiếng Việt vì dành cho owner đọc và theo dõi. Agent cần luật gốc thì đọc skill `domain-modeling`. Phần nói về một dự án cụ thể đã được bỏ ra. File này chỉ giữ phần dùng chung được cho mọi repo.
 
 - **Ngày lấy nguồn:** 2026-12-25, repo `mattpocock/skills`, commit `688f28b1`.
-- **Bản harness đang ghim (2026-12-26):** commit `3e16bfae`, cũ hơn bản trong file này. Luật gắn thêm tên cho từ chung chung (PR #1642) chưa có trong bản đó.
+- **Bản plugin đã so (2027-01-02):** 1.3.2. Luật gắn thêm tên cho từ chung chung (PR #1642) chưa có trong bản này.
 - **Thứ tự mục:** theo phần 02 "Domain Language" của khóa Software Factories for Real Engineers.
 - **Giới hạn:** chưa ai xem video của khóa học. Nội dung lấy từ skill, trang docs và pull request công khai của Matt. Bài "Q&A" không có nguồn công khai nên không có ở đây.
 

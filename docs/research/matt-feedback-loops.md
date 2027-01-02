@@ -66,20 +66,12 @@ Bài viết đó dùng ví dụ TypeScript, theo thứ tự: kiểm tra type, vi
 - **Đọc check đang có trước.** Check có sẵn mà không ai gọi, hoặc hỏng mà không ai biết, thì việc cần làm là nối lại nó.
 - **Repo không có guardrail là một lỗi riêng.** Tức là không có pre-commit hook, cũng không có CI chạy lint, type và test.
 
-Đề xuất cho Dart, không phải của Matt: `flutter analyze` lo type và lint. `flutter test` lo test. `dart format` lo format.
-
 ## 4. Speeding Up Our Automated Checks
 
 Không có nguồn công khai cho bài này. Hai ý gần nhất là:
 
 - `diagnosing-bugs` có mục "Tighten the loop": giữ lại phần setup đã làm, bỏ phần khởi động không liên quan, thu hẹp phạm vi test. Một check 2 giây và ổn định tốt hơn hẳn check 30 giây lúc được lúc không.
 - Docs của `tdd` khuyên viết browser test sau khi tính năng đã chạy. Loại test này quá chậm cho vòng viết test rồi viết code.
-
-Đề xuất cho Flutter, không phải của Matt:
-
-- Trong lúc code, chỉ chạy một file test: `flutter test <test_file>`.
-- Trước khi tạo pull request, chạy analyze và test của phần vừa sửa. Không chạy cả monorepo.
-- Melos 6 có `--diff=<ref>` để chỉ chạy package đã đổi. Chưa thử nó với submodule.
 
 ## 5. Writing A Custom Lint Rule
 
@@ -91,14 +83,6 @@ Không có bài công khai nào dạy viết lint rule. `retro` chỉ nói khi n
 2. Mỗi ngày lấy một file ra khỏi danh sách, sửa cho đạt, mở một pull request.
 3. Danh sách trống là xong. File mới luôn phải đạt ngay từ đầu.
 
-**Tool cho Dart** (đã xem trên pub.dev ngày 2026-12-25, chưa cài thử):
-
-| Tool | Yêu cầu |
-| --- | --- |
-| Luật có sẵn trong `flutter_lints` | Không cần thêm gì. Nên thử trước |
-| `custom_lint` 0.8.1 | Dart 3.0 trở lên |
-| `analysis_server_plugin` 0.3.27 | Dart 3.13 trở lên |
-
 Đề xuất: đừng viết custom lint rule vội. Bật luật có sẵn trước.
 
 ## 6. Mutation Testing
@@ -109,11 +93,6 @@ Không có nguồn công khai nào của Matt nói về bài này. Đã tìm tr�
 
 - `diagnosing-bugs` Phase 5: nếu làm hỏng code để ép test đỏ, phải `diff` với bản gốc trước khi tin kết quả. PR #1209 kể một agent chạy lệnh `sed` không sửa được gì, nhưng vẫn báo là đã kiểm tra.
 - `tdd` cảnh báo test tính kết quả mong đợi giống hệt cách code tính. Loại test này luôn xanh. Giá trị mong đợi phải lấy từ nơi khác, như spec hoặc ví dụ tính tay.
-
-**Tool cho Dart** (đã xem trên pub.dev, chưa chạy thử):
-
-- `mutation_test` 1.8.1 cần Dart 3.0 trở lên. Nó nhận danh sách file, nên có thể chỉ chạy trên file vừa đổi. Chạy cả project có thể mất nhiều giờ.
-- `dart_mutant` 0.2.2 cần Dart 3.11 trở lên.
 
 Đề xuất: làm tay trước, không cần tool. Đổi một điều kiện, xem `git diff`, chạy test, rồi trả code về như cũ. Hợp nhất với logic mà sai là mất tiền hoặc mất dữ liệu.
 
@@ -153,12 +132,6 @@ Không có trang nào của Matt nói riêng về bài này. Ý này chỉ xuấ
 - Bài trên aihero.dev khuyên cho agent vào dev server đang chạy để tự xem giao diện.
 - `diagnosing-bugs` gợi ý dùng script điều khiển trình duyệt để kiểm tra trang.
 
-Với app Flutter, thứ tương đương là simulator, screenshot và log. Phần này là đề xuất, không phải của Matt:
-
-1. Logic hiển thị thì viết widget test, vì nó nhanh và chạy được không cần máy ảo.
-2. Thay đổi giao diện thì mở app trên simulator, chụp màn hình và đọc log.
-3. Test tự bấm trên app thật thì để sau. `patrol` 4.12.0 cần Flutter 3.32 trở lên.
-
 ## Dấu hiệu làm đúng
 
 - Lỗi lặp lại thì thành check, không thành thêm một dòng trong `AGENTS.md`.
@@ -177,5 +150,4 @@ Với app Flutter, thứ tương đương là simulator, screenshot và log. Ph�
 - [PR #1209: kiểm tra mutation đã thật sự được áp dụng](https://github.com/mattpocock/skills/pull/1209)
 - [Bài Essential AI Coding Feedback Loops](https://www.aihero.dev/essential-ai-coding-feedback-loops-for-type-script-projects)
 - [Từ điển: Automated check](https://www.aihero.dev/ai-coding-dictionary/automated-check)
-- Tool Dart: [custom_lint](https://pub.dev/packages/custom_lint), [analysis_server_plugin](https://pub.dev/packages/analysis_server_plugin), [mutation_test](https://pub.dev/packages/mutation_test), [dart_mutant](https://pub.dev/packages/dart_mutant), [patrol](https://pub.dev/packages/patrol), [bộ lọc của Melos](https://github.com/invertase/melos/blob/melos-v6.3.3/docs/filters.mdx)
 - [Trang khóa học](https://www.aihero.dev/cohorts/software-factories-for-real-engineers-xdy1m)

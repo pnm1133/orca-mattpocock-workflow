@@ -10,6 +10,8 @@ English | [简体中文](README.zh-CN.md)
   content change updates both files in the same pull request.
 - **Agent operating docs** (`AGENTS.md`, `CLAUDE.md`, `docs/agents/*.md`) are English only, with no
   `*.zh-CN.md` twin: they configure the agent workflow and are not user documentation.
+- **Research notes** (`docs/research/*.md`) are Vietnamese only: they are notes for the owner of this
+  project, not rules for agents.
 - **Skill bodies** (`skills/*/SKILL.md`) are English only: they are prompt content, not UI copy, and
   do not follow the panel language setting.
 - **Panel UI** is localized at runtime through the `language` plugin setting (`auto` / `zh-CN` / `en`).
@@ -37,3 +39,12 @@ Agent operating docs (English only):
 - [Issue tracker and spec workflow](agents/issue-tracker.md)
 - [Triage labels](agents/triage-labels.md)
 - [Domain docs](agents/domain.md)
+
+Research notes on the Matt Pocock course (Vietnamese only):
+
+- [Wayfinder](research/matt-wayfinder.md)
+- [Domain modeling](research/matt-domain-modeling.md)
+- [Codebase design](research/matt-codebase-design.md)
+- [Review](research/matt-review.md)
+- [Feedback loops](research/matt-feedback-loops.md)
+- [Software factory](research/matt-software-factory.md)
