@@ -41,6 +41,37 @@ Gắn `factory:explore` lên một ticket để khởi động. Với `--live`, 
 
 Cả hai ticket đã được triage kỹ từ trước, nên đây là trường hợp dễ. Vòng rework và các giới hạn mới chỉ được thử bằng agent giả.
 
+## Eval
+
+Eval chạy chính các task của factory trên 26 đề lấy từ lịch sử repo này, rồi chấm bằng code, không dùng LLM để chấm.
+
+```bash
+node factory/eval/eval.mjs --check          # kiểm tra đề, không gọi agent, khoảng 2 phút
+node factory/eval/eval.mjs review           # chỉ chạy các đề có chữ "review" trong id
+node factory/eval/eval.mjs                  # chạy hết, khoảng 5 phút và $11
+node factory/eval/eval.mjs rework --repeat 3
+```
+
+Chạy lại sau mỗi lần sửa prompt trong `factory/tasks/`, hoặc đổi model bằng `FACTORY_MODEL`. Kết quả nằm trong `factory/.state/eval/`.
+
+| Đo gì | Đáp án lấy từ đâu | Lần đầu (2027-01-02) |
+| --- | --- | --- |
+| explore dừng khi ticket chưa làm được | Ticket còn thiếu quyết định, hoặc đã làm xong | 6/6 |
+| explore cho chạy khi ticket đã rõ | Ticket đã làm xong và merge, hoặc đã triage | 4/4 |
+| explore xếp đúng nhóm | Như trên | 9/10 |
+| review tìm ra bug đã biết | 4 bug thật mà review ngày trước tìm ra, 3 bug cài vào | 7/7 |
+| review không báo động giả | PR đã merge hoặc đang mở | 4/4 |
+| implement làm đúng | Hidden test, agent không thấy | 3/3 |
+| rework sửa đúng | Hidden test, agent không thấy | 2/2 |
+
+Giới hạn khi đọc con số này:
+
+- Mỗi đề mới chạy một lần, và số đề ít. Điểm gần tối đa nghĩa là bộ đề bắt được lúc factory tệ đi, nhưng chưa cho biết nó giỏi tới đâu.
+- `CODING_STANDARDS.md` được viết sau bug #81 và #85 và mô tả đúng loại bug đó. Hai đề này dễ hơn thực tế.
+- Hai đề implement #104 và #109 có ticket viết rất kỹ. Chưa có đề nào với ticket dài hoặc mơ hồ.
+
+Thêm đề: thêm một mục vào `eval/cases.mjs`, rồi chạy `--check` với id đó. Đề review phải qua được test bình thường, và hidden test phải fail trước khi sửa, pass với đáp án đúng. Mỗi khi người đọc PR tìm ra lỗi mà review bỏ sót, hãy biến nó thành một đề.
+
 ## Năm chỗ cần điền
 
 | Chỗ | Bản này dùng |

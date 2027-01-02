@@ -48,6 +48,17 @@ export async function openRunner(url, branch = 'main') {
     throw error
   }
 
+  // Runs a command that executes code from an agent, so it gets a fence too.
+  const fenced = (cmd, args) => {
+    const allow = [dir, realpathSync(tmpdir()), '/private/tmp', '/dev'].map((p) => `(subpath "${p}")`).join(' ')
+    const deny = SECRETS.map((p) => `(subpath "${p}")`).join(' ')
+    const fence =
+      '(version 1)(allow default)(deny network*)(allow network* (local ip "localhost:*"))' +
+      '(allow network-outbound (remote ip "localhost:*"))' +
+      `(deny file-write*)(allow file-write* ${allow})(deny file-read* ${deny})`
+    return sh('sandbox-exec', ['-p', fence, cmd, ...args], { cwd: dir, env: cleanEnv() })
+  }
+
   return {
     dir,
     close,
@@ -71,17 +82,12 @@ export async function openRunner(url, branch = 'main') {
       return { answer: reply.structured_output, session: reply.session_id, usd: reply.total_cost_usd ?? 0 }
     },
 
+    fenced,
+
     // The factory runs the checks itself and does not take the agent's word for it.
-    // They execute code that an agent wrote, so they get a fence too.
     async checks() {
-      const allow = [dir, realpathSync(tmpdir()), '/private/tmp', '/dev'].map((p) => `(subpath "${p}")`).join(' ')
-      const deny = SECRETS.map((p) => `(subpath "${p}")`).join(' ')
-      const fence =
-        '(version 1)(allow default)(deny network*)(allow network* (local ip "localhost:*"))' +
-        '(allow network-outbound (remote ip "localhost:*"))' +
-        `(deny file-write*)(allow file-write* ${allow})(deny file-read* ${deny})`
-      const run = (script) => sh('sandbox-exec', ['-p', fence, 'pnpm', 'run', script], { cwd: dir, env: cleanEnv() })
-      const results = await Promise.allSettled(['typecheck', 'test', 'build:release'].map(run))
+      const scripts = ['typecheck', 'test', 'build:release']
+      const results = await Promise.allSettled(scripts.map((script) => fenced('pnpm', ['run', script])))
       const failed = results.filter((r) => r.status === 'rejected').map((r) => r.reason.message)
       return failed.length ? failed.join('\n\n') : null
     },

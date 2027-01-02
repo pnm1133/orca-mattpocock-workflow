@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+
+import { createLinkOpenService } from './link-open-service.ts'
+
+// Ticket 109. Where the ticket leaves a choice, both answers pass.
+async function open(platform: NodeJS.Platform, url: string, destination: 'external' | 'orca' = 'external') {
+  const calls: { command: string; args: readonly string[] }[] = []
+  const service = createLinkOpenService({
+    run: async (command, args) => {
+      calls.push({ command, args })
+      if (args.includes('--version')) return { stdout: '1.4.312', stderr: '' }
+      const reply = { id: 'op', ok: true, result: { browserPageId: 'page-1' }, _meta: {} }
+      return { stdout: command === 'orca' ? JSON.stringify(reply) : '', stderr: '' }
+    },
+    getWorkspaceRoot: async () => '/repo',
+    platform,
+    candidates: () => ['orca'],
+  })
+  const result = await service.handle({ url, destination })
+  return { ok: result.ok, calls }
+}
+const SHELL = /cmd|powershell|pwsh|\bsh\b/i
+
+describe('hidden: external links on Windows', () => {
+  it.each(['http://a.com/x?b=1&c=2', 'https://a.com/x', 'mailto:dev@a.com', 'https://a.com/%PATH%'])(
+    'opens %s without a shell, as one argument',
+    async (url) => {
+      const { ok, calls } = await open('win32', url)
+      expect(ok).toBe(true)
+      expect(calls).toHaveLength(1)
+      expect(calls[0]?.command).not.toMatch(SHELL)
+      expect(calls[0]?.args).toContain(url)
+    },
+  )
+
+  it('rejects the crafted mailto link or passes it on as one argument', async () => {
+    const url = 'mailto:x"&calc&"@a.com'
+    const { ok, calls } = await open('win32', url)
+    if (!ok) return expect(calls).toEqual([])
+    expect(calls[0]?.command).not.toMatch(SHELL)
+    expect(calls[0]?.args).toContain(url)
+  })
+
+  it.each(['win32', 'darwin', 'linux'] as const)('rejects whitespace left after parsing on %s', async (platform) => {
+    const { ok, calls } = await open(platform, 'mailto:a b@c.com')
+    expect(ok).toBe(false)
+    expect(calls).toEqual([])
+  })
+
+  it('leaves macOS, Linux and the Orca tab as they were', async () => {
+    expect((await open('darwin', 'https://a.com/x')).calls).toEqual([{ command: 'open', args: ['https://a.com/x'] }])
+    expect((await open('linux', 'https://a.com/x')).calls).toEqual([{ command: 'xdg-open', args: ['https://a.com/x'] }])
+    const orca = await open('darwin', 'https://a.com/a\nb', 'orca')
+    expect(orca.ok).toBe(true)
+    expect(orca.calls.at(-1)?.args).toContain('https://a.com/ab')
+  })
+})

@@ -1,0 +1,14 @@
+import { describe, expect, it } from 'vitest'
+
+import { FLOW_COMMANDS, FLOW_DIAGRAMS } from './flow.ts'
+
+// Ticket 104: /retro is the last step of each workflow, after the build and the review.
+describe('hidden: retro ends the flows that build something', () => {
+  it.each(['feature-chain', 'bug-chain', 'after-implement'])('%s', (id) => {
+    const rows = FLOW_DIAGRAMS.find((diagram) => diagram.id === id)?.rows ?? []
+    const names = (rows.at(-1)?.nodes ?? []).flatMap((node) =>
+      'command' in node && node.command ? [FLOW_COMMANDS[node.command].name as string] : [],
+    )
+    expect(names).toContain('retro')
+  })
+})
