@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { emptyMetrics } from '../protocol/snapshot-test-support.ts'
 import type { TicketSnapshot, WorkspaceSnapshot } from '../protocol/tracker.ts'
-import { createPanelClient } from './transport.ts'
+import { createPanelClient, installSkills } from './transport.ts'
 
 function ticket(overrides: Partial<TicketSnapshot> = {}): TicketSnapshot {
   return {
@@ -161,5 +161,80 @@ describe('work progress map validation', () => {
     expect((await refresh({ ...notModified, workProgress: map })).ok).toBe(true)
     expect((await refresh({ ...delta, workProgress: [] })).ok).toBe(false)
     expect((await refresh({ ...notModified, workProgress: null })).ok).toBe(false)
+  })
+})
+
+describe('installed skill state validation', () => {
+  const baseReport = () => ({
+    checkedAt: 1,
+    backend: 'github',
+    repository: 'o/r',
+    items: [],
+    capabilities: [],
+  })
+
+  it('accepts env.check reports with valid installedSkills states and rejects invalid ones', async () => {
+    const installedSkills = [
+      { skill: 'matt-bug', directory: '/h/.claude/skills', folder: '/h/.claude/skills/matt-bug', state: 'missing' },
+      { skill: 'matt-feature', directory: '/h/.claude/skills', folder: '/h/.claude/skills/matt-feature', state: 'current' },
+      { skill: 'matt-bug', directory: '/h/.codex/skills', folder: '/h/.codex/skills/matt-bug', state: 'different' },
+      { skill: 'matt-feature', directory: '/h/.codex/skills', folder: '/h/.codex/skills/matt-feature', state: 'managed' },
+    ]
+    expect((await clientFor({ ...baseReport(), installedSkills }).envCheck('/ws')).ok).toBe(true)
+    expect((await clientFor(baseReport()).envCheck('/ws')).ok).toBe(false)
+    expect(
+      (
+        await clientFor({
+          ...baseReport(),
+          installedSkills: [{ ...installedSkills[0], state: 'unknown' }],
+        }).envCheck('/ws')
+      ).ok,
+    ).toBe(false)
+    expect(
+      (
+        await clientFor({
+          ...baseReport(),
+          installedSkills: [{ skill: 'matt-bug', directory: '/h', state: 'missing' }],
+        }).envCheck('/ws')
+      ).ok,
+    ).toBe(false)
+  })
+
+  it('accepts skills.install results with per-file failures, managed list and states, and rejects invalid states', async () => {
+    const valid = {
+      targets: ['/h/.claude/skills'],
+      installed: [],
+      kept: [],
+      managed: [{ skill: 'matt-feature', directory: '/h/.claude/skills' }],
+      failed: [
+        {
+          skill: 'matt-bug',
+          directory: '/h/.claude/skills',
+          file: '/h/.claude/skills/matt-bug/agents/openai.yaml',
+          reason: 'EACCES: permission denied',
+        },
+      ],
+      states: [
+        {
+          skill: 'matt-bug',
+          directory: '/h/.claude/skills',
+          folder: '/h/.claude/skills/matt-bug',
+          state: 'missing',
+        },
+      ],
+    }
+    expect((await installSkills(async () => ({ ok: true, result: valid }))).ok).toBe(true)
+    const { managed: _m, ...withoutManaged } = valid
+    expect((await installSkills(async () => ({ ok: true, result: withoutManaged }))).ok).toBe(false)
+    const { states: _s, ...withoutStates } = valid
+    expect((await installSkills(async () => ({ ok: true, result: withoutStates }))).ok).toBe(false)
+    expect(
+      (
+        await installSkills(async () => ({
+          ok: true,
+          result: { ...valid, states: [{ skill: 'matt-bug', directory: '/h', folder: '/h/matt-bug', state: 'bad' }] },
+        }))
+      ).ok,
+    ).toBe(false)
   })
 })

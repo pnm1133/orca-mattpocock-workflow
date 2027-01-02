@@ -19,7 +19,8 @@ RPC 方法（面板用 `orca.plugin.request(方法名, 参数)` 调用，worker 
 - `snapshot.loadMore`：按快照的游标取下一段工单并追加到已加载的列表，参数是 `{ workspaceRoot }`；
   一次取全的后端原样返回当前快照；
 - `snapshot.cache`：读取或清空本地快照库（缓存按仓库计，同一仓库的多个 worktree 共用一份）；
-- `env.check`：环境检查；
+- `env.check`：环境检查；同时返回每个已存在 CLI 技能目录里入池技能的状态（`missing` / `current` /
+  `different` / `managed`）与确切目录；
 - `ticket.get`：读取单张工单详情，参数是 `{ workspaceRoot, ref, number }`；
 - `ticket.update`：提交一次变更补丁，参数在详情参数上再加 `patch`，成功返回 `{ applied: true }`；
 - `ticket.options`：读取仓库的标签与可分配用户，参数是 `{ workspaceRoot }`，返回 `TicketOptions`；
@@ -33,7 +34,7 @@ RPC 方法（面板用 `orca.plugin.request(方法名, 参数)` 调用，worker 
 工单 RPC 之外，插件还有三个额外处理器：
 
 - `workspace.current`：worker 认领到的工作区；认领不到时一并给出候选；
-- `skills.install`：把入池技能写进 agent 的技能目录；
+- `skills.install`：把缺失的入池技能写进已存在的 agent 技能目录，绝不通过符号链接写入，逐个报告写失败的文件与原因，并返回最新状态；
 - `skill.command`：当前生效的技能命令写法（写法、来源，以及 Codex 下要带命名空间的插件）。面板在复制手势前问一次，
   复制出去的文本才和用户要粘贴进去的客户端对得上。
 

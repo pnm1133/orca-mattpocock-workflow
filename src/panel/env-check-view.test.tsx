@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { EnvCheckReport } from '../protocol/env-check.ts'
+import type { EnvCheckReport, InstalledSkillEntry } from '../protocol/env-check.ts'
 import type { RpcResult, SnapshotCacheInfo } from '../protocol/tracker.ts'
 import {
   button,
@@ -14,8 +14,12 @@ import {
   setupDom,
   teardownDom,
 } from './dom-test-support.ts'
+
+function findAll(testId: string): readonly HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>(`[data-testid="${testId}"]`)]
+}
 import { EnvCheckView } from './env-check-view.tsx'
-import { createTranslator } from './i18n.ts'
+import { createTranslator, LocaleProvider } from './i18n.ts'
 import type { PromptCopy } from './injection.ts'
 import { deferred, fail, ok } from './ticket-detail-test-support.ts'
 import type { PanelClient } from './transport.ts'
@@ -57,6 +61,7 @@ describe('环境检查视图的检查时刻', () => {
         },
       ],
       capabilities: [],
+      installedSkills: [],
     }
     const client = {
       envCheck: vi.fn<PanelClient['envCheck']>(async () => ok(report)),
@@ -88,6 +93,14 @@ describe('入池技能的安装入口', () => {
       repository: 'acme/repo',
       items: [],
       capabilities: [{ id: 'skill.matt-bug', category: 'host-service', status }],
+      installedSkills: [
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.claude/skills',
+          folder: '/home/me/.claude/skills/matt-bug',
+          state: status === 'missing' ? 'missing' : 'current',
+        },
+      ],
     }
     const client = {
       envCheck: async () => ok(report),
@@ -98,7 +111,7 @@ describe('入池技能的安装入口', () => {
     )
   }
 
-  it('缺入池技能时在能力诊断里给出安装按钮', async () => {
+  it('缺入池技能时给出安装按钮', async () => {
     await show('missing')
     expect(find('env-install-pool-skills')).not.toBeNull()
   })
@@ -109,7 +122,16 @@ describe('入池技能的安装入口', () => {
         targets: ['/home/me/.claude/skills'],
         installed: [],
         kept: [{ skill: 'matt-bug', directory: '/home/me/.claude/skills' }],
+        managed: [],
         failed: [],
+        states: [
+          {
+            skill: 'matt-bug',
+            directory: '/home/me/.claude/skills',
+            folder: '/home/me/.claude/skills/matt-bug',
+            state: 'different',
+          },
+        ],
       }),
     )
     Object.assign(window, { orca: { plugin: { request } } })
@@ -171,6 +193,7 @@ describe('环境检查视图的账号提示', () => {
         },
       ],
       capabilities: [],
+      installedSkills: [],
     }
     const client = {
       envCheck: vi.fn<PanelClient['envCheck']>(async () => ok(report)),
@@ -196,6 +219,7 @@ describe('the loading state of the environment check', () => {
     repository: 'acme/repo',
     items: [],
     capabilities: [],
+    installedSkills: [],
   }
   const show = async (envCheck: PanelClient['envCheck']): Promise<void> => {
     const client = { envCheck, cache: async () => ok(CACHE_INFO) } as unknown as PanelClient
@@ -240,5 +264,240 @@ describe('the loading state of the environment check', () => {
     expect(find('env-checked-at')).not.toBeNull()
     expect(find('env-loading')).toBeNull()
     expect(loadingIcons()).toHaveLength(0)
+  })
+})
+
+describe('入池技能的状态展示与失败上报', () => {
+  const showSkills = async (
+    installedSkills: readonly InstalledSkillEntry[],
+    locale: 'zh-CN' | 'en' = 'zh-CN',
+  ): Promise<void> => {
+    const report: EnvCheckReport = {
+      checkedAt: Date.now(),
+      backend: 'github',
+      repository: 'acme/repo',
+      items: [],
+      capabilities: [],
+      installedSkills,
+    }
+    const client = {
+      envCheck: async () => ok(report),
+      cache: async () => ok(CACHE_INFO),
+    } as unknown as PanelClient
+    const existingOrca = (window as unknown as { orca?: Record<string, unknown> }).orca
+    Object.assign(window, { orca: { ...existingOrca, locale } })
+    await render(
+      <LocaleProvider>
+        <EnvCheckView
+          client={client}
+          workspaceRoot="/ws"
+          copy={COPY}
+          clientCapabilities={() => []}
+        />
+      </LocaleProvider>,
+    )
+  }
+
+  it('逐条展示每个技能的状态与确切目录（中英文均准确）', async () => {
+    const skills: readonly InstalledSkillEntry[] = [
+      {
+        skill: 'matt-bug',
+        directory: '/home/me/.claude/skills',
+        folder: '/home/me/.claude/skills/matt-bug',
+        state: 'missing',
+      },
+      {
+        skill: 'matt-feature',
+        directory: '/home/me/.claude/skills',
+        folder: '/home/me/.claude/skills/matt-feature',
+        state: 'current',
+      },
+      {
+        skill: 'matt-bug',
+        directory: '/home/me/.codex/skills',
+        folder: '/home/me/.codex/skills/matt-bug',
+        state: 'different',
+      },
+      {
+        skill: 'matt-feature',
+        directory: '/home/me/.codex/skills',
+        folder: '/home/me/.codex/skills/matt-feature',
+        state: 'managed',
+      },
+    ]
+
+    await showSkills(skills, 'en')
+
+    const rows = findAll('env-skill-row')
+    expect(rows).toHaveLength(4)
+    expect(rows.map((row) => row.getAttribute('data-state'))).toEqual([
+      'missing',
+      'current',
+      'different',
+      'managed',
+    ])
+    const text = mustFind('env-skills').textContent ?? ''
+    expect(text).toContain('/home/me/.claude/skills/matt-bug')
+    expect(text).toContain('/home/me/.claude/skills/matt-feature')
+    expect(text).toContain('/home/me/.codex/skills/matt-bug')
+    expect(text).toContain('/home/me/.codex/skills/matt-feature')
+    expect(text).toContain('Missing')
+    expect(text).toContain('Current')
+    expect(text).toContain('Different')
+    expect(text).toContain('Managed by another tool')
+    expect(find('env-install-pool-skills')).not.toBeNull()
+
+    await showSkills(skills, 'zh-CN')
+    const zhText = mustFind('env-skills').textContent ?? ''
+    expect(zhText).toContain('缺失')
+    expect(zhText).toContain('已是最新')
+    expect(zhText).toContain('与插件版本不同')
+    expect(zhText).toContain('由其他工具管理')
+  })
+
+  it('没有缺失技能时不显示安装按钮，没有已存在目录时说明不会新建目录', async () => {
+    await showSkills([
+      {
+        skill: 'matt-bug',
+        directory: '/home/me/.claude/skills',
+        folder: '/home/me/.claude/skills/matt-bug',
+        state: 'current',
+      },
+      {
+        skill: 'matt-feature',
+        directory: '/home/me/.claude/skills',
+        folder: '/home/me/.claude/skills/matt-feature',
+        state: 'managed',
+      },
+    ])
+    expect(find('env-install-pool-skills')).toBeNull()
+
+    await showSkills([])
+    expect(find('env-skills-empty')).not.toBeNull()
+    expect(find('env-install-pool-skills')).toBeNull()
+  })
+
+  it('写入失败时逐个报告每个未能写入的文件与原因，并保留安装结果区', async () => {
+    const request = vi.fn(async () =>
+      ok({
+        targets: ['/home/me/.claude/skills'],
+        installed: [],
+        kept: [],
+        managed: [],
+        failed: [
+          {
+            skill: 'matt-bug',
+            directory: '/home/me/.claude/skills',
+            file: '/home/me/.claude/skills/matt-bug/agents/openai.yaml',
+            reason: 'EACCES: permission denied (bug)',
+          },
+          {
+            skill: 'matt-feature',
+            directory: '/home/me/.claude/skills',
+            file: '/home/me/.claude/skills/matt-feature/SKILL.md',
+            reason: 'EROFS: read-only file system',
+          },
+        ],
+        states: [
+          {
+            skill: 'matt-bug',
+            directory: '/home/me/.claude/skills',
+            folder: '/home/me/.claude/skills/matt-bug',
+            state: 'missing',
+          },
+          {
+            skill: 'matt-feature',
+            directory: '/home/me/.claude/skills',
+            folder: '/home/me/.claude/skills/matt-feature',
+            state: 'different',
+          },
+        ],
+      }),
+    )
+    Object.assign(window, { orca: { plugin: { request } } })
+
+    await showSkills(
+      [
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.claude/skills',
+          folder: '/home/me/.claude/skills/matt-bug',
+          state: 'missing',
+        },
+        {
+          skill: 'matt-feature',
+          directory: '/home/me/.claude/skills',
+          folder: '/home/me/.claude/skills/matt-feature',
+          state: 'missing',
+        },
+      ],
+      'en',
+    )
+
+    await click(mustFind('env-install-pool-skills'))
+
+    const items = findAll('env-install-failure')
+    expect(items).toHaveLength(2)
+    expect(items[0]?.textContent).toContain('/home/me/.claude/skills/matt-bug/agents/openai.yaml')
+    expect(items[0]?.textContent).toContain('EACCES: permission denied (bug)')
+    expect(items[1]?.textContent).toContain('/home/me/.claude/skills/matt-feature/SKILL.md')
+    expect(items[1]?.textContent).toContain('EROFS: read-only file system')
+  })
+
+  it('安装成功后用返回的最新状态更新列表，并保留安装结果提示', async () => {
+    const request = vi.fn(async () =>
+      ok({
+        targets: ['/home/me/.claude/skills'],
+        installed: [
+          { skill: 'matt-bug', directory: '/home/me/.claude/skills' },
+          { skill: 'matt-feature', directory: '/home/me/.claude/skills' },
+        ],
+        kept: [],
+        managed: [],
+        failed: [],
+        states: [
+          {
+            skill: 'matt-bug',
+            directory: '/home/me/.claude/skills',
+            folder: '/home/me/.claude/skills/matt-bug',
+            state: 'current',
+          },
+          {
+            skill: 'matt-feature',
+            directory: '/home/me/.claude/skills',
+            folder: '/home/me/.claude/skills/matt-feature',
+            state: 'current',
+          },
+        ],
+      }),
+    )
+    Object.assign(window, { orca: { plugin: { request } } })
+
+    await showSkills(
+      [
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.claude/skills',
+          folder: '/home/me/.claude/skills/matt-bug',
+          state: 'missing',
+        },
+        {
+          skill: 'matt-feature',
+          directory: '/home/me/.claude/skills',
+          folder: '/home/me/.claude/skills/matt-feature',
+          state: 'missing',
+        },
+      ],
+      'en',
+    )
+
+    await click(mustFind('env-install-pool-skills'))
+
+    expect(findAll('env-skill-row').map((row) => row.getAttribute('data-state'))).toEqual([
+      'current',
+      'current',
+    ])
+    expect(find('env-install-pool-skills')).toBeNull()
+    expect(find('env-remedy-install-result')?.textContent).toContain('Installed 2 skills.')
   })
 })
