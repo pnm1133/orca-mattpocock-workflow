@@ -1364,7 +1364,7 @@
           return dispatcher;
         }
         "undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
-        var React50 = require_react(), Internals = {
+        var React49 = require_react(), Internals = {
           d: {
             f: noop,
             r: function() {
@@ -1382,7 +1382,7 @@
           },
           p: 0,
           findDOMNode: null
-        }, REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = /* @__PURE__ */ Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = /* @__PURE__ */ Symbol.for("react.optimistic_key"), ReactSharedInternals = React50.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+        }, REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = /* @__PURE__ */ Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = /* @__PURE__ */ Symbol.for("react.optimistic_key"), ReactSharedInternals = React49.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
         "function" === typeof Map && null != Map.prototype && "function" === typeof Map.prototype.forEach && "function" === typeof Set && null != Set.prototype && "function" === typeof Set.prototype.clear && "function" === typeof Set.prototype.forEach || console.error(
           "React depends on Map and Set built-in types. Make sure that you load a polyfill in older browsers. https://reactjs.org/link/react-polyfills"
         );
@@ -3068,7 +3068,7 @@
           node.defaultValue !== "" + value && (node.defaultValue = "" + value);
         }
         function validateOptionProps(element, props) {
-          null == props.value && ("object" === typeof props.children && null !== props.children ? React50.Children.forEach(props.children, function(child) {
+          null == props.value && ("object" === typeof props.children && null !== props.children ? React49.Children.forEach(props.children, function(child) {
             null == child || "string" === typeof child || "number" === typeof child || "bigint" === typeof child || didWarnInvalidChild || (didWarnInvalidChild = true, console.error(
               "Cannot infer the option value of complex children. Pass a `value` prop or use a plain string as children to <option>."
             ));
@@ -20216,11 +20216,11 @@
           ));
         }
         "undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
-        var Scheduler = require_scheduler(), React50 = require_react(), ReactDOM = require_react_dom(), searchTarget = null, searchBoundary = null, assign = Object.assign, REACT_LEGACY_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.element"), REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_FRAGMENT_TYPE = /* @__PURE__ */ Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = /* @__PURE__ */ Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = /* @__PURE__ */ Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = /* @__PURE__ */ Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = /* @__PURE__ */ Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = /* @__PURE__ */ Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = /* @__PURE__ */ Symbol.for("react.suspense"), REACT_SUSPENSE_LIST_TYPE = /* @__PURE__ */ Symbol.for("react.suspense_list"), REACT_MEMO_TYPE = /* @__PURE__ */ Symbol.for("react.memo"), REACT_LAZY_TYPE = /* @__PURE__ */ Symbol.for("react.lazy");
+        var Scheduler = require_scheduler(), React49 = require_react(), ReactDOM = require_react_dom(), searchTarget = null, searchBoundary = null, assign = Object.assign, REACT_LEGACY_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.element"), REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_FRAGMENT_TYPE = /* @__PURE__ */ Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = /* @__PURE__ */ Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = /* @__PURE__ */ Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = /* @__PURE__ */ Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = /* @__PURE__ */ Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = /* @__PURE__ */ Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = /* @__PURE__ */ Symbol.for("react.suspense"), REACT_SUSPENSE_LIST_TYPE = /* @__PURE__ */ Symbol.for("react.suspense_list"), REACT_MEMO_TYPE = /* @__PURE__ */ Symbol.for("react.memo"), REACT_LAZY_TYPE = /* @__PURE__ */ Symbol.for("react.lazy");
         /* @__PURE__ */ Symbol.for("react.scope");
         var REACT_ACTIVITY_TYPE = /* @__PURE__ */ Symbol.for("react.activity"), REACT_LEGACY_HIDDEN_TYPE = /* @__PURE__ */ Symbol.for("react.legacy_hidden");
         /* @__PURE__ */ Symbol.for("react.tracing_marker");
-        var REACT_MEMO_CACHE_SENTINEL = /* @__PURE__ */ Symbol.for("react.memo_cache_sentinel"), REACT_VIEW_TRANSITION_TYPE = /* @__PURE__ */ Symbol.for("react.view_transition"), REACT_RECOVERABLE_TYPE = /* @__PURE__ */ Symbol.for("react.recoverable"), MAYBE_ITERATOR_SYMBOL = Symbol.iterator, REACT_CLIENT_REFERENCE = /* @__PURE__ */ Symbol.for("react.client.reference"), isArrayImpl = Array.isArray, ReactSharedInternals = React50.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, ReactDOMSharedInternals = ReactDOM.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, NotPending = Object.freeze({
+        var REACT_MEMO_CACHE_SENTINEL = /* @__PURE__ */ Symbol.for("react.memo_cache_sentinel"), REACT_VIEW_TRANSITION_TYPE = /* @__PURE__ */ Symbol.for("react.view_transition"), REACT_RECOVERABLE_TYPE = /* @__PURE__ */ Symbol.for("react.recoverable"), MAYBE_ITERATOR_SYMBOL = Symbol.iterator, REACT_CLIENT_REFERENCE = /* @__PURE__ */ Symbol.for("react.client.reference"), isArrayImpl = Array.isArray, ReactSharedInternals = React49.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, ReactDOMSharedInternals = ReactDOM.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, NotPending = Object.freeze({
           pending: false,
           data: null,
           method: null,
@@ -23412,7 +23412,7 @@
           }
         };
         (function() {
-          var isomorphicReactPackageVersion = React50.version;
+          var isomorphicReactPackageVersion = React49.version;
           if ("19.3.1" !== isomorphicReactPackageVersion)
             throw Error(
               'Incompatible React versions: The "react" and "react-dom" packages must have the exact same version. Instead got:\n  - react:      ' + (isomorphicReactPackageVersion + "\n  - react-dom:  19.3.1\nLearn more: https://react.dev/warnings/version-mismatch")
@@ -23768,18 +23768,18 @@
         function isValidElement(object) {
           return "object" === typeof object && null !== object && object.$$typeof === REACT_ELEMENT_TYPE;
         }
-        var React50 = require_react(), REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_FRAGMENT_TYPE = /* @__PURE__ */ Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = /* @__PURE__ */ Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = /* @__PURE__ */ Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = /* @__PURE__ */ Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = /* @__PURE__ */ Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = /* @__PURE__ */ Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = /* @__PURE__ */ Symbol.for("react.suspense"), REACT_SUSPENSE_LIST_TYPE = /* @__PURE__ */ Symbol.for("react.suspense_list"), REACT_MEMO_TYPE = /* @__PURE__ */ Symbol.for("react.memo"), REACT_LAZY_TYPE = /* @__PURE__ */ Symbol.for("react.lazy"), REACT_ACTIVITY_TYPE = /* @__PURE__ */ Symbol.for("react.activity"), REACT_VIEW_TRANSITION_TYPE = /* @__PURE__ */ Symbol.for("react.view_transition"), REACT_CLIENT_REFERENCE = /* @__PURE__ */ Symbol.for("react.client.reference"), ReactSharedInternals = React50.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, hasOwnProperty = Object.prototype.hasOwnProperty, isArrayImpl = Array.isArray, createTask = console.createTask ? console.createTask : function() {
+        var React49 = require_react(), REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_FRAGMENT_TYPE = /* @__PURE__ */ Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = /* @__PURE__ */ Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = /* @__PURE__ */ Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = /* @__PURE__ */ Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = /* @__PURE__ */ Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = /* @__PURE__ */ Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = /* @__PURE__ */ Symbol.for("react.suspense"), REACT_SUSPENSE_LIST_TYPE = /* @__PURE__ */ Symbol.for("react.suspense_list"), REACT_MEMO_TYPE = /* @__PURE__ */ Symbol.for("react.memo"), REACT_LAZY_TYPE = /* @__PURE__ */ Symbol.for("react.lazy"), REACT_ACTIVITY_TYPE = /* @__PURE__ */ Symbol.for("react.activity"), REACT_VIEW_TRANSITION_TYPE = /* @__PURE__ */ Symbol.for("react.view_transition"), REACT_CLIENT_REFERENCE = /* @__PURE__ */ Symbol.for("react.client.reference"), ReactSharedInternals = React49.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, hasOwnProperty = Object.prototype.hasOwnProperty, isArrayImpl = Array.isArray, createTask = console.createTask ? console.createTask : function() {
           return null;
         };
-        React50 = {
+        React49 = {
           react_stack_bottom_frame: function(callStackForError) {
             return callStackForError();
           }
         };
         var specialPropKeyWarningShown;
         var didWarnAboutElementRef = {};
-        var unknownOwnerDebugStack = React50.react_stack_bottom_frame.bind(
-          React50,
+        var unknownOwnerDebugStack = React49.react_stack_bottom_frame.bind(
+          React49,
           UnknownOwner
         )();
         var unknownOwnerDebugTask = createTask(getTaskName(UnknownOwner));
@@ -23836,7 +23836,7 @@
   });
 
   // src/panel/main.tsx
-  var React49 = __toESM(require_react(), 1);
+  var React48 = __toESM(require_react(), 1);
   var import_client = __toESM(require_client(), 1);
 
   // src/panel/avatar-source.ts
@@ -24011,8 +24011,6 @@
     "status.blocked": "\u963B\u585E",
     "status.open": "\u5F00\u653E",
     "status.closed": "\u5DF2\u5173\u95ED",
-    "workProgress.inProgress": "\u8FDB\u884C\u4E2D",
-    "workProgress.readyToClose": "\u5F85\u5173\u95ED",
     "agentState.working": "\u5DE5\u4F5C\u4E2D",
     "agentState.waiting": "\u7B49\u4F60\u5904\u7406",
     "agentState.stopped": "\u5DF2\u505C\u6B62",
@@ -24088,15 +24086,9 @@
     "tickets.sort.created": "\u521B\u5EFA",
     "tickets.sort.number": "\u7F16\u53F7",
     "tickets.sort.title": "\u6807\u9898",
-    "tickets.row.trigger": "\u884C\u5185\u663E\u793A",
     "tickets.row.author": "\u521B\u5EFA\u4EBA",
-    "tickets.row.createdAt": "\u521B\u5EFA\u65F6\u95F4",
-    "tickets.row.updatedAt": "\u66F4\u65B0\u65F6\u95F4",
     "tickets.row.assignees": "\u5206\u914D\u4EBA",
-    "tickets.row.created": "\u521B\u5EFA {age}",
-    "tickets.row.updated": "\u66F4\u65B0 {age}",
     "tickets.row.timeSeparator": " \xB7 ",
-    "tickets.row.assigneesLabel": "\u5206\u914D\u4EBA\uFF1A{names}",
     "tickets.row.assigneesSeparator": ", ",
     "tickets.hover.labels": "\u6807\u7B7E",
     "tickets.hover.created": "\u521B\u5EFA",
@@ -24543,7 +24535,6 @@
     "worktree.reason.blockedCount": "\u8FD8\u6709 {n} \u5F20\u672A\u5173\u95ED\u7684\u963B\u585E\u7968",
     "worktree.reason.localOnly": "\u672C\u5730\u5DE5\u5355\u6CA1\u6709\u8FDC\u7AEF\u94FE\u63A5\uFF0C\u65E0\u6CD5\u6302\u5230 worktree",
     "worktree.action": "\u5EFA worktree",
-    "worktree.actionCompact": "worktree",
     "worktree.busy": "\u521B\u5EFA\u4E2D\u2026",
     "worktree.busyHint": "\u6B63\u5728\u521B\u5EFA worktree\uFF0C\u8BF7\u7A0D\u5019",
     "worktree.hint": "\u4E3A\u8FD9\u5F20\u5DE5\u5355\u521B\u5EFA Orca worktree",
@@ -24830,8 +24821,6 @@
     "status.blocked": "Blocked",
     "status.open": "Open",
     "status.closed": "Closed",
-    "workProgress.inProgress": "In progress",
-    "workProgress.readyToClose": "Ready to close",
     "agentState.working": "Working",
     "agentState.waiting": "Waiting for you",
     "agentState.stopped": "Stopped",
@@ -24906,15 +24895,9 @@
     "tickets.sort.created": "Created",
     "tickets.sort.number": "Number",
     "tickets.sort.title": "Title",
-    "tickets.row.trigger": "Row details",
     "tickets.row.author": "Author",
-    "tickets.row.createdAt": "Created time",
-    "tickets.row.updatedAt": "Updated time",
     "tickets.row.assignees": "Assignees",
-    "tickets.row.created": "Created {age}",
-    "tickets.row.updated": "Updated {age}",
     "tickets.row.timeSeparator": " \xB7 ",
-    "tickets.row.assigneesLabel": "Assignees: {names}",
     "tickets.row.assigneesSeparator": ", ",
     "tickets.hover.labels": "Labels",
     "tickets.hover.created": "Created",
@@ -25351,7 +25334,6 @@
     "worktree.reason.blockedCount": "{n} open blockers remain",
     "worktree.reason.localOnly": "Local tickets have no remote link, so they cannot back a worktree",
     "worktree.action": "Create worktree",
-    "worktree.actionCompact": "worktree",
     "worktree.busy": "Creating\u2026",
     "worktree.busyHint": "Creating a worktree; please wait",
     "worktree.hint": "Create an Orca worktree for this ticket",
@@ -26444,7 +26426,7 @@
   }
 
   // src/panel/task-panel.tsx
-  var React47 = __toESM(require_react(), 1);
+  var React46 = __toESM(require_react(), 1);
 
   // src/panel/detail-navigation.ts
   var React3 = __toESM(require_react(), 1);
@@ -27021,11 +27003,6 @@
     blocked: { ...STATUS_INLINE_STYLE, color: COLORS.warn },
     closed: { ...STATUS_INLINE_STYLE, color: COLORS.tertiary },
     open: { ...STATUS_INLINE_STYLE, color: COLORS.tertiary }
-  };
-  var ROW_BADGES = {
-    ...STATUS_BADGES,
-    "in-progress": { ...STATUS_INLINE_STYLE, color: COLORS.accent },
-    "ready-to-close": { ...STATUS_INLINE_STYLE, color: COLORS.pullRequestMerged, fontWeight: 500 }
   };
   var STATUS_DOT_STYLE = {
     width: 6,
@@ -28515,21 +28492,6 @@ ${MARKDOWN_SHEET}
         strokeLinejoin: "round"
       }
     ) });
-  }
-  function DisplaySettingsIcon() {
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("svg", { width: "13", height: "13", viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-        "path",
-        {
-          d: "M2.5 5h2M7.5 5h6M2.5 11h6M11.5 11h2",
-          stroke: "currentColor",
-          strokeWidth: "1.2",
-          strokeLinecap: "round"
-        }
-      ),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { cx: "6", cy: "5", r: "1.6", stroke: "currentColor", strokeWidth: "1.2" }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { cx: "10", cy: "11", r: "1.6", stroke: "currentColor", strokeWidth: "1.2" })
-    ] });
   }
   function FlatListIcon() {
     return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("svg", { width: "13", height: "13", viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
@@ -34236,14 +34198,6 @@ ${String(target.number)}`;
   var React26 = __toESM(require_react(), 1);
 
   // src/panel/ticket-row-styles.ts
-  var CARD_META_STYLE = {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    columnGap: 8,
-    rowGap: 2,
-    minWidth: 0
-  };
   var LABEL_BADGE_STYLE = {
     display: "inline-flex",
     alignItems: "center",
@@ -34281,91 +34235,6 @@ ${String(target.number)}`;
     "#953800",
     "#424a53"
   ];
-  var PERSON_ROLE_STYLE = {
-    color: COLORS.tertiary,
-    fontSize: 11,
-    lineHeight: "18px",
-    whiteSpace: "nowrap"
-  };
-  var PERSON_STYLE = {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 4,
-    minWidth: 0
-  };
-  var AUTHOR_GROUP_STYLE = {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 6,
-    minWidth: 0
-  };
-  var PERSON_NAME_STYLE = {
-    maxWidth: "12ch",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-    color: COLORS.secondary,
-    fontSize: 11,
-    lineHeight: "18px"
-  };
-  var ROW_AGE_STYLE = {
-    color: COLORS.tertiary,
-    fontSize: 11,
-    lineHeight: "18px",
-    whiteSpace: "nowrap"
-  };
-  var ASSIGNEE_GROUP_STYLE = {
-    display: "inline-flex",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 6,
-    minWidth: 0
-  };
-  var ASSIGNEE_MORE_STYLE = {
-    color: COLORS.tertiary,
-    fontSize: 11,
-    lineHeight: "18px",
-    whiteSpace: "nowrap",
-    cursor: "default"
-  };
-  var ROW_DISPLAY_WRAPPER_STYLE = {
-    ...MENU_WRAPPER_STYLE,
-    display: "inline-flex"
-  };
-  var ROW_DISPLAY_MENU_STYLE = {
-    ...MENU_STYLE2,
-    display: "flex",
-    flexDirection: "column",
-    gap: 2,
-    minWidth: 132
-  };
-  var ROW_DISPLAY_ITEM_STYLE = {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    width: "100%",
-    border: "none",
-    borderRadius: 6,
-    padding: "4px 8px",
-    background: "transparent",
-    color: COLORS.text,
-    cursor: "pointer",
-    font: "inherit",
-    fontSize: 12,
-    lineHeight: "18px",
-    textAlign: "left",
-    whiteSpace: "nowrap"
-  };
-  var ROW_DISPLAY_CHECK_STYLE = {
-    display: "inline-flex",
-    color: COLORS.accent,
-    flex: "none"
-  };
-  var ROW_DISPLAY_CHECK_OFF_STYLE = {
-    ...ROW_DISPLAY_CHECK_STYLE,
-    visibility: "hidden"
-  };
   var COLLAPSE_BUTTON_STYLE = {
     display: "inline-flex",
     alignItems: "center",
@@ -34396,7 +34265,9 @@ ${String(target.number)}`;
   };
   var PARENT_BADGE_STYLE = {
     ...LABEL_BADGE_STYLE,
-    maxWidth: "26ch",
+    display: "inline-block",
+    boxSizing: "border-box",
+    maxWidth: "min(26ch, 100%)",
     overflow: "hidden",
     textOverflow: "ellipsis"
   };
@@ -34881,11 +34752,6 @@ ${String(target.number)}`;
     blocked: "status.blocked",
     closed: "status.closed",
     open: "status.open"
-  };
-  var ROW_BADGE_LABEL_KEYS = {
-    ...STATUS_LABEL_KEYS,
-    "in-progress": "workProgress.inProgress",
-    "ready-to-close": "workProgress.readyToClose"
   };
   function labelColorStyle(color) {
     if (color === null) return {};
@@ -35615,9 +35481,8 @@ ${String(target.number)}`;
   function blockedWorktreeReason(openBlockers, t) {
     return openBlockers > 0 ? t("worktree.reason.blockedCount", { n: openBlockers }) : t("worktree.reason.blocked");
   }
-  function worktreeButtonLabel(busy, compact, t) {
-    if (busy) return t("worktree.busy");
-    return compact ? t("worktree.actionCompact") : t("worktree.action");
+  function worktreeButtonLabel(busy, t) {
+    return busy ? t("worktree.busy") : t("worktree.action");
   }
   function worktreeButtonHint(reason, busy, t) {
     if (reason !== null) return reason;
@@ -35696,7 +35561,7 @@ ${String(target.number)}`;
   function WorktreeCreateButton(props) {
     const t = useMessages();
     if (!props.availability.visible) return null;
-    const label = worktreeButtonLabel(props.busy, props.compact === true, t);
+    const label = worktreeButtonLabel(props.busy, t);
     const hint = worktreeButtonHint(props.availability.reason, props.busy, t);
     return /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(
       "button",
@@ -35712,7 +35577,7 @@ ${String(target.number)}`;
           props.onClick();
         },
         style: {
-          ...props.compact === true ? COMPACT_BUTTON_STYLE : HEADER_WORKTREE_BUTTON_STYLE,
+          ...HEADER_WORKTREE_BUTTON_STYLE,
           ...props.availability.enabled ? void 0 : DISABLED_LOOK_STYLE
         },
         children: [
@@ -35726,39 +35591,31 @@ ${String(target.number)}`;
     const t = useMessages();
     if (props.error !== null) {
       const error = props.error;
-      return /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(
-        "div",
-        {
-          role: "alert",
-          "data-testid": "worktree-error",
-          style: { ...ERROR_STYLE2, ...props.compact === true ? ERROR_COMPACT_STYLE : void 0 },
-          children: [
-            /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { children: errorText(error, t) }),
-            isEnvIssue(error.code) && props.onOpenEnvCheck !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
-              "button",
-              {
-                type: "button",
-                "data-testid": "worktree-open-env",
-                "data-hover": "soft",
-                onClick: () => {
-                  props.onOpenEnvCheck?.(error.code);
-                },
-                style: { ...BUTTON_STYLE, marginTop: 4 },
-                children: t("worktree.openEnvCheck")
-              }
-            ) : null
-          ]
-        }
-      );
+      return /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { role: "alert", "data-testid": "worktree-error", style: ERROR_STYLE2, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { children: errorText(error, t) }),
+        isEnvIssue(error.code) && props.onOpenEnvCheck !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+          "button",
+          {
+            type: "button",
+            "data-testid": "worktree-open-env",
+            "data-hover": "soft",
+            onClick: () => {
+              props.onOpenEnvCheck?.(error.code);
+            },
+            style: { ...BUTTON_STYLE, marginTop: 4 },
+            children: t("worktree.openEnvCheck")
+          }
+        ) : null
+      ] });
     }
     if (props.result === null) return null;
-    return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(WorktreeSuccess, { result: props.result, compact: props.compact === true });
+    return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(WorktreeSuccess, { result: props.result });
   }
   function WorktreeSuccess(props) {
     const t = useMessages();
     const { result } = props;
     const copied = useCopyPath(result.path);
-    return /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { "data-testid": "worktree-result", style: props.compact ? RESULT_COMPACT_STYLE : RESULT_STYLE, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { "data-testid": "worktree-result", style: RESULT_STYLE, children: [
       /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { "data-testid": "worktree-notice", style: NOTICE_STYLE3, children: worktreeResultNotice(result.created, t) }),
       /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { style: LINE_STYLE, children: [
         /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("span", { style: LABEL_STYLE, children: t("worktree.branch") }),
@@ -35811,12 +35668,6 @@ ${String(target.number)}`;
     }, [state, path]);
     return { state, set: setState };
   }
-  var COMPACT_BUTTON_STYLE = {
-    ...SKILL_BADGE_BUTTON_STYLE,
-    color: COLORS.secondary,
-    gap: 3,
-    padding: "0 7px 0 5px"
-  };
   var DISABLED_LOOK_STYLE = {
     opacity: 0.5,
     cursor: "not-allowed"
@@ -35831,10 +35682,6 @@ ${String(target.number)}`;
     background: COLORS.surface,
     color: COLORS.text,
     fontSize: 12
-  };
-  var RESULT_COMPACT_STYLE = {
-    ...RESULT_STYLE,
-    margin: "0 12px 6px"
   };
   var NOTICE_STYLE3 = {
     color: COLORS.success
@@ -35867,9 +35714,6 @@ ${String(target.number)}`;
   };
   var COPY_ERROR_STYLE = {
     color: COLORS.warn
-  };
-  var ERROR_COMPACT_STYLE = {
-    margin: "0 12px 6px"
   };
   var ERROR_STYLE2 = {
     display: "flex",
@@ -36183,7 +36027,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/tickets-view.tsx
-  var React46 = __toESM(require_react(), 1);
+  var React45 = __toESM(require_react(), 1);
 
   // src/panel/hierarchy-text.ts
   function hierarchyAvailability(backend, hierarchy, t) {
@@ -36334,11 +36178,6 @@ ${String(target.number)}`;
   }
 
   // src/panel/ticket-view.ts
-  function rowBadgeOf(ticket, progress) {
-    if (ticket.status === "closed") return "closed";
-    if (progress === "ready-to-close" || progress === "in-progress") return progress;
-    return ticket.status;
-  }
   function offersCommand(progress) {
     return progress !== "ready-to-close";
   }
@@ -36525,6 +36364,9 @@ ${String(target.number)}`;
   // src/panel/ticket-list.tsx
   var React42 = __toESM(require_react(), 1);
 
+  // src/panel/ticket-compact-row.tsx
+  var React40 = __toESM(require_react(), 1);
+
   // src/panel/agent-state-badge.tsx
   var React38 = __toESM(require_react(), 1);
   var import_jsx_runtime30 = __toESM(require_jsx_runtime(), 1);
@@ -36678,9 +36520,6 @@ ${String(target.number)}`;
       }
     );
   }
-
-  // src/panel/ticket-compact-row.tsx
-  var React40 = __toESM(require_react(), 1);
 
   // src/panel/next-step-text.ts
   function firstPullRequest(ticket, pick) {
@@ -36856,6 +36695,7 @@ ${String(target.number)}`;
 
   // src/panel/ticket-compact-row.tsx
   var import_jsx_runtime32 = __toESM(require_jsx_runtime(), 1);
+  var INDENT_STEP = 12;
   var GROUP_LABEL_KEYS = {
     "needs-you": "actionGroup.needsYou",
     "in-progress": "actionGroup.inProgress",
@@ -36885,94 +36725,156 @@ ${String(target.number)}`;
     );
   }
   var CompactRow = React40.memo(function CompactRow2(props) {
-    const { ticket } = props;
+    const { ticket } = props.row;
     const t = useMessages();
     const link = useCopyLink(ticket.url ?? null);
     const step = nextStepOf(ticket, props.progress);
+    const stepLine = step !== null ? nextStepText(step, t) : !props.grouped && ticket.status === "closed" ? t("status.closed") : null;
     const shownAgentState = props.progress === "in-progress" && ticket.status !== "closed" ? props.agentState : void 0;
+    const hierarchy = props.layout === "hierarchy";
+    const indent = hierarchy ? props.row.depth * INDENT_STEP : 0;
+    const parentDisplay = ticket.parent === void 0 ? void 0 : clipRef(ticket.parent);
     const open = () => {
       props.onPick(ticket);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { role: "listitem", "data-testid": "ticket-row-item", "data-compact": "true", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(
-        "div",
-        {
-          "data-hover": "card",
-          onClick: open,
-          style: {
-            ...CARD_ROW_STYLE,
-            ...COMPACT_ROW_STYLE,
-            ...props.focused ? CARD_FOCUSED_STYLE : void 0
-          },
-          children: [
-            /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(
-              "div",
+    const content = /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(
+      "div",
+      {
+        "data-testid": "ticket-row-content",
+        style: CARD_STYLE,
+        ...hoverProps(ticket.ref, props.onHoverStart, props.onHoverEnd),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("span", { style: CARD_TITLE_STYLE, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
+              TicketRef,
               {
-                "data-testid": "ticket-row-content",
-                style: CARD_STYLE,
-                ...hoverProps(ticket.ref, props.onHoverStart, props.onHoverEnd),
-                children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("span", { style: CARD_TITLE_STYLE, children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
-                      TicketRef,
-                      {
-                        ticket,
-                        display: refDisplay(ticket),
-                        copy: link.copy,
-                        onCopy: link.onCopy
-                      }
-                    ),
-                    /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
-                      TitleButton,
-                      {
-                        ticket,
-                        titleRef: props.titleRef,
-                        focused: props.focused,
-                        onOpen: open
-                      }
-                    )
-                  ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("span", { style: COMPACT_META_STYLE, children: [
-                    step === null ? null : /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { "data-testid": "next-step", style: NEXT_STEP_STYLE, children: nextStepText(step, t) }),
-                    /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(AgentStateBadge, { agentState: shownAgentState, now: props.now }),
-                    /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(LinkedPullRequests, { pullRequests: ticket.linkedPullRequests })
-                  ] })
-                ]
+                ticket,
+                display: refDisplay(ticket),
+                copy: link.copy,
+                onCopy: link.onCopy
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { style: COMPACT_ACTIONS_STYLE, children: [
-              offersCommand(props.progress) && ticket.skillAction !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
-                SkillActionBadge,
-                {
-                  ticket,
-                  copied: props.copied,
-                  onSkillAction: props.onSkillAction,
-                  style: CARD_ACTION_BADGE_STYLE
-                }
-              ) : null,
-              props.onRelationships ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
-                RelationshipsButton,
-                {
-                  ticket,
-                  buttonRef: props.relationshipsRef,
-                  onOpen: props.onRelationships
-                }
-              ) : null
-            ] })
-          ]
-        }
-      ),
-      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
-        CopyFailure,
-        {
-          copy: link.copy,
-          url: ticket.url ?? null,
-          errorTestId: "ticket-copy-error",
-          inputTestId: "ticket-link"
-        }
-      )
-    ] });
+            /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
+              TitleButton,
+              {
+                ticket,
+                titleRef: props.titleRef,
+                focused: props.focused,
+                onOpen: open
+              }
+            )
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("span", { style: COMPACT_META_STYLE, children: [
+            stepLine === null ? null : /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { "data-testid": "next-step", style: NEXT_STEP_STYLE, children: stepLine }),
+            /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(AgentStateBadge, { agentState: shownAgentState, now: props.now }),
+            /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(LinkedPullRequests, { pullRequests: ticket.linkedPullRequests }),
+            hierarchy && props.row.hasChildren ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { "data-testid": "ticket-children", style: LABEL_BADGE_STYLE, children: t("tickets.childCount", { count: props.row.descendantCount }) }) : null,
+            hierarchy && props.row.parentOutsideView && parentDisplay !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
+              "span",
+              {
+                "data-testid": "ticket-parent",
+                style: PARENT_BADGE_STYLE,
+                title: `${parentDisplay.full ?? parentDisplay.text} \xB7 ${t("tickets.parentOutsideHint")}`,
+                children: t("tickets.parentOutside", { parent: parentDisplay.text })
+              }
+            ) : null
+          ] })
+        ]
+      }
+    );
+    return /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(
+      "div",
+      {
+        role: "listitem",
+        "data-testid": "ticket-row-item",
+        "data-depth": props.row.depth,
+        "data-parent-outside": hierarchy && props.row.parentOutsideView ? "true" : void 0,
+        "data-compact": "true",
+        style: indent === 0 ? void 0 : { paddingLeft: indent },
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(
+            "div",
+            {
+              "data-hover": "card",
+              onClick: open,
+              style: {
+                ...CARD_ROW_STYLE,
+                ...COMPACT_ROW_STYLE,
+                ...props.focused ? CARD_FOCUSED_STYLE : void 0
+              },
+              children: [
+                props.reserveCollapseSlot ? /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { style: CARD_MAIN_STYLE, children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
+                    CollapseControl,
+                    {
+                      row: props.row,
+                      onToggle: () => {
+                        props.onToggleCollapse(ticket.ref);
+                      }
+                    }
+                  ),
+                  content
+                ] }) : content,
+                /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { style: COMPACT_ACTIONS_STYLE, children: [
+                  offersCommand(props.progress) && ticket.skillAction !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
+                    SkillActionBadge,
+                    {
+                      ticket,
+                      copied: props.copied,
+                      onSkillAction: props.onSkillAction,
+                      style: CARD_ACTION_BADGE_STYLE
+                    }
+                  ) : null,
+                  props.onRelationships ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
+                    RelationshipsButton,
+                    {
+                      ticket,
+                      buttonRef: props.relationshipsRef,
+                      onOpen: props.onRelationships
+                    }
+                  ) : null
+                ] })
+              ]
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
+            CopyFailure,
+            {
+              copy: link.copy,
+              url: ticket.url ?? null,
+              errorTestId: "ticket-copy-error",
+              inputTestId: "ticket-link"
+            }
+          )
+        ]
+      }
+    );
   });
+  function CollapseControl(props) {
+    const t = useMessages();
+    if (!props.row.hasChildren) {
+      return /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { "data-testid": "ticket-collapse-spacer", "aria-hidden": "true", style: COLLAPSE_SPACER_STYLE });
+    }
+    const label = props.row.expanded ? t("tickets.collapse") : t("tickets.expand");
+    return /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
+      "button",
+      {
+        type: "button",
+        "data-testid": "ticket-collapse",
+        "data-ref": props.row.ticket.ref,
+        "data-expanded": props.row.expanded ? "true" : "false",
+        "aria-expanded": props.row.expanded,
+        "aria-label": label,
+        title: label,
+        style: COLLAPSE_BUTTON_STYLE,
+        onClick: (event) => {
+          event.stopPropagation();
+          props.onToggle();
+        },
+        children: props.row.expanded ? "\u25BE" : "\u25B8"
+      }
+    );
+  }
 
   // src/panel/ticket-hover-card.tsx
   var React41 = __toESM(require_react(), 1);
@@ -37116,14 +37018,22 @@ ${String(target.number)}`;
 
   // src/panel/ticket-list.tsx
   var import_jsx_runtime34 = __toESM(require_jsx_runtime(), 1);
-  var MAX_EXTRA_LABELS = 3;
-  var MAX_ROW_ASSIGNEES = 2;
   var HOVER_OPEN_DELAY_MS = 350;
   var HOVER_CLOSE_DELAY_MS = 120;
   function clearTimer(timer) {
     if (timer.current === null) return;
     window.clearTimeout(timer.current);
     timer.current = null;
+  }
+  function flatRow(ticket) {
+    return {
+      ticket,
+      depth: 0,
+      hasChildren: false,
+      expanded: false,
+      parentOutsideView: false,
+      descendantCount: 0
+    };
   }
   function TicketList(props) {
     const [hovered, setHovered] = React42.useState(null);
@@ -37262,17 +37172,18 @@ ${String(target.number)}`;
       return {
         copied: ticket.ref === props.copied && ticket.skillAction !== "none",
         focused: ticket.ref === props.focused,
-        onOpenEnvCheck: props.onOpenEnvCheck,
         onPick: pick,
         titleRef: ticket.ref === saved?.ref && saved.focus !== "relationships" ? returnRow : null,
         relationshipsRef: ticket.ref === saved?.ref && saved.focus === "relationships" ? returnButton : null,
         onRelationships: props.onRelationships ? openRelationships : void 0,
         onSkillAction: props.onSkillAction,
+        onToggleCollapse: props.onToggleCollapse,
         progress,
         agentState: progress === "in-progress" && ticket.status !== "closed" ? props.agentState?.[ticket.ref] : void 0
       };
     };
     const hasCollapsible = props.layout === "hierarchy" && props.rows.some((row) => row.hasChildren);
+    const rowByRef = props.groups === void 0 ? void 0 : new Map(props.rows.map((row) => [row.ticket.ref, row]));
     const activeRow = hovered === null ? void 0 : props.rows.find((row) => row.ticket.ref === hovered.ref);
     return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(import_jsx_runtime34.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
@@ -37283,20 +37194,14 @@ ${String(target.number)}`;
           "data-testid": "ticket-list",
           style: LIST_STYLE,
           children: props.groups === void 0 ? props.rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-            TicketRow,
+            CompactRow,
             {
               row,
               layout: props.layout,
               reserveCollapseSlot: hasCollapsible && (row.hasChildren || row.depth > 0),
-              ...rowProps(row.ticket),
-              manualSkills: props.manualSkills,
+              grouped: false,
               now: props.now,
-              rowFields: props.rowFields,
-              backend: props.backend,
-              workspaceRoot: props.workspaceRoot,
-              client: props.client,
-              onWorktreeCreated: props.onWorktreeCreated,
-              onToggleCollapse: props.onToggleCollapse,
+              ...rowProps(row.ticket),
               onHoverStart: openHover,
               onHoverEnd: leaveHover
             },
@@ -37304,7 +37209,10 @@ ${String(target.number)}`;
           )) : props.groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(ActionGroupSection, { group, children: group.tickets.map((ticket) => /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
             CompactRow,
             {
-              ticket,
+              row: rowByRef?.get(ticket.ref) ?? flatRow(ticket),
+              layout: "flat",
+              reserveCollapseSlot: false,
+              grouped: true,
               now: props.now,
               ...rowProps(ticket),
               onHoverStart: openHover,
@@ -37327,341 +37235,6 @@ ${String(target.number)}`;
         activeRow.ticket.ref
       )
     ] });
-  }
-  var INDENT_STEP = 12;
-  var TicketRow = React42.memo(function TicketRow2(props) {
-    const { ticket } = props.row;
-    const t = useMessages();
-    const display = refDisplay(ticket);
-    const link = useCopyLink(ticket.url ?? null);
-    const worktree = useWorktreeCreate(
-      props.client,
-      props.workspaceRoot,
-      ticket,
-      props.onWorktreeCreated
-    );
-    const availability = worktreeAvailability(ticket, props.backend, props.workspaceRoot, t);
-    const hierarchy = props.layout === "hierarchy";
-    const indent = hierarchy ? props.row.depth * INDENT_STEP : 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(
-      "div",
-      {
-        role: "listitem",
-        "data-testid": "ticket-row-item",
-        "data-depth": props.row.depth,
-        "data-parent-outside": hierarchy && props.row.parentOutsideView ? "true" : void 0,
-        style: indent === 0 ? void 0 : { paddingLeft: indent },
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(
-            "div",
-            {
-              "data-hover": "card",
-              onClick: () => {
-                props.onPick(ticket);
-              },
-              style: { ...CARD_ROW_STYLE, ...props.focused ? CARD_FOCUSED_STYLE : void 0 },
-              children: [
-                props.reserveCollapseSlot ? /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { style: CARD_MAIN_STYLE, children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-                    CollapseControl,
-                    {
-                      row: props.row,
-                      onToggle: () => {
-                        props.onToggleCollapse(ticket.ref);
-                      }
-                    }
-                  ),
-                  /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-                    RowContent,
-                    {
-                      titleRef: props.titleRef,
-                      ticket,
-                      display,
-                      focused: props.focused,
-                      now: props.now,
-                      rowFields: props.rowFields,
-                      row: props.row,
-                      hierarchy,
-                      progress: props.progress,
-                      agentState: props.agentState,
-                      onHoverStart: props.onHoverStart,
-                      onHoverEnd: props.onHoverEnd,
-                      copy: link.copy,
-                      onCopy: link.onCopy,
-                      onOpen: () => {
-                        props.onPick(ticket);
-                      }
-                    }
-                  )
-                ] }) : /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-                  RowContent,
-                  {
-                    titleRef: props.titleRef,
-                    ticket,
-                    display,
-                    focused: props.focused,
-                    now: props.now,
-                    rowFields: props.rowFields,
-                    row: props.row,
-                    hierarchy,
-                    progress: props.progress,
-                    agentState: props.agentState,
-                    onHoverStart: props.onHoverStart,
-                    onHoverEnd: props.onHoverEnd,
-                    copy: link.copy,
-                    onCopy: link.onCopy,
-                    onOpen: () => {
-                      props.onPick(ticket);
-                    }
-                  }
-                ),
-                /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { style: ACTION_COLUMN_STYLE, children: [
-                  offersCommand(props.progress) || ticket.skillAction === "none" ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-                    SkillActionBadge,
-                    {
-                      ticket,
-                      copied: props.copied,
-                      onSkillAction: props.onSkillAction,
-                      style: CARD_ACTION_BADGE_STYLE
-                    }
-                  ) : null,
-                  ticket.state === "open" ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(ManualSkillsMenu, { refText: ticket.ref, port: props.manualSkills }) : null,
-                  /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-                    WorktreeCreateButton,
-                    {
-                      availability,
-                      busy: worktree.busy,
-                      onClick: worktree.create,
-                      compact: true
-                    }
-                  ),
-                  props.onRelationships ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-                    RelationshipsButton,
-                    {
-                      ticket,
-                      buttonRef: props.relationshipsRef,
-                      onOpen: props.onRelationships
-                    }
-                  ) : null
-                ] })
-              ]
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-            WorktreeOutcome,
-            {
-              error: worktree.error,
-              result: worktree.result,
-              onOpenEnvCheck: props.onOpenEnvCheck,
-              compact: true
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-            CopyFailure,
-            {
-              copy: link.copy,
-              url: ticket.url ?? null,
-              errorTestId: "ticket-copy-error",
-              inputTestId: "ticket-link"
-            }
-          )
-        ]
-      }
-    );
-  });
-  function RowContent(props) {
-    return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(
-      "div",
-      {
-        "data-testid": "ticket-row-content",
-        style: CARD_STYLE,
-        ...hoverProps(props.ticket.ref, props.onHoverStart, props.onHoverEnd),
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("span", { style: CARD_TITLE_STYLE, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-              TicketRef,
-              {
-                ticket: props.ticket,
-                display: props.display,
-                copy: props.copy,
-                onCopy: props.onCopy
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-              TitleButton,
-              {
-                ticket: props.ticket,
-                titleRef: props.titleRef,
-                focused: props.focused,
-                onOpen: props.onOpen
-              }
-            )
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-            MetaRow,
-            {
-              ticket: props.ticket,
-              now: props.now,
-              rowFields: props.rowFields,
-              row: props.row,
-              hierarchy: props.hierarchy,
-              progress: props.progress,
-              agentState: props.agentState
-            }
-          )
-        ]
-      }
-    );
-  }
-  function CollapseControl(props) {
-    const t = useMessages();
-    if (!props.row.hasChildren) return /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { "data-testid": "ticket-collapse-spacer", "aria-hidden": "true", style: COLLAPSE_SPACER_STYLE });
-    const label = props.row.expanded ? t("tickets.collapse") : t("tickets.expand");
-    return /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-      "button",
-      {
-        type: "button",
-        "data-testid": "ticket-collapse",
-        "data-ref": props.row.ticket.ref,
-        "data-expanded": props.row.expanded ? "true" : "false",
-        "aria-expanded": props.row.expanded,
-        "aria-label": label,
-        title: label,
-        style: COLLAPSE_BUTTON_STYLE,
-        onClick: (event) => {
-          event.stopPropagation();
-          props.onToggle();
-        },
-        children: props.row.expanded ? "\u25BE" : "\u25B8"
-      }
-    );
-  }
-  var ACTION_COLUMN_STYLE = {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-end",
-    gap: 4,
-    flex: "none"
-  };
-  function MetaRow(props) {
-    const t = useMessages();
-    const { ticket } = props;
-    const badge = rowBadgeOf(ticket, props.progress);
-    const extra = ticket.labels.filter((label) => label !== ticket.category);
-    const { shown, hidden } = pickRowLabels(extra, MAX_EXTRA_LABELS);
-    const parent = ticket.parent;
-    const parentDisplay = parent === void 0 ? void 0 : clipRef(parent);
-    const assigneesShown = props.rowFields.showAssignees && ticket.assignees.length > 0;
-    const authorShown = props.rowFields.showAuthor && ticket.author !== null;
-    const labeledRoles = assigneesShown && authorShown;
-    return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("span", { style: CARD_META_STYLE, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("span", { "data-testid": "row-badge", "data-badge": badge, style: ROW_BADGES[badge], children: [
-        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { style: STATUS_DOT_STYLE }),
-        t(ROW_BADGE_LABEL_KEYS[badge])
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-        AgentStateBadge,
-        {
-          agentState: badge === "in-progress" ? props.agentState : void 0,
-          now: props.now
-        }
-      ),
-      ticket.category === null ? null : /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { style: CATEGORY_BADGES[ticket.category], children: ticket.category }),
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(LinkedPullRequests, { pullRequests: ticket.linkedPullRequests }),
-      props.hierarchy && props.row.hasChildren ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { "data-testid": "ticket-children", style: LABEL_BADGE_STYLE, children: t("tickets.childCount", { count: props.row.descendantCount }) }) : null,
-      props.hierarchy && props.row.parentOutsideView && parentDisplay !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-        "span",
-        {
-          "data-testid": "ticket-parent",
-          style: PARENT_BADGE_STYLE,
-          title: `${parentDisplay.full ?? parentDisplay.text} \xB7 ${t("tickets.parentOutsideHint")}`,
-          children: t("tickets.parentOutside", { parent: parentDisplay.text })
-        }
-      ) : null,
-      shown.map((label) => /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { "data-testid": "ticket-label", style: LABEL_BADGE_STYLE, children: label }, label)),
-      hidden > 0 ? /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("span", { "data-testid": "ticket-label-more", style: LABEL_BADGE_STYLE, children: [
-        "+",
-        String(hidden)
-      ] }) : null,
-      assigneesShown ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(AssigneeMeta, { assignees: ticket.assignees, showRole: labeledRoles }) : null,
-      authorShown && ticket.author !== null ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(AuthorMeta, { author: ticket.author, showRole: labeledRoles }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
-        TimeMeta,
-        {
-          createdAt: ticket.createdAt,
-          updatedAt: ticket.updatedAt,
-          now: props.now,
-          fields: props.rowFields,
-          authorShown
-        }
-      )
-    ] });
-  }
-  function AssigneeMeta(props) {
-    const t = useMessages();
-    const separator = t("tickets.row.assigneesSeparator");
-    const all = props.assignees.map((user) => authorName(user)).join(separator);
-    const shown = props.assignees.slice(0, MAX_ROW_ASSIGNEES);
-    const hidden = props.assignees.length - shown.length;
-    return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(
-      "span",
-      {
-        role: "group",
-        "data-testid": "ticket-assignees",
-        "aria-label": t("tickets.row.assigneesLabel", { names: all }),
-        style: ASSIGNEE_GROUP_STYLE,
-        children: [
-          props.showRole ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { "data-testid": "ticket-assignee-role", "aria-hidden": "true", style: PERSON_ROLE_STYLE, children: t("tickets.row.assignees") }) : null,
-          shown.map((user) => /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("span", { style: PERSON_STYLE, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(UserAvatar, { user, role: "assignee", size: 16, testId: "ticket-assignee-avatar" }),
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { "data-testid": "ticket-assignee", style: PERSON_NAME_STYLE, children: authorName(user) })
-          ] }, user.login)),
-          hidden > 0 ? /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("span", { "data-testid": "ticket-assignee-more", style: ASSIGNEE_MORE_STYLE, children: [
-            "+",
-            String(hidden)
-          ] }) : null
-        ]
-      }
-    );
-  }
-  function AuthorMeta(props) {
-    const t = useMessages();
-    const { author } = props;
-    const name = authorName(author);
-    return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("span", { "data-testid": "ticket-author-group", style: AUTHOR_GROUP_STYLE, children: [
-      props.showRole ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { "data-testid": "ticket-author-role", "aria-hidden": "true", style: PERSON_ROLE_STYLE, children: t("tickets.row.author") }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("span", { style: PERSON_STYLE, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(UserAvatar, { user: author, role: "creator", size: 16, testId: "ticket-avatar" }),
-        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { "data-testid": "ticket-author", style: PERSON_NAME_STYLE, children: name })
-      ] })
-    ] });
-  }
-  function TimeMeta(props) {
-    const t = useMessages();
-    const createdAge = props.fields.showCreatedAt ? formatRelativeTime(props.createdAt, props.now, t) : "";
-    const updatedAge = props.fields.showUpdatedAt ? formatRelativeTime(props.updatedAt, props.now, t) : "";
-    const segments = [];
-    if (createdAge.length > 0) {
-      const bare = !props.fields.showUpdatedAt && props.authorShown;
-      segments.push(bare ? createdAge : t("tickets.row.created", { age: createdAge }));
-    }
-    if (updatedAge.length > 0) segments.push(t("tickets.row.updated", { age: updatedAge }));
-    if (segments.length === 0) return null;
-    return /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { "data-testid": "ticket-age", style: ROW_AGE_STYLE, children: segments.join(t("tickets.row.timeSeparator")) });
-  }
-  function pickRowLabels(labels, limit) {
-    const isTriageLabel = (label) => TRIAGE_LABELS.includes(label);
-    const chosen = /* @__PURE__ */ new Set();
-    const fill = (accept) => {
-      for (const [index, label] of labels.entries()) {
-        if (chosen.size >= limit) return;
-        if (accept(label)) chosen.add(index);
-      }
-    };
-    fill(isTriageLabel);
-    fill((label) => !isTriageLabel(label));
-    const shown = labels.filter((_, index) => chosen.has(index));
-    return { shown, hidden: labels.length - shown.length };
   }
 
   // src/panel/ticket-search.tsx
@@ -37975,118 +37548,15 @@ ${String(target.number)}`;
     return count;
   }
 
-  // src/panel/row-display-control.tsx
-  var React44 = __toESM(require_react(), 1);
-  var import_jsx_runtime36 = __toESM(require_jsx_runtime(), 1);
-  var DISPLAY_ITEMS = [
-    { field: "showAssignees", testId: "display-assignees", messageId: "tickets.row.assignees" },
-    { field: "showAuthor", testId: "display-author", messageId: "tickets.row.author" },
-    { field: "showCreatedAt", testId: "display-created", messageId: "tickets.row.createdAt" },
-    { field: "showUpdatedAt", testId: "display-updated", messageId: "tickets.row.updatedAt" }
-  ];
-  function RowDisplayControl(props) {
-    const t = useMessages();
-    const [open, setOpen] = React44.useState(false);
-    const wrapper = React44.useRef(null);
-    const trigger = React44.useRef(null);
-    React44.useEffect(() => {
-      if (!open) return void 0;
-      const onPointerDown = (event) => {
-        if (wrapper.current?.contains(event.target) === true) return;
-        setOpen(false);
-      };
-      const onKeyDown = (event) => {
-        if (event.key !== "Escape") return;
-        setOpen(false);
-        trigger.current?.focus();
-      };
-      document.addEventListener("pointerdown", onPointerDown);
-      document.addEventListener("keydown", onKeyDown);
-      return () => {
-        document.removeEventListener("pointerdown", onPointerDown);
-        document.removeEventListener("keydown", onKeyDown);
-      };
-    }, [open]);
-    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { ref: wrapper, style: ROW_DISPLAY_WRAPPER_STYLE, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
-        SegmentedButton,
-        {
-          ref: trigger,
-          testId: "display-settings",
-          label: t("tickets.row.trigger"),
-          expanded: open,
-          onClick: () => {
-            setOpen((value) => !value);
-          },
-          children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(DisplaySettingsIcon, {})
-        }
-      ),
-      open ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
-        "div",
-        {
-          role: "group",
-          "data-testid": "display-menu",
-          "aria-label": t("tickets.row.trigger"),
-          style: ROW_DISPLAY_MENU_STYLE,
-          children: DISPLAY_ITEMS.filter(
-            (item) => item.field !== "showAssignees" || props.assigneesAvailable
-          ).map((item) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
-            DisplayToggle,
-            {
-              testId: item.testId,
-              label: t(item.messageId),
-              pressed: props.fields[item.field],
-              onToggle: () => {
-                props.onToggleField(item.field);
-              }
-            },
-            item.field
-          ))
-        }
-      ) : null
-    ] });
-  }
-  function DisplayToggle(props) {
-    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(
-      "button",
-      {
-        type: "button",
-        "data-testid": props.testId,
-        "data-hover": "soft",
-        "aria-pressed": props.pressed,
-        onClick: props.onToggle,
-        style: ROW_DISPLAY_ITEM_STYLE,
-        children: [
-          props.label,
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
-            "span",
-            {
-              "aria-hidden": "true",
-              style: props.pressed ? ROW_DISPLAY_CHECK_STYLE : ROW_DISPLAY_CHECK_OFF_STYLE,
-              children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(CheckIcon, {})
-            }
-          )
-        ]
-      }
-    );
-  }
-
   // src/panel/view-preference.ts
-  var React45 = __toESM(require_react(), 1);
-  var DEFAULT_ROW_FIELDS = {
-    showAuthor: true,
-    showCreatedAt: true,
-    showUpdatedAt: false,
-    showAssignees: false
-  };
+  var React44 = __toESM(require_react(), 1);
   var DEFAULT_VIEW = {
     filter: "open",
     sortKey: "status",
     direction: "asc",
     assignedToMe: false,
     createdByMe: false,
-    layout: "flat",
-    ...DEFAULT_ROW_FIELDS
+    layout: "flat"
   };
   var STORAGE_KEY = "view-preferences";
   var STORAGE_VERSION = 1;
@@ -38125,11 +37595,7 @@ ${String(target.number)}`;
       direction: stored.direction,
       assignedToMe: stored.assignedToMe,
       createdByMe: stored.createdByMe,
-      layout: stored.layout,
-      showAuthor: stored.showAuthor,
-      showCreatedAt: stored.showCreatedAt,
-      showUpdatedAt: stored.showUpdatedAt,
-      showAssignees: stored.showAssignees
+      layout: stored.layout
     };
   }
   function writeViewPreference(store, key, preference, now = Date.now) {
@@ -38144,10 +37610,6 @@ ${String(target.number)}`;
         assignedToMe: preference.assignedToMe,
         createdByMe: preference.createdByMe,
         layout: preference.layout,
-        showAuthor: preference.showAuthor,
-        showCreatedAt: preference.showCreatedAt,
-        showUpdatedAt: preference.showUpdatedAt,
-        showAssignees: preference.showAssignees,
         savedAt: now()
       };
       const map = { version: STORAGE_VERSION, entries: evictOldest(next) };
@@ -38196,11 +37658,6 @@ ${String(target.number)}`;
       assignedToMe: isBoolean(record.assignedToMe) ? record.assignedToMe : DEFAULT_VIEW.assignedToMe,
       createdByMe: isBoolean(record.createdByMe) ? record.createdByMe : DEFAULT_VIEW.createdByMe,
       layout: isLayout(record.layout) ? record.layout : DEFAULT_VIEW.layout,
-      // 四个行内显示开关按各自默认值回退：创建人与创建时间默认开，另两个默认关。
-      showAuthor: isBoolean(record.showAuthor) ? record.showAuthor : DEFAULT_VIEW.showAuthor,
-      showCreatedAt: isBoolean(record.showCreatedAt) ? record.showCreatedAt : DEFAULT_VIEW.showCreatedAt,
-      showUpdatedAt: isBoolean(record.showUpdatedAt) ? record.showUpdatedAt : DEFAULT_VIEW.showUpdatedAt,
-      showAssignees: isBoolean(record.showAssignees) ? record.showAssignees : DEFAULT_VIEW.showAssignees,
       savedAt: typeof record.savedAt === "number" ? record.savedAt : 0
     };
   }
@@ -38235,11 +37692,11 @@ ${String(target.number)}`;
     return typeof value === "boolean";
   }
   function useViewPreference(workspaceRoot, snapshot) {
-    const store = React45.useMemo(resolvePreferenceStore, []);
+    const store = React44.useMemo(resolvePreferenceStore, []);
     const key = viewPreferenceKey(snapshot, workspaceRoot);
-    const [preference, setPreference] = React45.useState(DEFAULT_VIEW);
-    const generation = React45.useRef(0);
-    React45.useEffect(() => {
+    const [preference, setPreference] = React44.useState(DEFAULT_VIEW);
+    const generation = React44.useRef(0);
+    React44.useEffect(() => {
       const current = generation.current + 1;
       generation.current = current;
       if (key === void 0 || workspaceRoot === void 0) {
@@ -38255,7 +37712,7 @@ ${String(target.number)}`;
         active = false;
       };
     }, [store, key, workspaceRoot]);
-    const apply = React45.useCallback(
+    const apply = React44.useCallback(
       (next) => {
         generation.current += 1;
         setPreference(next);
@@ -38263,9 +37720,6 @@ ${String(target.number)}`;
       },
       [store, key]
     );
-    const toggleField = (field) => {
-      apply({ ...preference, [field]: !preference[field] });
-    };
     return {
       preference,
       setFilter: (filter) => {
@@ -38281,14 +37735,15 @@ ${String(target.number)}`;
         }
         apply({ ...preference, sortKey: key2, direction: defaultSortDirection(key2) });
       },
-      togglePerson: toggleField,
+      togglePerson: (field) => {
+        apply({ ...preference, [field]: !preference[field] });
+      },
       clearPeople: () => {
         apply({ ...preference, assignedToMe: false, createdByMe: false });
       },
       setLayout: (layout) => {
         apply({ ...preference, layout });
-      },
-      toggleRowField: toggleField
+      }
     };
   }
   function resolvePreferenceStore() {
@@ -38302,7 +37757,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/tickets-view.tsx
-  var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime36 = __toESM(require_jsx_runtime(), 1);
   var SECONDARY_BUTTON_STYLE = {
     ...BUTTON_STYLE,
     padding: "2px 6px",
@@ -38327,7 +37782,7 @@ ${String(target.number)}`;
     const t = useMessages();
     const clock = props.now ?? Date.now;
     const { snapshot, error, refreshError, phase, refresh, refreshFull, appending, loadMore } = props.request;
-    const { preference, setFilter, toggleSort, togglePerson, clearPeople, setLayout, toggleRowField } = useViewPreference(props.workspaceRoot, snapshot);
+    const { preference, setFilter, toggleSort, togglePerson, clearPeople, setLayout } = useViewPreference(props.workspaceRoot, snapshot);
     const nowValue = useNow(clock);
     const actions = useTicketActions(props.workspaceRoot, props.copy, props.client);
     const missingSkills = useMissingIntakeSkills(
@@ -38336,8 +37791,8 @@ ${String(target.number)}`;
       snapshot?.fetchedAt
     );
     const skillWarning = missingSkills.length > 0 ? { skills: missingSkills, onOpen: () => props.onOpenEnvCheck() } : void 0;
-    const [searchOpen, setSearchOpen] = React46.useState(false);
-    const [keyword, setKeyword] = React46.useState("");
+    const [searchOpen, setSearchOpen] = React45.useState(false);
+    const [keyword, setKeyword] = React45.useState("");
     const tickets = snapshot?.tickets ?? [];
     const chipCounts = countByFilter(countTickets(tickets));
     const view = viewTickets(tickets, {
@@ -38358,20 +37813,20 @@ ${String(target.number)}`;
     const focused = focusedTicket.ref;
     const hierarchy = snapshot === null ? { available: false, hint: t("tickets.layout.unavailable") } : hierarchyAvailability(snapshot.backend, snapshot.hierarchy, t);
     const layout = preference.layout === "hierarchy" && hierarchy.available ? "hierarchy" : "flat";
-    const [collapsed, setCollapsed] = React46.useState(/* @__PURE__ */ new Set());
-    const expandedFocusToken = React46.useRef(0);
-    React46.useEffect(() => {
+    const [collapsed, setCollapsed] = React45.useState(/* @__PURE__ */ new Set());
+    const expandedFocusToken = React45.useRef(0);
+    React45.useEffect(() => {
       setCollapsed(/* @__PURE__ */ new Set());
       setKeyword("");
       setSearchOpen(false);
     }, [props.workspaceRoot]);
-    React46.useEffect(() => {
+    React45.useEffect(() => {
       if (focusedTicket.ref === null || expandedFocusToken.current === focusedTicket.token) return;
       if (!tickets.some((ticket) => ticket.ref === focusedTicket.ref)) return;
       expandedFocusToken.current = focusedTicket.token;
       setCollapsed((current) => expandAncestors(tickets, current, focusedTicket.ref));
     }, [focusedTicket, tickets]);
-    const position = React46.useRef(null);
+    const position = React45.useRef(null);
     if (props.suspended) return null;
     const groups = preference.sortKey === "status" && layout === "flat" ? groupTickets(visible, snapshot?.workProgress, preference.direction) : void 0;
     const rows = buildTicketRows(
@@ -38393,13 +37848,13 @@ ${String(target.number)}`;
     const newBug = () => {
       void actions.copyPrompt((style) => newBugPrompt(t, style));
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(
       "div",
       {
         "data-testid": "tickets-view",
         style: { display: "flex", flexDirection: "column", flex: 1, minHeight: 0 },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
             Header,
             {
               snapshot,
@@ -38411,7 +37866,7 @@ ${String(target.number)}`;
               onRefreshFull: refreshFull
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
             Toolbar,
             {
               counts: snapshot === null ? null : chipCounts,
@@ -38425,9 +37880,9 @@ ${String(target.number)}`;
               skillWarning
             }
           ),
-          error !== null ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(ErrorBanner, { error, onOpenEnvCheck: props.onOpenEnvCheck }) : null,
-          snapshot !== null ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          error !== null ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(ErrorBanner, { error, onOpenEnvCheck: props.onOpenEnvCheck }) : null,
+          snapshot !== null ? /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(import_jsx_runtime36.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
               PeopleFilterRow,
               {
                 viewer: snapshot.viewer,
@@ -38437,8 +37892,8 @@ ${String(target.number)}`;
                 onClear: clearPeople
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(HierarchyNotice, { snapshot, preference, layout }),
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(HierarchyNotice, { snapshot, preference, layout }),
+            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
               TicketRows,
               {
                 position,
@@ -38454,43 +37909,37 @@ ${String(target.number)}`;
                 onKeyword: setKeyword,
                 appending,
                 copied: actions.copied,
-                manualSkills: actions.manualSkills,
                 focused,
                 now: nowValue,
-                rowFields: preference,
-                client: props.client,
                 workspaceRoot: props.workspaceRoot,
-                onOpenEnvCheck: props.onOpenEnvCheck,
                 onLoadMore: loadMore,
                 onNewFeature: newFeature,
                 onNewBug: newBug,
                 skillWarning,
-                onToggleRowField: toggleRowField,
                 onPick: props.onOpenTicket,
                 onRelationships: props.onOpenRelationships,
                 onSkillAction: actions.onSkillAction,
                 onToggleCollapse: toggleCollapse,
-                onLayout: setLayout,
-                onWorktreeCreated: refresh
+                onLayout: setLayout
               }
             )
-          ] }) : phase === "loading" ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(LoadingState, { testId: "loading", children: t("common.loadingTickets") }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(PromptCopyArea, { state: actions.copyState, onDismiss: actions.dismiss })
+          ] }) : phase === "loading" ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(LoadingState, { testId: "loading", children: t("common.loadingTickets") }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(PromptCopyArea, { state: actions.copyState, onDismiss: actions.dismiss })
         ]
       }
     );
   }
   function useFocusedTicket(focusRef, onFocusHandled, workspaceRoot) {
-    const [focused, setFocused] = React46.useState({ ref: null, token: 0 });
-    const token = React46.useRef(0);
-    React46.useEffect(() => {
+    const [focused, setFocused] = React45.useState({ ref: null, token: 0 });
+    const token = React45.useRef(0);
+    React45.useEffect(() => {
       if (focusRef === null || focusRef === void 0) return;
       token.current += 1;
       setFocused({ ref: focusRef, token: token.current });
       onFocusHandled?.();
     }, [focusRef, onFocusHandled]);
-    const previousRoot = React46.useRef(workspaceRoot);
-    React46.useEffect(() => {
+    const previousRoot = React45.useRef(workspaceRoot);
+    React45.useEffect(() => {
       if (previousRoot.current === workspaceRoot) return;
       previousRoot.current = workspaceRoot;
       setFocused((current) => current.ref === null ? current : { ref: null, token: token.current });
@@ -38503,14 +37952,14 @@ ${String(target.number)}`;
     const remaining = Math.max(0, props.snapshot.total - props.snapshot.loaded);
     const trimmedKeyword = props.keyword.trim();
     const emptyText = props.ticketCount === 0 ? t("tickets.emptyRepo") : trimmedKeyword === "" ? t("tickets.emptyFiltered") : t("tickets.emptySearch", { keyword: trimmedKeyword });
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { style: LOADED_ROW_STYLE, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { "data-testid": "loaded-total", style: LOADED_STYLE, children: t("tickets.loadedTotal", {
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(import_jsx_runtime36.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { style: LOADED_ROW_STYLE, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { "data-testid": "loaded-total", style: LOADED_STYLE, children: t("tickets.loadedTotal", {
           loaded: props.snapshot.loaded,
           total: props.snapshot.total
         }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { style: LOADED_TRAILING_STYLE, children: [
-          searchOpen ? null : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { style: LOADED_TRAILING_STYLE, children: [
+          searchOpen ? null : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
             IntakeActions,
             {
               compact: true,
@@ -38519,7 +37968,7 @@ ${String(target.number)}`;
               skillWarning: props.skillWarning
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
             TicketSearch,
             {
               keyword: props.keyword,
@@ -38528,30 +37977,17 @@ ${String(target.number)}`;
               onOpenChange: setSearchOpen
             }
           ),
-          searchOpen ? null : (
-            // 行内显示与布局同属视图偏好：同处一个分组，共用一段外框。
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(SegmentedGroup, { label: t("tickets.layoutGroup"), children: [
-              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
-                RowDisplayControl,
-                {
-                  fields: props.rowFields,
-                  assigneesAvailable: props.snapshot.backend !== "markdown",
-                  onToggleField: props.onToggleRowField
-                }
-              ),
-              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
-                LayoutToggle,
-                {
-                  layout: props.layout,
-                  hierarchy: props.hierarchy,
-                  onLayout: props.onLayout
-                }
-              )
-            ] })
-          )
+          searchOpen ? null : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(SegmentedGroup, { label: t("tickets.layoutGroup"), children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
+            LayoutToggle,
+            {
+              layout: props.layout,
+              hierarchy: props.hierarchy,
+              onLayout: props.onLayout
+            }
+          ) })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
         TicketList,
         {
           position: props.position,
@@ -38561,23 +37997,17 @@ ${String(target.number)}`;
           layout: props.layout,
           emptyText,
           copied: props.copied,
-          manualSkills: props.manualSkills,
           focused: props.focused,
           now: props.now,
-          rowFields: props.rowFields,
-          backend: props.snapshot.backend,
           workspaceRoot: props.workspaceRoot,
-          client: props.client,
-          onOpenEnvCheck: props.onOpenEnvCheck,
           onPick: props.onPick,
           onSkillAction: props.onSkillAction,
           onToggleCollapse: props.onToggleCollapse,
           workProgress: props.snapshot.workProgress,
-          agentState: props.snapshot.agentState,
-          onWorktreeCreated: props.onWorktreeCreated
+          agentState: props.snapshot.agentState
         }
       ),
-      props.snapshot.hasMore ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { style: LOAD_MORE_ROW_STYLE, children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+      props.snapshot.hasMore ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { style: LOAD_MORE_ROW_STYLE, children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
         "button",
         {
           type: "button",
@@ -38594,7 +38024,7 @@ ${String(target.number)}`;
   }
   function SourceBadge2(props) {
     const t = useMessages();
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
       "span",
       {
         "data-testid": "snapshot-source",
@@ -38608,11 +38038,11 @@ ${String(target.number)}`;
   }
   function Header(props) {
     const t = useMessages();
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("header", { style: HEADER_STYLE, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 8, minWidth: 0 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { style: REPO_CHIP_STYLE, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(FolderIcon, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("header", { style: HEADER_STYLE, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 8, minWidth: 0 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { style: REPO_CHIP_STYLE, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(FolderIcon, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
             "span",
             {
               "data-testid": "repo-name",
@@ -38622,9 +38052,9 @@ ${String(target.number)}`;
             }
           )
         ] }),
-        props.snapshot === null ? null : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { "data-testid": "backend-badge", style: BACKEND_BADGE_STYLE, children: backendLabel(props.snapshot.backend, t) }),
-        props.snapshot === null ? null : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(SourceBadge2, { source: props.snapshot.source }),
-        props.snapshot?.backend === "gitea" && props.snapshot.repositoryHost !== null ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+        props.snapshot === null ? null : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { "data-testid": "backend-badge", style: BACKEND_BADGE_STYLE, children: backendLabel(props.snapshot.backend, t) }),
+        props.snapshot === null ? null : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(SourceBadge2, { source: props.snapshot.source }),
+        props.snapshot?.backend === "gitea" && props.snapshot.repositoryHost !== null ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
           "span",
           {
             "data-testid": "repo-host",
@@ -38634,10 +38064,10 @@ ${String(target.number)}`;
           }
         ) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 4, flex: "none" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { "data-testid": "snapshot-age", style: AGE_STYLE, children: props.snapshot === null ? t("common.noSnapshot") : formatRelativeTime(props.snapshot.fetchedAt, props.now, t) }),
-        props.notice === null ? null : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { "data-testid": "refresh-error", title: props.notice, style: REFRESH_ERROR_STYLE2, children: props.notice }),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 4, flex: "none" }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { "data-testid": "snapshot-age", style: AGE_STYLE, children: props.snapshot === null ? t("common.noSnapshot") : formatRelativeTime(props.snapshot.fetchedAt, props.now, t) }),
+        props.notice === null ? null : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { "data-testid": "refresh-error", title: props.notice, style: REFRESH_ERROR_STYLE2, children: props.notice }),
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(
           "button",
           {
             type: "button",
@@ -38654,7 +38084,7 @@ ${String(target.number)}`;
             },
             style: { ...REFRESH_BUTTON_STYLE, opacity: props.busy ? 0.6 : 1 },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(RefreshIcon, {}),
+              /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(RefreshIcon, {}),
               props.busy ? t("common.refreshBusy") : t("common.refresh")
             ]
           }
@@ -38663,7 +38093,7 @@ ${String(target.number)}`;
     ] });
   }
   function IntakeAction(props) {
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(
       "button",
       {
         type: "button",
@@ -38674,7 +38104,7 @@ ${String(target.number)}`;
         onClick: props.onCopy,
         style: { ...props.style, flex: "none" },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(PlusIcon, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(PlusIcon, {}),
           props.label
         ]
       }
@@ -38683,8 +38113,8 @@ ${String(target.number)}`;
   function IntakeActions(props) {
     const t = useMessages();
     const compact = props.compact === true;
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { style: INTAKE_ACTIONS_STYLE, children: [
-      props.skillWarning === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { style: INTAKE_ACTIONS_STYLE, children: [
+      props.skillWarning === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(
         "button",
         {
           type: "button",
@@ -38699,7 +38129,7 @@ ${String(target.number)}`;
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
         IntakeAction,
         {
           testId: "new-feature",
@@ -38711,7 +38141,7 @@ ${String(target.number)}`;
           onCopy: props.onNewFeature
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
         IntakeAction,
         {
           testId: "new-bug",
@@ -38748,15 +38178,15 @@ ${String(target.number)}`;
     const t = useMessages();
     const ascending = props.direction === "asc";
     const counts = props.counts;
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { style: TOOLBAR_STYLE, children: [
-      counts === null ? null : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { style: TOOLBAR_STYLE, children: [
+      counts === null ? null : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
         "div",
         {
           role: "group",
           "aria-label": t("tickets.filterGroup"),
           "data-scroll-x": "",
           style: FILTER_SEGMENTED_STYLE,
-          children: FILTERS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          children: FILTERS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
             Chip,
             {
               testId: `filter-${item}`,
@@ -38771,15 +38201,15 @@ ${String(target.number)}`;
           ))
         }
       ),
-      counts === null ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { style: TOOLBAR_FALLBACK_STYLE, children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+      counts === null ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { style: TOOLBAR_FALLBACK_STYLE, children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
         IntakeActions,
         {
           onNewFeature: props.onNewFeature,
           onNewBug: props.onNewBug,
           skillWarning: props.skillWarning
         }
-      ) }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { role: "group", "aria-label": t("tickets.sortGroup"), style: SORT_GROUP_STYLE, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+      ) }) : /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { role: "group", "aria-label": t("tickets.sortGroup"), style: SORT_GROUP_STYLE, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
           "select",
           {
             "data-testid": "sort-key",
@@ -38789,10 +38219,10 @@ ${String(target.number)}`;
               props.onSort(event.target.value);
             },
             style: SORT_SELECT_STYLE,
-            children: SORT_OPTIONS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("option", { value: item, children: t(SORT_LABELS[item]) }, item))
+            children: SORT_OPTIONS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("option", { value: item, children: t(SORT_LABELS[item]) }, item))
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
           "button",
           {
             type: "button",
@@ -38830,7 +38260,7 @@ ${String(target.number)}`;
     fontVariantNumeric: "tabular-nums"
   };
   function Chip(props) {
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(
       "button",
       {
         type: "button",
@@ -38842,7 +38272,7 @@ ${String(target.number)}`;
         children: [
           props.label,
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { style: CHIP_COUNT_STYLE, children: props.count })
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { style: CHIP_COUNT_STYLE, children: props.count })
         ]
       }
     );
@@ -38853,7 +38283,7 @@ ${String(target.number)}`;
     const t = useMessages();
     const anyActive = props.people.assignedToMe || props.people.createdByMe;
     const viewerHint = t("tickets.people.viewerHint", { login: viewer });
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(
       "div",
       {
         role: "group",
@@ -38861,8 +38291,8 @@ ${String(target.number)}`;
         "data-testid": "people-filter",
         style: PEOPLE_ROW_STYLE,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { "aria-hidden": "true", style: { color: COLORS.tertiary, display: "inline-flex" }, children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(PeopleIcon, {}) }),
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { "aria-hidden": "true", style: { color: COLORS.tertiary, display: "inline-flex" }, children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(PeopleIcon, {}) }),
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
             PersonChip2,
             {
               testId: "people-assigned",
@@ -38875,7 +38305,7 @@ ${String(target.number)}`;
               }
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
             PersonChip2,
             {
               testId: "people-created",
@@ -38888,7 +38318,7 @@ ${String(target.number)}`;
               }
             }
           ),
-          anyActive ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          anyActive ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
             "button",
             {
               type: "button",
@@ -38899,13 +38329,13 @@ ${String(target.number)}`;
               children: t("tickets.people.clear")
             }
           ) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { "data-testid": "people-viewer", title: viewerHint, style: PEOPLE_VIEWER_STYLE, children: t("tickets.people.viewer", { login: viewer }) })
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { "data-testid": "people-viewer", title: viewerHint, style: PEOPLE_VIEWER_STYLE, children: t("tickets.people.viewer", { login: viewer }) })
         ]
       }
     );
   }
   function PersonChip2(props) {
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(
       "button",
       {
         type: "button",
@@ -38917,7 +38347,7 @@ ${String(target.number)}`;
         style: { ...PEOPLE_CHIP_STYLE, ...props.active ? PEOPLE_CHIP_ACTIVE_STYLE : void 0 },
         children: [
           props.label,
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
             "span",
             {
               style: {
@@ -38933,15 +38363,15 @@ ${String(target.number)}`;
   }
 
   // src/panel/task-panel.tsx
-  var import_jsx_runtime38 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
   var NO_CAPABILITIES = () => [];
   function TaskPanel(props) {
-    const [view, setView] = React47.useState("tickets");
-    const [focusBackend, setFocusBackend] = React47.useState(null);
+    const [view, setView] = React46.useState("tickets");
+    const [focusBackend, setFocusBackend] = React46.useState(null);
     const t = useMessages();
     const navigation2 = useDetailNavigation(props.workspaceRoot);
-    const [focusTicket, setFocusTicket] = React47.useState(null);
-    const previousView = React47.useRef("tickets");
+    const [focusTicket, setFocusTicket] = React46.useState(null);
+    const previousView = React46.useRef("tickets");
     const clientCapabilities = props.clientCapabilities ?? NO_CAPABILITIES;
     const request = useSnapshotRequest(props.client, props.workspaceRoot, props.refreshToken ?? 0);
     const open = navigation2.open;
@@ -38949,9 +38379,9 @@ ${String(target.number)}`;
       if (view !== "help") previousView.current = view;
       setView("help");
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { "data-testid": "task-panel", "data-mattwf-panel": "", style: PANEL_STYLE, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("style", { children: PANEL_SHEET }),
-      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { "data-testid": "task-panel", "data-mattwf-panel": "", style: PANEL_STYLE, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("style", { children: PANEL_SHEET }),
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
         ViewTabs,
         {
           view,
@@ -38970,7 +38400,7 @@ ${String(target.number)}`;
           onOpenHelp: openHelp
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
         PanelContent,
         {
           panel: props,
@@ -39012,7 +38442,7 @@ ${String(target.number)}`;
   function PanelContent(props) {
     const panel = props.panel;
     if (props.view === "tickets") {
-      return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
         TicketsPane,
         {
           client: panel.client,
@@ -39034,7 +38464,7 @@ ${String(target.number)}`;
       );
     }
     if (props.view === "overview") {
-      return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
         OverviewPane,
         {
           request: props.request,
@@ -39046,7 +38476,7 @@ ${String(target.number)}`;
       );
     }
     if (props.view === "env") {
-      return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
         EnvCheckView,
         {
           client: panel.client,
@@ -39057,10 +38487,10 @@ ${String(target.number)}`;
         }
       );
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(HelpView, { onBack: props.onBack });
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(HelpView, { onBack: props.onBack });
   }
   function OverviewPane(props) {
-    return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
       OverviewView,
       {
         request: props.request,
@@ -39077,7 +38507,7 @@ ${String(target.number)}`;
       const open = props.open;
       const snapshot = props.request.snapshot;
       if (open.diagram && snapshot) {
-        detail = /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+        detail = /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
           TicketRelationshipsView,
           {
             client: props.client,
@@ -39095,7 +38525,7 @@ ${String(target.number)}`;
         );
       } else {
         const current = findSnapshotTicket(snapshot?.tickets, open.target.ref) ?? open.target.ticket;
-        detail = /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+        detail = /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
           TicketDetailView,
           {
             onRelationships: props.navigation.showDiagram,
@@ -39118,8 +38548,8 @@ ${String(target.number)}`;
         );
       }
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)(import_jsx_runtime38.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
         TicketsView,
         {
           suspended: detail !== null,
@@ -39140,9 +38570,9 @@ ${String(target.number)}`;
   }
   function ViewTabs(props) {
     const t = useMessages();
-    return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { style: VIEW_BAR_STYLE, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { role: "group", "aria-label": t("common.viewGroup"), style: VIEW_TABS_STYLE, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { style: VIEW_BAR_STYLE, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { role: "group", "aria-label": t("common.viewGroup"), style: VIEW_TABS_STYLE, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
           ViewChip,
           {
             testId: "view-tickets",
@@ -39151,7 +38581,7 @@ ${String(target.number)}`;
             onClick: props.onOpenTickets
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
           ViewChip,
           {
             testId: "view-overview",
@@ -39160,7 +38590,7 @@ ${String(target.number)}`;
             onClick: props.onOpenOverview
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
           ViewChip,
           {
             testId: "view-env",
@@ -39170,9 +38600,9 @@ ${String(target.number)}`;
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { style: VIEW_ACTIONS_STYLE, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(LanguageMenu, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(TipsButton, { label: t("view.help"), onClick: props.onOpenHelp })
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { style: VIEW_ACTIONS_STYLE, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(LanguageMenu, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(TipsButton, { label: t("view.help"), onClick: props.onOpenHelp })
       ] })
     ] });
   }
@@ -39183,7 +38613,7 @@ ${String(target.number)}`;
     flex: "none"
   };
   function ViewChip(props) {
-    return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
       "button",
       {
         type: "button",
@@ -39197,7 +38627,7 @@ ${String(target.number)}`;
     );
   }
   function TipsButton(props) {
-    return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
       "button",
       {
         type: "button",
@@ -39206,12 +38636,12 @@ ${String(target.number)}`;
         title: props.label,
         onClick: props.onClick,
         style: ICON_BUTTON_STYLE,
-        children: /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(TipsIcon, {})
+        children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(TipsIcon, {})
       }
     );
   }
   function TipsIcon() {
-    return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
       "svg",
       {
         width: 14,
@@ -39224,17 +38654,17 @@ ${String(target.number)}`;
         strokeLinecap: "round",
         strokeLinejoin: "round",
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("path", { d: "M8 1.8a4.1 4.1 0 0 0-2.5 7.4c.3.2.5.5.5.9v.4h4v-.4c0-.4.2-.7.5-.9A4.1 4.1 0 0 0 8 1.8Z" }),
-          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("path", { d: "M6.4 12.6h3.2" }),
-          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("path", { d: "M7.2 14.4h1.6" })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("path", { d: "M8 1.8a4.1 4.1 0 0 0-2.5 7.4c.3.2.5.5.5.9v.4h4v-.4c0-.4.2-.7.5-.9A4.1 4.1 0 0 0 8 1.8Z" }),
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("path", { d: "M6.4 12.6h3.2" }),
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("path", { d: "M7.2 14.4h1.6" })
         ]
       }
     );
   }
 
   // src/panel/workspace-picker.tsx
-  var React48 = __toESM(require_react(), 1);
-  var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
+  var React47 = __toESM(require_react(), 1);
+  var import_jsx_runtime38 = __toESM(require_jsx_runtime(), 1);
   var PICKER_STYLE = {
     display: "flex",
     flexDirection: "column",
@@ -39290,9 +38720,9 @@ ${String(target.number)}`;
   };
   function WorkspacePicker(props) {
     const t = useMessages();
-    return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { "data-testid": "workspace-picker", style: PICKER_STYLE, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { style: PICKER_TITLE_STYLE, children: t("workspace.pickerTitle") }),
-      props.candidates.map((candidate) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { "data-testid": "workspace-picker", style: PICKER_STYLE, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { style: PICKER_TITLE_STYLE, children: t("workspace.pickerTitle") }),
+      props.candidates.map((candidate) => /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)(
         "button",
         {
           type: "button",
@@ -39304,11 +38734,11 @@ ${String(target.number)}`;
           },
           style: PICKER_BUTTON_STYLE,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("span", { style: PICKER_ROW_STYLE, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { style: PICKER_LABEL_STYLE, children: candidateLabel(candidate) }),
-              /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { "data-testid": "workspace-candidate-use", style: PICKER_USE_STYLE, children: t("workspace.use") })
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("span", { style: PICKER_ROW_STYLE, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { style: PICKER_LABEL_STYLE, children: candidateLabel(candidate) }),
+              /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { "data-testid": "workspace-candidate-use", style: PICKER_USE_STYLE, children: t("workspace.use") })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { style: PICKER_PATH_STYLE, children: candidate.path })
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { style: PICKER_PATH_STYLE, children: candidate.path })
           ]
         },
         candidate.id
@@ -39320,7 +38750,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/main.tsx
-  var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
   var hostState = {
     candidates: null,
     workspaceRoot: "",
@@ -39387,10 +38817,10 @@ ${String(target.number)}`;
     });
   }
   function App(props) {
-    const host = React49.useSyncExternalStore(subscribeHost, getHostState);
-    const [probe, setProbe] = React49.useState(null);
-    const [workerReachable, setWorkerReachable] = React49.useState(false);
-    React49.useEffect(() => {
+    const host = React48.useSyncExternalStore(subscribeHost, getHostState);
+    const [probe, setProbe] = React48.useState(null);
+    const [workerReachable, setWorkerReachable] = React48.useState(false);
+    React48.useEffect(() => {
       let active = true;
       void probePanelCapabilities().then((next) => {
         if (active) setProbe(next);
@@ -39399,7 +38829,7 @@ ${String(target.number)}`;
         active = false;
       };
     }, []);
-    React49.useEffect(() => {
+    React48.useEffect(() => {
       let active = true;
       void props.client.cache("").then(
         () => {
@@ -39413,22 +38843,22 @@ ${String(target.number)}`;
         active = false;
       };
     }, [props.client]);
-    const capabilities = React49.useMemo(
+    const capabilities = React48.useMemo(
       () => probe === null ? [] : panelCapabilityDiagnostics(probe, workerReachable),
       [probe, workerReachable]
     );
-    const loadAvatar = React49.useMemo(
+    const loadAvatar = React48.useMemo(
       () => createAvatarSourceLoader(props.client),
       [props.client]
     );
     const candidates = host.candidates;
-    return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(
       "div",
       {
         "data-mattwf-panel": "",
         style: { display: "flex", flexDirection: "column", height: "100%", minHeight: 0 },
         children: [
-          candidates === null || candidates.length === 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(
+          candidates === null || candidates.length === 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
             WorkspacePicker,
             {
               candidates,
@@ -39437,7 +38867,7 @@ ${String(target.number)}`;
               }
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(AvatarSourceProvider, { loader: loadAvatar, children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(AvatarSourceProvider, { loader: loadAvatar, children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
             TaskPanel,
             {
               client: props.client,
@@ -39471,7 +38901,7 @@ ${String(target.number)}`;
   injectTheme();
   void syncWorkspaceClaim(client);
   (0, import_client.createRoot)(container).render(
-    /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(LocaleProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(App, { client }) })
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(LocaleProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(App, { client }) })
   );
 })();
 /*! Bundled license information:
