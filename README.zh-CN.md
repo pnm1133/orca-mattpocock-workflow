@@ -77,13 +77,17 @@ npx skills update -g matt-bug matt-feature
 
 如果你已经卸载了插件，可以从各已存在的 agent 技能目录（`~/.claude/skills`、`~/.codex/skills`、
 `~/.agents/skills`）里只删除 `SKILL.md` 和 `agents/openai.yaml`，并在目录为空时移除 `agents` 与技能目录。
-你放进去的其他文件会保留，不存在的目录会跳过：
+你放进去的其他文件会保留，不存在的目录会跳过；带符号链接的技能由其他工具管理，也会跳过：
 
 ```bash
 for dir in ~/.claude/skills ~/.codex/skills ~/.agents/skills; do
   for skill in matt-bug matt-feature; do
-    rm -f "$dir/$skill/SKILL.md" "$dir/$skill/agents/openai.yaml"
-    rmdir "$dir/$skill/agents" "$dir/$skill" 2>/dev/null || true
+    s="$dir/$skill"
+    for p in "${dir%/skills}" "$dir" "$s" "$s/agents" "$s/SKILL.md" "$s/agents/openai.yaml"; do
+      [ -L "$p" ] && continue 2
+    done
+    rm -f "$s/SKILL.md" "$s/agents/openai.yaml"
+    rmdir "$s/agents" "$s" 2>/dev/null || true
   done
 done
 ```

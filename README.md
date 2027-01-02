@@ -97,14 +97,18 @@ npx skills update -g matt-bug matt-feature
 
 If you already removed the plugin, delete only `SKILL.md` and `agents/openai.yaml` from each
 existing agent skill folder (`~/.claude/skills`, `~/.codex/skills`, `~/.agents/skills`) and remove
-empty `agents` and skill folders. Any other files you put in those folders stay, and missing
-folders are skipped:
+empty `agents` and skill folders. Any other files you put in those folders stay, missing folders
+are skipped, and linked skills are skipped because another tool manages them:
 
 ```bash
 for dir in ~/.claude/skills ~/.codex/skills ~/.agents/skills; do
   for skill in matt-bug matt-feature; do
-    rm -f "$dir/$skill/SKILL.md" "$dir/$skill/agents/openai.yaml"
-    rmdir "$dir/$skill/agents" "$dir/$skill" 2>/dev/null || true
+    s="$dir/$skill"
+    for p in "${dir%/skills}" "$dir" "$s" "$s/agents" "$s/SKILL.md" "$s/agents/openai.yaml"; do
+      [ -L "$p" ] && continue 2
+    done
+    rm -f "$s/SKILL.md" "$s/agents/openai.yaml"
+    rmdir "$s/agents" "$s" 2>/dev/null || true
   done
 done
 ```
