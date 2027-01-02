@@ -46,8 +46,11 @@ The interaction is designed around the capabilities Orca plugins actually expose
   Every failure comes with an executable remedy. With several `gh` accounts signed in, a repository
   the active account cannot see is read and written with one that can
   ([ADR 0004](docs/adr/0004-github-account-fallback.md)); the check names the account in use.
-- **Workflow help**: intake and triage state machines, feature chain, bug chain, interview vs. diagram,
-  and the review / PR flow after implementation.
+- **Workflow help**: intake and triage state machines, feature chain (`/implement-spec` or
+  `/implement`), bug chain (`/diagnosing-bugs` when the cause is not clear, or `/implement` when it is
+  clear), interview vs. diagram, and the PR flow after implementation (`/implement` and
+  `/implement-spec` already run `code-review`; `/code-review` stays available as an optional
+  standalone check).
 
 ## Capability boundaries and tradeoffs
 
