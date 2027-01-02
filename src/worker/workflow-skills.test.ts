@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { createWorkflowSkills, renderSkillFile } from './workflow-skills.ts'
+import { createWorkflowSkills, renderOpenAiYaml, renderSkillFile } from './workflow-skills.ts'
 
 const skillsRoot = resolve(import.meta.dirname, '../../skills')
 
@@ -15,9 +15,25 @@ describe('入池技能文件', () => {
     }
   })
 
+  it('仓库里的 agents/openai.yaml 与生成的配置一致', async () => {
+    for (const skill of createWorkflowSkills()) {
+      const file = join(skillsRoot, skill.name, 'agents', 'openai.yaml')
+      await expect(readFile(file, 'utf8')).resolves.toBe(renderOpenAiYaml(skill))
+    }
+  })
+
   it('runs only when the user types the command', () => {
     for (const skill of createWorkflowSkills()) {
       expect(renderSkillFile(skill).split('---')[1]).toContain('\ndisable-model-invocation: true\n')
+    }
+  })
+
+  it('disables implicit invocation in agents/openai.yaml for Codex', () => {
+    for (const skill of createWorkflowSkills()) {
+      const yaml = renderOpenAiYaml(skill)
+      expect(yaml).toContain('display_name: "')
+      expect(yaml).toContain('short_description: "')
+      expect(yaml).toContain('allow_implicit_invocation: false\n')
     }
   })
 

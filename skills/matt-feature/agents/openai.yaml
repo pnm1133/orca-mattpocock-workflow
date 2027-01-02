@@ -1,0 +1,5 @@
+interface:
+  display_name: "Matt Feature"
+  short_description: "Write feature requests as raw tickets"
+policy:
+  allow_implicit_invocation: false

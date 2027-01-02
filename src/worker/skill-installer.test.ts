@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { installPoolSkills } from './skill-installer.ts'
-import { createWorkflowSkills, renderSkillFile } from './workflow-skills.ts'
+import { createWorkflowSkills, renderOpenAiYaml, renderSkillFile } from './workflow-skills.ts'
 
 let target = ''
 
@@ -29,6 +29,8 @@ describe('入池技能安装', () => {
     for (const skill of createWorkflowSkills()) {
       const copied = await readFile(join(target, skill.name, 'SKILL.md'), 'utf8')
       expect(copied).toBe(renderSkillFile(skill))
+      const yaml = await readFile(join(target, skill.name, 'agents', 'openai.yaml'), 'utf8')
+      expect(yaml).toBe(renderOpenAiYaml(skill))
     }
   })
 
@@ -40,6 +42,38 @@ describe('入池技能安装', () => {
     const result = await installPoolSkills({ targets: [target] })
 
     expect(await readFile(edited, 'utf8')).toBe('my own notes\n')
+    expect(result.kept).toEqual([{ skill: 'matt-bug', directory: target }])
+    expect(result.installed).toEqual([{ skill: 'matt-feature', directory: target }])
+    expect(result.failed).toEqual([])
+  })
+
+  it('只存在当前版本的 SKILL.md 时补写 agents/openai.yaml', async () => {
+    const bug = createWorkflowSkills().find((skill) => skill.name === 'matt-bug')!
+    await mkdir(join(target, 'matt-bug'), { recursive: true })
+    await writeFile(join(target, 'matt-bug', 'SKILL.md'), renderSkillFile(bug))
+
+    const result = await installPoolSkills({ targets: [target] })
+
+    const yaml = await readFile(join(target, 'matt-bug', 'agents', 'openai.yaml'), 'utf8')
+    expect(yaml).toBe(renderOpenAiYaml(bug))
+    expect(result.installed.map((entry) => entry.skill).sort()).toEqual([
+      'matt-bug',
+      'matt-feature',
+    ])
+    expect(result.kept).toEqual([])
+    expect(result.failed).toEqual([])
+  })
+
+  it('用户改过的 agents/openai.yaml 保持原样，并报告为保留', async () => {
+    const bug = createWorkflowSkills().find((skill) => skill.name === 'matt-bug')!
+    const edited = join(target, 'matt-bug', 'agents', 'openai.yaml')
+    await mkdir(join(target, 'matt-bug', 'agents'), { recursive: true })
+    await writeFile(join(target, 'matt-bug', 'SKILL.md'), renderSkillFile(bug))
+    await writeFile(edited, 'policy:\n  allow_implicit_invocation: true\n')
+
+    const result = await installPoolSkills({ targets: [target] })
+
+    expect(await readFile(edited, 'utf8')).toBe('policy:\n  allow_implicit_invocation: true\n')
     expect(result.kept).toEqual([{ skill: 'matt-bug', directory: target }])
     expect(result.installed).toEqual([{ skill: 'matt-feature', directory: target }])
     expect(result.failed).toEqual([])
