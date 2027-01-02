@@ -8,7 +8,7 @@ English | [简体中文](README.zh-CN.md)
   canonical path (`README.md`, `docs/development.md`, `GLOSSARY.md`, `src/*/README.md`); the Chinese
   translation sits next to it as `*.zh-CN.md`. Every pair starts with a language switcher, and a
   content change updates both files in the same pull request.
-- **Agent operating docs** (`AGENTS.md`, `CLAUDE.md`, `docs/agents/*.md`) are English only, with no
+- **Agent operating docs** (`AGENTS.md`, `CLAUDE.md`, `CODING_STANDARDS.md`, `docs/agents/*.md`) are English only, with no
   `*.zh-CN.md` twin: they configure the agent workflow and are not user documentation.
 - **Research notes** (`docs/research/*.md`) are Vietnamese only: they are notes for the owner of this
   project, not rules for agents.

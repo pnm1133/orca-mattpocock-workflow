@@ -7,7 +7,7 @@
 - **公开文档**同时维护英文与简体中文。英文文件占规范路径（`README.md`、`docs/development.md`、
   `GLOSSARY.md`、`src/*/README.md`），中文译文放在同目录的 `*.zh-CN.md`。每一对文件开头都有语言切换链接；
   改内容时在同一个 PR 里同时更新两份。
-- **代理运行文档**（`AGENTS.md`、`CLAUDE.md`、`docs/agents/*.md`）只用英文，不配 `*.zh-CN.md` 译文：
+- **代理运行文档**（`AGENTS.md`、`CLAUDE.md`、`CODING_STANDARDS.md`、`docs/agents/*.md`）只用英文，不配 `*.zh-CN.md` 译文：
   它们配置代理工作流，不属于面向用户的文档。
 - **研究笔记**（`docs/research/*.md`）只用越南文：它们是给项目所有者看的笔记，不是代理要遵守的规则。
 - **技能正文**（`skills/*/SKILL.md`）只用英文：它们是提示词内容，不是界面文案，不跟随面板语言设置。
