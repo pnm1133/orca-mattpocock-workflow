@@ -539,28 +539,35 @@ describe('intake skill warning', () => {
 
   it('names the missing skills and opens the environment check', async () => {
     const onOpenEnvCheck = vi.fn()
-    await mount(view({ request: resolution({ missingIntakeSkills: ['mattwf-dev-feature', 'mattwf-dev-bug'] }), onOpenEnvCheck }))
+    await mount(view({ request: resolution({ missingIntakeSkills: ['matt-feature', 'matt-bug'] }), onOpenEnvCheck }))
     await flush()
 
     const warning = button('intake-skill-missing')
     expect(warning.textContent).toContain(ZH['tickets.skillMissing'])
     expect(warning.title).toBe(
-      ZH['tickets.skillMissingHint'].replace('{skills}', 'mattwf-dev-feature, mattwf-dev-bug'),
+      ZH['tickets.skillMissingHint'].replace('{skills}', 'matt-feature, matt-bug'),
     )
     await click(warning)
     expect(onOpenEnvCheck).toHaveBeenCalledOnce()
   })
 
   it.each([
-    [{ harness: true, featureChain: true }, '/supervise-feature'],
-    [{ harness: true }, '/mattwf-dev-feature'],
-  ])('New feature in a harness %o copies %s', async (harness, command) => {
+    [{}, '/matt-feature', '/matt-bug'],
+    [{ harness: true }, '/matt-feature', '/matt-bug'],
+    [{ harness: true, featureChain: true }, '/matt-feature', '/matt-bug'],
+    [
+      { style: 'codex', harness: true, featureChain: true, plugins: ['agent-harness'] },
+      '$matt-feature',
+      '$matt-bug',
+    ],
+  ])('intake buttons with %o copy %s and %s', async (extra, featureCommand, bugCommand) => {
     const copied: string[] = []
-    await mount(view({ request: resolution(harness), onCopy: (text) => copied.push(text) }))
+    await mount(view({ request: resolution(extra), onCopy: (text) => copied.push(text) }))
     await click(button('new-feature'))
+    await click(button('new-bug'))
     await flush()
 
-    expect(copied.map((text) => text.split('\n')[0])).toEqual([command])
+    expect(copied.map((text) => text.split('\n')[0])).toEqual([featureCommand, bugCommand])
   })
 
   it('stays quiet when the skills are installed', async () => {

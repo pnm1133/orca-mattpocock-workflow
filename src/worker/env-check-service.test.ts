@@ -50,7 +50,7 @@ function harness(
     throwingHome?: boolean
     plugins?: readonly AgentPlugin[]
     /** 技能目录里有没有技能；默认什么都有。 */
-    skillsOnDisk?: boolean
+    skillsOnDisk?: boolean | readonly string[]
   } = {},
 ): {
   readonly service: EnvCheckService
@@ -84,8 +84,13 @@ function harness(
     },
     localIssues: async () => ({ status: 'no-scratch' }),
     skills: {
-      locate: async (_root, name) =>
-        options.skillsOnDisk === false ? undefined : `/skills/${name}`,
+      locate: async (_root, name) => {
+        if (options.skillsOnDisk === false) return undefined
+        if (Array.isArray(options.skillsOnDisk)) {
+          return options.skillsOnDisk.includes(name) ? `/skills/${name}` : undefined
+        }
+        return `/skills/${name}`
+      },
     },
     plugins: { find: async () => options.plugins ?? [] },
     run,
@@ -294,5 +299,31 @@ describe('技能插件检查', () => {
       id: 'env.detail.pluginMissingSkills',
       params: { installs: ['Claude Code 1.0.0'], skills: ['code-review'] },
     })
+  })
+})
+
+describe('入池技能检查', () => {
+  it('按新名字检查 matt-bug 与 matt-feature，不认旧的 mattwf-dev-* 目录', async () => {
+    const oldOnly = harness({ skillsOnDisk: ['mattwf-dev-bug', 'mattwf-dev-feature'] })
+    const oldReport = reportOf(
+      await oldOnly.service.handle(RPC_METHODS.envCheck, { workspaceRoot: WORKSPACE }),
+    )
+    expect(
+      oldReport.capabilities.filter((entry) => entry.id.startsWith('skill.')),
+    ).toEqual([
+      { id: 'skill.matt-bug', category: 'host-service', status: 'missing' },
+      { id: 'skill.matt-feature', category: 'host-service', status: 'missing' },
+    ])
+
+    const renamed = harness({ skillsOnDisk: ['matt-bug', 'matt-feature'] })
+    const renamedReport = reportOf(
+      await renamed.service.handle(RPC_METHODS.envCheck, { workspaceRoot: WORKSPACE }),
+    )
+    expect(
+      renamedReport.capabilities.filter((entry) => entry.id.startsWith('skill.')),
+    ).toEqual([
+      { id: 'skill.matt-bug', category: 'host-service', status: 'present' },
+      { id: 'skill.matt-feature', category: 'host-service', status: 'present' },
+    ])
   })
 })

@@ -43,7 +43,7 @@ Orca 插件的能力由宿主给定，下面是本插件在这些边界内给出
 |---|---|---|
 | 提示词填进当前会话 | **复制提示词** | Orca 插件没有「写会话草稿」的能力；复制后由用户自己粘贴 |
 | 提示词填进新会话 | 不提供 | Orca 的 `agent.launch` 只起终端型 agent，不构成会话草稿 |
-| 注册运行时技能 `/mattwf-dev-feature`、`/mattwf-dev-bug` | 技能文件随插件分发，环境检查里一键安装 | Orca 插件不能贡献技能（`contributes.skills` 是保留点） |
+| 注册运行时技能 `/matt-feature`、`/matt-bug` | 技能文件随插件分发，环境检查里一键安装 | Orca 插件不能贡献技能（`contributes.skills` 是保留点） |
 | 插件私有 HTTP 路由 | 面板 ↔ worker 进程内桥（`orca.plugin.request`） | Orca 面板与 worker 同属一个插件，直接用桥 |
 | 宿主数据根下的缓存目录 | `~/.orca-mattpocock-workflow/cache/` | Orca 没有对应数据根 |
 | 浏览器 `localStorage` 记视图偏好 | `orca.storage` | 插件私有存储，按仓库记筛选、排序、人员开关与行内显示开关 |
@@ -62,16 +62,16 @@ Orca 插件的能力由宿主给定，下面是本插件在这些边界内给出
 ## 安装和更新入池技能
 
 除了在插件的「环境检查」里安装，也可以用 [Skills CLI](https://github.com/vercel-labs/skills)
-为当前用户全局安装 `mattwf-dev-bug` 和 `mattwf-dev-feature`。需要 Node.js 22.20 或更高版本，且本机 Git 能读取这个私有仓库。
+为当前用户全局安装 `matt-bug` 和 `matt-feature`。需要 Node.js 22.20 或更高版本，且本机 Git 能读取这个私有仓库。
 
 ```bash
-npx skills add pnm1133/orca-mattpocock-workflow -g --skill mattwf-dev-bug mattwf-dev-feature
+npx skills add pnm1133/orca-mattpocock-workflow -g --skill matt-bug matt-feature
 ```
 
 插件升级不会自动更新已安装的技能。用上面的命令安装后，可单独更新这两个技能：
 
 ```bash
-npx skills update -g mattwf-dev-bug mattwf-dev-feature
+npx skills update -g matt-bug matt-feature
 ```
 
 ## 工作区怎么认

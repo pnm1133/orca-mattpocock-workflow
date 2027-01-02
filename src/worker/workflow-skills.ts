@@ -18,9 +18,14 @@ import { TRACKER_LABELS, type TrackerLabelNames } from '../protocol/labels.ts'
 /** 技能正文用英文目录渲染：技能是给 agent 读的规约，不随界面语言变化。 */
 const EN = MESSAGES['en']
 
+/** 一个入池技能随插件分发的文件（相对技能目录）。 */
+export const WORKFLOW_SKILL_FILES = ['SKILL.md', 'agents/openai.yaml'] as const
+
 /** 一个入池技能的定义。 */
 export interface WorkflowSkillDefinition {
   readonly name: string
+  readonly displayName: string
+  readonly shortDescription: string
   readonly description: string
   /** 技能正文；写入 `SKILL.md` 的 frontmatter 之后。 */
   readonly content: string
@@ -59,6 +64,30 @@ export function renderSkillFile(skill: WorkflowSkillDefinition): string {
   ].join('\n')
 }
 
+/**
+ * 把技能定义渲染成 Codex 读取的 `agents/openai.yaml`。
+ * @param skill - 技能定义。
+ * @returns 声明展示名、简介与禁止隐式触发的 YAML 内容。
+ */
+export function renderOpenAiYaml(skill: WorkflowSkillDefinition): string {
+  return [
+    'interface:',
+    `  display_name: ${JSON.stringify(skill.displayName)}`,
+    `  short_description: ${JSON.stringify(skill.shortDescription)}`,
+    'policy:',
+    // Codex ignores disable-model-invocation in SKILL.md and reads this flag instead.
+    '  allow_implicit_invocation: false',
+    '',
+  ].join('\n')
+}
+
+function displayNameOf(skillName: string): string {
+  return skillName
+    .split('-')
+    .map((part) => (part.length === 0 ? '' : part[0]!.toUpperCase() + part.slice(1)))
+    .join(' ')
+}
+
 function createWorkflowSkill(
   intake: IntakeCommandDefinition,
   labels: TrackerLabelNames,
@@ -66,6 +95,8 @@ function createWorkflowSkill(
   const command = FLOW_COMMANDS[intake.command]
   return {
     name: command.name,
+    displayName: displayNameOf(command.name),
+    shortDescription: EN[command.summaryKey],
     description: EN[intake.descriptionKey],
     content: intakeContent(intake, labels),
   }

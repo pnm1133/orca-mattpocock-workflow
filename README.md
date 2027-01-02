@@ -59,7 +59,7 @@ Orca defines what a plugin may do. These are the choices this plugin makes insid
 |---|---|---|
 | Put a prompt into the current session | **Copy the prompt** | Orca plugins cannot write a session draft; the user pastes it |
 | Put a prompt into a new session | Not provided | Orca's `agent.launch` starts terminal agents, which is not a session draft |
-| Register runtime skills `/mattwf-dev-feature`, `/mattwf-dev-bug` | Skill files ship with the plugin and the environment check installs them | Orca plugins cannot contribute skills (`contributes.skills` is reserved) |
+| Register runtime skills `/matt-feature`, `/matt-bug` | Skill files ship with the plugin and the environment check installs them | Orca plugins cannot contribute skills (`contributes.skills` is reserved) |
 | Plugin-private HTTP routes | In-process panel ↔ worker bridge (`orca.plugin.request`) | The panel and worker belong to the same plugin; use the bridge directly |
 | Cache directory under the host data root | `~/.orca-mattpocock-workflow/cache/` | Orca has no matching data root |
 | Browser `localStorage` for view preferences | `orca.storage` | Plugin-private storage; filters, sorting, people toggles and row-display toggles are kept per repository |
@@ -80,18 +80,18 @@ Triage semantics are one set: ready / blocked / closed, triage labels (`needs-tr
 ## Install and update intake skills
 
 As an alternative to the plugin’s environment check, use the [Skills CLI](https://github.com/vercel-labs/skills)
-to install `mattwf-dev-bug` and `mattwf-dev-feature` globally for your user account. This requires Node.js
+to install `matt-bug` and `matt-feature` globally for your user account. This requires Node.js
 22.20 or later and Git access to this private repository.
 
 ```bash
-npx skills add pnm1133/orca-mattpocock-workflow -g --skill mattwf-dev-bug mattwf-dev-feature
+npx skills add pnm1133/orca-mattpocock-workflow -g --skill matt-bug matt-feature
 ```
 
 Upgrading the plugin does not update installed skills. If you installed them with the command above,
 update just these two skills with:
 
 ```bash
-npx skills update -g mattwf-dev-bug mattwf-dev-feature
+npx skills update -g matt-bug matt-feature
 ```
 
 ## How the workspace is resolved

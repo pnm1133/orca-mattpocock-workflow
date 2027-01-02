@@ -21,7 +21,7 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   the copied text matches the client the user pastes into. The Manual skills menu reads it when the
   menu opens. An unreachable worker falls back to the
   Claude Code style instead of blocking the copy. The tickets view also asks on open and after a
-  refresh, and shows a warning beside the intake buttons when `mattwf-dev-feature` or `mattwf-dev-bug` is not installed. The
+  refresh, and shows a warning beside the intake buttons when `matt-feature` or `matt-bug` is not installed. The
   warning opens the environment check and never blocks the copy. `help-view.tsx` asks the same
   question to pick the harness or the matt flows.
 - `prompts.ts`: the prompt texts the panel copies. `ticketPrompt` and the intake prompts take the

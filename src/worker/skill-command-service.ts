@@ -115,10 +115,7 @@ export function createSkillCommandService(host: SkillCommandHost): SkillCommandS
         ...(plugins.length > 0 ? { plugins } : {}),
       }
       if (workspaceRoot === undefined) return base
-      // With the feature chain New feature copies a harness command, so only + bug needs its skill.
-      const commands = featureChain
-        ? (['intakeBug'] as const)
-        : (['intakeFeature', 'intakeBug'] as const)
+      const commands = ['intakeFeature', 'intakeBug'] as const
       const missingIntakeSkills: string[] = []
       for (const command of commands) {
         const name = FLOW_COMMANDS[command].name

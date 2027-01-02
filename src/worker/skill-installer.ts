@@ -10,6 +10,7 @@ import { dirname, join, resolve } from 'node:path'
 
 import { FLOW_COMMANDS } from '../protocol/flow.ts'
 import { providerSkillDirectories } from './skill-catalog.ts'
+import { WORKFLOW_SKILL_FILES } from './workflow-skills.ts'
 import type { DisplayText } from '../protocol/message.ts'
 
 /** 入池技能的名字；与协议里的命令名一致。 */
@@ -24,7 +25,7 @@ export interface SkillInstallResult {
   readonly targets: readonly string[]
   /** 写入成功，或已经是同样内容的技能与目录。 */
   readonly installed: readonly { readonly skill: string; readonly directory: string }[]
-  /** 已有内容不同的 SKILL.md、因此原样保留的技能与目录。 */
+  /** 已有内容不同的技能文件、因此原样保留的技能与目录。 */
   readonly kept: readonly { readonly skill: string; readonly directory: string }[]
   /** 写入失败的技能与目录，以及原因。 */
   readonly failed: readonly {
@@ -86,14 +87,22 @@ export async function installPoolSkills(options: SkillInstallOptions = {}): Prom
   return { targets, installed, kept, failed }
 }
 
-/** 把一个技能复制到目标目录；已有不同内容时不动它。 */
+/** 把一个技能的全部文件复制到目标目录；已有不同内容的文件不动它。 */
 async function installSkill(
   source: string,
   skill: string,
   target: string,
 ): Promise<'installed' | 'kept'> {
-  const from = join(source, skill, 'SKILL.md')
-  const to = join(target, skill, 'SKILL.md')
+  let kept = false
+  for (const file of WORKFLOW_SKILL_FILES) {
+    const outcome = await installFile(join(source, skill, file), join(target, skill, file))
+    if (outcome === 'kept') kept = true
+  }
+  return kept ? 'kept' : 'installed'
+}
+
+/** 复制单个文件；目标已存在且字节不同时原样保留。 */
+async function installFile(from: string, to: string): Promise<'installed' | 'kept'> {
   await mkdir(dirname(to), { recursive: true })
   try {
     await copyFile(from, to, constants.COPYFILE_EXCL)
@@ -150,7 +159,10 @@ async function locatePluginSkillsDirectory(): Promise<string | undefined> {
   let current = resolve(import.meta.dirname)
   for (let depth = 0; depth < 6; depth += 1) {
     const candidate = join(current, 'skills')
-    if (await isFile(join(candidate, POOL_SKILL_NAMES[0], 'SKILL.md'))) {
+    const hasAllFiles = await Promise.all(
+      WORKFLOW_SKILL_FILES.map((file) => isFile(join(candidate, POOL_SKILL_NAMES[0], file))),
+    )
+    if (hasAllFiles.every(Boolean)) {
       return candidate
     }
     const parent = dirname(current)

@@ -785,7 +785,7 @@ const ZH_CN = {
   'help.harness.intro':
     '这个工作区使用 agent-harness。每次调用 supervise 命令只走一步，然后停下等你；节点第二行是步骤参数，写在工单后面；file 不需要工单，直接写你的话。PR 由你合并。',
   'help.tabsAria': '场景',
-  'help.legend.plugin': 'mattwf-dev- 插件命令',
+  'help.legend.plugin': 'matt- 插件命令',
   'help.legend.matt': 'matt 技能',
   'help.legend.harness': 'agent-harness 命令与步骤',
   'help.legend.stop': 'agent 停下，等你发下一条命令',
@@ -1652,7 +1652,7 @@ const EN = {
   'help.harness.intro':
     'This workspace uses agent-harness. Each call of a supervise command runs one step, then stops for you. The second line of a node is the step to write after the ticket; file needs no ticket, only your words. You merge the pull request.',
   'help.tabsAria': 'Scenarios',
-  'help.legend.plugin': 'mattwf-dev- plugin commands',
+  'help.legend.plugin': 'matt- plugin commands',
   'help.legend.matt': 'matt skills',
   'help.legend.harness': 'agent-harness command and step',
   'help.legend.stop': 'The agent stops and waits for your next command',

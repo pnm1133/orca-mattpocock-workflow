@@ -16,12 +16,11 @@
 
 | 技能            | 作用                                   |
 | --------------- | -------------------------------------- |
-| `mattwf-dev-bug`    | 把缺陷报告写成原始工单，只建票不定性   |
-| `mattwf-dev-feature`| 把需求写成原始工单，只建票不访谈       |
+| `matt-bug`      | 把缺陷报告写成原始工单，只建票不定性   |
+| `matt-feature`  | 把需求写成原始工单，只建票不访谈       |
 
 正文由 `src/worker/workflow-skills.ts` 从 `src/protocol/flow.ts` 的流程定义与
-`src/protocol/labels.ts` 的标签映射生成，`workflow-skills.test.ts` 会检查仓库里的
-`SKILL.md` 与生成结果一致，改了流程定义要重新生成这两个文件。
+`src/protocol/labels.ts` 的标签映射生成。每个技能目录包含 `SKILL.md` 和 `agents/openai.yaml`，保证在 Claude Code、agy 和 Codex 中都只能由用户主动触发。`workflow-skills.test.ts` 会检查仓库里的文件与生成结果一致，改了流程定义要重新生成这两个技能。
 
 建票后，agent 回读工单并核对内容和标签。验收通过只返回链接或本地路径，需手动补图时注明。
 
