@@ -179,21 +179,21 @@ describe('skill command resolution validation', () => {
   })
 
   it('ignores unknown fields sent by an older worker', async () => {
-    const withLegacyBooleans = {
+    const withUnknownBooleans = {
       style: 'claude',
       source: 'default',
-      harness: true,
-      featureChain: true,
+      legacyFlag: true,
+      extraBoolean: true,
     }
-    const withLegacyNonBoolean = {
+    const withUnknownValues = {
       style: 'claude',
       source: 'default',
-      harness: 'legacy',
+      unknownText: 'legacy',
       extraField: 123,
     }
 
-    expect((await clientFor(withLegacyBooleans).skillCommand('/ws')).ok).toBe(true)
-    expect((await clientFor(withLegacyNonBoolean).skillCommand('/ws')).ok).toBe(true)
+    expect((await clientFor(withUnknownBooleans).skillCommand('/ws')).ok).toBe(true)
+    expect((await clientFor(withUnknownValues).skillCommand('/ws')).ok).toBe(true)
   })
 
   it('rejects invalid style, source, or optional arrays', async () => {
