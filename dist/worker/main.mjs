@@ -411,7 +411,7 @@ var ZH_CN = {
   "env.remedy.installSummary": "\u5DF2\u5B89\u88C5 {count} \u4E2A\u6280\u80FD\u3002",
   "env.remedy.installSummaryPartial": "\u5DF2\u5B89\u88C5 {installed} \u4E2A\u6280\u80FD\uFF0C{failed} \u4E2A\u6587\u4EF6\u5199\u5165\u5931\u8D25\u3002",
   "env.remedy.installFailureItem": "{file}\uFF1A{reason}",
-  "env.remedy.installKept": "\u4FDD\u7559\u4E86 {count} \u4E2A\u5185\u5BB9\u4E0D\u540C\u7684\u6280\u80FD\u76EE\u5F55\uFF1A{folders}\u3002\u5220\u6389\u8BE5\u76EE\u5F55\u540E\u91CD\u65B0\u5B89\u88C5\u5373\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
+  "env.remedy.installKept": "\u4FDD\u7559\u4E86 {count} \u4E2A\u5185\u5BB9\u4E0D\u540C\u7684\u6280\u80FD\u76EE\u5F55\uFF1A{folders}\u3002\u70B9\u5BF9\u5E94\u76EE\u5F55\u7684\u300C\u66F4\u65B0\u300D\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
   "env.remedy.installManaged": "\u8DF3\u8FC7\u4E86 {count} \u4E2A\u7531\u5176\u4ED6\u5DE5\u5177\u7BA1\u7406\u7684\u6280\u80FD\u76EE\u5F55\uFF1A{folders}\u3002",
   "env.remedy.unknownReason": "\u672A\u77E5\u539F\u56E0",
   "env.skills.title": "\u5165\u6C60\u6280\u80FD",
@@ -420,8 +420,17 @@ var ZH_CN = {
   "env.skills.state.current": "\u5DF2\u662F\u6700\u65B0",
   "env.skills.state.different": "\u4E0E\u63D2\u4EF6\u7248\u672C\u4E0D\u540C",
   "env.skills.state.managed": "\u7531\u5176\u4ED6\u5DE5\u5177\u7BA1\u7406",
-  "env.skills.stateHint.different": "\u6587\u4EF6\u5185\u5BB9\u4E0E\u63D2\u4EF6\u7248\u672C\u4E0D\u540C\uFF0C\u53EF\u80FD\u662F\u65E7\u7248\u672C\u6216\u7528\u6237\u4FEE\u6539\u8FC7\u3002",
+  "env.skills.stateHint.different": "\u6587\u4EF6\u5185\u5BB9\u4E0E\u63D2\u4EF6\u7248\u672C\u4E0D\u540C\uFF0C\u53EF\u80FD\u662F\u65E7\u7248\u672C\u6216\u7528\u6237\u4FEE\u6539\u8FC7\uFF1B\u70B9\u300C\u66F4\u65B0\u300D\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
   "env.skills.stateHint.managed": "\u6280\u80FD\u6216\u5176\u76EE\u5F55\u662F\u7B26\u53F7\u94FE\u63A5\uFF0C\u9762\u677F\u4E0D\u4F1A\u6539\u52A8\u5B83\u3002",
+  "env.skills.update": "\u66F4\u65B0",
+  "env.skills.updating": "\u66F4\u65B0\u4E2D\u2026",
+  "env.skills.update.confirmTitle": "\u66FF\u6362 {folder} \u4E2D\u7684\u4E24\u4E2A\u6280\u80FD\u6587\u4EF6\uFF1F",
+  "env.skills.update.confirmBody": "\u5C06\u7528\u63D2\u4EF6\u7248\u672C\u66FF\u6362 {folder} \u4E2D\u7684 agents/openai.yaml \u4E0E SKILL.md\uFF1B\u76EE\u5F55\u91CC\u7684\u5176\u4ED6\u6587\u4EF6\u4FDD\u6301\u4E0D\u53D8\u3002",
+  "env.skills.update.confirm": "\u66FF\u6362",
+  "env.skills.update.summary": "\u5DF2\u66F4\u65B0 {folder}\u3002",
+  "env.skills.update.changed": "{folder} \u5728\u68C0\u67E5\u540E\u5DF2\u53D1\u751F\u53D8\u5316\uFF0C\u672A\u66FF\u6362\u6587\u4EF6\u3002",
+  "env.skills.update.failedSummary": "\u66F4\u65B0 {folder} \u5931\u8D25\uFF1A{failed} \u4E2A\u6587\u4EF6\u65E0\u6CD5\u5199\u5165\u3002",
+  "env.skills.update.failed": "\u66F4\u65B0\u5931\u8D25\uFF1A{detail}",
   // ── 工单详情 ────────────────────────────────────────────────────────────
   "detail.loading": "\u6B63\u5728\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5\u2026",
   "relationships.title": "\u5173\u8054\u5DE5\u5355",
@@ -1196,7 +1205,7 @@ var EN = {
   "env.remedy.installSummary": "Installed {count} skills.",
   "env.remedy.installSummaryPartial": "Installed {installed} skills; {failed} files could not be written.",
   "env.remedy.installFailureItem": "{file}: {reason}",
-  "env.remedy.installKept": "Kept {count} skill folders that differ from the plugin version: {folders}. Delete a folder and install again to replace it.",
+  "env.remedy.installKept": "Kept {count} skill folders that differ from the plugin version: {folders}. Use Update on a folder to replace it with the plugin version.",
   "env.remedy.installManaged": "Left {count} skill folders managed by another tool alone: {folders}.",
   "env.remedy.unknownReason": "Unknown reason",
   "env.skills.title": "Intake skills",
@@ -1205,8 +1214,17 @@ var EN = {
   "env.skills.state.current": "Current",
   "env.skills.state.different": "Different",
   "env.skills.state.managed": "Managed by another tool",
-  "env.skills.stateHint.different": "Does not match the plugin version; it may be an older version or edited by you.",
+  "env.skills.stateHint.different": "Does not match the plugin version; it may be an older version or edited by you. Use Update to replace it with the plugin version.",
   "env.skills.stateHint.managed": "The skill or its folder is a symbolic link; the panel leaves it alone.",
+  "env.skills.update": "Update",
+  "env.skills.updating": "Updating\u2026",
+  "env.skills.update.confirmTitle": "Replace the two skill files in {folder}?",
+  "env.skills.update.confirmBody": "This replaces agents/openai.yaml and SKILL.md in {folder} with the plugin version. Other files in the folder stay as they are.",
+  "env.skills.update.confirm": "Replace",
+  "env.skills.update.summary": "Updated {folder}.",
+  "env.skills.update.changed": "The skill in {folder} changed after it was checked, so it was not replaced.",
+  "env.skills.update.failedSummary": "Could not update {folder}: {failed} files could not be written.",
+  "env.skills.update.failed": "Update failed: {detail}",
   "detail.loading": "Loading ticket details\u2026",
   "relationships.title": "Relationships",
   "relationships.start": "Start",
@@ -7883,7 +7901,8 @@ var OutputCollector = class {
 };
 
 // src/worker/skill-installer.ts
-import { constants as constants3, copyFile, lstat, mkdir as mkdir2, readFile as readFile4, stat as stat7 } from "node:fs/promises";
+import { createHash as createHash2, randomBytes } from "node:crypto";
+import { constants as constants3, copyFile, lstat, mkdir as mkdir2, readFile as readFile4, rename as rename2, stat as stat7, unlink, writeFile as writeFile2 } from "node:fs/promises";
 import { homedir as homedir5 } from "node:os";
 import { dirname, isAbsolute, join as join5, relative, resolve, sep } from "node:path";
 
@@ -8217,21 +8236,28 @@ var WORKFLOW_SKILL_FILES = ["agents/openai.yaml", "SKILL.md"];
 
 // src/worker/skill-installer.ts
 var POOL_SKILL_NAMES = [FLOW_COMMANDS.intakeBug.name, FLOW_COMMANDS.intakeFeature.name];
-async function inspectSkillState(sourceDirectory, skill, targetDirectory, home) {
-  if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) return "managed";
+async function inspectSkillSnapshot(sourceDirectory, skill, targetDirectory, home) {
+  if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) return { state: "managed" };
   let existingCount = 0;
   let currentCount = 0;
+  const hash = createHash2("sha256");
   for (const relFile of WORKFLOW_SKILL_FILES) {
-    const status = await inspectSingleFile(
+    const outcome = await inspectSingleFile(
+      relFile,
       join5(sourceDirectory, skill, relFile),
       join5(targetDirectory, skill, relFile)
     );
-    if (status === "managed") return "managed";
-    if (status !== "missing") existingCount += 1;
-    if (status === "current") currentCount += 1;
+    if (outcome.status === "managed") return { state: "managed" };
+    if (outcome.status !== "missing") existingCount += 1;
+    if (outcome.status === "current") currentCount += 1;
+    hash.update(outcome.piece);
   }
-  if (existingCount === 0) return "missing";
-  return currentCount === WORKFLOW_SKILL_FILES.length ? "current" : "different";
+  if (existingCount === 0) return { state: "missing" };
+  if (currentCount === WORKFLOW_SKILL_FILES.length) return { state: "current" };
+  return { state: "different", digest: hash.digest("hex") };
+}
+async function inspectSkillState(sourceDirectory, skill, targetDirectory, home) {
+  return (await inspectSkillSnapshot(sourceDirectory, skill, targetDirectory, home)).state;
 }
 async function inspectPoolSkills(options = {}) {
   const { home, targets, source } = await resolveInstallContext(options);
@@ -8274,6 +8300,65 @@ async function installPoolSkills(options = {}) {
   const states = await inspectEntries(source, targets, home);
   return { targets, installed, kept, managed, failed, states };
 }
+async function updatePoolSkill(request, options = {}) {
+  const { home, targets, source } = await resolveInstallContext(options);
+  if (source === void 0) {
+    const failed2 = WORKFLOW_SKILL_FILES.map((relFile) => ({
+      skill: request.skill,
+      directory: request.directory,
+      file: join5(request.directory, request.skill, relFile),
+      reason: { id: "error.skillSourceMissing" }
+    }));
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: "failed",
+      failed: failed2,
+      states: []
+    };
+  }
+  const matchedDirectory = isPoolSkillName(request.skill) ? targets.find((dir) => resolve(dir) === resolve(request.directory)) : void 0;
+  if (matchedDirectory === void 0) {
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: "not-different",
+      failed: [],
+      states: await inspectEntries(source, targets, home)
+    };
+  }
+  const snapshot = await inspectSkillSnapshot(source, request.skill, matchedDirectory, home);
+  if (snapshot.state !== "different") {
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: "not-different",
+      failed: [],
+      states: await inspectEntries(source, targets, home)
+    };
+  }
+  if (request.digest.length === 0 || snapshot.digest !== request.digest) {
+    return {
+      skill: request.skill,
+      directory: request.directory,
+      status: "changed",
+      failed: [],
+      states: await inspectEntries(source, targets, home)
+    };
+  }
+  const failed = await replaceSkillFiles(source, request.skill, matchedDirectory, home);
+  const states = await inspectEntries(source, targets, home);
+  return {
+    skill: request.skill,
+    directory: request.directory,
+    status: failed.length > 0 ? "failed" : "updated",
+    failed,
+    states
+  };
+}
+function isPoolSkillName(name) {
+  return POOL_SKILL_NAMES.includes(name);
+}
 async function resolveInstallContext(options) {
   const home = resolveHome3(options.home);
   const targets = options.targets === void 0 ? await existingProviderDirectories(home) : options.targets;
@@ -8284,27 +8369,61 @@ async function inspectEntries(source, targets, home) {
   const entries = [];
   for (const directory of targets) {
     for (const skill of POOL_SKILL_NAMES) {
-      const state = await inspectSkillState(source, skill, directory, home);
-      entries.push({ skill, directory, folder: join5(directory, skill), state });
+      const snapshot = await inspectSkillSnapshot(source, skill, directory, home);
+      entries.push({
+        skill,
+        directory,
+        folder: join5(directory, skill),
+        state: snapshot.state,
+        ...snapshot.digest === void 0 ? {} : { digest: snapshot.digest }
+      });
     }
   }
   return entries;
 }
-async function inspectSingleFile(sourceFile, targetFile) {
+async function inspectSingleFile(relFile, sourceFile, targetFile) {
   let info;
   try {
     info = await lstat(targetFile);
   } catch (error) {
     const code = error.code;
-    return code === "ENOENT" || code === "ENOTDIR" ? "missing" : "different";
+    if (code === "ENOENT" || code === "ENOTDIR") {
+      return { status: "missing", piece: Buffer.from(`missing:${relFile}\0`) };
+    }
+    return {
+      status: "different",
+      piece: Buffer.from(`lstat-error:${relFile}:${String(code ?? "")}\0`)
+    };
   }
-  if (info.isSymbolicLink()) return "managed";
-  if (!info.isFile()) return "different";
+  if (info.isSymbolicLink()) return { status: "managed" };
+  if (!info.isFile()) {
+    return {
+      status: "different",
+      piece: Buffer.from(
+        `other:${relFile}:${String(info.mode)}:${String(info.size)}:${String(info.ctimeMs)}\0`
+      )
+    };
+  }
+  let actual;
   try {
-    const [expected, actual] = await Promise.all([readFile4(sourceFile), readFile4(targetFile)]);
-    return expected.equals(actual) ? "current" : "different";
+    actual = await readFile4(targetFile);
   } catch {
-    return "different";
+    return {
+      status: "different",
+      piece: Buffer.from(
+        `unreadable:${relFile}:${String(info.mode)}:${String(info.size)}:${String(info.mtimeMs)}:${String(info.ctimeMs)}\0`
+      )
+    };
+  }
+  const piece = Buffer.concat([
+    Buffer.from(`file:${relFile}:${String(actual.byteLength)}\0`),
+    actual
+  ]);
+  try {
+    const expected = await readFile4(sourceFile);
+    return { status: expected.equals(actual) ? "current" : "different", piece };
+  } catch {
+    return { status: "different", piece };
   }
 }
 async function hasSymbolicLinkInSkill(targetDirectory, skill, home) {
@@ -8343,13 +8462,7 @@ async function writeSkillFiles(sourceDirectory, skill, targetDirectory, home) {
       if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) {
         return reportFailedAndSkipped(skill, targetDirectory, index, { id: "error.skillWriteSymlink" });
       }
-      await ensureDirectory(folder);
-      const parts = relFile.split("/");
-      let current = folder;
-      for (let i = 0; i < parts.length - 1; i += 1) {
-        current = join5(current, parts[i]);
-        await ensureDirectory(current);
-      }
+      await ensureSkillDirectories(folder, relFile);
       await copyFile(join5(sourceDirectory, skill, relFile), join5(folder, relFile), constants3.COPYFILE_EXCL);
     } catch (error) {
       return reportFailedAndSkipped(
@@ -8361,6 +8474,58 @@ async function writeSkillFiles(sourceDirectory, skill, targetDirectory, home) {
     }
   }
   return [];
+}
+async function replaceSkillFiles(sourceDirectory, skill, targetDirectory, home) {
+  const folder = join5(targetDirectory, skill);
+  for (let index = 0; index < WORKFLOW_SKILL_FILES.length; index += 1) {
+    const relFile = WORKFLOW_SKILL_FILES[index];
+    let tempFile;
+    try {
+      if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) {
+        return reportFailedAndSkipped(skill, targetDirectory, index, {
+          id: "error.skillWriteSymlink"
+        });
+      }
+      await ensureSkillDirectories(folder, relFile);
+      const destFile = join5(folder, relFile);
+      const content = await readFile4(join5(sourceDirectory, skill, relFile));
+      const parts = relFile.split("/");
+      tempFile = join5(
+        dirname(destFile),
+        `.${parts[parts.length - 1]}.${String(process.pid)}.${randomBytes(6).toString("hex")}.tmp`
+      );
+      await writeFile2(tempFile, content, { flag: "wx" });
+      if (await hasSymbolicLinkInSkill(targetDirectory, skill, home)) {
+        await unlink(tempFile).catch(() => void 0);
+        tempFile = void 0;
+        return reportFailedAndSkipped(skill, targetDirectory, index, {
+          id: "error.skillWriteSymlink"
+        });
+      }
+      await rename2(tempFile, destFile);
+      tempFile = void 0;
+    } catch (error) {
+      if (tempFile !== void 0) {
+        await unlink(tempFile).catch(() => void 0);
+      }
+      return reportFailedAndSkipped(
+        skill,
+        targetDirectory,
+        index,
+        error instanceof Error ? error.message : String(error)
+      );
+    }
+  }
+  return [];
+}
+async function ensureSkillDirectories(folder, relFile) {
+  await ensureDirectory(folder);
+  const parts = relFile.split("/");
+  let current = folder;
+  for (let i = 0; i < parts.length - 1; i += 1) {
+    current = join5(current, parts[i]);
+    await ensureDirectory(current);
+  }
 }
 function reportFailedAndSkipped(skill, directory, failedIndex, reason) {
   const failedRel = WORKFLOW_SKILL_FILES[failedIndex];
@@ -9126,6 +9291,7 @@ function resetWorkspaceCandidatesReport() {
 }
 var SNAPSHOT_REFRESHED_EVENT = "snapshot.refreshed";
 var SKILL_INSTALL_REQUEST = "skills.install";
+var SKILL_UPDATE_REQUEST = "skills.update";
 var OPEN_WORKSPACE_REQUEST = "workspace.open";
 var WORKSPACE_CURRENT_REQUEST = "workspace.current";
 function registerRpcHandlers(orca, deps) {
@@ -9156,6 +9322,30 @@ function registerRpcHandlers(orca, deps) {
   orca.panels.handle(SKILL_INSTALL_REQUEST, async () => {
     try {
       return { ok: true, result: await installPoolSkills() };
+    } catch (error) {
+      return {
+        ok: false,
+        error: {
+          code: ERROR_CODES.internal,
+          message: error instanceof Error ? error.message : String(error)
+        }
+      };
+    }
+  });
+  orca.panels.handle(SKILL_UPDATE_REQUEST, async (input) => {
+    const parsed = readSkillUpdateParams(input);
+    if (parsed === void 0) {
+      return {
+        ok: false,
+        error: errorBody(ERROR_CODES.invalidParams, {
+          id: "error.missingParams",
+          params: { params: "skill, directory, digest" }
+        })
+      };
+    }
+    try {
+      const result = await (deps.updateSkill ?? updatePoolSkill)(parsed);
+      return { ok: true, result };
     } catch (error) {
       return {
         ok: false,
@@ -9284,6 +9474,16 @@ async function resolveWorkspaceTarget(orca, deps, path) {
   const resolution = await deps.workspace.resolve();
   if (resolution.status !== "resolved") return void 0;
   return { id: resolution.candidate.id, path: resolution.root };
+}
+function readSkillUpdateParams(input) {
+  if (!isRecord(input)) return void 0;
+  const skill = input["skill"];
+  const directory = input["directory"];
+  const digest = input["digest"];
+  if (typeof skill !== "string" || skill.length === 0) return void 0;
+  if (typeof directory !== "string" || directory.length === 0) return void 0;
+  if (typeof digest !== "string") return void 0;
+  return { skill, directory, digest };
 }
 
 // src/core/skill-command.ts
