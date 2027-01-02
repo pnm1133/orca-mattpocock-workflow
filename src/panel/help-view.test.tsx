@@ -133,11 +133,27 @@ describe('流程帮助', () => {
     expect(svg).not.toContain('href=')
   })
 
-  it('「实现之后」先评审再写 PR，两个命令都停，终态不停', () => {
+  it('「实现之后」不把 code-review 画成 implement 或 implement-spec 后的必经步骤，仅作可选单独运行', () => {
+    for (const id of ['feature-chain', 'bug-chain'] as const) {
+      expect(render(id)).not.toContain('data-command="code-review"')
+    }
+    for (const diagram of FLOW_DIAGRAMS) {
+      for (let index = 0; index < diagram.rows.length - 1; index += 1) {
+        const commands = diagram.rows[index]?.nodes.map((node) => node.command) ?? []
+        if (commands.includes('implement') || commands.includes('implementSpec')) {
+          const laterCommands = diagram.rows
+            .slice(index + 1)
+            .flatMap((row) => row.nodes.map((node) => node.command))
+          expect(laterCommands).not.toContain('codeReview')
+        }
+      }
+    }
+
     const markup = render('after-implement')
 
     const afterImplement = ZH['flow.diagram.after-implement.title']
     const intakeTriage = ZH['flow.diagram.intake-triage.title']
+    const reviewed = ZH['flow.node.after-implement.reviewed']
     const merged = ZH['flow.node.after-implement.merged']
 
     expect(count(markup, 'role="img"')).toBe(1)
@@ -147,6 +163,28 @@ describe('流程帮助', () => {
       markup.indexOf('data-command="pr"'),
     )
     expect(markup).not.toContain('mattwf-code-review')
+
+    const diagram = FLOW_DIAGRAMS.find((entry) => entry.id === 'after-implement')
+    const reviewRow = diagram?.rows.find((row) =>
+      row.nodes.some((node) => node.command === 'codeReview'),
+    )
+    expect(reviewRow?.nodes.length).toBe(2)
+    const bypassBranch = reviewRow?.nodes.find((node) => node.command === null)
+    const optionalReview = reviewRow?.nodes.find((node) => node.command === 'codeReview')
+    expect(bypassBranch?.stops).toBe(false)
+    expect(bypassBranch?.noteKey).not.toBeNull()
+    expect(optionalReview?.noteKey).not.toBeNull()
+    expect(markup).toContain(reviewed)
+    if (bypassBranch?.noteKey !== undefined && bypassBranch.noteKey !== null) {
+      expect(ZH[bypassBranch.noteKey]).toContain('implement')
+      expect(ZH[bypassBranch.noteKey]).toContain('implement-spec')
+      expect(MESSAGES.en[bypassBranch.noteKey]).toContain('implement')
+      expect(MESSAGES.en[bypassBranch.noteKey]).toContain('implement-spec')
+    }
+    if (optionalReview?.noteKey !== undefined && optionalReview.noteKey !== null) {
+      expect(ZH[optionalReview.noteKey]).toContain('可选')
+      expect(MESSAGES.en[optionalReview.noteKey].toLowerCase()).toContain('optional')
+    }
 
     for (const name of ['code-review', 'pr'] as const) {
       const node = commandNode(markup, name)
@@ -197,6 +235,34 @@ describe('流程帮助', () => {
     const markup = render('feature-chain')
 
     expect(commandNode(markup, 'grill-with-docs')).toContain('data-owner="matt"')
+  })
+
+  it('缺陷链把 diagnosing-bugs 与 implement 画成并列的两种修法，并写清根因是否清楚', () => {
+    const markup = render('bug-chain')
+
+    expect(count(markup, 'data-command="diagnosing-bugs"')).toBe(1)
+    expect(count(markup, 'data-command="implement"')).toBe(1)
+
+    const diagnoseNode = commandNode(markup, 'diagnosing-bugs')
+    const implementNode = commandNode(markup, 'implement')
+    expect(diagnoseNode).toContain('data-owner="matt"')
+    expect(diagnoseNode).toContain('data-stops="false"')
+    expect(implementNode).toContain('data-owner="matt"')
+    expect(implementNode).toContain('data-stops="false"')
+
+    const diagram = FLOW_DIAGRAMS.find((entry) => entry.id === 'bug-chain')
+    const lastRow = diagram?.rows.at(-1)
+    expect(lastRow?.nodes.map((node) => node.command)).toEqual(['diagnosingBugs', 'implement'])
+    for (const node of lastRow?.nodes ?? []) {
+      expect(node.noteKey).not.toBeNull()
+      if (node.noteKey !== null) {
+        expect(markup).toContain(ZH[node.noteKey])
+        expect(MESSAGES.en[node.noteKey].length).toBeGreaterThan(0)
+      }
+    }
+    expect(MESSAGES.en['flow.node.bug-chain.diagnose'].toLowerCase()).toContain('not clear')
+    expect(MESSAGES.en['flow.node.bug-chain.implement'].toLowerCase()).toContain('clear')
+    expect(MESSAGES.en['flow.node.bug-chain.implement'].toLowerCase()).not.toContain('not clear')
   })
 
   it('旧的 harness 页签 id 回落到第一张存在的图', () => {
