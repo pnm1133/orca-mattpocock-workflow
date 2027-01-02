@@ -17,8 +17,8 @@ function pr(state: 'open' | 'merged', draft?: boolean, number = 1): LinkedPullRe
 
 function ticket(
   linkedPullRequests?: readonly LinkedPullRequest[],
-  extra: Partial<WorkProgressTicket> = {},
-): WorkProgressTicket {
+  extra: Partial<WorkProgressTicket & { readonly labels: readonly string[] }> = {},
+): WorkProgressTicket & { readonly labels: readonly string[] } {
   return {
     ref: '#29',
     number: 29,
@@ -52,15 +52,15 @@ describe('workProgressOf', () => {
     expect(workProgressOf(ticket([pr('open', false, 1), pr('open', true, 2)]), NONE)).toBe('in-progress')
   })
 
-  it('factory-claimed with no pull request is in progress', () => {
-    expect(workProgressOf(ticket(undefined, { labels: ['factory-claimed'] }), NONE)).toBe('in-progress')
-  })
-
-  it('a ready pull request beats factory-claimed', () => {
+  it('factory-claimed no longer marks a ticket as in progress', () => {
+    expect(workProgressOf(ticket(undefined, { labels: ['factory-claimed'] }), NONE)).toBeUndefined()
+    expect(workProgressOf(ticket(undefined, { labels: ['factory', 'factory-claimed'] }), NONE)).toBeUndefined()
+    expect(workProgressOf(ticket([pr('open', true)], { labels: ['factory-claimed'] }), NONE)).toBe('in-progress')
     expect(workProgressOf(ticket([pr('open', false)], { labels: ['factory-claimed'] }), NONE)).toBe('ready-to-close')
+    expect(workProgressOf(ticket(undefined, { labels: ['factory-claimed'] }), new Set(['feat/29-x']))).toBe('in-progress')
   })
 
-  it('no pull request and no label gives nothing', () => {
+  it('no pull request and no matching branch gives nothing', () => {
     expect(workProgressOf(ticket(), NONE)).toBeUndefined()
     expect(workProgressOf(ticket([]), NONE)).toBeUndefined()
   })
@@ -68,7 +68,6 @@ describe('workProgressOf', () => {
   it('closed and blocked tickets give nothing', () => {
     for (const status of ['closed', 'blocked'] as const) {
       expect(workProgressOf(ticket([pr('open', true)], { status }), NONE)).toBeUndefined()
-      expect(workProgressOf(ticket(undefined, { status, labels: ['factory-claimed'] }), NONE)).toBeUndefined()
     }
   })
 })

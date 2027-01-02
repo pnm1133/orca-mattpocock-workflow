@@ -142,35 +142,24 @@ describe('技能动作判定', () => {
   })
 })
 
-describe('agent-harness Factory labels', () => {
+describe('Factory labels are ignored', () => {
   const decide = (labels: string[], overrides: Partial<Ticket> = {}) =>
     decideSkillAction(ticket({ labels, ...overrides }), NAMES)
 
-  it('a claimed ticket has no action, whatever else it carries', () => {
-    const claimed = { skillAction: 'none', skillActionReason: 'factory-claimed' }
-    expect(decide(['ready-for-agent', 'factory', 'factory-claimed'])).toEqual(claimed)
-    expect(decide(['factory-claimed', 'needs-triage'])).toEqual(claimed)
-    expect(decide(['factory-claimed', 'ready-for-human'])).toEqual(claimed)
-  })
-
-  it('a ready ticket that opted in waits for the Factory', () => {
-    expect(decide(['ready-for-agent', 'factory', 'bug'])).toEqual({
-      skillAction: 'none',
-      skillActionReason: 'factory-queued',
-    })
-  })
-
-  it('factory without ready-for-agent keeps the normal action', () => {
-    expect(decide(['factory', 'needs-triage'])).toEqual({
-      skillAction: 'triage',
-      skillActionReason: 'needs-triage',
-    })
-  })
-
-  it('closed and blocked still win over the queue', () => {
-    expect(decide(['factory-claimed'], { state: 'closed' }).skillActionReason).toBe('closed')
-    expect(
-      decide(['ready-for-agent', 'factory'], { openBlockers: 1 }).skillActionReason,
-    ).toBe('blocked')
+  it('a ticket with factory or factory-claimed gets the same decision as one without it', () => {
+    for (const extra of [['factory'], ['factory-claimed'], ['factory', 'factory-claimed']]) {
+      expect(decide([...extra, 'ready-for-agent', 'enhancement'])).toEqual(
+        decide(['ready-for-agent', 'enhancement']),
+      )
+      expect(decide([...extra, 'ready-for-agent', 'bug'])).toEqual(
+        decide(['ready-for-agent', 'bug']),
+      )
+      expect(decide([...extra, 'needs-triage'])).toEqual(decide(['needs-triage']))
+      expect(decide([...extra, 'ready-for-human'])).toEqual(decide(['ready-for-human']))
+      expect(decide(extra, { state: 'closed' })).toEqual(decide([], { state: 'closed' }))
+      expect(decide([...extra, 'ready-for-agent'], { openBlockers: 1 })).toEqual(
+        decide(['ready-for-agent'], { openBlockers: 1 }),
+      )
+    }
   })
 })

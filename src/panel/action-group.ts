@@ -23,8 +23,8 @@ export interface TicketGroup {
 }
 
 /**
- * Places one ticket. First match wins. `status` is tested first because the reason
- * `factory-claimed` outranks `blocked` in the host's reason.
+ * Places one ticket. First match wins: closed and blocked take precedence over work progress and
+ * skill action reasons.
  * @param ticket - The row's ticket.
  * @param progress - The host's work progress verdict, if any.
  * @returns The group the ticket sits in.
@@ -45,11 +45,8 @@ export function actionGroupOf(
     case 'wayfinder':
     case 'untriaged':
       return 'needs-you'
-    case 'factory-claimed':
-      return 'in-progress'
     case 'ready-for-agent':
     case 'bug':
-    case 'factory-queued':
       return 'ready'
     case 'closed':
       return 'closed'

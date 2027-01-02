@@ -208,7 +208,7 @@ _避免_：叫成「相关 PR」或「提到的 PR」——两者都把普通提
 - **进行中**（In progress）：有一个开放的草稿关联 PR；或者没有关联 PR，但本机有一个 worktree
   所在分支点名了这张票（`<bugfix|feat>/<编号>` 或 `<bugfix|feat>/<编号>-<slug>`，即 `AGENTS.md`
   的分支模型；或手工建的 Orca worktree 用的 `<前缀>/issue-<编号>[-<slug>]`；或 harness 分支用的
-  `ticket-<编号>[-<slug>]`，带不带前缀都算），或者工单带 `factory-claimed`。
+  `ticket-<编号>[-<slug>]`，带不带前缀都算）。
 
 行上的优先级：已关闭 > 阻塞 > 待关闭 > 进行中 > 工单状态（可接 / 开放）。被阻塞的票不论 PR 如何都显示阻塞。
 
