@@ -65,10 +65,24 @@ describe('workProgressOf', () => {
     expect(workProgressOf(ticket([]), NONE)).toBeUndefined()
   })
 
-  it('closed and blocked tickets give nothing', () => {
-    for (const status of ['closed', 'blocked'] as const) {
-      expect(workProgressOf(ticket([pr('open', true)], { status }), NONE)).toBeUndefined()
-    }
+  it('a closed ticket gives nothing', () => {
+    expect(workProgressOf(ticket([pr('open', false)], { status: 'closed' }), NONE)).toBeUndefined()
+  })
+
+  it('a blocked ticket whose work is finished is ready to close', () => {
+    expect(workProgressOf(ticket([pr('open', false)], { status: 'blocked' }), NONE)).toBe('ready-to-close')
+    expect(workProgressOf(ticket([pr('merged')], { status: 'blocked' }), NONE)).toBe('ready-to-close')
+  })
+
+  it('a draft alone does not say that work on a blocked ticket has started', () => {
+    expect(workProgressOf(ticket([pr('open', true)], { status: 'blocked' }), NONE)).toBeUndefined()
+    expect(workProgressOf(ticket([pr('open')], { status: 'blocked' }), NONE)).toBeUndefined()
+    const mixed = [pr('merged', undefined, 1), pr('open', true, 2)]
+    expect(workProgressOf(ticket(mixed, { status: 'blocked' }), NONE)).toBeUndefined()
+  })
+
+  it('a blocked ticket with no pull request and no matching branch gives nothing', () => {
+    expect(workProgressOf(ticket(undefined, { status: 'blocked' }), NONE)).toBeUndefined()
   })
 })
 
@@ -135,10 +149,13 @@ describe('workProgressOf with worktrees', () => {
     expect(workProgressOf(ticket([pr('merged')]), FEAT)).toBe('ready-to-close')
   })
 
-  it('closed and blocked tickets give nothing', () => {
-    for (const status of ['closed', 'blocked'] as const) {
-      expect(workProgressOf(ticket(undefined, { status }), FEAT)).toBeUndefined()
-    }
+  it('a closed ticket gives nothing', () => {
+    expect(workProgressOf(ticket(undefined, { status: 'closed' }), FEAT)).toBeUndefined()
+  })
+
+  it('a matching branch puts a blocked ticket in progress, also next to a draft', () => {
+    expect(workProgressOf(ticket(undefined, { status: 'blocked' }), FEAT)).toBe('in-progress')
+    expect(workProgressOf(ticket([pr('open', true)], { status: 'blocked' }), FEAT)).toBe('in-progress')
   })
 
   it('a local markdown ticket never matches', () => {

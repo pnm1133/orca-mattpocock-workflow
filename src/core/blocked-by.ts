@@ -30,19 +30,32 @@ export function descriptionBlockerNumbers(description: string): readonly number[
 /**
  * 统计一组阻塞编号里未关闭的数量。
  * 被引用的票不在已加载列表里时按未关闭处理，避免误判为解除阻塞。
- * @param numbers - `Blocked by:` 行里的编号。
- * @param states - 同一仓库里已加载工单的编号 → 状态。
+ * @param blockers - 阻塞票的编号或引用。
+ * @param states - 同一仓库里已加载工单的编号（或引用）→ 状态。
  * @returns 未关闭的阻塞票数量。
  */
-export function countOpenBlockers(
-  numbers: readonly number[],
-  states: ReadonlyMap<number, TicketState>,
+export function countOpenBlockers<Key>(
+  blockers: readonly Key[],
+  states: ReadonlyMap<Key, TicketState>,
 ): number {
   let count = 0
-  for (const number of numbers) {
-    if (states.get(number) !== 'closed') count += 1
+  for (const blocker of blockers) {
+    if (states.get(blocker) !== 'closed') count += 1
   }
   return count
+}
+
+/**
+ * The states {@link countOpenBlockers} needs, from the tickets one backend call returned.
+ * @param issues - Parsed backend issues.
+ * @returns Ticket number to state.
+ */
+export function statesByNumber(
+  issues: readonly { readonly ticket: Pick<Ticket, 'number' | 'state'> }[],
+): ReadonlyMap<number, TicketState> {
+  const states = new Map<number, TicketState>()
+  for (const { ticket } of issues) if (ticket.number !== null) states.set(ticket.number, ticket.state)
+  return states
 }
 
 /**

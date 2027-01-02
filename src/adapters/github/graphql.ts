@@ -75,13 +75,14 @@ export interface ParsedChanges {
   readonly viewer: string | null
   /** 增量查询拿到的远端版本；缺少 latest 连接时为 null。 */
   readonly revision: SourceRevision | null
-  /** The first page of the links of the loaded tickets; absent without the `linked` connection. */
+  /** The first page of what is re-read for the loaded tickets; absent without the `linked` connection. */
   readonly linked?: ParsedLinkedPage
 }
 
 /** One page of the `linked` connection. */
 export interface ParsedLinkedPage {
   readonly links: readonly (readonly [string, readonly LinkedPullRequest[]])[]
+  readonly openBlockers: readonly (readonly [string, number])[]
   readonly nextCursor?: string
 }
 
@@ -163,12 +164,15 @@ function readLinkedPage(value: unknown): ParsedLinkedPage | undefined {
   if (!isRecord(value) || !Array.isArray(value.nodes)) return undefined
 
   const links: (readonly [string, readonly LinkedPullRequest[]])[] = []
+  const openBlockers: (readonly [string, number])[] = []
   for (const node of value.nodes) {
     if (!isRecord(node) || typeof node.number !== 'number') continue
-    links.push([`#${String(node.number)}`, readLinkedPullRequests(node.closedByPullRequestsReferences)])
+    const ref = `#${String(node.number)}`
+    links.push([ref, readLinkedPullRequests(node.closedByPullRequestsReferences)])
+    openBlockers.push([ref, readOpenBlockers(node.issueDependenciesSummary)])
   }
   const nextCursor = readNextCursor(value)
-  return { links, ...(nextCursor === undefined ? {} : { nextCursor }) }
+  return { links, openBlockers, ...(nextCursor === undefined ? {} : { nextCursor }) }
 }
 
 /** 从 `latest` 别名连接读远端版本；没有这个连接时为 null。 */

@@ -40,9 +40,9 @@ export function nextStepOf(
   progress: WorkProgress | undefined,
 ): NextStep | null {
   if (ticket.status === 'closed') return null
-  if (ticket.status === 'blocked') return { id: 'nextStep.blocked', params: { n: ticket.openBlockers } }
   if (progress === 'ready-to-close') return readyToCloseStep(ticket)
   if (progress === 'in-progress') return inProgressStep(ticket)
+  if (ticket.status === 'blocked') return { id: 'nextStep.blocked', params: { n: ticket.openBlockers } }
   return reasonStep(ticket)
 }
 

@@ -41,6 +41,9 @@ export function branchNamesTicket(branch: string, number: number): boolean {
 
 /**
  * Decide the work progress of one ticket.
+ *
+ * On a blocked ticket a draft pull request alone says nothing: `/implement-spec` links one draft to
+ * every ticket of a spec, including those nobody has started. Only a matching branch does.
  * @param ticket - The ticket to look at.
  * @param branches - Local branch names of all worktrees.
  * @returns The progress, or undefined when the ticket shows none.
@@ -49,11 +52,12 @@ export function workProgressOf(
   ticket: WorkProgressTicket,
   branches: ReadonlySet<string>,
 ): WorkProgress | undefined {
-  if (ticket.status === 'closed' || ticket.status === 'blocked') return undefined
+  if (ticket.status === 'closed') return undefined
 
   const pullRequests = ticket.linkedPullRequests ?? []
-  if (pullRequests.some(isOpenDraft)) return 'in-progress'
-  if (pullRequests.length > 0) return 'ready-to-close'
+  const hasDraft = pullRequests.some(isOpenDraft)
+  if (hasDraft && ticket.status !== 'blocked') return 'in-progress'
+  if (!hasDraft && pullRequests.length > 0) return 'ready-to-close'
   const { number } = ticket
   if (number !== null) {
     for (const branch of branches) if (branchNamesTicket(branch, number)) return 'in-progress'

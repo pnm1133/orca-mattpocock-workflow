@@ -83,11 +83,29 @@ describe('row work progress badge', () => {
     expect(badges(render(tickets, undefined))).toEqual(Array(3).fill(MESSAGES['zh-CN']['status.ready']))
   })
 
-  it('keeps Blocked and Closed above work progress', () => {
-    const rows = [ticket(1, { status: 'blocked' }), ticket(2, { status: 'closed', state: 'closed' })]
-    const all: WorkProgressMap = { '#1': 'ready-to-close', '#2': 'ready-to-close' }
+  it('keeps Closed above work progress', () => {
+    const closed = ticket(2, { status: 'closed', state: 'closed' })
 
-    expect(badges(render(rows, all))).toEqual([MESSAGES['zh-CN']['status.blocked'], MESSAGES['zh-CN']['status.closed']])
+    expect(badges(render([closed], { '#2': 'ready-to-close' }))).toEqual([MESSAGES['zh-CN']['status.closed']])
+  })
+
+  it.each([
+    ['ready-to-close', '待关闭'],
+    ['in-progress', '进行中'],
+    [undefined, '阻塞'],
+  ] as const)('a blocked row with progress %s reads %s and still cannot start work', (progress, badge) => {
+    const blocked = ticket(1, {
+      status: 'blocked',
+      openBlockers: 1,
+      skillAction: 'none',
+      skillActionReason: 'blocked',
+    })
+
+    const markup = render([blocked], progress === undefined ? {} : { '#1': progress })
+
+    expect(badges(markup)).toEqual([badge])
+    expect(markup).not.toContain('data-testid="skill-badge"')
+    expect(markup).toMatch(/<button[^>]*data-testid="worktree-create"[^>]* disabled=""/u)
   })
 
   it('removes the command button from a Ready to close row only', () => {

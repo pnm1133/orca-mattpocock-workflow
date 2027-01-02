@@ -13,6 +13,7 @@
 import {
   remoteBlockerRefs,
   resolveOpenBlockers,
+  statesByNumber,
   type NativeBlockers,
 } from '../../core/blocked-by.ts'
 import { mapWithConcurrency } from '../../core/concurrency.ts'
@@ -23,7 +24,6 @@ import type {
   CommandRunner,
   SourceRevision,
   TicketReference,
-  TicketState,
   Tracker,
   TrackerChanges,
   TrackerSnapshot,
@@ -71,10 +71,7 @@ export function createGiteaTracker(deps: GiteaTrackerDeps): Tracker {
       const viewer = readCurrentViewer(deps, workspaceRoot)
       const repositoryUpdatedAt = readRepositoryUpdatedAt(deps, workspaceRoot, repository)
       const issues = await readIssues(deps, workspaceRoot, repository, pageSize)
-      const states = new Map<number, TicketState>()
-      for (const issue of issues.items) {
-        if (issue.ticket.number !== null) states.set(issue.ticket.number, issue.ticket.state)
-      }
+      const states = statesByNumber(issues.items)
 
       // 首屏只等列表：原生依赖留给 resolveBlockers，阻塞数先按正文 `Blocked by:` 行回退。
       const tickets = issues.items.map((issue) => ({
@@ -190,10 +187,7 @@ async function readGiteaChanges(
     readGiteaCount(deps, workspaceRoot, repository),
   ])
 
-  const states = new Map<number, TicketState>()
-  for (const issue of issues.items) {
-    if (issue.ticket.number !== null) states.set(issue.ticket.number, issue.ticket.state)
-  }
+  const states = statesByNumber(issues.items)
 
   // 增量同样只回正文回退结果；原生依赖由补齐阶段按开放票统一读取，
   // 刷新成本因此不随开放票总数增长。

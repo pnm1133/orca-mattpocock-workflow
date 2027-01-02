@@ -1,6 +1,7 @@
 # ADR 0006: work progress is a whole map the host sends with every refresh
 
 - Status: accepted for #42; updated for #78 (Factory signal removed per [ADR 0008](0008-own-skills-replace-agent-harness.md))
+  and for #52 (blocked tickets can have work progress)
 
 ## Context
 
@@ -32,7 +33,12 @@ received. So a value carried on each row cannot change when only a worktree was 
     the harness; the Owner added this in the review of PR #50). The Factory signal
     (`factory-claimed`) is gone (#78): work progress comes only from linked pull requests and
     branch names. A leftover matching worktree does not turn Ready to close back into In progress.
-  - Closed and blocked tickets have no work progress.
+  - Closed tickets have no work progress.
+  - Blocked tickets follow the same rule with one change: an open draft pull request alone does not
+    count as In progress, only a matching branch does (the Owner chose this for #52). `/implement-spec`
+    builds the tickets of a spec on one branch and links its one draft pull request to all of them,
+    also to those nobody has started. The blockers stay open on GitHub until that pull request is
+    merged, so without this rule finished tickets read Blocked.
 - The GitHub query reads the draft flag of each linked pull request and stores it as raw backend
   data, an optional `draft` on `LinkedPullRequest`. A missing `draft` on an open pull request counts
   as draft, so a cache written before this change never shows a wrong Ready to close. A merged pull
@@ -47,8 +53,9 @@ received. So a value carried on each row cannot change when only a worktree was 
   scope result. The map is never written to the local snapshot library.
 - When git fails, no ticket gets the worktree signal. The pull request signal still applies, and
   no error banner appears.
-- The panel only renders the value. The row badge order is Closed > Blocked > Ready to close >
-  In progress > the ticket status (Ready / Open). A ticket with no map entry shows its ticket
+- The panel only renders the value. The row badge order is Closed > Ready to close > In progress >
+  the ticket status (Blocked / Ready / Open). A blocked ticket still offers no command and no new
+  worktree, whatever its work progress. A ticket with no map entry shows its ticket
   status, as before. How the default list groups tickets is under **Action group** in
   [GLOSSARY](../../GLOSSARY.md#action-group).
 - After a successful "Create worktree" (not a failure and not "already exists"), the panel asks for
@@ -89,5 +96,7 @@ the panel with a map in its input.
 - A worktree is seen only on this machine. A worktree on a branch of another shape, such as
   `issue-29-loading-spinner` with no prefix, gives no signal; that ticket relies on its pull
   requests.
+- A blocked ticket that someone works on still reads Blocked when its branch does not name it and its
+  pull request is a draft.
 - The ticket detail header keeps its current status display. Closing tickets and changing labels
   from the panel stay out of scope.

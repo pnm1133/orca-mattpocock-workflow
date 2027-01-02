@@ -1,6 +1,6 @@
 # ADR 0005: an incremental refresh reads the linked pull requests of the loaded tickets again
 
-- Status: accepted for #13
+- Status: accepted for #13; the `linked` connection also carries blocker counts since #52
 
 ## Context
 
@@ -18,14 +18,16 @@ omits one closed without merging, although its schema description says "open".
 
 ## Decision
 
-- The incremental query has a second connection, `linked`, with only the issue numbers and their
-  pull requests, in the list's order. Its first page covers 100 tickets at no extra request.
+- The incremental query has a second connection, `linked`, with only the issue numbers, their pull
+  requests and their open blocker counts (see below), in the list's order. Its first page covers 100 tickets at no extra request.
 - The refresh reads enough pages for the loaded tickets plus the changed tickets: one more request
   per further page of 100, never one per ticket. Changed tickets can push the count over a page
   boundary and cost one more request.
 - `Tracker.fetchChanges` takes the number of loaded tickets and returns
   `TrackerChanges.linkedPullRequests`, by ticket reference. The host replaces the links of the
   tickets in that map; an empty list removes the field.
+- Closing a blocker does not change the `updatedAt` of the ticket it blocks either, so each ticket in
+  `linked` also carries its open blocker count (`TrackerChanges.openBlockers`), at no extra request.
 - The panel's detail cache also compares the row's links, not only `updatedAt`.
 
 ## Consequences

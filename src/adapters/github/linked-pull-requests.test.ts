@@ -123,6 +123,29 @@ describe('GitHub linked pull requests: detail', () => {
 
 // Linking a pull request does not move the issue's `updatedAt`, so the changes window misses it.
 describe('GitHub linked pull requests: incremental refresh', () => {
+  it('reads the open blocker count of every loaded ticket with the links, on each page', async () => {
+    const node = (number: number, blockedBy: number) => ({
+      ...issueNode(number, []),
+      issueDependenciesSummary: { blockedBy },
+    })
+    const { tracker, calls } = fakeGh((args) =>
+      args.includes('after=page-2')
+        ? response({ linked: connection([node(14, 2)]) })
+        : response({
+            issues: connection([]),
+            linked: connection([node(9, 0), node(10, 1)], 'page-2'),
+          }),
+    )
+
+    const changes = await tracker.fetchChanges?.('/workspace', SINCE, 3)
+
+    expect([...(changes?.openBlockers ?? [])]).toEqual([['#9', 0], ['#10', 1], ['#14', 2]])
+    expect(calls).toHaveLength(2)
+    for (const call of calls) {
+      expect(queryOf(call).split('linked:')[1]).toContain('issueDependenciesSummary { blockedBy }')
+    }
+  })
+
   it('re-reads the links of the loaded tickets in the same request', async () => {
     const { tracker, calls } = fakeGh(() =>
       response({

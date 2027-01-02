@@ -10,6 +10,7 @@
  */
 import { errorBody } from '../core/tracker-error.ts'
 import type { SnapshotStore } from '../adapters/fs/snapshot-store.ts'
+import { NO_NATIVE_BLOCKERS } from '../core/blockers.ts'
 import { classifyTickets, type ClassifiedTicket } from '../core/classify.ts'
 import { isRecord } from '../core/json.ts'
 import { computeMetrics } from '../core/metrics.ts'
@@ -72,9 +73,16 @@ export interface CachedWorkspace {
   readonly resolver: BlockerResolver | null
   /**
    * 这一代快照需要补齐的开放票引用；null 表示全部开放票。
-   * 增量刷新只补变更过的开放票，刷新成本才不随开放票总数增长。
+   * 增量刷新只补变更过的开放票和可能被它们影响的票，刷新成本才不随开放票总数增长。
    */
   readonly blockerTargets: readonly string[] | null
+  /**
+   * Native blocker data read so far. An incremental refresh carries it over, because it reads only
+   * some tickets again. Never stored.
+   */
+  native: BlockerResolution
+  /** The last completion failed: the next refresh reads `blockerTargets` again. */
+  blockersFailed: boolean
   pending: Promise<RpcResult<WorkspaceSnapshot>> | null
 }
 
@@ -315,6 +323,8 @@ export function storedEntry(
     resolver: resolved?.tracker.resolveBlockers ?? null,
     // 从库里恢复时不知道上次增量只补了哪些票：按全部开放票补齐。
     blockerTargets: null,
+    native: NO_NATIVE_BLOCKERS,
+    blockersFailed: false,
     pending: null,
   }
 }

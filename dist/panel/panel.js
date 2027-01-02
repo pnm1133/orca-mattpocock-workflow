@@ -36309,7 +36309,6 @@ ${String(target.number)}`;
   // src/panel/ticket-view.ts
   function rowBadgeOf(ticket, progress) {
     if (ticket.status === "closed") return "closed";
-    if (ticket.status === "blocked") return "blocked";
     if (progress === "ready-to-close" || progress === "in-progress") return progress;
     return ticket.status;
   }
@@ -36459,9 +36458,9 @@ ${String(target.number)}`;
   ];
   function actionGroupOf(ticket, progress) {
     if (ticket.status === "closed") return "closed";
-    if (ticket.status === "blocked") return "blocked";
     if (progress === "ready-to-close") return "needs-you";
     if (progress === "in-progress") return "in-progress";
+    if (ticket.status === "blocked") return "blocked";
     switch (ticket.skillActionReason) {
       case "wontfix":
       case "ready-for-human":
@@ -36508,9 +36507,9 @@ ${String(target.number)}`;
   }
   function nextStepOf(ticket, progress) {
     if (ticket.status === "closed") return null;
-    if (ticket.status === "blocked") return { id: "nextStep.blocked", params: { n: ticket.openBlockers } };
     if (progress === "ready-to-close") return readyToCloseStep(ticket);
     if (progress === "in-progress") return inProgressStep(ticket);
+    if (ticket.status === "blocked") return { id: "nextStep.blocked", params: { n: ticket.openBlockers } };
     return reasonStep(ticket);
   }
   function readyToCloseStep(ticket) {
