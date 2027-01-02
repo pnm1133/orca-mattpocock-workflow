@@ -865,12 +865,12 @@ const ZH_CN = {
   'flow.node.choose-interview.wayfinder': '一个会话装不下',
   'flow.diagram.after-implement.title': '实现之后',
   'flow.diagram.after-implement.summary':
-    'implement 与 implement-spec 已自带 code-review；只有需要单独复查时才运行 code-review，之后写 PR 正文，合并后关票。',
+    'implement 与 implement-spec 已自带 code-review；只有需要单独复查时才运行 code-review，PR 正文还没写时再用 pr，合并后关票。',
   'flow.node.after-implement.done': '实现完成',
   'flow.node.after-implement.reviewed': '已含评审',
   'flow.node.after-implement.reviewedBy': 'implement 与 implement-spec',
   'flow.node.after-implement.codeReview': '可选：单独运行',
-  'flow.node.after-implement.pr': '写 PR 正文',
+  'flow.node.after-implement.pr': 'PR 正文还没写时',
   'flow.node.after-implement.merged': '已合并、票已关闭',
 } as const satisfies Readonly<Record<string, string>>
 
@@ -1738,12 +1738,12 @@ const EN = {
   'flow.node.choose-interview.wayfinder': 'Too big for one session',
   'flow.diagram.after-implement.title': 'After implementation',
   'flow.diagram.after-implement.summary':
-    'implement and implement-spec already run code-review; run code-review alone only when you want a separate check, then write the PR body and merge to close the ticket.',
+    'implement and implement-spec already run code-review; run code-review alone only when you want a separate check, use pr if the PR body is not written yet, and merge to close the ticket.',
   'flow.node.after-implement.done': 'Implementation done',
   'flow.node.after-implement.reviewed': 'Already reviewed',
   'flow.node.after-implement.reviewedBy': 'implement, implement-spec',
   'flow.node.after-implement.codeReview': 'Optional, run alone',
-  'flow.node.after-implement.pr': 'Write the PR body',
+  'flow.node.after-implement.pr': 'If the PR body is not written yet',
   'flow.node.after-implement.merged': 'Merged, ticket closed',
 } as const satisfies Messages
 
