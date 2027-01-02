@@ -41,10 +41,6 @@ export type SkillCommandSource = (typeof SKILL_COMMAND_SOURCES)[number]
 export interface SkillCommandResolution {
   readonly style: SkillCommandStyle
   readonly source: SkillCommandSource
-  /** Present when the asked workspace uses agent-harness. */
-  readonly harness?: boolean
-  /** Present when that harness has the feature chain. */
-  readonly featureChain?: boolean
   /** Intake skills that New feature or + bug would copy but are not installed; absent when none. */
   readonly missingIntakeSkills?: readonly string[]
   /**
@@ -53,23 +49,6 @@ export interface SkillCommandResolution {
    */
   readonly plugins?: readonly string[]
 }
-
-/** agent-harness 技能所在的 agent 插件。 */
-export const HARNESS_PLUGIN = 'agent-harness'
-
-/** A workspace with this file uses agent-harness (docs/adr/0002). */
-export const HARNESS_MARKER_FILE = 'docs/agents/harness.toml'
-
-/** The harness pins its skills here; an older harness does not list the feature chain. */
-export const HARNESS_MANIFEST_FILE = 'docs/agents/harness-manifest.json'
-
-/** The harness skills Workflow help shows. */
-export const HARNESS_SKILLS = {
-  intake: 'supervise-intake',
-  interview: 'supervise-interview',
-  feature: 'supervise-feature',
-  bug: 'supervise-bug',
-} as const
 
 /**
  * 面板请求名：读取当前生效的技能命令写法。
