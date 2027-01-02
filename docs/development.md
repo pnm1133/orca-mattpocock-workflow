@@ -217,10 +217,11 @@ merged on GitHub, update your local `main` (`git switch main && git pull --ff-on
 short-lived branch (`git branch -d bugfix/12-gitlab`).
 
 Pull requests merge into `main` with a merge commit (GitHub's "Create a merge commit"), never
-squash or rebase merge. Dependent tickets are built as a chain of branches, and a merge commit
-keeps the commits of earlier branches intact so later branches in the chain merge without conflicts
-— squash and rebase rewrite commits and break the chain. To read or bisect `main` one pull request
-at a time, use `git log --first-parent main` and `git bisect --first-parent`.
+squash or rebase merge. Dependent tickets are built as a chain of branches: a merge commit keeps
+earlier commits intact so Git does not apply the same change twice (two branches changing the same
+lines can still conflict), while squash and rebase rewrite commits and break the chain. To read or
+bisect `main` one pull request at a time, use `git log --first-parent main` and
+`git bisect start --first-parent main <known-good>`.
 
 ## Publishing
 
