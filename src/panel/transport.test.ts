@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { emptyMetrics } from '../protocol/snapshot-test-support.ts'
 import type { TicketSnapshot, WorkspaceSnapshot } from '../protocol/tracker.ts'
-import { createPanelClient, installSkills } from './transport.ts'
+import { createPanelClient, installSkills, updateSkill } from './transport.ts'
 
 function ticket(overrides: Partial<TicketSnapshot> = {}): TicketSnapshot {
   return {
@@ -237,11 +237,19 @@ describe('installed skill state validation', () => {
     const installedSkills = [
       { skill: 'matt-bug', directory: '/h/.claude/skills', folder: '/h/.claude/skills/matt-bug', state: 'missing' },
       { skill: 'matt-feature', directory: '/h/.claude/skills', folder: '/h/.claude/skills/matt-feature', state: 'current' },
-      { skill: 'matt-bug', directory: '/h/.codex/skills', folder: '/h/.codex/skills/matt-bug', state: 'different' },
+      { skill: 'matt-bug', directory: '/h/.codex/skills', folder: '/h/.codex/skills/matt-bug', state: 'different', digest: 'abc123' },
       { skill: 'matt-feature', directory: '/h/.codex/skills', folder: '/h/.codex/skills/matt-feature', state: 'managed' },
     ]
     expect((await clientFor({ ...baseReport(), installedSkills }).envCheck('/ws')).ok).toBe(true)
     expect((await clientFor(baseReport()).envCheck('/ws')).ok).toBe(false)
+    expect(
+      (
+        await clientFor({
+          ...baseReport(),
+          installedSkills: [{ ...installedSkills[2], digest: '' }],
+        }).envCheck('/ws')
+      ).ok,
+    ).toBe(false)
     expect(
       (
         await clientFor({
@@ -293,6 +301,49 @@ describe('installed skill state validation', () => {
         await installSkills(async () => ({
           ok: true,
           result: { ...valid, states: [{ skill: 'matt-bug', directory: '/h', folder: '/h/matt-bug', state: 'bad' }] },
+        }))
+      ).ok,
+    ).toBe(false)
+  })
+
+  it('sends skills.update with target and digest and validates the update response', async () => {
+    const params = { skill: 'matt-bug', directory: '/h/.claude/skills', digest: 'sha256-digest' }
+    const valid = {
+      skill: 'matt-bug',
+      directory: '/h/.claude/skills',
+      status: 'updated',
+      failed: [],
+      states: [
+        {
+          skill: 'matt-bug',
+          directory: '/h/.claude/skills',
+          folder: '/h/.claude/skills/matt-bug',
+          state: 'current',
+        },
+      ],
+    }
+
+    const okResult = await updateSkill(params, async (method, input) => {
+      expect([method, input]).toEqual(['skills.update', params])
+      return { ok: true, result: valid }
+    })
+    expect(okResult).toEqual({ ok: true, result: valid })
+
+    for (const status of ['changed', 'not-different', 'failed'] as const) {
+      expect(
+        (await updateSkill(params, async () => ({ ok: true, result: { ...valid, status } }))).ok,
+      ).toBe(true)
+    }
+
+    expect(
+      (await updateSkill(params, async () => ({ ok: true, result: { ...valid, status: 'bogus' } })))
+        .ok,
+    ).toBe(false)
+    expect(
+      (
+        await updateSkill(params, async () => ({
+          ok: true,
+          result: { ...valid, failed: [{ bad: true }] },
         }))
       ).ok,
     ).toBe(false)

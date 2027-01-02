@@ -13,6 +13,7 @@ import {
   registerRpcHandlers,
   resetWorkspaceCandidatesReport,
   SKILL_INSTALL_REQUEST,
+  SKILL_UPDATE_REQUEST,
   WORKSPACE_CANDIDATES_EVENT,
   WORKSPACE_CURRENT_REQUEST,
 } from './rpc-bridge.ts'
@@ -219,6 +220,55 @@ describe('面板 RPC 桥', () => {
     })
 
     expect(handlers.has(SKILL_INSTALL_REQUEST)).toBe(true)
+    expect(handlers.has(SKILL_UPDATE_REQUEST)).toBe(true)
+  })
+
+  it('skills.update 校验入参并把合法请求转交给更新函数', async () => {
+    const { orca, handlers } = fakeOrca()
+    const services = recordingServices()
+    const received: unknown[] = []
+
+    registerRpcHandlers(orca, {
+      snapshot: services.snapshot,
+      ticket: services.ticket,
+      worktree: services.worktree,
+      envCheck: services.envCheck,
+      avatar: services.avatar,
+      linkOpen: services.linkOpen,
+      skillCommand: services.skillCommand,
+      updateSkill: async (params) => {
+        received.push(params)
+        return {
+          skill: params.skill,
+          directory: params.directory,
+          status: 'updated',
+          failed: [],
+          states: [],
+        }
+      },
+      workspace: createWorkspaceResolver(orca.host),
+      log,
+    })
+
+    const bad = await handlers.get(SKILL_UPDATE_REQUEST)?.({ skill: 'matt-bug' }, panelContext)
+    expect(bad).toMatchObject({ ok: false, error: { code: 'invalid-params' } })
+    expect(received).toEqual([])
+
+    const good = await handlers.get(SKILL_UPDATE_REQUEST)?.(
+      { skill: 'matt-bug', directory: '/tmp/skills', digest: 'd1' },
+      panelContext,
+    )
+    expect(good).toEqual({
+      ok: true,
+      result: {
+        skill: 'matt-bug',
+        directory: '/tmp/skills',
+        status: 'updated',
+        failed: [],
+        states: [],
+      },
+    })
+    expect(received).toEqual([{ skill: 'matt-bug', directory: '/tmp/skills', digest: 'd1' }])
   })
 
   it('面板没给工作区时由 worker 解析后注入', async () => {

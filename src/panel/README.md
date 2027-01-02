@@ -15,8 +15,8 @@ The MattWorkflow panel in Orca's right sidebar (`ui: "html"`, a React app runnin
   branch and path, and "Use" selects it; multiple workspaces on one branch are distinguished by these
   fields.
 - `transport.ts`: the only channel between the panel and the worker. Method names and input/output
-  shapes follow `src/protocol/tracker.ts`; the transport is `orca.plugin.request`, plus the three
-  extra handlers `skills.install`, `workspace.current` and `skill.command`.
+  shapes follow `src/protocol/tracker.ts`; the transport is `orca.plugin.request`, plus the extra
+  handlers `skills.install`, `skills.update`, `workspace.current` and `skill.command`.
 - `skill-command.ts`: reads the skill command style in effect right before a gesture is copied, so
   the copied text matches the client the user pastes into. The Manual skills menu reads it when the
   menu opens. An unreachable worker falls back to the

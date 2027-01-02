@@ -116,7 +116,7 @@ describe('入池技能的安装入口', () => {
     expect(find('env-install-pool-skills')).not.toBeNull()
   })
 
-  it('有技能被保留时说出技能目录而不是单个文件', async () => {
+  it('有技能被保留时说出技能目录并提示用更新替换，不再让用户删掉整个技能目录', async () => {
     const request = vi.fn(async () =>
       ok({
         targets: ['/home/me/.claude/skills'],
@@ -130,6 +130,7 @@ describe('入池技能的安装入口', () => {
             directory: '/home/me/.claude/skills',
             folder: '/home/me/.claude/skills/matt-bug',
             state: 'different',
+            digest: 'd1',
           },
         ],
       }),
@@ -139,8 +140,10 @@ describe('入池技能的安装入口', () => {
 
     await click(mustFind('env-install-pool-skills'))
 
-    const notice = find('env-remedy-install-result')?.textContent
+    const notice = find('env-remedy-install-result')?.textContent ?? ''
     expect(notice).toContain('/home/me/.claude/skills/matt-bug')
+    expect(notice).toContain('更新')
+    expect(notice).not.toContain('删掉')
     expect(notice).not.toContain('SKILL.md')
   })
 
@@ -499,5 +502,285 @@ describe('入池技能的状态展示与失败上报', () => {
     ])
     expect(find('env-install-pool-skills')).toBeNull()
     expect(find('env-remedy-install-result')?.textContent).toContain('Installed 2 skills.')
+  })
+
+  it('只对 different 技能显示更新按钮；面板内逐目录询问确认，取消不写，确认后携带摘要替换两个文件', async () => {
+    const confirmSpy = vi.fn(() => true)
+    Object.assign(window, { confirm: confirmSpy })
+    const request = vi.fn(async () =>
+      ok({
+        skill: 'matt-bug',
+        directory: '/home/me/.codex/skills',
+        status: 'updated',
+        failed: [],
+        states: [
+          {
+            skill: 'matt-bug',
+            directory: '/home/me/.claude/skills',
+            folder: '/home/me/.claude/skills/matt-bug',
+            state: 'missing',
+          },
+          {
+            skill: 'matt-feature',
+            directory: '/home/me/.claude/skills',
+            folder: '/home/me/.claude/skills/matt-feature',
+            state: 'current',
+          },
+          {
+            skill: 'matt-bug',
+            directory: '/home/me/.codex/skills',
+            folder: '/home/me/.codex/skills/matt-bug',
+            state: 'current',
+          },
+          {
+            skill: 'matt-feature',
+            directory: '/home/me/.codex/skills',
+            folder: '/home/me/.codex/skills/matt-feature',
+            state: 'managed',
+          },
+        ],
+      }),
+    )
+    Object.assign(window, { orca: { plugin: { request } } })
+
+    await showSkills(
+      [
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.claude/skills',
+          folder: '/home/me/.claude/skills/matt-bug',
+          state: 'missing',
+        },
+        {
+          skill: 'matt-feature',
+          directory: '/home/me/.claude/skills',
+          folder: '/home/me/.claude/skills/matt-feature',
+          state: 'current',
+        },
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.codex/skills',
+          folder: '/home/me/.codex/skills/matt-bug',
+          state: 'different',
+          digest: 'digest-v1',
+        },
+        {
+          skill: 'matt-feature',
+          directory: '/home/me/.codex/skills',
+          folder: '/home/me/.codex/skills/matt-feature',
+          state: 'managed',
+        },
+      ],
+      'en',
+    )
+
+    const rows = findAll('env-skill-row')
+    expect(rows[0]?.querySelector('[data-testid="env-skill-update"]')).toBeNull()
+    expect(rows[1]?.querySelector('[data-testid="env-skill-update"]')).toBeNull()
+    expect(rows[2]?.querySelector('[data-testid="env-skill-update"]')).not.toBeNull()
+    expect(rows[3]?.querySelector('[data-testid="env-skill-update"]')).toBeNull()
+
+    // 点击 Update 先在面板内询问，不调浏览器 confirm，也不发写入请求
+    await click(mustFind('env-skill-update'))
+    expect(confirmSpy).not.toHaveBeenCalled()
+    expect(request).not.toHaveBeenCalled()
+
+    const dialog = mustFind('env-skill-confirm')
+    expect(dialog.getAttribute('role')).toBe('alertdialog')
+    expect(dialog.textContent).toContain('/home/me/.codex/skills/matt-bug')
+    expect(dialog.textContent).toContain('agents/openai.yaml')
+    expect(dialog.textContent).toContain('SKILL.md')
+
+    // 点否（Cancel）或按 Escape：关闭询问，不发请求，状态保持 different
+    await click(mustFind('env-skill-confirm-cancel'))
+    expect(find('env-skill-confirm')).toBeNull()
+    expect(request).not.toHaveBeenCalled()
+    expect(findAll('env-skill-row')[2]?.getAttribute('data-state')).toBe('different')
+
+    await click(mustFind('env-skill-update'))
+    await settleWith(() => {
+      mustFind('env-skill-confirm').dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      )
+    })
+    expect(find('env-skill-confirm')).toBeNull()
+    expect(request).not.toHaveBeenCalled()
+
+    // 再次打开并确认（Replace）：携带原摘要发给 worker，成功后状态更新为 current
+    await click(mustFind('env-skill-update'))
+    await click(mustFind('env-skill-confirm-accept'))
+    expect(request).toHaveBeenCalledTimes(1)
+    expect(request).toHaveBeenCalledWith(
+      'skills.update',
+      {
+        skill: 'matt-bug',
+        directory: '/home/me/.codex/skills',
+        digest: 'digest-v1',
+      },
+      expect.any(Object),
+    )
+    expect(find('env-skill-confirm')).toBeNull()
+    expect(findAll('env-skill-row')[2]?.getAttribute('data-state')).toBe('current')
+    expect(find('env-skill-update')).toBeNull()
+    expect(mustFind('env-skill-update-result').textContent).toContain(
+      '/home/me/.codex/skills/matt-bug',
+    )
+  })
+
+  it('检查后文件已变化时不替换并刷新为新状态；写入失败时逐文件报告原因', async () => {
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce(
+        ok({
+          skill: 'matt-bug',
+          directory: '/home/me/.codex/skills',
+          status: 'changed',
+          failed: [],
+          states: [
+            {
+              skill: 'matt-bug',
+              directory: '/home/me/.codex/skills',
+              folder: '/home/me/.codex/skills/matt-bug',
+              state: 'different',
+              digest: 'digest-v2',
+            },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(
+        ok({
+          skill: 'matt-bug',
+          directory: '/home/me/.codex/skills',
+          status: 'failed',
+          failed: [
+            {
+              skill: 'matt-bug',
+              directory: '/home/me/.codex/skills',
+              file: '/home/me/.codex/skills/matt-bug/agents/openai.yaml',
+              reason: 'EACCES: permission denied',
+            },
+            {
+              skill: 'matt-bug',
+              directory: '/home/me/.codex/skills',
+              file: '/home/me/.codex/skills/matt-bug/SKILL.md',
+              reason: {
+                id: 'error.skillSkippedAfterFailure',
+                params: { file: 'agents/openai.yaml' },
+              },
+            },
+          ],
+          states: [
+            {
+              skill: 'matt-bug',
+              directory: '/home/me/.codex/skills',
+              folder: '/home/me/.codex/skills/matt-bug',
+              state: 'different',
+              digest: 'digest-v2',
+            },
+          ],
+        }),
+      )
+    Object.assign(window, { orca: { plugin: { request } } })
+
+    await showSkills(
+      [
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.codex/skills',
+          folder: '/home/me/.codex/skills/matt-bug',
+          state: 'different',
+          digest: 'digest-v1',
+        },
+      ],
+      'en',
+    )
+
+    // 第一次确认：文件已变化，面板提示未替换并采用最新状态与新摘要
+    await click(mustFind('env-skill-update'))
+    await click(mustFind('env-skill-confirm-accept'))
+    expect(mustFind('env-skill-update-result').textContent).toContain('not replaced')
+
+    // 第二次确认：携带刷新后的 digest-v2，写入失败时逐个列出未能写入的文件与原因
+    await click(mustFind('env-skill-update'))
+    await click(mustFind('env-skill-confirm-accept'))
+    expect(request).toHaveBeenLastCalledWith(
+      'skills.update',
+      {
+        skill: 'matt-bug',
+        directory: '/home/me/.codex/skills',
+        digest: 'digest-v2',
+      },
+      expect.any(Object),
+    )
+    const failures = findAll('env-skill-update-failure')
+    expect(failures).toHaveLength(2)
+    expect(failures[0]?.textContent).toContain(
+      '/home/me/.codex/skills/matt-bug/agents/openai.yaml',
+    )
+    expect(failures[0]?.textContent).toContain('EACCES: permission denied')
+    expect(failures[1]?.textContent).toContain('/home/me/.codex/skills/matt-bug/SKILL.md')
+    expect(failures[1]?.textContent).toContain('Not written because writing agents/openai.yaml failed')
+  })
+
+  it('打开更新确认后点 Install 会关闭确认框，且不会用新摘要发送未重新确认的更新请求', async () => {
+    const request = vi.fn().mockResolvedValueOnce(
+      ok({
+        targets: ['/home/me/.codex/skills'],
+        installed: [{ skill: 'matt-feature', directory: '/home/me/.codex/skills' }],
+        kept: [{ skill: 'matt-bug', directory: '/home/me/.codex/skills' }],
+        managed: [],
+        failed: [],
+        states: [
+          {
+            skill: 'matt-feature',
+            directory: '/home/me/.codex/skills',
+            folder: '/home/me/.codex/skills/matt-feature',
+            state: 'current',
+          },
+          {
+            skill: 'matt-bug',
+            directory: '/home/me/.codex/skills',
+            folder: '/home/me/.codex/skills/matt-bug',
+            state: 'different',
+            digest: 'digest-v2',
+          },
+        ],
+      }),
+    )
+    Object.assign(window, { orca: { plugin: { request } } })
+
+    await showSkills(
+      [
+        {
+          skill: 'matt-feature',
+          directory: '/home/me/.codex/skills',
+          folder: '/home/me/.codex/skills/matt-feature',
+          state: 'missing',
+        },
+        {
+          skill: 'matt-bug',
+          directory: '/home/me/.codex/skills',
+          folder: '/home/me/.codex/skills/matt-bug',
+          state: 'different',
+          digest: 'digest-v1',
+        },
+      ],
+      'en',
+    )
+
+    // 先打开 matt-bug 的更新确认框，此时另有一个 missing 技能可安装
+    await click(mustFind('env-skill-update'))
+    expect(find('env-skill-confirm')).not.toBeNull()
+
+    // 点 Install 刷新了状态（matt-bug 摘要已变成 digest-v2）：确认框必须关闭，且不能发送更新请求
+    await click(mustFind('env-install-pool-skills'))
+    expect(find('env-skill-confirm')).toBeNull()
+    expect(request).toHaveBeenCalledTimes(1)
+    expect(request).toHaveBeenCalledWith('skills.install', {}, expect.any(Object))
+    expect(request).not.toHaveBeenCalledWith(
+      'skills.update',
+      expect.anything(),
+      expect.anything(),
+    )
   })
 })

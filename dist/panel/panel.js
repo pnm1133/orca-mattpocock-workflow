@@ -24374,7 +24374,7 @@
     "env.remedy.installSummary": "\u5DF2\u5B89\u88C5 {count} \u4E2A\u6280\u80FD\u3002",
     "env.remedy.installSummaryPartial": "\u5DF2\u5B89\u88C5 {installed} \u4E2A\u6280\u80FD\uFF0C{failed} \u4E2A\u6587\u4EF6\u5199\u5165\u5931\u8D25\u3002",
     "env.remedy.installFailureItem": "{file}\uFF1A{reason}",
-    "env.remedy.installKept": "\u4FDD\u7559\u4E86 {count} \u4E2A\u5185\u5BB9\u4E0D\u540C\u7684\u6280\u80FD\u76EE\u5F55\uFF1A{folders}\u3002\u5220\u6389\u8BE5\u76EE\u5F55\u540E\u91CD\u65B0\u5B89\u88C5\u5373\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
+    "env.remedy.installKept": "\u4FDD\u7559\u4E86 {count} \u4E2A\u5185\u5BB9\u4E0D\u540C\u7684\u6280\u80FD\u76EE\u5F55\uFF1A{folders}\u3002\u70B9\u5BF9\u5E94\u76EE\u5F55\u7684\u300C\u66F4\u65B0\u300D\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
     "env.remedy.installManaged": "\u8DF3\u8FC7\u4E86 {count} \u4E2A\u7531\u5176\u4ED6\u5DE5\u5177\u7BA1\u7406\u7684\u6280\u80FD\u76EE\u5F55\uFF1A{folders}\u3002",
     "env.remedy.unknownReason": "\u672A\u77E5\u539F\u56E0",
     "env.skills.title": "\u5165\u6C60\u6280\u80FD",
@@ -24383,8 +24383,17 @@
     "env.skills.state.current": "\u5DF2\u662F\u6700\u65B0",
     "env.skills.state.different": "\u4E0E\u63D2\u4EF6\u7248\u672C\u4E0D\u540C",
     "env.skills.state.managed": "\u7531\u5176\u4ED6\u5DE5\u5177\u7BA1\u7406",
-    "env.skills.stateHint.different": "\u6587\u4EF6\u5185\u5BB9\u4E0E\u63D2\u4EF6\u7248\u672C\u4E0D\u540C\uFF0C\u53EF\u80FD\u662F\u65E7\u7248\u672C\u6216\u7528\u6237\u4FEE\u6539\u8FC7\u3002",
+    "env.skills.stateHint.different": "\u6587\u4EF6\u5185\u5BB9\u4E0E\u63D2\u4EF6\u7248\u672C\u4E0D\u540C\uFF0C\u53EF\u80FD\u662F\u65E7\u7248\u672C\u6216\u7528\u6237\u4FEE\u6539\u8FC7\uFF1B\u70B9\u300C\u66F4\u65B0\u300D\u53EF\u6362\u6210\u63D2\u4EF6\u7248\u672C\u3002",
     "env.skills.stateHint.managed": "\u6280\u80FD\u6216\u5176\u76EE\u5F55\u662F\u7B26\u53F7\u94FE\u63A5\uFF0C\u9762\u677F\u4E0D\u4F1A\u6539\u52A8\u5B83\u3002",
+    "env.skills.update": "\u66F4\u65B0",
+    "env.skills.updating": "\u66F4\u65B0\u4E2D\u2026",
+    "env.skills.update.confirmTitle": "\u66FF\u6362 {folder} \u4E2D\u7684\u4E24\u4E2A\u6280\u80FD\u6587\u4EF6\uFF1F",
+    "env.skills.update.confirmBody": "\u5C06\u7528\u63D2\u4EF6\u7248\u672C\u66FF\u6362 {folder} \u4E2D\u7684 agents/openai.yaml \u4E0E SKILL.md\uFF1B\u76EE\u5F55\u91CC\u7684\u5176\u4ED6\u6587\u4EF6\u4FDD\u6301\u4E0D\u53D8\u3002",
+    "env.skills.update.confirm": "\u66FF\u6362",
+    "env.skills.update.summary": "\u5DF2\u66F4\u65B0 {folder}\u3002",
+    "env.skills.update.changed": "{folder} \u5728\u68C0\u67E5\u540E\u5DF2\u53D1\u751F\u53D8\u5316\uFF0C\u672A\u66FF\u6362\u6587\u4EF6\u3002",
+    "env.skills.update.failedSummary": "\u66F4\u65B0 {folder} \u5931\u8D25\uFF1A{failed} \u4E2A\u6587\u4EF6\u65E0\u6CD5\u5199\u5165\u3002",
+    "env.skills.update.failed": "\u66F4\u65B0\u5931\u8D25\uFF1A{detail}",
     // ── 工单详情 ────────────────────────────────────────────────────────────
     "detail.loading": "\u6B63\u5728\u8BFB\u53D6\u5DE5\u5355\u8BE6\u60C5\u2026",
     "relationships.title": "\u5173\u8054\u5DE5\u5355",
@@ -25159,7 +25168,7 @@
     "env.remedy.installSummary": "Installed {count} skills.",
     "env.remedy.installSummaryPartial": "Installed {installed} skills; {failed} files could not be written.",
     "env.remedy.installFailureItem": "{file}: {reason}",
-    "env.remedy.installKept": "Kept {count} skill folders that differ from the plugin version: {folders}. Delete a folder and install again to replace it.",
+    "env.remedy.installKept": "Kept {count} skill folders that differ from the plugin version: {folders}. Use Update on a folder to replace it with the plugin version.",
     "env.remedy.installManaged": "Left {count} skill folders managed by another tool alone: {folders}.",
     "env.remedy.unknownReason": "Unknown reason",
     "env.skills.title": "Intake skills",
@@ -25168,8 +25177,17 @@
     "env.skills.state.current": "Current",
     "env.skills.state.different": "Different",
     "env.skills.state.managed": "Managed by another tool",
-    "env.skills.stateHint.different": "Does not match the plugin version; it may be an older version or edited by you.",
+    "env.skills.stateHint.different": "Does not match the plugin version; it may be an older version or edited by you. Use Update to replace it with the plugin version.",
     "env.skills.stateHint.managed": "The skill or its folder is a symbolic link; the panel leaves it alone.",
+    "env.skills.update": "Update",
+    "env.skills.updating": "Updating\u2026",
+    "env.skills.update.confirmTitle": "Replace the two skill files in {folder}?",
+    "env.skills.update.confirmBody": "This replaces agents/openai.yaml and SKILL.md in {folder} with the plugin version. Other files in the folder stay as they are.",
+    "env.skills.update.confirm": "Replace",
+    "env.skills.update.summary": "Updated {folder}.",
+    "env.skills.update.changed": "The skill in {folder} changed after it was checked, so it was not replaced.",
+    "env.skills.update.failedSummary": "Could not update {folder}: {failed} files could not be written.",
+    "env.skills.update.failed": "Update failed: {detail}",
     "detail.loading": "Loading ticket details\u2026",
     "relationships.title": "Relationships",
     "relationships.start": "Start",
@@ -25737,6 +25755,7 @@
 
   // src/protocol/env-check.ts
   var INSTALLED_SKILL_STATES = ["missing", "current", "different", "managed"];
+  var SKILL_UPDATE_STATUSES = ["updated", "changed", "not-different", "failed"];
   var MATT_PLUGIN = "mattpocock-skills";
   var PANEL_SKILLS = {
     setup: "setup-matt-pocock-skills",
@@ -25913,6 +25932,7 @@
   // src/panel/transport.ts
   var WORKSPACE_CURRENT_METHOD = "workspace.current";
   var SKILLS_INSTALL_METHOD = "skills.install";
+  var SKILLS_UPDATE_METHOD = "skills.update";
   function createPanelClient(request = defaultRequest) {
     return {
       get: (workspaceRoot) => call(request, RPC_METHODS.snapshotGet, { workspaceRoot }, isSnapshotResult),
@@ -25984,6 +26004,9 @@
   }
   function installSkills(request = defaultRequest) {
     return call(request, SKILLS_INSTALL_METHOD, {}, isSkillsInstallResult);
+  }
+  function updateSkill(params, request = defaultRequest) {
+    return call(request, SKILLS_UPDATE_METHOD, params, isSkillsUpdateResult);
   }
   function requestOpenLink(url, destination, request = defaultRequest) {
     const params = { url, destination };
@@ -26204,7 +26227,7 @@
     return INSTALLED_SKILL_STATES.some((state) => state === value);
   }
   function isInstalledSkillEntry(value) {
-    return isObject(value) && typeof value["skill"] === "string" && value["skill"].length > 0 && typeof value["directory"] === "string" && value["directory"].length > 0 && typeof value["folder"] === "string" && value["folder"].length > 0 && isInstalledSkillState(value["state"]);
+    return isObject(value) && typeof value["skill"] === "string" && value["skill"].length > 0 && typeof value["directory"] === "string" && value["directory"].length > 0 && typeof value["folder"] === "string" && value["folder"].length > 0 && isInstalledSkillState(value["state"]) && (value["digest"] === void 0 || typeof value["digest"] === "string" && value["digest"].length > 0);
   }
   function isTicketDetailResult(value) {
     return isRpcResult(value, isTicketDetail);
@@ -26320,6 +26343,25 @@
     if (!Array.isArray(value["installed"])) return false;
     if (!Array.isArray(value["kept"])) return false;
     if (!Array.isArray(value["managed"])) return false;
+    if (!Array.isArray(value["failed"]) || !value["failed"].every(isSkillWriteFailure)) {
+      return false;
+    }
+    if (!Array.isArray(value["states"]) || !value["states"].every(isInstalledSkillEntry)) {
+      return false;
+    }
+    return true;
+  }
+  function isSkillsUpdateResult(value) {
+    return isRpcResult(value, isSkillsUpdateResultPayload);
+  }
+  function isSkillUpdateStatus(value) {
+    return SKILL_UPDATE_STATUSES.some((status) => status === value);
+  }
+  function isSkillsUpdateResultPayload(value) {
+    if (!isObject(value)) return false;
+    if (typeof value["skill"] !== "string" || value["skill"].length === 0) return false;
+    if (typeof value["directory"] !== "string" || value["directory"].length === 0) return false;
+    if (!isSkillUpdateStatus(value["status"])) return false;
     if (!Array.isArray(value["failed"]) || !value["failed"].every(isSkillWriteFailure)) {
       return false;
     }
@@ -27255,6 +27297,39 @@ ${MARKDOWN_SHEET}
     justifyContent: "space-between",
     gap: 8
   };
+  var ENV_SKILL_ROW_ACTIONS_STYLE = {
+    display: "flex",
+    alignItems: "center",
+    gap: 6
+  };
+  var ENV_SKILL_CONFIRM_STYLE = {
+    display: "flex",
+    flexDirection: "column",
+    gap: 6,
+    marginTop: 4,
+    padding: "8px 10px",
+    border: `1px solid color-mix(in srgb, ${COLORS.warn} 50%, ${COLORS.border})`,
+    borderRadius: 8,
+    background: `color-mix(in srgb, ${COLORS.warn} 6%, ${COLORS.surface})`
+  };
+  var ENV_SKILL_CONFIRM_TITLE_STYLE = {
+    margin: 0,
+    color: COLORS.text,
+    fontSize: 12,
+    fontWeight: 600,
+    overflowWrap: "anywhere"
+  };
+  var ENV_SKILL_CONFIRM_TEXT_STYLE = {
+    margin: 0,
+    color: COLORS.secondary,
+    fontSize: 12,
+    overflowWrap: "anywhere"
+  };
+  var ENV_SKILL_CONFIRM_ACTIONS_STYLE = {
+    display: "flex",
+    justifyContent: "flex-end",
+    gap: 6
+  };
   var ENV_SKILL_FOLDER_STYLE = {
     color: COLORS.secondary,
     fontFamily: MONO_FONT,
@@ -27933,11 +28008,13 @@ ${MARKDOWN_SHEET}
         {
           type: "button",
           "data-testid": "env-install-pool-skills",
-          disabled: busy,
+          disabled: busy || props.disabled === true,
           onClick: () => {
             setBusy(true);
+            props.onBusyChange?.(true);
             void installSkills().then((next) => {
               setBusy(false);
+              props.onBusyChange?.(false);
               setOutcome(next);
               if (next.ok) props.onInstalled(next.result);
             });
@@ -27981,6 +28058,90 @@ ${MARKDOWN_SHEET}
       installed: installed.length,
       failed: failed.length
     });
+  }
+  function SkillFolderConfirm(props) {
+    const t = useMessages();
+    const titleId = React6.useId();
+    const bodyId = React6.useId();
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      "section",
+      {
+        role: "alertdialog",
+        "aria-labelledby": titleId,
+        "aria-describedby": bodyId,
+        "data-testid": "env-skill-confirm",
+        onKeyDown: (event) => {
+          if (event.key === "Escape" && !props.busy) {
+            event.stopPropagation();
+            props.onCancel();
+          }
+        },
+        style: ENV_SKILL_CONFIRM_STYLE,
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { id: titleId, style: ENV_SKILL_CONFIRM_TITLE_STYLE, children: props.title }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { id: bodyId, style: ENV_SKILL_CONFIRM_TEXT_STYLE, children: props.body }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: ENV_SKILL_CONFIRM_ACTIONS_STYLE, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              "button",
+              {
+                type: "button",
+                "data-testid": "env-skill-confirm-cancel",
+                autoFocus: true,
+                disabled: props.busy,
+                onClick: props.onCancel,
+                style: BUTTON_STYLE,
+                children: t("common.cancel")
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              "button",
+              {
+                type: "button",
+                "data-testid": "env-skill-confirm-accept",
+                disabled: props.busy,
+                onClick: props.onConfirm,
+                style: BUTTON_STYLE,
+                children: props.busy ? props.busyLabel : props.confirmLabel
+              }
+            )
+          ] })
+        ]
+      }
+    );
+  }
+  function SkillUpdateNotice(props) {
+    const t = useMessages();
+    const failures = props.outcome.ok ? props.outcome.result.failed : [];
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: ENV_INSTALL_WRAP_STYLE, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { role: "status", "data-testid": "env-skill-update-result", style: ENV_REMEDY_NOTICE_STYLE, children: updateSummary(props.folder, props.outcome, t) }),
+      failures.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ul", { "data-testid": "env-skill-update-failures", style: ENV_INSTALL_FAILURES_STYLE, children: failures.map((entry, index) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        "li",
+        {
+          "data-testid": "env-skill-update-failure",
+          style: ENV_INSTALL_FAILURE_ITEM_STYLE,
+          children: t("env.remedy.installFailureItem", {
+            file: entry.file,
+            reason: t.text(entry.reason)
+          })
+        },
+        `${entry.file}:${String(index)}`
+      )) }) : null
+    ] });
+  }
+  function updateSummary(folder, outcome, t) {
+    if (!outcome.ok) return t("env.skills.update.failed", { detail: errorText(outcome.error, t) });
+    switch (outcome.result.status) {
+      case "updated":
+        return t("env.skills.update.summary", { folder });
+      case "changed":
+      case "not-different":
+        return t("env.skills.update.changed", { folder });
+      case "failed":
+        return t("env.skills.update.failedSummary", {
+          folder,
+          failed: outcome.result.failed.length
+        });
+    }
   }
   function PromptAction(props) {
     const t = useMessages();
@@ -28825,42 +28986,109 @@ ${MARKDOWN_SHEET}
   function InstalledSkillsSection(props) {
     const t = useMessages();
     const [skills, setSkills] = React9.useState(props.skills);
+    const [confirming, setConfirming] = React9.useState(null);
+    const [updatingKey, setUpdatingKey] = React9.useState(null);
+    const [installing, setInstalling] = React9.useState(false);
+    const [updateOutcome, setUpdateOutcome] = React9.useState(null);
     React9.useEffect(() => {
       setSkills(props.skills);
+      setConfirming(null);
     }, [props.skills]);
     const handleInstalled = React9.useCallback((result) => {
       setSkills(result.states);
+      setConfirming(null);
     }, []);
     const hasMissing = skills.some((entry) => entry.state === "missing");
+    const actionBusy = installing || updatingKey !== null;
     return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { "data-testid": "env-skills", style: ENV_SKILLS_SECTION_STYLE, children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: ENV_TITLE_STYLE, children: t("env.skills.title") }),
-      skills.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { "data-testid": "env-skills-empty", style: ENV_DETAIL_STYLE, children: t("env.skills.noFolders") }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { role: "list", "data-testid": "env-skill-list", style: ENV_SKILL_LIST_STYLE, children: skills.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
-        "div",
-        {
-          role: "listitem",
-          "data-testid": "env-skill-row",
-          "data-skill": entry.skill,
-          "data-state": entry.state,
-          style: ENV_SKILL_ROW_STYLE,
-          children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: ENV_SKILL_ROW_HEAD_STYLE, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { "data-testid": "env-skill-name", style: ENV_TITLE_STYLE, children: entry.skill }),
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
-                "span",
+      skills.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { "data-testid": "env-skills-empty", style: ENV_DETAIL_STYLE, children: t("env.skills.noFolders") }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { role: "list", "data-testid": "env-skill-list", style: ENV_SKILL_LIST_STYLE, children: skills.map((entry) => {
+        const key = `${entry.directory}\0${entry.skill}`;
+        const isConfirming = confirming?.key === key && entry.state === "different";
+        return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+          "div",
+          {
+            role: "listitem",
+            "data-testid": "env-skill-row",
+            "data-skill": entry.skill,
+            "data-state": entry.state,
+            style: ENV_SKILL_ROW_STYLE,
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: ENV_SKILL_ROW_HEAD_STYLE, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { "data-testid": "env-skill-name", style: ENV_TITLE_STYLE, children: entry.skill }),
+                /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: ENV_SKILL_ROW_ACTIONS_STYLE, children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+                    "span",
+                    {
+                      "data-testid": "env-skill-state",
+                      style: {
+                        color: ENV_SKILL_STATE_COLORS[entry.state],
+                        fontSize: 12,
+                        fontWeight: 500
+                      },
+                      children: t(SKILL_STATE_KEYS[entry.state])
+                    }
+                  ),
+                  entry.state === "different" && !isConfirming ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+                    "button",
+                    {
+                      type: "button",
+                      "data-testid": "env-skill-update",
+                      disabled: actionBusy,
+                      onClick: () => {
+                        setConfirming({ key, digest: entry.digest ?? "" });
+                      },
+                      style: BUTTON_STYLE,
+                      children: t("env.skills.update")
+                    }
+                  ) : null
+                ] })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { "data-testid": "env-skill-folder", style: ENV_SKILL_FOLDER_STYLE, children: entry.folder }),
+              entry.state === "different" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: ENV_SKIP_STYLE, children: t("env.skills.stateHint.different") }) : entry.state === "managed" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: ENV_SKIP_STYLE, children: t("env.skills.stateHint.managed") }) : null,
+              isConfirming ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+                SkillFolderConfirm,
                 {
-                  "data-testid": "env-skill-state",
-                  style: { color: ENV_SKILL_STATE_COLORS[entry.state], fontSize: 12, fontWeight: 500 },
-                  children: t(SKILL_STATE_KEYS[entry.state])
+                  title: t("env.skills.update.confirmTitle", { folder: entry.folder }),
+                  body: t("env.skills.update.confirmBody", { folder: entry.folder }),
+                  confirmLabel: t("env.skills.update.confirm"),
+                  busyLabel: t("env.skills.updating"),
+                  busy: updatingKey === key,
+                  onCancel: () => {
+                    if (updatingKey === null) setConfirming(null);
+                  },
+                  onConfirm: () => {
+                    const digest = confirming.digest;
+                    setUpdatingKey(key);
+                    setUpdateOutcome(null);
+                    void updateSkill({
+                      skill: entry.skill,
+                      directory: entry.directory,
+                      digest
+                    }).then((outcome) => {
+                      setUpdatingKey(null);
+                      setConfirming(null);
+                      setUpdateOutcome({ folder: entry.folder, outcome });
+                      if (outcome.ok) setSkills(outcome.result.states);
+                    });
+                  }
                 }
-              )
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { "data-testid": "env-skill-folder", style: ENV_SKILL_FOLDER_STYLE, children: entry.folder }),
-            entry.state === "different" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: ENV_SKIP_STYLE, children: t("env.skills.stateHint.different") }) : entry.state === "managed" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: ENV_SKIP_STYLE, children: t("env.skills.stateHint.managed") }) : null
-          ]
-        },
-        `${entry.directory}\0${entry.skill}`
-      )) }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(InstallPoolSkillsAction, { showButton: hasMissing, onInstalled: handleInstalled })
+              ) : null
+            ]
+          },
+          key
+        );
+      }) }),
+      updateOutcome === null ? null : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(SkillUpdateNotice, { folder: updateOutcome.folder, outcome: updateOutcome.outcome }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        InstallPoolSkillsAction,
+        {
+          showButton: hasMissing,
+          disabled: updatingKey !== null,
+          onBusyChange: setInstalling,
+          onInstalled: handleInstalled
+        }
+      )
     ] });
   }
   function CapabilityPanel(props) {
