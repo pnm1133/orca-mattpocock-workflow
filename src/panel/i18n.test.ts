@@ -2,10 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import type { AttentionItem, TicketSnapshot } from '../protocol/tracker.ts'
 import { MESSAGES, MESSAGE_PARAMS_COMPLETE, type MessageId } from '../protocol/i18n.ts'
-import { TRACKER_LABELS } from '../protocol/labels.ts'
 import { formatMessage } from '../protocol/message.ts'
 import { parseIssuesPage } from '../adapters/gitea/parse.ts'
-import { decideSkillAction } from '../core/skill-action.ts'
 import {
   CommandError,
   TrackerError,
@@ -320,14 +318,17 @@ describe('纯函数模块的双语输出', () => {
   it('gives a Factory-labeled ticket the same badge, hint and copied command as one without it', () => {
     const baseLabels = ['ready-for-agent', 'enhancement']
     const plain = ticket({
+      category: 'enhancement',
       labels: baseLabels,
-      ...decideSkillAction({ state: 'open', labels: baseLabels, openBlockers: 0 }, TRACKER_LABELS),
+      skillAction: 'implement',
+      skillActionReason: 'ready-for-agent',
     })
     for (const extra of [['factory'], ['factory-claimed'], ['factory', 'factory-claimed']]) {
-      const labels = [...baseLabels, ...extra]
       const withFactory = ticket({
-        labels,
-        ...decideSkillAction({ state: 'open', labels, openBlockers: 0 }, TRACKER_LABELS),
+        category: 'enhancement',
+        labels: [...baseLabels, ...extra],
+        skillAction: 'implement',
+        skillActionReason: 'ready-for-agent',
       })
       for (const translate of [ZH, EN]) {
         expect(actionBadgeLabel(withFactory, translate)).toBe(actionBadgeLabel(plain, translate))

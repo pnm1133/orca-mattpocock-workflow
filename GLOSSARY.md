@@ -282,8 +282,7 @@ It has two values, and every other ticket has none:
   pull request and a local worktree is on a branch that names the ticket (`<bugfix|feat>/<number>`
   or `<bugfix|feat>/<number>-<slug>`, the branch model in `AGENTS.md`; or
   `<prefix>/issue-<number>[-<slug>]`, the shape of hand-made Orca worktrees; or
-  `ticket-<number>[-<slug>]` with or without a prefix, the shape of harness branches), or it
-  carries `factory-claimed`.
+  `ticket-<number>[-<slug>]` with or without a prefix, the shape of harness branches).
 
 Order on the row: Closed > Blocked > Ready to close > In progress > the ticket status (Ready / Open).
 A blocked ticket stays Blocked whatever its pull requests say.
