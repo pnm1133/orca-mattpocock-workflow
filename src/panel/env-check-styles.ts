@@ -210,6 +210,44 @@ export const ENV_SKILL_ROW_HEAD_STYLE: CSSProperties = {
   gap: 8,
 }
 
+export const ENV_SKILL_ROW_ACTIONS_STYLE: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 6,
+}
+
+export const ENV_SKILL_CONFIRM_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 6,
+  marginTop: 4,
+  padding: '8px 10px',
+  border: `1px solid color-mix(in srgb, ${COLORS.warn} 50%, ${COLORS.border})`,
+  borderRadius: 8,
+  background: `color-mix(in srgb, ${COLORS.warn} 6%, ${COLORS.surface})`,
+}
+
+export const ENV_SKILL_CONFIRM_TITLE_STYLE: CSSProperties = {
+  margin: 0,
+  color: COLORS.text,
+  fontSize: 12,
+  fontWeight: 600,
+  overflowWrap: 'anywhere',
+}
+
+export const ENV_SKILL_CONFIRM_TEXT_STYLE: CSSProperties = {
+  margin: 0,
+  color: COLORS.secondary,
+  fontSize: 12,
+  overflowWrap: 'anywhere',
+}
+
+export const ENV_SKILL_CONFIRM_ACTIONS_STYLE: CSSProperties = {
+  display: 'flex',
+  justifyContent: 'flex-end',
+  gap: 6,
+}
+
 export const ENV_SKILL_FOLDER_STYLE: CSSProperties = {
   color: COLORS.secondary,
   fontFamily: MONO_FONT,

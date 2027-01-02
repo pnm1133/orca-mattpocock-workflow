@@ -28,6 +28,7 @@ import {
   ENV_HIGHLIGHT_STYLE,
   ENV_SKILL_FOLDER_STYLE,
   ENV_SKILL_LIST_STYLE,
+  ENV_SKILL_ROW_ACTIONS_STYLE,
   ENV_SKILL_ROW_HEAD_STYLE,
   ENV_SKILL_ROW_STYLE,
   ENV_SKILL_STATE_COLORS,
@@ -45,11 +46,17 @@ import {
 import { capabilityText, envBackendLabel, envCheckTitle } from './env-check-text.ts'
 import { errorText } from './error-text.ts'
 import { useMessages, type Translate } from './i18n.ts'
-import { InstallPoolSkillsAction, RemedySection, type RemedyHandlers } from './env-remedy-view.tsx'
+import {
+  InstallPoolSkillsAction,
+  RemedySection,
+  SkillFolderConfirm,
+  SkillUpdateNotice,
+  type RemedyHandlers,
+} from './env-remedy-view.tsx'
 import type { PromptCopy } from './injection.ts'
 import { LoadingState } from './loading-state.tsx'
 import { formatRelativeTime } from './relative-time.ts'
-import type { PanelClient } from './transport.ts'
+import { updateSkill, type PanelClient, type SkillsUpdateResult } from './transport.ts'
 import { BUTTON_STYLE, COLORS, ERROR_STYLE } from './task-panel-styles.ts'
 
 /** 本地快照库小节：跟检查项卡片同一种边框，只是排成纵向。 */
@@ -587,23 +594,36 @@ const SKILL_STATE_KEYS: Readonly<Record<InstalledSkillState, MessageId>> = {
 
 /**
  * 入池技能状态区：逐个展示每个已存在 CLI 技能目录里两个入池技能的状态与确切目录，
- * 并在存在缺失技能时提供安全安装入口。
+ * 并在存在缺失技能时提供安全安装入口，对 `different` 技能提供逐目录确认后的更新入口。
  */
 function InstalledSkillsSection(props: {
   readonly skills: readonly InstalledSkillEntry[]
 }): React.ReactElement {
   const t = useMessages()
   const [skills, setSkills] = React.useState(props.skills)
+  const [confirming, setConfirming] = React.useState<{
+    readonly key: string
+    readonly digest: string
+  } | null>(null)
+  const [updatingKey, setUpdatingKey] = React.useState<string | null>(null)
+  const [installing, setInstalling] = React.useState(false)
+  const [updateOutcome, setUpdateOutcome] = React.useState<{
+    readonly folder: string
+    readonly outcome: RpcResult<SkillsUpdateResult>
+  } | null>(null)
 
   React.useEffect(() => {
     setSkills(props.skills)
+    setConfirming(null)
   }, [props.skills])
 
   const handleInstalled = React.useCallback((result: SkillsInstallResult): void => {
     setSkills(result.states)
+    setConfirming(null)
   }, [])
 
   const hasMissing = skills.some((entry) => entry.state === 'missing')
+  const actionBusy = installing || updatingKey !== null
 
   return (
     <section data-testid="env-skills" style={ENV_SKILLS_SECTION_STYLE}>
@@ -614,39 +634,97 @@ function InstalledSkillsSection(props: {
         </div>
       ) : (
         <div role="list" data-testid="env-skill-list" style={ENV_SKILL_LIST_STYLE}>
-          {skills.map((entry) => (
-            <div
-              role="listitem"
-              key={`${entry.directory}\0${entry.skill}`}
-              data-testid="env-skill-row"
-              data-skill={entry.skill}
-              data-state={entry.state}
-              style={ENV_SKILL_ROW_STYLE}
-            >
-              <div style={ENV_SKILL_ROW_HEAD_STYLE}>
-                <span data-testid="env-skill-name" style={ENV_TITLE_STYLE}>
-                  {entry.skill}
-                </span>
-                <span
-                  data-testid="env-skill-state"
-                  style={{ color: ENV_SKILL_STATE_COLORS[entry.state], fontSize: 12, fontWeight: 500 }}
-                >
-                  {t(SKILL_STATE_KEYS[entry.state])}
-                </span>
+          {skills.map((entry) => {
+            const key = `${entry.directory}\0${entry.skill}`
+            const isConfirming = confirming?.key === key && entry.state === 'different'
+            return (
+              <div
+                role="listitem"
+                key={key}
+                data-testid="env-skill-row"
+                data-skill={entry.skill}
+                data-state={entry.state}
+                style={ENV_SKILL_ROW_STYLE}
+              >
+                <div style={ENV_SKILL_ROW_HEAD_STYLE}>
+                  <span data-testid="env-skill-name" style={ENV_TITLE_STYLE}>
+                    {entry.skill}
+                  </span>
+                  <div style={ENV_SKILL_ROW_ACTIONS_STYLE}>
+                    <span
+                      data-testid="env-skill-state"
+                      style={{
+                        color: ENV_SKILL_STATE_COLORS[entry.state],
+                        fontSize: 12,
+                        fontWeight: 500,
+                      }}
+                    >
+                      {t(SKILL_STATE_KEYS[entry.state])}
+                    </span>
+                    {entry.state === 'different' && !isConfirming ? (
+                      <button
+                        type="button"
+                        data-testid="env-skill-update"
+                        disabled={actionBusy}
+                        onClick={() => {
+                          setConfirming({ key, digest: entry.digest ?? '' })
+                        }}
+                        style={BUTTON_STYLE}
+                      >
+                        {t('env.skills.update')}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+                <div data-testid="env-skill-folder" style={ENV_SKILL_FOLDER_STYLE}>
+                  {entry.folder}
+                </div>
+                {entry.state === 'different' ? (
+                  <div style={ENV_SKIP_STYLE}>{t('env.skills.stateHint.different')}</div>
+                ) : entry.state === 'managed' ? (
+                  <div style={ENV_SKIP_STYLE}>{t('env.skills.stateHint.managed')}</div>
+                ) : null}
+                {isConfirming ? (
+                  <SkillFolderConfirm
+                    title={t('env.skills.update.confirmTitle', { folder: entry.folder })}
+                    body={t('env.skills.update.confirmBody', { folder: entry.folder })}
+                    confirmLabel={t('env.skills.update.confirm')}
+                    busyLabel={t('env.skills.updating')}
+                    busy={updatingKey === key}
+                    onCancel={() => {
+                      if (updatingKey === null) setConfirming(null)
+                    }}
+                    onConfirm={() => {
+                      const digest = confirming.digest
+                      setUpdatingKey(key)
+                      setUpdateOutcome(null)
+                      void updateSkill({
+                        skill: entry.skill,
+                        directory: entry.directory,
+                        digest,
+                      }).then((outcome) => {
+                        setUpdatingKey(null)
+                        setConfirming(null)
+                        setUpdateOutcome({ folder: entry.folder, outcome })
+                        if (outcome.ok) setSkills(outcome.result.states)
+                      })
+                    }}
+                  />
+                ) : null}
               </div>
-              <div data-testid="env-skill-folder" style={ENV_SKILL_FOLDER_STYLE}>
-                {entry.folder}
-              </div>
-              {entry.state === 'different' ? (
-                <div style={ENV_SKIP_STYLE}>{t('env.skills.stateHint.different')}</div>
-              ) : entry.state === 'managed' ? (
-                <div style={ENV_SKIP_STYLE}>{t('env.skills.stateHint.managed')}</div>
-              ) : null}
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
-      <InstallPoolSkillsAction showButton={hasMissing} onInstalled={handleInstalled} />
+      {updateOutcome === null ? null : (
+        <SkillUpdateNotice folder={updateOutcome.folder} outcome={updateOutcome.outcome} />
+      )}
+      <InstallPoolSkillsAction
+        showButton={hasMissing}
+        disabled={updatingKey !== null}
+        onBusyChange={setInstalling}
+        onInstalled={handleInstalled}
+      />
     </section>
   )
 }

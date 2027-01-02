@@ -115,8 +115,9 @@ orca plugin dev request . snapshot.get --data '{}' --json
 orca plugin dev request . workspace.current --data '{}' --json
 ```
 
-Names come from `RPC_METHODS` in `src/protocol/tracker.ts`, plus three panel-only handlers:
-`workspace.current`, `workspace.open` and `skills.install`. `--data` is the input JSON; when omitted
+Names come from `RPC_METHODS` in `src/protocol/tracker.ts` and the panel-only handlers in
+`src/worker/rpc-bridge.ts` (such as `workspace.current`, `workspace.open`, `skills.install` and
+`skills.update`). `--data` is the input JSON; when omitted
 the handler receives `null`. `--panel` sets the calling panel id (default `orca-cli`);
 `--timeout-ms` bounds the wait.
 

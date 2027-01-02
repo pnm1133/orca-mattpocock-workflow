@@ -1,4 +1,16 @@
-import { access, chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import {
+  access,
+  chmod,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  stat,
+  symlink,
+  writeFile,
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -8,6 +20,7 @@ import {
   inspectPoolSkills,
   inspectSkillState,
   installPoolSkills,
+  updatePoolSkill,
 } from './skill-installer.ts'
 import { createWorkflowSkills, renderOpenAiYaml, renderSkillFile } from './workflow-skills.ts'
 
@@ -519,5 +532,295 @@ describe('入池技能状态判定', () => {
         state: 'managed',
       },
     ])
+  })
+
+  it('different 状态的条目带两个技能文件的摘要，任一文件内容或存在性变化后摘要随之变化', async () => {
+    await mkdir(join(target, 'matt-bug'), { recursive: true })
+    await writeFile(join(target, 'matt-bug', 'SKILL.md'), 'version one\n')
+
+    const first = (await inspectPoolSkills({ targets: [target] })).find(
+      (entry) => entry.skill === 'matt-bug',
+    )
+    expect(first?.state).toBe('different')
+    expect(first?.digest).toEqual(expect.any(String))
+    expect(first?.digest?.length).toBeGreaterThan(0)
+
+    await writeFile(join(target, 'matt-bug', 'SKILL.md'), 'version two\n')
+    const edited = (await inspectPoolSkills({ targets: [target] })).find(
+      (entry) => entry.skill === 'matt-bug',
+    )
+    expect(edited?.digest).toEqual(expect.any(String))
+    expect(edited?.digest).not.toBe(first?.digest)
+
+    await mkdir(join(target, 'matt-bug', 'agents'), { recursive: true })
+    await writeFile(join(target, 'matt-bug', 'agents', 'openai.yaml'), '')
+    const withEmptyYaml = (await inspectPoolSkills({ targets: [target] })).find(
+      (entry) => entry.skill === 'matt-bug',
+    )
+    expect(withEmptyYaml?.digest).toEqual(expect.any(String))
+    expect(withEmptyYaml?.digest).not.toBe(edited?.digest)
+  })
+})
+
+describe('入池技能更新', () => {
+  const bug = createWorkflowSkills().find((skill) => skill.name === 'matt-bug')!
+
+  it('把 different 状态的技能替换为插件版本（含只缺一个文件的情况），保留目录内其他文件且不留临时文件', async () => {
+    // 1. 两个文件都存在但内容不同，同时目录里有用户自己的其他文件
+    await mkdir(join(target, 'matt-bug', 'agents'), { recursive: true })
+    await writeFile(join(target, 'matt-bug', 'SKILL.md'), 'user edited skill\n')
+    await writeFile(join(target, 'matt-bug', 'agents', 'openai.yaml'), 'old: yaml\n')
+    await writeFile(join(target, 'matt-bug', 'my-notes.md'), 'keep me\n')
+    await writeFile(join(target, 'matt-bug', 'agents', 'custom.yaml'), 'custom: true\n')
+
+    const seen = (await inspectPoolSkills({ targets: [target] })).find(
+      (entry) => entry.skill === 'matt-bug',
+    )!
+    expect(seen.state).toBe('different')
+
+    const result = await updatePoolSkill(
+      { skill: 'matt-bug', directory: target, digest: seen.digest! },
+      { targets: [target] },
+    )
+
+    expect(result.status).toBe('updated')
+    expect(result.failed).toEqual([])
+    expect(await readFile(join(target, 'matt-bug', 'SKILL.md'), 'utf8')).toBe(renderSkillFile(bug))
+    expect(await readFile(join(target, 'matt-bug', 'agents', 'openai.yaml'), 'utf8')).toBe(
+      renderOpenAiYaml(bug),
+    )
+    expect(await readFile(join(target, 'matt-bug', 'my-notes.md'), 'utf8')).toBe('keep me\n')
+    expect(await readFile(join(target, 'matt-bug', 'agents', 'custom.yaml'), 'utf8')).toBe(
+      'custom: true\n',
+    )
+    expect((await readdir(join(target, 'matt-bug'))).sort()).toEqual([
+      'SKILL.md',
+      'agents',
+      'my-notes.md',
+    ])
+    expect((await readdir(join(target, 'matt-bug', 'agents'))).sort()).toEqual([
+      'custom.yaml',
+      'openai.yaml',
+    ])
+    expect(result.states).toEqual([
+      {
+        skill: 'matt-bug',
+        directory: target,
+        folder: join(target, 'matt-bug'),
+        state: 'current',
+      },
+      {
+        skill: 'matt-feature',
+        directory: target,
+        folder: join(target, 'matt-feature'),
+        state: 'missing',
+      },
+    ])
+
+    // 2. 只存在一个文件（缺少 agents 子目录与 openai.yaml）时同样属于 different 并补齐替换两个文件
+    const feature = createWorkflowSkills().find((skill) => skill.name === 'matt-feature')!
+    await mkdir(join(target, 'matt-feature'), { recursive: true })
+    await writeFile(join(target, 'matt-feature', 'SKILL.md'), renderSkillFile(feature))
+    const seenPartial = (await inspectPoolSkills({ targets: [target] })).find(
+      (entry) => entry.skill === 'matt-feature',
+    )!
+    expect(seenPartial.state).toBe('different')
+
+    const partialResult = await updatePoolSkill(
+      { skill: 'matt-feature', directory: target, digest: seenPartial.digest! },
+      { targets: [target] },
+    )
+    expect(partialResult.status).toBe('updated')
+    expect(partialResult.failed).toEqual([])
+    expect(await readFile(join(target, 'matt-feature', 'agents', 'openai.yaml'), 'utf8')).toBe(
+      renderOpenAiYaml(feature),
+    )
+    expect(await readFile(join(target, 'matt-feature', 'SKILL.md'), 'utf8')).toBe(
+      renderSkillFile(feature),
+    )
+  })
+
+  it('不触碰 missing、current 或 managed 状态的技能（含父级链接与各类符号链接）', async () => {
+    // 1. missing（含空目录带额外文件，以及不存在的 CLI 目录）
+    const missingResult = await updatePoolSkill(
+      { skill: 'matt-bug', directory: target, digest: 'stale-digest' },
+      { targets: [target] },
+    )
+    expect(missingResult.status).toBe('not-different')
+    expect(missingResult.failed).toEqual([])
+    await expect(access(join(target, 'matt-bug'))).rejects.toMatchObject({ code: 'ENOENT' })
+
+    const goneCli = join(target, 'gone-cli', 'skills')
+    const goneResult = await updatePoolSkill(
+      { skill: 'matt-bug', directory: goneCli, digest: 'stale-digest' },
+      { targets: [goneCli] },
+    )
+    expect(goneResult.status).toBe('not-different')
+    await expect(access(goneCli)).rejects.toMatchObject({ code: 'ENOENT' })
+
+    // 2. current（连 inode 都不能变动）
+    await installPoolSkills({ targets: [target] })
+    const beforeSkillStat = await stat(join(target, 'matt-bug', 'SKILL.md'))
+    const beforeYamlStat = await stat(join(target, 'matt-bug', 'agents', 'openai.yaml'))
+
+    const currentResult = await updatePoolSkill(
+      { skill: 'matt-bug', directory: target, digest: 'stale-digest' },
+      { targets: [target] },
+    )
+    expect(currentResult.status).toBe('not-different')
+    expect(currentResult.failed).toEqual([])
+    expect((await stat(join(target, 'matt-bug', 'SKILL.md'))).ino).toBe(beforeSkillStat.ino)
+    expect((await stat(join(target, 'matt-bug', 'agents', 'openai.yaml'))).ino).toBe(
+      beforeYamlStat.ino,
+    )
+
+    // 3. managed：技能目录或文件是符号链接（即使指向内容不同的外部文件也绝不改写）
+    const externalSkill = join(target, 'external-edited-bug')
+    await mkdir(join(externalSkill, 'agents'), { recursive: true })
+    await writeFile(join(externalSkill, 'SKILL.md'), 'external edited\n')
+    await writeFile(join(externalSkill, 'agents', 'openai.yaml'), 'external: yaml\n')
+
+    const linkedSkillsDir = join(target, 'cli-with-link')
+    await mkdir(linkedSkillsDir, { recursive: true })
+    await symlink(externalSkill, join(linkedSkillsDir, 'matt-bug'))
+
+    const managedResult = await updatePoolSkill(
+      { skill: 'matt-bug', directory: linkedSkillsDir, digest: 'stale-digest' },
+      { targets: [linkedSkillsDir] },
+    )
+    expect(managedResult.status).toBe('not-different')
+    expect(managedResult.failed).toEqual([])
+    expect((await lstat(join(linkedSkillsDir, 'matt-bug'))).isSymbolicLink()).toBe(true)
+    expect(await readFile(join(externalSkill, 'SKILL.md'), 'utf8')).toBe('external edited\n')
+    expect(await readFile(join(externalSkill, 'agents', 'openai.yaml'), 'utf8')).toBe(
+      'external: yaml\n',
+    )
+
+    // 4. managed：主目录以下的父级目录（~/.claude）是符号链接
+    const home = join(target, 'linked-home')
+    const externalClaude = join(target, 'external-claude-dir')
+    await mkdir(home, { recursive: true })
+    await mkdir(join(externalClaude, 'skills', 'matt-bug'), { recursive: true })
+    await writeFile(join(externalClaude, 'skills', 'matt-bug', 'SKILL.md'), 'external parent\n')
+    await symlink(externalClaude, join(home, '.claude'))
+
+    const linkedParentResult = await updatePoolSkill(
+      {
+        skill: 'matt-bug',
+        directory: join(home, '.claude', 'skills'),
+        digest: 'stale-digest',
+      },
+      { home },
+    )
+    expect(linkedParentResult.status).toBe('not-different')
+    expect(
+      await readFile(join(externalClaude, 'skills', 'matt-bug', 'SKILL.md'), 'utf8'),
+    ).toBe('external parent\n')
+  })
+
+  it('用户看到状态后文件又发生变化时拒绝替换，并返回最新状态与新摘要', async () => {
+    await mkdir(join(target, 'matt-bug', 'agents'), { recursive: true })
+    await writeFile(join(target, 'matt-bug', 'SKILL.md'), 'first edit\n')
+    await writeFile(join(target, 'matt-bug', 'agents', 'openai.yaml'), renderOpenAiYaml(bug))
+
+    const seen = (await inspectPoolSkills({ targets: [target] })).find(
+      (entry) => entry.skill === 'matt-bug',
+    )!
+    expect(seen.state).toBe('different')
+
+    // 用户确认前文件又被改了一次
+    await writeFile(join(target, 'matt-bug', 'SKILL.md'), 'second edit\n')
+
+    const refused = await updatePoolSkill(
+      { skill: 'matt-bug', directory: target, digest: seen.digest! },
+      { targets: [target] },
+    )
+    expect(refused.status).toBe('changed')
+    expect(refused.failed).toEqual([])
+    expect(await readFile(join(target, 'matt-bug', 'SKILL.md'), 'utf8')).toBe('second edit\n')
+    const updatedEntry = refused.states.find((entry) => entry.skill === 'matt-bug')!
+    expect(updatedEntry.state).toBe('different')
+    expect(updatedEntry.digest).toBeTruthy()
+    expect(updatedEntry.digest).not.toBe(seen.digest)
+
+    // 用最新返回的新摘要再次确认即可更新成功
+    const retried = await updatePoolSkill(
+      { skill: 'matt-bug', directory: target, digest: updatedEntry.digest! },
+      { targets: [target] },
+    )
+    expect(retried.status).toBe('updated')
+    expect(await readFile(join(target, 'matt-bug', 'SKILL.md'), 'utf8')).toBe(renderSkillFile(bug))
+
+    // 用户看到 different 后文件被删成 missing，也不替换并返回 missing 新状态
+    await writeFile(join(target, 'matt-bug', 'SKILL.md'), 'edited again\n')
+    const seenBeforeDelete = (await inspectPoolSkills({ targets: [target] })).find(
+      (entry) => entry.skill === 'matt-bug',
+    )!
+    await rm(join(target, 'matt-bug'), { recursive: true, force: true })
+
+    const afterDelete = await updatePoolSkill(
+      { skill: 'matt-bug', directory: target, digest: seenBeforeDelete.digest! },
+      { targets: [target] },
+    )
+    expect(afterDelete.status).toBe('not-different')
+    expect(afterDelete.states.find((entry) => entry.skill === 'matt-bug')?.state).toBe('missing')
+    await expect(access(join(target, 'matt-bug'))).rejects.toMatchObject({ code: 'ENOENT' })
+  })
+
+  it('按 openai.yaml → SKILL.md 顺序写入：写入或改名失败时清理临时文件、不改写后续文件并逐个报告原因', async () => {
+    // 1. agents 是普通文件导致 openai.yaml 无法写入：SKILL.md 保持用户原内容，同时报告两个未写入文件
+    await mkdir(join(target, 'matt-bug'), { recursive: true })
+    await writeFile(join(target, 'matt-bug', 'SKILL.md'), 'user skill stays\n')
+    await writeFile(join(target, 'matt-bug', 'agents'), 'blocker file')
+
+    const seen = (await inspectPoolSkills({ targets: [target] })).find(
+      (entry) => entry.skill === 'matt-bug',
+    )!
+    const firstFail = await updatePoolSkill(
+      { skill: 'matt-bug', directory: target, digest: seen.digest! },
+      { targets: [target] },
+    )
+    expect(firstFail.status).toBe('failed')
+    expect(firstFail.failed).toHaveLength(2)
+    expect(firstFail.failed[0]).toMatchObject({
+      skill: 'matt-bug',
+      directory: target,
+      file: join(target, 'matt-bug', 'agents', 'openai.yaml'),
+    })
+    expect(firstFail.failed[1]).toEqual({
+      skill: 'matt-bug',
+      directory: target,
+      file: join(target, 'matt-bug', 'SKILL.md'),
+      reason: { id: 'error.skillSkippedAfterFailure', params: { file: 'agents/openai.yaml' } },
+    })
+    expect(await readFile(join(target, 'matt-bug', 'SKILL.md'), 'utf8')).toBe('user skill stays\n')
+
+    // 2. SKILL.md 是目录导致 rename 失败：openai.yaml 先替换成功，临时文件被清理干净，报告 SKILL.md 失败原因
+    const secondTarget = join(target, 'second-cli')
+    await mkdir(join(secondTarget, 'matt-bug', 'SKILL.md'), { recursive: true })
+    await mkdir(join(secondTarget, 'matt-bug', 'agents'), { recursive: true })
+    await writeFile(join(secondTarget, 'matt-bug', 'agents', 'openai.yaml'), 'old: yaml\n')
+
+    const seenDir = (await inspectPoolSkills({ targets: [secondTarget] })).find(
+      (entry) => entry.skill === 'matt-bug',
+    )!
+    const secondFail = await updatePoolSkill(
+      { skill: 'matt-bug', directory: secondTarget, digest: seenDir.digest! },
+      { targets: [secondTarget] },
+    )
+    expect(secondFail.status).toBe('failed')
+    expect(secondFail.failed).toHaveLength(1)
+    expect(secondFail.failed[0]).toMatchObject({
+      skill: 'matt-bug',
+      directory: secondTarget,
+      file: join(secondTarget, 'matt-bug', 'SKILL.md'),
+    })
+    expect(firstFail.failed[0]?.reason).toBeTruthy()
+    expect(secondFail.failed[0]?.reason).toBeTruthy()
+    // openai.yaml 先写，已换成插件版本；目录里不留任何 .tmp 临时文件
+    expect(await readFile(join(secondTarget, 'matt-bug', 'agents', 'openai.yaml'), 'utf8')).toBe(
+      renderOpenAiYaml(bug),
+    )
+    expect((await readdir(join(secondTarget, 'matt-bug'))).sort()).toEqual(['SKILL.md', 'agents'])
   })
 })
