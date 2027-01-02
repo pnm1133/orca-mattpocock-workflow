@@ -7,8 +7,6 @@ import manifest from '../../orca-plugin.json' with { type: 'json' }
 import {
   FLOW_COMMANDS,
   FLOW_DIAGRAMS,
-  HARNESS_FLOW_DIAGRAMS,
-  type FlowCommand,
   type FlowCommandId,
   type FlowDiagram,
 } from '../protocol/flow.ts'
@@ -21,14 +19,22 @@ import {
   flush,
   mustFind,
   render as mount,
-  settleWith,
   setupDom,
   teardownDom,
 } from './dom-test-support.ts'
-import { HelpView, type HelpViewProps } from './help-view.tsx'
+import { HelpView } from './help-view.tsx'
+import type { PromptCopy } from './injection.ts'
+import { TaskPanel } from './task-panel.tsx'
+import { makeSnapshot, ok } from './ticket-detail-test-support.ts'
+import type { PanelClient } from './transport.ts'
 
 /** 默认 context 是中文，测试按中文目录断言。 */
 const ZH = MESSAGES['zh-CN']
+
+const COPY: PromptCopy = {
+  canCopy: true,
+  copy: async () => ({ outcome: 'copied', reason: null }),
+}
 
 const MANUAL_HINT_KEYS = {
   research: 'manualSkill.research',
@@ -42,22 +48,28 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
 }
 
-type HelpClient = HelpViewProps['client']
-
-/** A worker that gives each workspace its own answer. */
-function clientWith(answers: Readonly<Record<string, Partial<SkillCommandResolution>>>): HelpClient {
+/** A worker that gives each workspace its own skill command answer. */
+function panelClientWith(
+  answers: Readonly<Record<string, Partial<SkillCommandResolution>>>,
+): PanelClient {
   return {
-    skillCommand: async (root) => ({
+    get: async () => ok(makeSnapshot()),
+    refresh: async () => ok({ kind: 'not-modified' }),
+    getDetail: async () => {
+      throw new Error('unused')
+    },
+    getOptions: async () => ok({ labels: [], assignees: [] }),
+    loadMore: async () => ok(makeSnapshot()),
+    resolveBlockers: async () => ok(makeSnapshot()),
+    skillCommand: async (root: string | undefined) => ({
       ok: true,
       result: { style: 'claude', source: 'default', ...answers[root ?? ''] },
     }),
-  }
+  } as unknown as PanelClient
 }
 
 function render(initialDiagramId?: string): string {
   const props = {
-    client: clientWith({}),
-    workspaceRoot: '/repo',
     onBack: () => undefined,
     ...(initialDiagramId === undefined ? {} : { initialDiagramId }),
   }
@@ -154,9 +166,42 @@ describe('流程帮助', () => {
   })
 
   it('流程定义里的每条命令都出现在某张图的节点里', () => {
-    const shown = new Set(shownCommands([...FLOW_DIAGRAMS, ...HARNESS_FLOW_DIAGRAMS]))
+    const shown = new Set(shownCommands(FLOW_DIAGRAMS))
 
     expect([...shown].sort()).toEqual(Object.keys(FLOW_COMMANDS).sort())
+  })
+
+  it('需求链的访谈步骤仍是 grill-with-docs', () => {
+    const markup = render('feature-chain')
+
+    expect(commandNode(markup, 'grill-with-docs')).toContain('data-owner="matt"')
+  })
+
+  it('旧的 harness 页签 id 回落到第一张存在的图', () => {
+    const first = FLOW_DIAGRAMS[0]
+    if (first === undefined) throw new Error('流程定义里没有图')
+
+    for (const staleId of [
+      'harness-intake',
+      'harness-interview',
+      'harness-feature',
+      'harness-bug',
+    ]) {
+      const markup = render(staleId)
+      expect(markup).toContain(`aria-label="${ZH[first.titleKey]}"`)
+      expect(markup).toContain(`data-testid="flow-tab-${first.id}" aria-selected="true"`)
+    }
+  })
+
+  it('四张 harness 流程图与两套语言里的 harness 文案都已删除', () => {
+    expect(FLOW_DIAGRAMS.some((diagram) => diagram.id.startsWith('harness-'))).toBe(false)
+    expect(Object.values(FLOW_COMMANDS).some((cmd) => cmd.name.startsWith('supervise-'))).toBe(
+      false,
+    )
+    for (const catalog of [MESSAGES['zh-CN'], MESSAGES.en]) {
+      const keys = Object.keys(catalog)
+      expect(keys.filter((key) => key.includes('harness'))).toEqual([])
+    }
   })
 
   it('流程图下方列出手动技能目录与场景说明', () => {
@@ -176,11 +221,13 @@ describe('流程帮助', () => {
 
 describe('plugin version', () => {
   it('shows the manifest version in the header', () => {
-    expect(render()).toMatch(new RegExp(`data-testid="plugin-version"[^>]*>v${escapeRegExp(manifest.version)}<`, 'u'))
+    expect(render()).toMatch(
+      new RegExp(`data-testid="plugin-version"[^>]*>v${escapeRegExp(manifest.version)}<`, 'u'),
+    )
   })
 })
 
-describe('Workflow help follows the harness of the workspace', () => {
+describe('Workflow help shows one set of flows in every repository', () => {
   const HARNESS = { harness: true, featureChain: true } as const
   const MATT_TABS = [
     'intake-triage',
@@ -189,7 +236,7 @@ describe('Workflow help follows the harness of the workspace', () => {
     'choose-interview',
     'after-implement',
   ]
-  const HARNESS_TABS = ['harness-intake', 'harness-interview', 'harness-feature', 'harness-bug']
+  const PLUGIN_COMMANDS = new Set(['matt-bug', 'matt-feature'])
 
   beforeEach(() => {
     setupDom()
@@ -199,105 +246,79 @@ describe('Workflow help follows the harness of the workspace', () => {
     await teardownDom()
   })
 
-  function view(client: HelpClient, workspaceRoot: string | undefined) {
-    return <HelpView client={client} workspaceRoot={workspaceRoot} onBack={() => undefined} />
-  }
-
   function tabs(): readonly string[] {
     return [...mustFind('help-view').querySelectorAll('[role="tab"]')].map((tab) =>
       tab.id.replace('flow-tab-', ''),
     )
   }
 
-  /** Each row of a harness diagram, with `skill step` for a command and the label for a state. */
-  function outline(id: string): readonly (readonly string[])[] {
-    const diagram = HARNESS_FLOW_DIAGRAMS.find((entry) => entry.id === id)
-    if (diagram === undefined) throw new Error(`missing diagram ${id}`)
-    return diagram.rows.map((row) =>
-      row.nodes.map((node) => {
-        if (node.command !== null) {
-          const command: FlowCommand = FLOW_COMMANDS[node.command]
-          return `${command.name} ${command.step ?? ''}`
-        }
-        if (node.state === null) return ''
-        return 'label' in node.state ? node.state.label : node.state.key
-      }),
-    )
+  /** Reads every tab's command names, owners, and node labels from the rendered HelpView. */
+  async function readAllTabs(): Promise<
+    readonly {
+      readonly id: string
+      readonly nodes: readonly {
+        readonly command: string | null
+        readonly owner: string | null
+        readonly lines: readonly (string | null)[]
+      }[]
+    }[]
+  > {
+    const result = []
+    for (const id of tabs()) {
+      await click(mustFind(`flow-tab-${id}`))
+      const nodes = [...mustFind('flow-diagrams').querySelectorAll('g[data-stops]')].map(
+        (node) => ({
+          command: node.getAttribute('data-command'),
+          owner: node.getAttribute('data-owner'),
+          lines: [...node.querySelectorAll('text')].map((text) => text.textContent),
+        }),
+      )
+      result.push({ id, nodes })
+    }
+    return result
   }
 
-  it('shows exactly the four harness flows with the feature chain', async () => {
-    await mount(view(clientWith({ '/harness': HARNESS }), '/harness'))
-    await flush()
+  it('shows the same tabs and steps in a repository with harness files as in one without them', async () => {
+    const client = panelClientWith({ '/harness': HARNESS })
 
-    expect(tabs()).toEqual(HARNESS_TABS)
-    expect(mustFind('help-view').textContent).toContain(ZH['help.harness.intro'])
-    expect(mustFind('help-view').textContent).not.toContain(ZH['help.intro'])
-    expect(mustFind('legend-harness').textContent).toBe(ZH['help.legend.harness'])
-    expect(find('legend-plugin')).toBeNull()
-    expect(find('legend-matt')).toBeNull()
+    await mount(<TaskPanel client={client} workspaceRoot="/repo" copy={COPY} />)
+    await flush()
+    await click(mustFind('tips'))
+    await flush()
+    const withoutHarnessTabs = tabs()
+    const withoutHarnessSteps = await readAllTabs()
+    const withoutHarnessManual = mustFind('manual-skills-help').outerHTML
+
+    await mount(<TaskPanel client={client} workspaceRoot="/harness" copy={COPY} />)
+    await flush()
+    const withHarnessTabs = tabs()
+    const withHarnessSteps = await readAllTabs()
+    const withHarnessManual = mustFind('manual-skills-help').outerHTML
+
+    expect(withoutHarnessTabs).toEqual(MATT_TABS)
+    expect(withHarnessTabs).toEqual(withoutHarnessTabs)
+    expect(withHarnessSteps).toEqual(withoutHarnessSteps)
+    expect(withHarnessManual).toBe(withoutHarnessManual)
+    expect(mustFind('help-view').textContent).toContain(ZH['help.intro'])
+    expect(mustFind('legend-plugin').textContent).toBe(ZH['help.legend.plugin'])
+    expect(mustFind('legend-matt').textContent).toBe(ZH['help.legend.matt'])
+    expect(find('legend-harness')).toBeNull()
   })
 
-  it('has the steps of the four agent-harness skills', () => {
-    expect(outline('harness-intake')).toEqual([
-      ['supervise-intake file'],
-      ['needs-triage'],
-      ['supervise-intake triage'],
-      ['ready-for-agent', 'ready-for-human', 'needs-info', 'wontfix'],
-    ])
-    expect(outline('harness-interview')).toEqual([
-      ['flow.node.choose-interview.state'],
-      ['supervise-interview grill', 'supervise-interview wayfinder'],
-      ['supervise-interview to-spec'],
-    ])
-    expect(outline('harness-feature')).toEqual([
-      ['supervise-feature file'],
-      ['needs-triage'],
-      [
-        'supervise-feature triage',
-        'supervise-feature grill',
-        'supervise-feature wayfinder',
-        'supervise-feature to-spec',
-      ],
-      ['supervise-feature to-spec'],
-      ['supervise-feature to-tickets'],
-      ['supervise-feature implement'],
-      ['flow.node.harness.pullRequest'],
-    ])
-    expect(outline('harness-bug')).toEqual([
-      ['supervise-bug file'],
-      ['needs-triage'],
-      ['supervise-bug triage'],
-      ['supervise-bug diagnose', 'supervise-bug implement'],
-      ['supervise-bug implement'],
-      ['flow.node.harness.pullRequest'],
-    ])
-  })
-
-  it('shows the skill and the step on every command node, and every one stops', async () => {
-    await mount(view(clientWith({ '/harness': HARNESS }), '/harness'))
+  it('marks every command step as belonging to this plugin or to Matt Pocock, and keeps text inside nodes', async () => {
+    await mount(<HelpView onBack={() => undefined} />)
     await flush()
 
-    for (const diagram of HARNESS_FLOW_DIAGRAMS) {
+    for (const diagram of FLOW_DIAGRAMS) {
       await click(mustFind(`flow-tab-${diagram.id}`))
-      const nodes = [...mustFind('flow-diagrams').querySelectorAll('g[data-command]')]
-      const expected = shownCommands([diagram]).map((id): FlowCommand => FLOW_COMMANDS[id])
+      const commandNodes = [...mustFind('flow-diagrams').querySelectorAll('g[data-command]')]
+      expect(commandNodes.length).toBeGreaterThan(0)
+      for (const node of commandNodes) {
+        const command = node.getAttribute('data-command')
+        const expectedOwner = command !== null && PLUGIN_COMMANDS.has(command) ? 'plugin' : 'matt'
+        expect(node.getAttribute('data-owner')).toBe(expectedOwner)
+      }
 
-      expect(nodes).toHaveLength(expected.length)
-      nodes.forEach((node, index) => {
-        const lines = [...node.querySelectorAll('text')].map((text) => text.textContent)
-        expect(lines.slice(0, 2)).toEqual([expected[index]?.name, expected[index]?.step])
-        expect(node.getAttribute('data-owner')).toBe('harness')
-        expect(node.getAttribute('data-stops')).toBe('true')
-      })
-    }
-  })
-
-  it('keeps every text line inside its node', async () => {
-    await mount(view(clientWith({ '/harness': HARNESS }), '/harness'))
-    await flush()
-
-    for (const diagram of HARNESS_FLOW_DIAGRAMS) {
-      await click(mustFind(`flow-tab-${diagram.id}`))
       for (const node of mustFind('flow-diagrams').querySelectorAll('g[data-stops]')) {
         const rect = node.querySelector('rect')
         const top = Number(rect?.getAttribute('y'))
@@ -310,102 +331,5 @@ describe('Workflow help follows the harness of the workspace', () => {
         expect(Math.max(...baselines)).toBeLessThan(bottom)
       }
     }
-  })
-
-  it.each<[string, HelpClient, string | undefined]>([
-    ['no harness', clientWith({}), '/repo'],
-    [
-      'an older harness or an unreadable manifest',
-      clientWith({ '/repo': { harness: true } }),
-      '/repo',
-    ],
-    ['an unknown workspace', clientWith({}), undefined],
-    [
-      'a failed worker call',
-      { skillCommand: async () => ({ ok: false, error: { code: 'internal', message: 'down' } }) },
-      '/repo',
-    ],
-    [
-      'an unavailable worker',
-      {
-        skillCommand: async () => {
-          throw new Error('no worker')
-        },
-      },
-      '/repo',
-    ],
-  ])('keeps the matt flows for %s', async (_case, client, root) => {
-    await mount(view(client, root))
-    await flush()
-
-    expect(tabs()).toEqual(MATT_TABS)
-    expect(mustFind('help-view').textContent).toContain(ZH['help.intro'])
-    expect(find('legend-plugin')).not.toBeNull()
-    expect(find('legend-matt')).not.toBeNull()
-    expect(find('legend-harness')).toBeNull()
-  })
-
-  it('shows the matching set after each workspace change', async () => {
-    const client = clientWith({ '/harness': HARNESS })
-    for (const [root, expected] of [
-      ['/harness', HARNESS_TABS],
-      ['/repo', MATT_TABS],
-      ['/harness', HARNESS_TABS],
-    ] as const) {
-      await mount(view(client, root))
-      await flush()
-      expect(tabs()).toEqual(expected)
-    }
-  })
-
-  it('never shows the answer of the previous workspace', async () => {
-    const pending = new Map<string, () => void>()
-    const client: HelpClient = {
-      skillCommand: (root) =>
-        new Promise((resolve) => {
-          pending.set(root ?? '', () => {
-            resolve({
-              ok: true,
-              result: {
-                style: 'claude',
-                source: 'default',
-                ...(root === '/harness' ? HARNESS : {}),
-              },
-            })
-          })
-        }),
-    }
-    const answer = (root: string) =>
-      settleWith(() => {
-        pending.get(root)?.()
-      })
-
-    await mount(view(client, '/harness'))
-    await answer('/harness')
-    await flush()
-    expect(tabs()).toEqual(HARNESS_TABS)
-
-    // The new workspace has not answered yet.
-    await mount(view(client, '/repo'))
-    expect(tabs()).toEqual(MATT_TABS)
-
-    // A late answer for the workspace that is no longer open.
-    await mount(view(client, '/harness'))
-    await mount(view(client, '/other'))
-    await answer('/harness')
-    await flush()
-    expect(tabs()).toEqual(MATT_TABS)
-  })
-
-  it('keeps the manual skills section the same', async () => {
-    const client = clientWith({ '/harness': HARNESS })
-    await mount(view(client, '/repo'))
-    await flush()
-    const matt = mustFind('manual-skills-help').outerHTML
-
-    await mount(view(client, '/harness'))
-    await flush()
-    expect(tabs()).toEqual(HARNESS_TABS)
-    expect(mustFind('manual-skills-help').outerHTML).toBe(matt)
   })
 })

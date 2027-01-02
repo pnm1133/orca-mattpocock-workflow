@@ -24677,11 +24677,9 @@
     "help.back": "\u2190 \u8FD4\u56DE",
     "help.title": "\u6D41\u7A0B\u5E2E\u52A9",
     "help.intro": "\u5165\u6C60\u53EA\u5EFA\u7968\u3001\u4E0D\u5904\u7406\uFF1B\u5904\u7406\u4ECE\u7968\u51FA\u53D1\uFF0C\u6BCF\u4E00\u6B65\u90FD\u5728\u547D\u4EE4\u4E4B\u95F4\u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4\u3002",
-    "help.harness.intro": "\u8FD9\u4E2A\u5DE5\u4F5C\u533A\u4F7F\u7528 agent-harness\u3002\u6BCF\u6B21\u8C03\u7528 supervise \u547D\u4EE4\u53EA\u8D70\u4E00\u6B65\uFF0C\u7136\u540E\u505C\u4E0B\u7B49\u4F60\uFF1B\u8282\u70B9\u7B2C\u4E8C\u884C\u662F\u6B65\u9AA4\u53C2\u6570\uFF0C\u5199\u5728\u5DE5\u5355\u540E\u9762\uFF1Bfile \u4E0D\u9700\u8981\u5DE5\u5355\uFF0C\u76F4\u63A5\u5199\u4F60\u7684\u8BDD\u3002PR \u7531\u4F60\u5408\u5E76\u3002",
     "help.tabsAria": "\u573A\u666F",
     "help.legend.plugin": "matt- \u63D2\u4EF6\u547D\u4EE4",
     "help.legend.matt": "matt \u6280\u80FD",
-    "help.legend.harness": "agent-harness \u547D\u4EE4\u4E0E\u6B65\u9AA4",
     "help.legend.stop": "agent \u505C\u4E0B\uFF0C\u7B49\u4F60\u53D1\u4E0B\u4E00\u6761\u547D\u4EE4",
     // ── 手动技能 ──────────────────────────────────────────────────────────
     "manualSkill.title": "\u624B\u52A8\u6280\u80FD\uFF08\u4E0D\u81EA\u52A8\u63A8\u8350\uFF09",
@@ -24707,8 +24705,6 @@
     "flow.command.implement.summary": "\u6309\u89C4\u683C\u5B9E\u73B0",
     "flow.command.codeReview.summary": "\u4E24\u8F74\u8BC4\u5BA1\u6539\u52A8",
     "flow.command.pr.summary": "\u5199 PR \u6B63\u6587",
-    "flow.command.harness.file.summary": "\u628A\u539F\u8BDD\u5EFA\u6210\u539F\u59CB\u5DE5\u5355",
-    "flow.command.harness.implement.summary": "\u7531 worker \u5B9E\u73B0\u5E76\u8BC4\u5BA1\uFF0C\u7136\u540E\u5F00 PR",
     "flow.command.intakeBug.description": "\u628A\u7F3A\u9677\u62A5\u544A\u5199\u6210\u539F\u59CB\u5DE5\u5355\uFF1B\u53EA\u5165\u6C60\uFF0C\u4E0D\u5904\u7406\u3002",
     "flow.command.intakeFeature.description": "\u628A\u9700\u6C42\u5199\u6210\u539F\u59CB\u5DE5\u5355\uFF1B\u53EA\u5165\u6C60\uFF0C\u4E0D\u5904\u7406\u3002",
     "intake.bug.slot1": "\u73B0\u8C61\uFF1A",
@@ -24745,19 +24741,7 @@
     "flow.node.after-implement.codeReview": "\u4E24\u8F74\u8BC4\u5BA1",
     "flow.node.after-implement.reviewed": "\u8BC4\u5BA1\u610F\u89C1\u5DF2\u4FEE\u5B8C",
     "flow.node.after-implement.pr": "\u5199 PR \u6B63\u6587",
-    "flow.node.after-implement.merged": "\u5DF2\u5408\u5E76\u3001\u7968\u5DF2\u5173\u95ED",
-    "flow.diagram.harness-intake.title": "\u5165\u6C60\u4E0E triage",
-    "flow.diagram.harness-intake.summary": "\u628A\u7F3A\u9677\u6216\u9700\u6C42\u5EFA\u6210\u539F\u59CB\u5DE5\u5355\uFF0C\u518D\u7531 triage \u5B9A\u6027\u3002",
-    "flow.diagram.harness-interview.title": "\u8BBF\u8C08\u8FD8\u662F\u753B\u56FE",
-    "flow.diagram.harness-interview.summary": "\u6CA1\u6709\u5DE5\u5355\u65F6\uFF0C\u7B2C\u4E00\u6B21\u8C03\u7528\u4F1A\u5148\u5EFA\u7968\u5E76\u5F00\u59CB\u8BBF\u8C08\uFF1B\u5230\u5199\u5B8C\u89C4\u683C\u4E3A\u6B62\u3002",
-    "flow.diagram.harness-feature.title": "\u9700\u6C42\u94FE",
-    "flow.diagram.harness-feature.summary": "\u4ECE\u4E00\u53E5\u8BDD\u9700\u6C42\u5230 PR\uFF1A\u5148\u5B9A\u6027\u3001\u8BBF\u8C08\u6216\u753B\u56FE\uFF0C\u518D\u5199\u89C4\u683C\u3001\u62C6\u7968\u3001\u5B9E\u73B0\u3002PR \u7531\u4F60\u5408\u5E76\u3002",
-    "flow.diagram.harness-bug.title": "\u7F3A\u9677\u94FE",
-    "flow.diagram.harness-bug.summary": "\u7F3A\u9677\u5148 triage\uFF1B\u96BE\u67E5\u7684\u5148\u8BCA\u65AD\uFF0C\u6839\u56E0\u6E05\u695A\u7684\u76F4\u63A5\u5B9E\u73B0\u3002PR \u7531\u4F60\u5408\u5E76\u3002",
-    "flow.node.harness.bugOrFeature": "\u7F3A\u9677\u6216\u9700\u6C42",
-    "flow.node.harness.endsWithSpec": "\u5230\u89C4\u683C\u4E3A\u6B62",
-    "flow.node.harness.pullRequest": "PR",
-    "flow.node.harness.ownerMerges": "\u7531\u4F60\u5408\u5E76"
+    "flow.node.after-implement.merged": "\u5DF2\u5408\u5E76\u3001\u7968\u5DF2\u5173\u95ED"
   };
   var EN = {
     "common.viewGroup": "View",
@@ -25453,11 +25437,9 @@
     "help.back": "\u2190 Back",
     "help.title": "Workflow help",
     "help.intro": "Intake only files tickets. Work starts from a ticket and stops between commands, waiting for your next command.",
-    "help.harness.intro": "This workspace uses agent-harness. Each call of a supervise command runs one step, then stops for you. The second line of a node is the step to write after the ticket; file needs no ticket, only your words. You merge the pull request.",
     "help.tabsAria": "Scenarios",
     "help.legend.plugin": "matt- plugin commands",
     "help.legend.matt": "matt skills",
-    "help.legend.harness": "agent-harness command and step",
     "help.legend.stop": "The agent stops and waits for your next command",
     // ── Manual skills ──────────────────────────────────────────────────────
     "manualSkill.title": "Manual skills (not auto-recommended)",
@@ -25483,8 +25465,6 @@
     "flow.command.implement.summary": "Implement to spec",
     "flow.command.codeReview.summary": "Review the change on two axes",
     "flow.command.pr.summary": "Write the PR body",
-    "flow.command.harness.file.summary": "File your words as a raw ticket",
-    "flow.command.harness.implement.summary": "Build and review with workers, then open a pull request",
     "flow.command.intakeBug.description": "Write bug reports as raw tickets; intake only.",
     "flow.command.intakeFeature.description": "Write feature requests as raw tickets; intake only.",
     "intake.bug.slot1": "Symptom:",
@@ -25521,19 +25501,7 @@
     "flow.node.after-implement.codeReview": "Two-axis review",
     "flow.node.after-implement.reviewed": "Review feedback fixed",
     "flow.node.after-implement.pr": "Write the PR body",
-    "flow.node.after-implement.merged": "Merged, ticket closed",
-    "flow.diagram.harness-intake.title": "Intake and triage",
-    "flow.diagram.harness-intake.summary": "A bug or feature becomes a raw ticket, then triage classifies it.",
-    "flow.diagram.harness-interview.title": "Interview or map",
-    "flow.diagram.harness-interview.summary": "Without a ticket, the first call files it and starts the interview. The flow ends with the spec.",
-    "flow.diagram.harness-feature.title": "Feature chain",
-    "flow.diagram.harness-feature.summary": "From one line to a pull request: triage, interview or map, then spec, tickets and implementation. You merge the pull request.",
-    "flow.diagram.harness-bug.title": "Bug chain",
-    "flow.diagram.harness-bug.summary": "Triage every bug first. Diagnose the hard ones; implement directly when the root cause is clear. You merge the pull request.",
-    "flow.node.harness.bugOrFeature": "Bug or feature",
-    "flow.node.harness.endsWithSpec": "Ends with the spec",
-    "flow.node.harness.pullRequest": "Pull request",
-    "flow.node.harness.ownerMerges": "You merge it"
+    "flow.node.after-implement.merged": "Merged, ticket closed"
   };
   var MESSAGES = {
     "zh-CN": ZH_CN,
@@ -25746,12 +25714,6 @@
   var DEFAULT_SKILL_COMMAND_STYLE = "claude";
   var SKILL_COMMAND_SETTING_VALUES = ["auto", ...SKILL_COMMAND_STYLES];
   var SKILL_COMMAND_SOURCES = ["setting", "detected", "remembered", "default"];
-  var HARNESS_SKILLS = {
-    intake: "supervise-intake",
-    interview: "supervise-interview",
-    feature: "supervise-feature",
-    bug: "supervise-bug"
-  };
   var SKILL_COMMAND_METHOD = "skill.command";
 
   // src/protocol/labels.ts
@@ -28748,7 +28710,7 @@ ${MARKDOWN_SHEET}
   }
 
   // src/panel/help-view.tsx
-  var React12 = __toESM(require_react(), 1);
+  var React11 = __toESM(require_react(), 1);
 
   // orca-plugin.json
   var orca_plugin_default = {
@@ -28889,102 +28851,6 @@ ${MARKDOWN_SHEET}
       name: PANEL_SKILLS.pr,
       owner: "matt",
       summaryKey: "flow.command.pr.summary"
-    },
-    harnessIntakeFile: {
-      name: HARNESS_SKILLS.intake,
-      step: "file",
-      owner: "harness",
-      summaryKey: "flow.command.harness.file.summary"
-    },
-    harnessIntakeTriage: {
-      name: HARNESS_SKILLS.intake,
-      step: "triage",
-      owner: "harness",
-      summaryKey: "flow.command.triage.summary"
-    },
-    harnessInterviewGrill: {
-      name: HARNESS_SKILLS.interview,
-      step: "grill",
-      owner: "harness",
-      summaryKey: "flow.command.grillWithDocs.summary"
-    },
-    harnessInterviewWayfinder: {
-      name: HARNESS_SKILLS.interview,
-      step: "wayfinder",
-      owner: "harness",
-      summaryKey: "flow.command.wayfinder.summary"
-    },
-    harnessInterviewToSpec: {
-      name: HARNESS_SKILLS.interview,
-      step: "to-spec",
-      owner: "harness",
-      summaryKey: "flow.command.toSpec.summary"
-    },
-    harnessFeatureFile: {
-      name: HARNESS_SKILLS.feature,
-      step: "file",
-      owner: "harness",
-      summaryKey: "flow.command.harness.file.summary"
-    },
-    harnessFeatureTriage: {
-      name: HARNESS_SKILLS.feature,
-      step: "triage",
-      owner: "harness",
-      summaryKey: "flow.command.triage.summary"
-    },
-    harnessFeatureGrill: {
-      name: HARNESS_SKILLS.feature,
-      step: "grill",
-      owner: "harness",
-      summaryKey: "flow.command.grillWithDocs.summary"
-    },
-    harnessFeatureWayfinder: {
-      name: HARNESS_SKILLS.feature,
-      step: "wayfinder",
-      owner: "harness",
-      summaryKey: "flow.command.wayfinder.summary"
-    },
-    harnessFeatureToSpec: {
-      name: HARNESS_SKILLS.feature,
-      step: "to-spec",
-      owner: "harness",
-      summaryKey: "flow.command.toSpec.summary"
-    },
-    harnessFeatureToTickets: {
-      name: HARNESS_SKILLS.feature,
-      step: "to-tickets",
-      owner: "harness",
-      summaryKey: "flow.command.toTickets.summary"
-    },
-    harnessFeatureImplement: {
-      name: HARNESS_SKILLS.feature,
-      step: "implement",
-      owner: "harness",
-      summaryKey: "flow.command.harness.implement.summary"
-    },
-    harnessBugFile: {
-      name: HARNESS_SKILLS.bug,
-      step: "file",
-      owner: "harness",
-      summaryKey: "flow.command.harness.file.summary"
-    },
-    harnessBugTriage: {
-      name: HARNESS_SKILLS.bug,
-      step: "triage",
-      owner: "harness",
-      summaryKey: "flow.command.triage.summary"
-    },
-    harnessBugDiagnose: {
-      name: HARNESS_SKILLS.bug,
-      step: "diagnose",
-      owner: "harness",
-      summaryKey: "flow.command.diagnosingBugs.summary"
-    },
-    harnessBugImplement: {
-      name: HARNESS_SKILLS.bug,
-      step: "implement",
-      owner: "harness",
-      summaryKey: "flow.command.harness.implement.summary"
     }
   };
   var INTAKE_COMMANDS = {
@@ -29009,7 +28875,6 @@ ${MARKDOWN_SHEET}
     noteKey: null,
     stops: true
   };
-  var STATE_NODE = { command: null, noteKey: null, stops: false };
   var FLOW_DIAGRAMS = [
     {
       id: "intake-triage",
@@ -29262,172 +29127,6 @@ ${MARKDOWN_SHEET}
               state: { key: "flow.node.after-implement.merged" },
               noteKey: null,
               stops: false
-            }
-          ]
-        }
-      ]
-    }
-  ];
-  var HARNESS_FLOW_DIAGRAMS = [
-    {
-      id: "harness-intake",
-      titleKey: "flow.diagram.harness-intake.title",
-      summaryKey: "flow.diagram.harness-intake.summary",
-      rows: [
-        {
-          nodes: [
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessIntakeFile",
-              noteKey: "flow.node.harness.bugOrFeature"
-            }
-          ]
-        },
-        { nodes: [{ ...STATE_NODE, state: { label: TRACKER_LABELS.needsTriage } }] },
-        {
-          nodes: [
-            { ...STOPPING_COMMAND_NODE, command: "harnessIntakeTriage", noteKey: "flow.node.triage" }
-          ]
-        },
-        {
-          nodes: [
-            { ...STATE_NODE, state: { label: TRACKER_LABELS.readyForAgent } },
-            { ...STATE_NODE, state: { label: TRACKER_LABELS.readyForHuman } },
-            { ...STATE_NODE, state: { label: TRACKER_LABELS.needsInfo } },
-            { ...STATE_NODE, state: { label: TRACKER_LABELS.wontfix } }
-          ]
-        }
-      ]
-    },
-    {
-      id: "harness-interview",
-      titleKey: "flow.diagram.harness-interview.title",
-      summaryKey: "flow.diagram.harness-interview.summary",
-      rows: [
-        { nodes: [{ ...STATE_NODE, state: { key: "flow.node.choose-interview.state" } }] },
-        {
-          nodes: [
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessInterviewGrill",
-              noteKey: "flow.node.choose-interview.grill"
-            },
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessInterviewWayfinder",
-              noteKey: "flow.node.choose-interview.wayfinder"
-            }
-          ]
-        },
-        {
-          nodes: [
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessInterviewToSpec",
-              noteKey: "flow.node.harness.endsWithSpec"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: "harness-feature",
-      titleKey: "flow.diagram.harness-feature.title",
-      summaryKey: "flow.diagram.harness-feature.summary",
-      rows: [
-        {
-          nodes: [
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessFeatureFile",
-              noteKey: "flow.node.feature-chain.intakeFeature"
-            }
-          ]
-        },
-        { nodes: [{ ...STATE_NODE, state: { label: TRACKER_LABELS.needsTriage } }] },
-        {
-          nodes: [
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessFeatureTriage",
-              noteKey: "flow.node.feature-chain.triage"
-            },
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessFeatureGrill",
-              noteKey: "flow.node.feature-chain.grillWithDocs"
-            },
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessFeatureWayfinder",
-              noteKey: "flow.node.feature-chain.wayfinder"
-            },
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessFeatureToSpec",
-              noteKey: "flow.node.feature-chain.toSpec"
-            }
-          ]
-        },
-        {
-          nodes: [
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessFeatureToSpec",
-              noteKey: "flow.node.feature-chain.toSpecAfter"
-            }
-          ]
-        },
-        { nodes: [{ ...STOPPING_COMMAND_NODE, command: "harnessFeatureToTickets", noteKey: null }] },
-        { nodes: [{ ...STOPPING_COMMAND_NODE, command: "harnessFeatureImplement", noteKey: null }] },
-        {
-          nodes: [
-            {
-              ...STATE_NODE,
-              state: { key: "flow.node.harness.pullRequest" },
-              noteKey: "flow.node.harness.ownerMerges"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: "harness-bug",
-      titleKey: "flow.diagram.harness-bug.title",
-      summaryKey: "flow.diagram.harness-bug.summary",
-      rows: [
-        { nodes: [{ ...STOPPING_COMMAND_NODE, command: "harnessBugFile", noteKey: null }] },
-        { nodes: [{ ...STATE_NODE, state: { label: TRACKER_LABELS.needsTriage } }] },
-        { nodes: [{ ...STOPPING_COMMAND_NODE, command: "harnessBugTriage", noteKey: null }] },
-        {
-          nodes: [
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessBugDiagnose",
-              noteKey: "flow.node.bug-chain.diagnose"
-            },
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessBugImplement",
-              noteKey: "flow.node.bug-chain.implement"
-            }
-          ]
-        },
-        {
-          nodes: [
-            {
-              ...STOPPING_COMMAND_NODE,
-              command: "harnessBugImplement",
-              noteKey: "flow.node.bug-chain.implementAfter"
-            }
-          ]
-        },
-        {
-          nodes: [
-            {
-              ...STATE_NODE,
-              state: { key: "flow.node.harness.pullRequest" },
-              noteKey: "flow.node.harness.ownerMerges"
             }
           ]
         }
@@ -29783,55 +29482,11 @@ ${MARKDOWN_SHEET}
     }, [open, wrapRef, triggerRef, close]);
   }
 
-  // src/panel/skill-command.ts
-  var React11 = __toESM(require_react(), 1);
-  async function resolveSkillCommandContext(client2, workspaceRoot) {
-    const fallback = {
-      style: DEFAULT_SKILL_COMMAND_STYLE,
-      featureChain: false,
-      missingIntakeSkills: [],
-      plugins: []
-    };
-    try {
-      const result = await client2.skillCommand(workspaceRoot);
-      if (!result.ok) return fallback;
-      return {
-        style: result.result.style,
-        featureChain: result.result.featureChain === true,
-        missingIntakeSkills: result.result.missingIntakeSkills ?? [],
-        plugins: result.result.plugins ?? []
-      };
-    } catch {
-      return fallback;
-    }
-  }
-  var NONE_MISSING = [];
-  function useSkillCommandContext(client2, workspaceRoot, refreshKey) {
-    const [answer, setAnswer] = React11.useState(null);
-    React11.useEffect(() => {
-      let active = true;
-      void resolveSkillCommandContext(client2, workspaceRoot).then((context) => {
-        if (active) setAnswer({ root: workspaceRoot, context });
-      });
-      return () => {
-        active = false;
-      };
-    }, [client2, workspaceRoot, refreshKey]);
-    return answer !== null && answer.root === workspaceRoot ? answer.context : null;
-  }
-  function useMissingIntakeSkills(client2, workspaceRoot, refreshKey) {
-    return useSkillCommandContext(client2, workspaceRoot, refreshKey)?.missingIntakeSkills ?? NONE_MISSING;
-  }
-  function useFeatureChain(client2, workspaceRoot) {
-    return useSkillCommandContext(client2, workspaceRoot)?.featureChain ?? false;
-  }
-
   // src/panel/help-view.tsx
   var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
   var SVG_WIDTH = 300;
   var PADDING = 10;
   var NODE_HEIGHT = 38;
-  var TALL_NODE_HEIGHT = 50;
   var NODE_GAP = 8;
   var LINE_GAP = 8;
   var ROW_GAP = 24;
@@ -29852,10 +29507,10 @@ ${MARKDOWN_SHEET}
   var FLOW_PANEL_ID = "flow-diagrams";
   function HelpView(props) {
     const t = useMessages();
-    const harness = useFeatureChain(props.client, props.workspaceRoot);
-    const diagrams = harness ? HARNESS_FLOW_DIAGRAMS : FLOW_DIAGRAMS;
-    const [activeId, setActiveId] = React12.useState(props.initialDiagramId);
-    const active = diagrams.find((diagram) => diagram.id === activeId) ?? diagrams[0];
+    const [activeId, setActiveId] = React11.useState(
+      props.initialDiagramId ?? FLOW_DIAGRAMS[0]?.id ?? ""
+    );
+    const active = FLOW_DIAGRAMS.find((diagram) => diagram.id === activeId) ?? FLOW_DIAGRAMS[0];
     return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
       "div",
       {
@@ -29896,11 +29551,10 @@ ${MARKDOWN_SHEET}
                 padding: "12px 12px 16px"
               },
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { style: { margin: 0, color: COLORS.secondary, fontSize: 12, lineHeight: 1.6 }, children: t(harness ? "help.harness.intro" : "help.intro") }),
+                /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { style: { margin: 0, color: COLORS.secondary, fontSize: 12, lineHeight: 1.6 }, children: t("help.intro") }),
                 /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
                   ScenarioTabs,
                   {
-                    diagrams,
                     activeId: active?.id,
                     onSelect: (id) => {
                       setActiveId(id);
@@ -29924,7 +29578,7 @@ ${MARKDOWN_SHEET}
                     },
                     children: [
                       /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Diagram, { diagram: active }, active.id),
-                      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Legend, { harness })
+                      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Legend, {})
                     ]
                   }
                 ),
@@ -29944,7 +29598,7 @@ ${MARKDOWN_SHEET}
         role: "tablist",
         "aria-label": t("help.tabsAria"),
         style: { ...SEGMENTED_STYLE, alignSelf: "flex-start" },
-        children: props.diagrams.map((diagram) => {
+        children: FLOW_DIAGRAMS.map((diagram) => {
           const selected = diagram.id === props.activeId;
           return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
             "button",
@@ -29968,7 +29622,7 @@ ${MARKDOWN_SHEET}
       }
     );
   }
-  function Legend(props) {
+  function Legend() {
     const t = useMessages();
     return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
       "div",
@@ -29985,18 +29639,13 @@ ${MARKDOWN_SHEET}
           fontSize: 11
         },
         children: [
-          props.harness ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { "data-testid": "legend-harness", style: LEGEND_ITEM_STYLE, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { "data-testid": "legend-plugin", style: LEGEND_ITEM_STYLE, children: [
             /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Swatch, { color: COLORS.accent, filled: true }),
-            t("help.legend.harness")
-          ] }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { "data-testid": "legend-plugin", style: LEGEND_ITEM_STYLE, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Swatch, { color: COLORS.accent, filled: true }),
-              t("help.legend.plugin")
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { "data-testid": "legend-matt", style: LEGEND_ITEM_STYLE, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Swatch, { color: COLORS.borderStrong }),
-              t("help.legend.matt")
-            ] })
+            t("help.legend.plugin")
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { "data-testid": "legend-matt", style: LEGEND_ITEM_STYLE, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Swatch, { color: COLORS.borderStrong }),
+            t("help.legend.matt")
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { "data-testid": "legend-stop", style: LEGEND_ITEM_STYLE, children: [
             /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: STOP_DOT_STYLE }),
@@ -30179,13 +29828,12 @@ ${MARKDOWN_SHEET}
     const t = useMessages();
     const { placed } = props;
     const { node } = placed;
-    const command = nodeCommand(node);
-    const step = command?.step;
+    const command = node.command === null ? null : FLOW_COMMANDS[node.command];
     const centerX = placed.x + placed.width / 2;
     const label = nodeLabel(node, t);
     const note = node.noteKey === null ? null : t(node.noteKey);
     const summary = command === null ? null : t(command.summaryKey);
-    const accented = command?.owner === "plugin" || command?.owner === "harness";
+    const plugin = command?.owner === "plugin";
     return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
       "g",
       {
@@ -30202,8 +29850,8 @@ ${MARKDOWN_SHEET}
               width: placed.width,
               height: placed.height,
               rx: 7,
-              fill: accented ? COLORS.surfaceActive : COLORS.surface,
-              stroke: accented ? COLORS.accent : COLORS.borderStrong,
+              fill: plugin ? COLORS.surfaceActive : COLORS.surface,
+              stroke: plugin ? COLORS.accent : COLORS.borderStrong,
               strokeWidth: 1.2,
               strokeDasharray: command === null ? "3 3" : void 0
             }
@@ -30212,7 +29860,7 @@ ${MARKDOWN_SHEET}
             "text",
             {
               x: centerX,
-              y: placed.y + (note === null && step === void 0 ? 23 : 17),
+              y: placed.y + (note === null ? 23 : 17),
               textAnchor: "middle",
               fontFamily: MONO_FONT,
               fontSize: command === null ? 9.5 : placed.width < 100 ? 8.5 : 10,
@@ -30220,24 +29868,11 @@ ${MARKDOWN_SHEET}
               children: label
             }
           ),
-          step === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
-            "text",
-            {
-              x: centerX,
-              y: placed.y + 30,
-              textAnchor: "middle",
-              fontFamily: MONO_FONT,
-              fontSize: 10,
-              fontWeight: 600,
-              fill: COLORS.text,
-              children: step
-            }
-          ),
           note === null ? null : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
             "text",
             {
               x: centerX,
-              y: placed.y + (step === void 0 ? 31 : 43),
+              y: placed.y + 31,
               textAnchor: "middle",
               fontSize: 8.5,
               fill: COLORS.secondary,
@@ -30263,28 +29898,20 @@ ${MARKDOWN_SHEET}
     if (node.state === null) return "";
     return "label" in node.state ? node.state.label : t(node.state.key);
   }
-  function nodeCommand(node) {
-    return node.command === null ? null : FLOW_COMMANDS[node.command];
-  }
-  function rowNodeHeight(nodes) {
-    const tall = nodes.some((node) => node.noteKey !== null && nodeCommand(node)?.step !== void 0);
-    return tall ? TALL_NODE_HEIGHT : NODE_HEIGHT;
-  }
   function layoutDiagram(diagram) {
     let y = PADDING;
     const rows = [];
     for (const row of diagram.rows) {
       const lines = splitLines(row.nodes);
-      const nodeHeight = rowNodeHeight(row.nodes);
-      const rowHeight = lines.length * nodeHeight + (lines.length - 1) * LINE_GAP;
+      const rowHeight = lines.length * NODE_HEIGHT + (lines.length - 1) * LINE_GAP;
       const placedLines = lines.map((lineNodes, lineIndex) => {
         const width = (SVG_WIDTH - PADDING * 2 - NODE_GAP * (lineNodes.length - 1)) / lineNodes.length;
         return lineNodes.map((node, nodeIndex) => ({
           node,
           x: PADDING + nodeIndex * (width + NODE_GAP),
-          y: y + lineIndex * (nodeHeight + LINE_GAP),
+          y: y + lineIndex * (NODE_HEIGHT + LINE_GAP),
           width,
-          height: nodeHeight
+          height: NODE_HEIGHT
         }));
       });
       const grouped = row.nodes.length > 3;
@@ -30318,22 +29945,22 @@ ${MARKDOWN_SHEET}
   }
 
   // src/panel/language-menu.tsx
-  var React13 = __toESM(require_react(), 1);
+  var React12 = __toESM(require_react(), 1);
   var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
   function LanguageMenu() {
     const t = useMessages();
     const { setting, setSetting, locale } = useLocale();
-    const [open, setOpen] = React13.useState(false);
-    const wrapper = React13.useRef(null);
-    const trigger = React13.useRef(null);
-    const menuId = React13.useId();
+    const [open, setOpen] = React12.useState(false);
+    const wrapper = React12.useRef(null);
+    const trigger = React12.useRef(null);
+    const menuId = React12.useId();
     const languageName = locale === "zh-CN" ? t("language.zhCN") : t("language.en");
     const options = [
       { value: "auto", label: t("language.autoEffective", { language: languageName }) },
       { value: "zh-CN", label: t("language.zhCN") },
       { value: "en", label: t("language.en") }
     ];
-    React13.useEffect(() => {
+    React12.useEffect(() => {
       if (!open) return;
       const onPointer = (event) => {
         if (wrapper.current?.contains(event.target) !== true) setOpen(false);
@@ -30450,10 +30077,10 @@ ${MARKDOWN_SHEET}
   };
 
   // src/panel/overview-view.tsx
-  var React19 = __toESM(require_react(), 1);
+  var React18 = __toESM(require_react(), 1);
 
   // src/panel/error-banner.tsx
-  var React14 = __toESM(require_react(), 1);
+  var React13 = __toESM(require_react(), 1);
   var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
   function ErrorBanner(props) {
     const t = useMessages();
@@ -30692,7 +30319,7 @@ ${MARKDOWN_SHEET}
   };
 
   // src/panel/overview-charts.tsx
-  var React15 = __toESM(require_react(), 1);
+  var React14 = __toESM(require_react(), 1);
 
   // src/panel/overview-styles.ts
   var TIER_COLORS = {
@@ -31144,7 +30771,7 @@ ${MARKDOWN_SHEET}
   function FlowChart(props) {
     const t = useMessages();
     const { buckets } = props;
-    const [active, setActive] = React15.useState(null);
+    const [active, setActive] = React14.useState(null);
     const hasClosed = buckets.some((bucket) => bucket.closed !== null);
     const peak = Math.max(1, ...buckets.map((bucket) => Math.max(bucket.opened, bucket.closed ?? 0)));
     const shown = buckets[active ?? buckets.length - 1];
@@ -31272,7 +30899,7 @@ ${MARKDOWN_SHEET}
   function AgeHistogram(props) {
     const t = useMessages();
     const peak = Math.max(1, ...props.buckets.map((bucket) => bucket.count));
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { "data-testid": "age-histogram", style: AGE_LIST_STYLE, children: props.buckets.map((bucket) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(React15.Fragment, { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { "data-testid": "age-histogram", style: AGE_LIST_STYLE, children: props.buckets.map((bucket) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(React14.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { style: AGE_LABEL_STYLE, children: bucket.label }),
       /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
         "span",
@@ -31364,7 +30991,7 @@ ${MARKDOWN_SHEET}
   }
 
   // src/panel/overview-pressure.tsx
-  var React16 = __toESM(require_react(), 1);
+  var React15 = __toESM(require_react(), 1);
   var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
   function PressureSection(props) {
     const t = useMessages();
@@ -31528,11 +31155,11 @@ ${MARKDOWN_SHEET}
   }
 
   // src/panel/snapshot-age.ts
-  var React17 = __toESM(require_react(), 1);
+  var React16 = __toESM(require_react(), 1);
   var AGE_TICK_MS = 3e4;
   function useNow(clock) {
-    const [now, setNow] = React17.useState(() => clock());
-    React17.useEffect(() => {
+    const [now, setNow] = React16.useState(() => clock());
+    React16.useEffect(() => {
       const id = setInterval(() => {
         setNow(clock());
       }, AGE_TICK_MS);
@@ -31553,7 +31180,7 @@ ${MARKDOWN_SHEET}
   }
 
   // src/panel/snapshot-request.ts
-  var React18 = __toESM(require_react(), 1);
+  var React17 = __toESM(require_react(), 1);
   var AUTO_REFRESH_INTERVAL_MS = 6e4;
   var FOCUS_REFRESH_MIN_MS = 6e4;
   function snapshotRefreshNotice(snapshot, refreshError, t) {
@@ -31649,12 +31276,12 @@ ${MARKDOWN_SHEET}
     } = useSnapshotLoader(client2, workspaceRoot);
     const intervalMs = options.intervalMs ?? AUTO_REFRESH_INTERVAL_MS;
     const focusMinMs = options.focusMinMs ?? FOCUS_REFRESH_MIN_MS;
-    const lastRequestAt = React18.useRef(0);
-    const busy = React18.useRef(true);
+    const lastRequestAt = React17.useRef(0);
+    const busy = React17.useRef(true);
     busy.current = phase === "loading" || phase === "refreshing" || appending;
-    const hasSnapshot = React18.useRef(false);
+    const hasSnapshot = React17.useRef(false);
     hasSnapshot.current = snapshot !== null;
-    const run = React18.useCallback(
+    const run = React17.useCallback(
       async (mode) => {
         lastRequestAt.current = Date.now();
         const applied = await load(mode);
@@ -31666,14 +31293,14 @@ ${MARKDOWN_SHEET}
       },
       [load]
     );
-    React18.useEffect(() => {
+    React17.useEffect(() => {
       void run("get");
     }, [run, reloadToken]);
-    const autoRun = React18.useCallback(() => {
+    const autoRun = React17.useCallback(() => {
       if (busy.current) return;
       void run(hasSnapshot.current ? "refresh" : "get");
     }, [run]);
-    React18.useEffect(() => {
+    React17.useEffect(() => {
       if (workspaceRoot === void 0 || intervalMs <= 0) return void 0;
       const timer = setInterval(() => {
         if (document.visibilityState === "hidden") return;
@@ -31683,7 +31310,7 @@ ${MARKDOWN_SHEET}
         clearInterval(timer);
       };
     }, [autoRun, intervalMs, workspaceRoot]);
-    React18.useEffect(() => {
+    React17.useEffect(() => {
       if (workspaceRoot === void 0) return void 0;
       const onReturn = () => {
         if (document.visibilityState === "hidden") return;
@@ -31697,15 +31324,15 @@ ${MARKDOWN_SHEET}
         window.removeEventListener("focus", onReturn);
       };
     }, [autoRun, focusMinMs, workspaceRoot]);
-    const refresh = React18.useCallback(() => {
+    const refresh = React17.useCallback(() => {
       if (phase === "loading" || phase === "refreshing") return;
       void run("refresh");
     }, [phase, run]);
-    const refreshFull = React18.useCallback(() => {
+    const refreshFull = React17.useCallback(() => {
       if (phase === "loading" || phase === "refreshing") return;
       void run("refresh-full");
     }, [phase, run]);
-    const loadMore = React18.useCallback(() => {
+    const loadMore = React17.useCallback(() => {
       if (phase === "loading" || phase === "refreshing" || appending) return;
       void append();
     }, [appending, append, phase]);
@@ -31724,18 +31351,18 @@ ${MARKDOWN_SHEET}
   }
   function useSnapshotLoader(client2, workspaceRoot) {
     const t = useMessages();
-    const [snapshot, setSnapshot] = React18.useState(null);
-    const [error, setError] = React18.useState(null);
-    const [refreshError, setRefreshError] = React18.useState(null);
-    const [phase, setPhase] = React18.useState("loading");
-    const [appending, setAppending] = React18.useState(false);
-    const sequence = React18.useRef(0);
-    const current = React18.useRef(null);
-    const hasData = React18.useRef(false);
-    const workspace = React18.useRef(workspaceRoot);
+    const [snapshot, setSnapshot] = React17.useState(null);
+    const [error, setError] = React17.useState(null);
+    const [refreshError, setRefreshError] = React17.useState(null);
+    const [phase, setPhase] = React17.useState("loading");
+    const [appending, setAppending] = React17.useState(false);
+    const sequence = React17.useRef(0);
+    const current = React17.useRef(null);
+    const hasData = React17.useRef(false);
+    const workspace = React17.useRef(workspaceRoot);
     workspace.current = workspaceRoot;
-    const appendingRef = React18.useRef(false);
-    const commit = React18.useCallback((next) => {
+    const appendingRef = React17.useRef(false);
+    const commit = React17.useCallback((next) => {
       current.current = next;
       hasData.current = true;
       setSnapshot(next);
@@ -31743,7 +31370,7 @@ ${MARKDOWN_SHEET}
       setRefreshError(null);
       setPhase("ready");
     }, []);
-    const load = React18.useCallback(
+    const load = React17.useCallback(
       async (mode) => {
         const request = sequence.current + 1;
         sequence.current = request;
@@ -31801,14 +31428,14 @@ ${MARKDOWN_SHEET}
       },
       [client2, commit, workspaceRoot, t]
     );
-    React18.useEffect(() => {
+    React17.useEffect(() => {
       current.current = null;
       hasData.current = false;
       setSnapshot(null);
       setError(null);
       setRefreshError(null);
     }, [workspaceRoot]);
-    const append = React18.useCallback(async () => {
+    const append = React17.useCallback(async () => {
       if (appendingRef.current || workspaceRoot === void 0) return;
       const started = sequence.current;
       appendingRef.current = true;
@@ -31826,7 +31453,7 @@ ${MARKDOWN_SHEET}
         setAppending(false);
       }
     }, [client2, commit, workspaceRoot]);
-    const applyBlockersLater = React18.useCallback(
+    const applyBlockersLater = React17.useCallback(
       (applied, started = sequence.current) => {
         if (applied.blockersFinalized || workspaceRoot === void 0) return;
         void client2.resolveBlockers(workspaceRoot).then((finalized) => {
@@ -31837,7 +31464,7 @@ ${MARKDOWN_SHEET}
       },
       [client2, commit, workspaceRoot]
     );
-    const applyRefresh = React18.useCallback(
+    const applyRefresh = React17.useCallback(
       (result) => {
         if (workspaceRoot === void 0 || workspace.current !== workspaceRoot) return;
         const started = sequence.current;
@@ -31848,7 +31475,7 @@ ${MARKDOWN_SHEET}
       },
       [applyBlockersLater, commit, workspaceRoot]
     );
-    const applyWrite = React18.useCallback(
+    const applyWrite = React17.useCallback(
       (ref, patch) => {
         if (workspace.current !== workspaceRoot || current.current === null) return;
         commit(applyTicketWrite(current.current, ref, patch));
@@ -32130,10 +31757,10 @@ ${MARKDOWN_SHEET}
   }
 
   // src/panel/ticket-relationships-view.tsx
-  var React22 = __toESM(require_react(), 1);
+  var React21 = __toESM(require_react(), 1);
 
   // src/panel/ticket-detail-hooks.ts
-  var React20 = __toESM(require_react(), 1);
+  var React19 = __toESM(require_react(), 1);
 
   // src/panel/detail-cache.ts
   var DETAIL_CACHE_PER_WORKSPACE = 100;
@@ -32173,12 +31800,12 @@ ${MARKDOWN_SHEET}
 
   // src/panel/ticket-detail-hooks.ts
   function useDetailRequest(client2, workspaceRoot, ref, number, currentUpdatedAt, currentLinks) {
-    const [detail, setDetail] = React20.useState(null);
-    const [error, setError] = React20.useState(null);
-    const [phase, setPhase] = React20.useState("loading");
-    const [attempt, setAttempt] = React20.useState(0);
-    const readId = React20.useRef(0);
-    React20.useEffect(() => {
+    const [detail, setDetail] = React19.useState(null);
+    const [error, setError] = React19.useState(null);
+    const [phase, setPhase] = React19.useState("loading");
+    const [attempt, setAttempt] = React19.useState(0);
+    const readId = React19.useRef(0);
+    React19.useEffect(() => {
       const current = readId.current + 1;
       readId.current = current;
       setError(null);
@@ -32252,22 +31879,22 @@ ${MARKDOWN_SHEET}
     return Promise.all([detail, snapshot]).then(() => void 0);
   }
   function useDetailRefresh(client2, target, onDetail, onSnapshot, baseline) {
-    const [refreshing, setRefreshing] = React20.useState(false);
-    const [error, setError] = React20.useState(null);
-    const running = React20.useRef(false);
-    const mounted = React20.useRef(true);
+    const [refreshing, setRefreshing] = React19.useState(false);
+    const [error, setError] = React19.useState(null);
+    const running = React19.useRef(false);
+    const mounted = React19.useRef(true);
     const key = `${target.workspaceRoot}
 ${target.ref}
 ${String(target.number)}`;
-    const latest = React20.useRef(key);
+    const latest = React19.useRef(key);
     latest.current = key;
-    React20.useEffect(() => {
+    React19.useEffect(() => {
       mounted.current = true;
       return () => {
         mounted.current = false;
       };
     }, []);
-    React20.useEffect(() => {
+    React19.useEffect(() => {
       setError(null);
     }, [key]);
     const refresh = () => {
@@ -32297,9 +31924,9 @@ ${String(target.number)}`;
     return { refreshing, error, refresh };
   }
   function useTicketMutation(client2, options) {
-    const [busy, setBusy] = React20.useState(false);
-    const [error, setError] = React20.useState(null);
-    const running = React20.useRef(false);
+    const [busy, setBusy] = React19.useState(false);
+    const [error, setError] = React19.useState(null);
+    const running = React19.useRef(false);
     const apply = (patch) => {
       if (running.current) return;
       running.current = true;
@@ -32337,9 +31964,9 @@ ${String(target.number)}`;
     return { busy, error, apply };
   }
   function useEscapeKey(onBack) {
-    const handler = React20.useRef(onBack);
+    const handler = React19.useRef(onBack);
     handler.current = onBack;
-    React20.useEffect(() => {
+    React19.useEffect(() => {
       const listener = (event) => {
         if (event.key === "Escape" && !event.defaultPrevented) handler.current();
       };
@@ -32351,16 +31978,16 @@ ${String(target.number)}`;
   }
   function useTicketOptions(client2, workspaceRoot, eager) {
     const t = useMessages();
-    const [load, setLoad] = React20.useState({ status: "idle" });
-    const started = React20.useRef(false);
-    const mounted = React20.useRef(true);
-    React20.useEffect(() => {
+    const [load, setLoad] = React19.useState({ status: "idle" });
+    const started = React19.useRef(false);
+    const mounted = React19.useRef(true);
+    React19.useEffect(() => {
       mounted.current = true;
       return () => {
         mounted.current = false;
       };
     }, []);
-    const request = React20.useCallback(() => {
+    const request = React19.useCallback(() => {
       if (started.current) return;
       started.current = true;
       setLoad({ status: "loading" });
@@ -32371,10 +31998,10 @@ ${String(target.number)}`;
         );
       });
     }, [client2, workspaceRoot]);
-    React20.useEffect(() => {
+    React19.useEffect(() => {
       if (eager) request();
     }, [eager, request]);
-    return React20.useMemo(() => optionsState(load, request, t), [load, request, t]);
+    return React19.useMemo(() => optionsState(load, request, t), [load, request, t]);
   }
   function optionsState(load, request, t) {
     if (load.status !== "ready") {
@@ -32406,9 +32033,9 @@ ${String(target.number)}`;
     };
   }
   function useTicketDeletion(client2, target) {
-    const [confirming, setConfirming] = React20.useState(false);
-    const [deleting, setDeleting] = React20.useState(false);
-    const [error, setError] = React20.useState(null);
+    const [confirming, setConfirming] = React19.useState(false);
+    const [deleting, setDeleting] = React19.useState(false);
+    const [error, setError] = React19.useState(null);
     const confirm = () => {
       if (deleting) return;
       setDeleting(true);
@@ -32447,8 +32074,8 @@ ${String(target.number)}`;
   var COPIED_RESET_MS = 2e3;
   function useCopyLink(url) {
     const t = useMessages();
-    const [copy, setCopy] = React20.useState({ status: "idle" });
-    React20.useEffect(() => {
+    const [copy, setCopy] = React19.useState({ status: "idle" });
+    React19.useEffect(() => {
       if (copy.status !== "copied") return;
       const timer = setTimeout(() => {
         setCopy({ status: "idle" });
@@ -32591,7 +32218,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/ticket-relationships-diagram.tsx
-  var React21 = __toESM(require_react(), 1);
+  var React20 = __toESM(require_react(), 1);
 
   // src/panel/ticket-relationships-layout.ts
   var LANE_PITCH = 8;
@@ -32682,10 +32309,10 @@ ${String(target.number)}`;
     onOpen
   }) {
     const t = useMessages();
-    const layout = React21.useRef(null);
-    const id = React21.useId();
-    const [paths, setPaths] = React21.useState([]);
-    const plan = React21.useMemo(
+    const layout = React20.useRef(null);
+    const id = React20.useId();
+    const [paths, setPaths] = React20.useState([]);
+    const plan = React20.useMemo(
       () => planConnectors(
         graph.edges,
         graph.nodes.map((n) => n.ref)
@@ -32693,7 +32320,7 @@ ${String(target.number)}`;
       [graph]
     );
     const gutter = gutterWidth(plan.gutterLanes);
-    React21.useLayoutEffect(() => {
+    React20.useLayoutEffect(() => {
       const box = layout.current;
       function measure() {
         const origin = box.getBoundingClientRect();
@@ -32864,9 +32491,9 @@ ${String(target.number)}`;
   var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
   function useRemote(props) {
     const { client: client2, workspaceRoot, start, snapshot, onRead } = props;
-    const [frame] = React22.useState(props.frame);
-    const [response, setResponse] = React22.useState();
-    React22.useEffect(() => {
+    const [frame] = React21.useState(props.frame);
+    const [response, setResponse] = React21.useState();
+    React21.useEffect(() => {
       if (snapshot.backend !== "github") return;
       if (frame.snapshot === snapshot && frame.result && !frame.reread) return;
       let active = true;
@@ -32879,7 +32506,7 @@ ${String(target.number)}`;
         active = false;
       };
     }, [client2, workspaceRoot, start, snapshot, frame]);
-    const saved = React22.useMemo(
+    const saved = React21.useMemo(
       () => frame.snapshot && frame.result ? {
         snapshot: frame.snapshot,
         reply: { ok: true, result: frame.result },
@@ -32900,21 +32527,21 @@ ${String(target.number)}`;
     const basis = read?.snapshot ?? snapshot;
     const local = snapshot.backend !== "github";
     const remote = reply?.ok ? reply.result : void 0;
-    const graph = React22.useMemo(
+    const graph = React21.useMemo(
       () => local || remote ? projectRelationships(basis, start, remote) : null,
       [basis, start, local, remote]
     );
     const gone = graph ? !graph.nodes.find((n) => n.ref === start)?.ticket : reply?.ok === false && reply.error.code === "ticket-not-found";
-    const root = React22.useRef(null);
-    const heading = React22.useRef(null);
-    const focus = React22.useRef(frame.focus);
-    const revealed = React22.useRef(false);
-    const restore = React22.useRef(frame.scroll);
-    React22.useLayoutEffect(() => {
+    const root = React21.useRef(null);
+    const heading = React21.useRef(null);
+    const focus = React21.useRef(frame.focus);
+    const revealed = React21.useRef(false);
+    const restore = React21.useRef(frame.scroll);
+    React21.useLayoutEffect(() => {
       heading.current?.focus();
       focus.current = frame.focus;
     }, []);
-    React22.useLayoutEffect(() => {
+    React21.useLayoutEffect(() => {
       if (!graph && !reply) return;
       const container2 = root.current;
       if (!container2) return;
@@ -33020,7 +32647,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/linked-pull-requests.tsx
-  var React23 = __toESM(require_react(), 1);
+  var React22 = __toESM(require_react(), 1);
   var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
   var WRAP_STYLE = {
     display: "inline-flex",
@@ -33059,9 +32686,9 @@ ${String(target.number)}`;
   var MERGED_STYLE = { ...BUTTON_STYLE2, background: COLORS.pullRequestMerged };
   function LinkedPullRequests(props) {
     const t = useMessages();
-    const [expanded, setExpanded] = React23.useState(false);
-    const toggle = React23.useRef(null);
-    const listId = React23.useId();
+    const [expanded, setExpanded] = React22.useState(false);
+    const toggle = React22.useRef(null);
+    const listId = React22.useId();
     const pullRequests = props.pullRequests ?? [];
     const first = pullRequests[0];
     if (first === void 0) return null;
@@ -33138,7 +32765,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/skill-action-badge.tsx
-  var React24 = __toESM(require_react(), 1);
+  var React23 = __toESM(require_react(), 1);
 
   // src/panel/skill-action-text.ts
   var ACTION_HINTS = {
@@ -33228,7 +32855,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/ticket-blockers.tsx
-  var React25 = __toESM(require_react(), 1);
+  var React24 = __toESM(require_react(), 1);
 
   // src/panel/ticket-detail-styles.ts
   var CONTROL_LINE_HEIGHT = "18px";
@@ -33648,7 +33275,7 @@ ${String(target.number)}`;
   }
 
   // src/panel/ticket-delete.tsx
-  var React26 = __toESM(require_react(), 1);
+  var React25 = __toESM(require_react(), 1);
 
   // src/panel/ticket-timeline-styles.ts
   var CARD_HEADER_BG = "rgba(128, 128, 128, 0.07)";
@@ -33856,10 +33483,10 @@ ${String(target.number)}`;
   var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
   function MoreMenu(props) {
     const t = useMessages();
-    const [open, setOpen] = React26.useState(false);
-    const wrapper = React26.useRef(null);
-    const menuId = React26.useId();
-    React26.useEffect(() => {
+    const [open, setOpen] = React25.useState(false);
+    const wrapper = React25.useRef(null);
+    const menuId = React25.useId();
+    React25.useEffect(() => {
       if (!open) return;
       const onPointer = (event) => {
         if (wrapper.current?.contains(event.target) !== true) setOpen(false);
@@ -33924,9 +33551,9 @@ ${String(target.number)}`;
   }
   function DeleteConfirm(props) {
     const t = useMessages();
-    const [typed, setTyped] = React26.useState("");
-    const titleId = React26.useId();
-    const inputId = React26.useId();
+    const [typed, setTyped] = React25.useState("");
+    const titleId = React25.useId();
+    const inputId = React25.useId();
     const confirmed = typed.trim() === TICKET_DELETE_CONFIRMATION;
     return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
       "section",
@@ -34013,13 +33640,13 @@ ${String(target.number)}`;
   }
 
   // src/panel/ticket-detail-fields.tsx
-  var React29 = __toESM(require_react(), 1);
-
-  // src/panel/ticket-combobox.tsx
   var React28 = __toESM(require_react(), 1);
 
-  // src/panel/user-avatar.tsx
+  // src/panel/ticket-combobox.tsx
   var React27 = __toESM(require_react(), 1);
+
+  // src/panel/user-avatar.tsx
+  var React26 = __toESM(require_react(), 1);
 
   // src/panel/ticket-row-styles.ts
   var CARD_META_STYLE = {
@@ -34387,20 +34014,20 @@ ${String(target.number)}`;
   // src/panel/user-avatar.tsx
   var import_jsx_runtime20 = __toESM(require_jsx_runtime(), 1);
   var NO_AVATAR_SOURCE = () => Promise.resolve(null);
-  var AvatarSourceContext = React27.createContext(NO_AVATAR_SOURCE);
+  var AvatarSourceContext = React26.createContext(NO_AVATAR_SOURCE);
   function AvatarSourceProvider(props) {
     return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(AvatarSourceContext.Provider, { value: props.loader, children: props.children });
   }
   function UserAvatar(props) {
     const t = useMessages();
-    const [failedSrc, setFailedSrc] = React27.useState(null);
-    const loader = React27.useContext(AvatarSourceContext);
+    const [failedSrc, setFailedSrc] = React26.useState(null);
+    const loader = React26.useContext(AvatarSourceContext);
     const { user, size } = props;
     const label = avatarLabel(props.role, user, t);
     const hint = avatarHint(user, t);
     const src = usableAvatarUrl(user?.avatarUrl ?? null);
-    const [resolved, setResolved] = React27.useState(null);
-    React27.useEffect(() => {
+    const [resolved, setResolved] = React26.useState(null);
+    React26.useEffect(() => {
       if (src === null) {
         setResolved(null);
         return;
@@ -34462,9 +34089,9 @@ ${String(target.number)}`;
   function TokenEditor(props) {
     const t = useMessages();
     const { kind, busy } = props;
-    const listId = React28.useId();
-    const [draft, setDraft] = React28.useState("");
-    const [active, setActive] = React28.useState(0);
+    const listId = React27.useId();
+    const [draft, setDraft] = React27.useState("");
+    const [active, setActive] = React27.useState(0);
     const query = draft.trim();
     const matches = filterSuggestions(props.source, props.selected, query);
     const activeItem = matches[active];
@@ -34830,7 +34457,7 @@ ${String(target.number)}`;
   }
   function TokenGroup(props) {
     const { kind, values, busy } = props;
-    const [editing, setEditing] = React29.useState(false);
+    const [editing, setEditing] = React28.useState(false);
     const keys = values.map(tokenKey);
     return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
       "div",
@@ -34942,10 +34569,10 @@ ${String(target.number)}`;
   }
 
   // src/panel/ticket-timeline.tsx
-  var React31 = __toESM(require_react(), 1);
+  var React30 = __toESM(require_react(), 1);
 
   // src/panel/markdown-body.tsx
-  var React30 = __toESM(require_react(), 1);
+  var React29 = __toESM(require_react(), 1);
   var import_jsx_runtime23 = __toESM(require_jsx_runtime(), 1);
   function inlinePattern() {
     return /(!\[[^\]]*\]\((?:[^()\s]|\([^()\s]*\))*\))|(`[^`]+`)|(\*\*[^*]+\*\*)|(__[^_]+__)|(\*[^*\n]+\*)|(_[^_\n]+_)|(~~[^~]+~~)|(\[[^\]]*\]\((?:[^()\s]|\([^()\s]*\))*\))|(<https?:\/\/[^>\s]+>)/g;
@@ -34954,7 +34581,7 @@ ${String(target.number)}`;
   var INLINE_IMAGE = /^data:image\/(?:png|jpeg|gif|webp|bmp);base64,[A-Za-z0-9+/]+={0,2}$/;
   function MarkdownBody(props) {
     const allowInlineImages = props.allowInlineImages === true;
-    const content = React30.useMemo(
+    const content = React29.useMemo(
       () => renderMarkdown(props.source, allowInlineImages),
       [props.source, allowInlineImages]
     );
@@ -34990,7 +34617,7 @@ ${String(target.number)}`;
         const level = (heading[1] ?? "#").length;
         const text = heading[2] ?? "";
         blocks.push(
-          React30.createElement(
+          React29.createElement(
             `h${String(level)}`,
             { key: `h-${String(index)}` },
             renderInline(text, allowInlineImages)
@@ -35131,7 +34758,7 @@ ${String(target.number)}`;
       if (allowInlineImages && INLINE_IMAGE.test(src)) {
         return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("img", { src, alt }, `i-${String(key)}`);
       }
-      return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(React30.Fragment, { children: [
+      return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(React29.Fragment, { children: [
         "!",
         isSafeUrl(src) ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(ExternalLink, { href: src, children: alt }) : alt
       ] }, `i-${String(key)}`);
@@ -35318,6 +34945,44 @@ ${String(target.number)}`;
     const slots = slotIds.map((slot) => t(slot));
     if (style === "omp") return [command + " ", ...slots].join("\n");
     return [command, "", ...slots].join("\n");
+  }
+
+  // src/panel/skill-command.ts
+  var React31 = __toESM(require_react(), 1);
+  async function resolveSkillCommandContext(client2, workspaceRoot) {
+    const fallback = {
+      style: DEFAULT_SKILL_COMMAND_STYLE,
+      missingIntakeSkills: [],
+      plugins: []
+    };
+    try {
+      const result = await client2.skillCommand(workspaceRoot);
+      if (!result.ok) return fallback;
+      return {
+        style: result.result.style,
+        missingIntakeSkills: result.result.missingIntakeSkills ?? [],
+        plugins: result.result.plugins ?? []
+      };
+    } catch {
+      return fallback;
+    }
+  }
+  var NONE_MISSING = [];
+  function useSkillCommandContext(client2, workspaceRoot, refreshKey) {
+    const [answer, setAnswer] = React31.useState(null);
+    React31.useEffect(() => {
+      let active = true;
+      void resolveSkillCommandContext(client2, workspaceRoot).then((context) => {
+        if (active) setAnswer({ root: workspaceRoot, context });
+      });
+      return () => {
+        active = false;
+      };
+    }, [client2, workspaceRoot, refreshKey]);
+    return answer !== null && answer.root === workspaceRoot ? answer.context : null;
+  }
+  function useMissingIntakeSkills(client2, workspaceRoot, refreshKey) {
+    return useSkillCommandContext(client2, workspaceRoot, refreshKey)?.missingIntakeSkills ?? NONE_MISSING;
   }
 
   // src/panel/ticket-actions.ts
@@ -38634,7 +38299,7 @@ ${String(target.number)}`;
         }
       );
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(HelpView, { client: panel.client, workspaceRoot: panel.workspaceRoot, onBack: props.onBack });
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(HelpView, { onBack: props.onBack });
   }
   function OverviewPane(props) {
     return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(

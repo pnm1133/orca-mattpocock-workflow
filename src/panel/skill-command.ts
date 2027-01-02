@@ -16,8 +16,6 @@ export type SkillCommandClient = Pick<PanelClient, 'skillCommand'>
 /** What the panel needs to know to build a command. */
 export interface SkillCommandContext {
   readonly style: SkillCommandStyle
-  /** The harness has the feature chain. */
-  readonly featureChain: boolean
   readonly missingIntakeSkills: readonly string[]
   /** 技能名前必须带命名空间的插件。 */
   readonly plugins: readonly string[]
@@ -26,7 +24,7 @@ export interface SkillCommandContext {
 /**
  * 读取当前生效的技能命令写法。
  * @param client - 面板客户端。
- * @param workspaceRoot - the open workspace, checked for agent-harness.
+ * @param workspaceRoot - the open workspace.
  * @returns 生效的写法；读不到时是默认写法。
  */
 export async function resolveSkillCommandContext(
@@ -35,7 +33,6 @@ export async function resolveSkillCommandContext(
 ): Promise<SkillCommandContext> {
   const fallback = {
     style: DEFAULT_SKILL_COMMAND_STYLE,
-    featureChain: false,
     missingIntakeSkills: [],
     plugins: [],
   }
@@ -44,7 +41,6 @@ export async function resolveSkillCommandContext(
     if (!result.ok) return fallback
     return {
       style: result.result.style,
-      featureChain: result.result.featureChain === true,
       missingIntakeSkills: result.result.missingIntakeSkills ?? [],
       plugins: result.result.plugins ?? [],
     }
@@ -99,17 +95,4 @@ export function useMissingIntakeSkills(
   return (
     useSkillCommandContext(client, workspaceRoot, refreshKey)?.missingIntakeSkills ?? NONE_MISSING
   )
-}
-
-/**
- * Whether the harness of the open workspace has the feature chain.
- * @param client - panel client.
- * @param workspaceRoot - the open workspace.
- * @returns false until the worker says so for this workspace.
- */
-export function useFeatureChain(
-  client: SkillCommandClient,
-  workspaceRoot: string | undefined,
-): boolean {
-  return useSkillCommandContext(client, workspaceRoot)?.featureChain ?? false
 }
