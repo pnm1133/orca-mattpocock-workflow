@@ -466,9 +466,19 @@ const ZH_CN = {
   'env.remedy.install': '安装入池技能',
   'env.remedy.installFailed': '安装失败：{detail}',
   'env.remedy.installSummary': '已安装 {count} 个技能。',
-  'env.remedy.installSummaryPartial': '已安装 {installed} 个技能，{failed} 个失败：{reason}',
+  'env.remedy.installSummaryPartial': '已安装 {installed} 个技能，{failed} 个文件写入失败。',
+  'env.remedy.installFailureItem': '{file}：{reason}',
   'env.remedy.installKept': '保留了 {count} 个内容不同的技能目录：{folders}。删掉该目录后重新安装即可换成插件版本。',
+  'env.remedy.installManaged': '跳过了 {count} 个由其他工具管理的技能目录：{folders}。',
   'env.remedy.unknownReason': '未知原因',
+  'env.skills.title': '入池技能',
+  'env.skills.noFolders': '未找到已存在的 agent 技能目录；安装只写已存在的目录。',
+  'env.skills.state.missing': '缺失',
+  'env.skills.state.current': '已是最新',
+  'env.skills.state.different': '与插件版本不同',
+  'env.skills.state.managed': '由其他工具管理',
+  'env.skills.stateHint.different': '文件内容与插件版本不同，可能是旧版本或用户修改过。',
+  'env.skills.stateHint.managed': '技能或其目录是符号链接，面板不会改动它。',
 
   // ── 工单详情 ────────────────────────────────────────────────────────────
   'detail.loading': '正在读取工单详情…',
@@ -682,6 +692,7 @@ const ZH_CN = {
   'error.workspaceAmbiguous': '无法确定当前工作区。请在面板顶部点「使用」选择一个工作区后重试。',
   'error.workspaceNone': '没有可用的工作区。请先在 Orca 里打开一个仓库后重试。',
   'error.skillSourceMissing': '插件目录里找不到 skills 源文件',
+  'error.skillWriteSymlink': '拒绝通过符号链接写入技能文件',
   'error.worktreeNoUrl': '工单没有远端链接，无法挂到 worktree（{backend}）。',
   'error.worktreeLocalTicket': '本地工单没有远端链接，无法挂到 worktree。',
   'error.worktreeNoNumber': '工单没有编号，无法推导分支名。',
@@ -1330,10 +1341,24 @@ const EN = {
   'env.remedy.install': 'Install intake skills',
   'env.remedy.installFailed': 'Installation failed: {detail}',
   'env.remedy.installSummary': 'Installed {count} skills.',
-  'env.remedy.installSummaryPartial': 'Installed {installed} skills; {failed} failed: {reason}',
+  'env.remedy.installSummaryPartial': 'Installed {installed} skills; {failed} files could not be written.',
+  'env.remedy.installFailureItem': '{file}: {reason}',
   'env.remedy.installKept':
     'Kept {count} skill folders that differ from the plugin version: {folders}. Delete a folder and install again to replace it.',
+  'env.remedy.installManaged':
+    'Left {count} skill folders managed by another tool alone: {folders}.',
   'env.remedy.unknownReason': 'Unknown reason',
+  'env.skills.title': 'Intake skills',
+  'env.skills.noFolders':
+    'No existing agent skill folders were found. Install only writes into folders that already exist.',
+  'env.skills.state.missing': 'Missing',
+  'env.skills.state.current': 'Current',
+  'env.skills.state.different': 'Different',
+  'env.skills.state.managed': 'Managed by another tool',
+  'env.skills.stateHint.different':
+    'Does not match the plugin version; it may be an older version or edited by you.',
+  'env.skills.stateHint.managed':
+    'The skill or its folder is a symbolic link; the panel leaves it alone.',
   'detail.loading': 'Loading ticket details…',
   'relationships.title': 'Relationships',
   'relationships.start': 'Start',
@@ -1544,6 +1569,7 @@ const EN = {
   'error.workspaceNone':
     'No workspace is available. Open a repository in Orca first, then retry.',
   'error.skillSourceMissing': 'The skill source files were not found in the plugin directory',
+  'error.skillWriteSymlink': 'Refused to write a skill file through a symbolic link',
   'error.worktreeNoUrl':
     'The ticket has no remote link, so it cannot be attached to a worktree ({backend}).',
   'error.worktreeLocalTicket':
@@ -1883,10 +1909,11 @@ export interface MessageParams {
   'env.remedy.installFailed': { readonly detail: string }
   'env.remedy.installSummary': { readonly count: number }
   'env.remedy.installKept': { readonly count: number; readonly folders: string }
+  'env.remedy.installManaged': { readonly count: number; readonly folders: string }
+  'env.remedy.installFailureItem': { readonly file: string; readonly reason: string }
   'env.remedy.installSummaryPartial': {
     readonly installed: number
     readonly failed: number
-    readonly reason: string
   }
   'detail.openInBrowser': { readonly url: string }
   'detail.createdAt': { readonly time: string }

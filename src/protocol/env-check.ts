@@ -131,6 +131,55 @@ export interface EnvCheckReport {
   readonly items: readonly EnvCheckItem[]
   /** 宿主侧能力诊断；界面会再合并自己探测到的扩展点。 */
   readonly capabilities: readonly CapabilityDiagnostic[]
+  /** 已存在的 CLI 技能目录里两个入池技能的状态与确切目录。 */
+  readonly installedSkills?: readonly InstalledSkillEntry[]
+}
+
+/** 一个入池技能在某个技能目录里的全部可能状态。 */
+export const INSTALLED_SKILL_STATES = ['missing', 'current', 'different', 'managed'] as const
+
+/** 一个入池技能在某个技能目录里的状态。 */
+export type InstalledSkillState = (typeof INSTALLED_SKILL_STATES)[number]
+
+/** 某个已存在 CLI 技能目录里一个入池技能的状态。 */
+export interface InstalledSkillEntry {
+  /** 技能名（如 `matt-bug`、`matt-feature`）。 */
+  readonly skill: string
+  /** CLI 技能目录（如 `~/.claude/skills`）。 */
+  readonly directory: string
+  /** 该技能的确切目录（如 `~/.claude/skills/matt-bug`）。 */
+  readonly folder: string
+  /** 当前状态：缺失、已是最新、与插件版本不同，或由其他工具管理。 */
+  readonly state: InstalledSkillState
+}
+
+/** 一次入池技能安装里某个技能与目录的记录。 */
+export interface SkillInstallTarget {
+  readonly skill: string
+  readonly directory: string
+}
+
+/** 写入失败的单个技能文件与原因。 */
+export interface SkillWriteFailure extends SkillInstallTarget {
+  /** 未能写入的具体文件路径。 */
+  readonly file?: string
+  readonly reason: DisplayText
+}
+
+/** 一次入池技能安装的结果。 */
+export interface SkillsInstallResult {
+  /** 检测到的目标目录：已存在的 CLI 技能目录。 */
+  readonly targets: readonly string[]
+  /** 写入成功，或已经是同样内容的技能与目录。 */
+  readonly installed: readonly SkillInstallTarget[]
+  /** 已有内容不同的技能文件、因此原样保留的技能与目录。 */
+  readonly kept: readonly SkillInstallTarget[]
+  /** 由其他工具通过符号链接管理、因此原样跳过的技能与目录。 */
+  readonly managed?: readonly SkillInstallTarget[]
+  /** 未能写入的文件与原因；每个写失败的文件一条。 */
+  readonly failed: readonly SkillWriteFailure[]
+  /** 安装完成后各已存在目录里入池技能的最新状态。 */
+  readonly states?: readonly InstalledSkillEntry[]
 }
 
 /** `env.check` 的参数。 */

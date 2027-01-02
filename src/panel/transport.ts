@@ -6,7 +6,13 @@
  * worker 抛错时请求会 reject，这里把它折成一条 `fetch-failed`，
  * 界面仍按错误码给提示。
  */
-import type { EnvCheckReport } from '../protocol/env-check.ts'
+import {
+  INSTALLED_SKILL_STATES,
+  type EnvCheckReport,
+  type InstalledSkillEntry,
+  type InstalledSkillState,
+  type SkillsInstallResult,
+} from '../protocol/env-check.ts'
 import {
   LINK_OPEN_METHOD,
   type LinkOpenDestination,
@@ -161,21 +167,8 @@ export const WORKSPACE_CURRENT_METHOD = 'workspace.current'
  */
 export const SKILLS_INSTALL_METHOD = 'skills.install'
 
-/** 一次技能安装的结果。 */
-export interface SkillsInstallResult {
-  /** 宿主扫描的技能目录。 */
-  readonly targets: readonly string[]
-  /** 装成功的技能。 */
-  readonly installed: readonly { readonly skill: string; readonly directory: string }[]
-  /** 已有不同内容、原样保留的技能。 */
-  readonly kept: readonly { readonly skill: string; readonly directory: string }[]
-  /** 装失败的技能与原因。 */
-  readonly failed: readonly {
-    readonly skill: string
-    readonly directory: string
-    readonly reason: DisplayText
-  }[]
-}
+/** 一次技能安装的结果；类型定义在协议里，这里转出供面板复用。 */
+export type { SkillsInstallResult }
 
 /** worker 推送的工作区候选：认领不到当前工作区时让用户选一个。 */
 export interface WorkspaceCandidate {
@@ -613,7 +606,31 @@ function isEnvCheckReport(value: unknown): value is EnvCheckReport {
   if (value.repository !== null && typeof value.repository !== 'string') return false
   if (!('items' in value) || !Array.isArray(value.items)) return false
   if (!('capabilities' in value) || !Array.isArray(value.capabilities)) return false
+  if (
+    'installedSkills' in value &&
+    value.installedSkills !== undefined &&
+    (!Array.isArray(value.installedSkills) || !value.installedSkills.every(isInstalledSkillEntry))
+  ) {
+    return false
+  }
   return true
+}
+
+function isInstalledSkillState(value: unknown): value is InstalledSkillState {
+  return INSTALLED_SKILL_STATES.some((state) => state === value)
+}
+
+function isInstalledSkillEntry(value: unknown): value is InstalledSkillEntry {
+  return (
+    isObject(value) &&
+    typeof value['skill'] === 'string' &&
+    value['skill'].length > 0 &&
+    typeof value['directory'] === 'string' &&
+    value['directory'].length > 0 &&
+    typeof value['folder'] === 'string' &&
+    value['folder'].length > 0 &&
+    isInstalledSkillState(value['state'])
+  )
 }
 
 function isTicketDetailResult(value: unknown): value is RpcResult<TicketDetail> {
@@ -773,12 +790,38 @@ function isSkillsInstallResult(value: unknown): value is RpcResult<SkillsInstall
   return isRpcResult(value, isSkillsInstallResultPayload)
 }
 function isSkillsInstallResultPayload(value: unknown): value is SkillsInstallResult {
-  if (typeof value !== 'object' || value === null) return false
-  if (!('targets' in value) || !Array.isArray(value.targets)) return false
-  if (!('installed' in value) || !Array.isArray(value.installed)) return false
-  if (!('kept' in value) || !Array.isArray(value.kept)) return false
-  if (!('failed' in value) || !Array.isArray(value.failed)) return false
+  if (!isObject(value)) return false
+  if (!Array.isArray(value['targets'])) return false
+  if (!Array.isArray(value['installed'])) return false
+  if (!Array.isArray(value['kept'])) return false
+  if (
+    'managed' in value &&
+    value['managed'] !== undefined &&
+    !Array.isArray(value['managed'])
+  ) {
+    return false
+  }
+  if (!Array.isArray(value['failed']) || !value['failed'].every(isSkillWriteFailure)) {
+    return false
+  }
+  if (
+    'states' in value &&
+    value['states'] !== undefined &&
+    (!Array.isArray(value['states']) || !value['states'].every(isInstalledSkillEntry))
+  ) {
+    return false
+  }
   return true
+}
+
+function isSkillWriteFailure(value: unknown): boolean {
+  return (
+    isObject(value) &&
+    typeof value['skill'] === 'string' &&
+    typeof value['directory'] === 'string' &&
+    (value['file'] === undefined || typeof value['file'] === 'string') &&
+    isDisplayText(value['reason'])
+  )
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

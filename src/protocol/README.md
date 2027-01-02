@@ -25,7 +25,8 @@ same-named handler):
   current snapshot unchanged.
 - `snapshot.cache`: reads or clears the local snapshot store (cache is keyed by repository; multiple
   worktrees of one repository share it).
-- `env.check`: environment check.
+- `env.check`: environment check; also reports the state (`missing` / `current` / `different` /
+  `managed`) and exact folder of each intake skill in every existing CLI skill directory.
 - `ticket.get`: reads one ticket detail; the parameter is `{ workspaceRoot, ref, number }`.
 - `ticket.update`: submits one change patch; parameters are the detail parameters plus `patch`, and
   success returns `{ applied: true }`.
@@ -45,7 +46,9 @@ same-named handler):
 Besides the ticket RPC methods, the plugin has three extra handlers:
 
 - `workspace.current`: the workspace the worker claimed, plus candidates when it cannot claim one.
-- `skills.install`: writes the intake skills into the agent skill directories.
+- `skills.install`: writes missing intake skills into existing agent skill directories, never
+  writes through a symbolic link, reports each unwritable file with its reason, and returns the
+  updated skill states.
 - `skill.command`: the skill command style in effect (style, where it came from, and the plugins
   whose skills need a namespace in Codex). The panel asks
   for it right before copying a gesture, so the copied text matches the client the user pastes
