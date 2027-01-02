@@ -84,6 +84,21 @@ orca plugin logs local.mattpocock-workflow-dev                  # recent worker 
 orca plugin list --json                                      # status of every plugin; dev folders have isDev
 ```
 
+`orca plugin shot` draws the real panel with real tickets, but only its first screen: Orca cannot
+click inside an HTML panel. The PNG has a transparent background. For any other screen, use the
+script below. It needs Google Chrome (`CHROME_PATH` names another binary) but not Orca, and it
+draws the panel from `src/` with sample tickets, so no build is needed:
+
+```bash
+node scripts/panel-shot.mjs --click tips,flow-tab-bug-chain --out .orca/shots/bug-chain.png
+node scripts/panel-shot.mjs --click ticket-row --theme light --locale zh-CN --width 320
+```
+
+`--click` takes `data-testid` values and clicks them in order. A wrong name fails and lists the names
+on that screen. The sample tickets are in `scripts/panel-shot-page.ts`; a screen without sample data,
+such as Relationships or Environment, shows its error state. The theme colors are close to those of
+Orca, not equal.
+
 The panel runs in an iframe with no network permission (`img-src data:`): remote avatar URLs cannot
 be handed to `<img>` directly. A log line such as
 `blocked img-src https://avatars.githubusercontent.com` means some code bypassed the worker proxy.

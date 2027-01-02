@@ -21,3 +21,5 @@ Single trunk (trunk-based): `main` is the only long-lived branch — no `develop
 ## Checks
 
 Work is done when `pnpm typecheck && pnpm test` passes and `dist/` is rebuilt with `pnpm build:release` and committed. GitHub runs the same check on every pull request (`.github/workflows/check.yml`).
+
+The tests cannot see layout. After a change to how the panel looks, take a picture of each changed screen and look at it: see "Looking at the panel" in `docs/development.md`.

@@ -78,6 +78,19 @@ orca plugin logs local.mattpocock-workflow-dev                  # worker 最近�
 orca plugin list --json                                      # 所有插件的状态，dev 目录标 isDev
 ```
 
+`orca plugin shot` 画的是真实面板和真实工单，但只能拍到第一屏：Orca 不能在 HTML 面板里点击。
+它的 PNG 背景是透明的。其它界面用下面的脚本：需要 Google Chrome（`CHROME_PATH` 可指定别的程序），
+不需要 Orca；它直接用 `src/` 和示例工单画面板，不用先构建：
+
+```bash
+node scripts/panel-shot.mjs --click tips,flow-tab-bug-chain --out .orca/shots/bug-chain.png
+node scripts/panel-shot.mjs --click ticket-row --theme light --locale zh-CN --width 320
+```
+
+`--click` 接 `data-testid`，按顺序点击；写错名字会失败，并列出当前界面上的名字。
+示例工单在 `scripts/panel-shot-page.ts`；没有示例数据的界面（如依赖关系图、环境检查）显示出错状态。
+主题颜色与 Orca 接近，但不完全相同。
+
 面板在 iframe 里跑，没有网络权限（`img-src data:`）：远端头像地址不能直接交给 `<img>`，
 日志里出现 `blocked img-src https://avatars.githubusercontent.com` 说明有代码绕过了 worker 代理。
 头像统一走 `avatar.read`：worker 下载图片并转成 data URL，面板再渲染。
