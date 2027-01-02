@@ -48,7 +48,7 @@ describe('actionGroupOf', () => {
   it('puts closed and blocked first, whatever the progress or reason says', () => {
     expect(actionGroupOf(ticket(1, { status: 'closed', state: 'closed' }), 'ready-to-close')).toBe('closed')
     expect(actionGroupOf(ticket(1, { status: 'blocked' }), 'ready-to-close')).toBe('blocked')
-    expect(actionGroupOf(withReason('factory-claimed', 'blocked'), undefined)).toBe('blocked')
+    expect(actionGroupOf(withReason('needs-triage', 'blocked'), undefined)).toBe('blocked')
   })
 
   it('maps work progress', () => {
@@ -65,8 +65,6 @@ describe('actionGroupOf', () => {
     ['wayfinder', 'needs-you'],
     ['ready-for-agent', 'ready'],
     ['bug', 'ready'],
-    ['factory-queued', 'ready'],
-    ['factory-claimed', 'in-progress'],
   ])('maps reason %s to %s when there is no progress', (reason, group) => {
     expect(actionGroupOf(withReason(reason), undefined)).toBe(group)
   })
@@ -141,8 +139,8 @@ describe('nextStepOf', () => {
     expect(step(t, 'in-progress')).toEqual({ id: 'nextStep.draftPr', params: { n: 6 } })
   })
 
-  it('tells Factory running and worktree apart on an in-progress ticket', () => {
-    expect(step(ticket(1, { labels: ['factory-claimed'] }), 'in-progress')).toEqual({ id: 'nextStep.factoryRunning' })
+  it('maps an in-progress ticket without a draft PR to worktree, even with factory-claimed', () => {
+    expect(step(ticket(1, { labels: ['factory-claimed'] }), 'in-progress')).toEqual({ id: 'nextStep.worktree' })
     expect(step(ticket(1), 'in-progress')).toEqual({ id: 'nextStep.worktree' })
   })
 
@@ -153,10 +151,8 @@ describe('nextStepOf', () => {
     ['untriaged', 'nextStep.triage'],
     ['wayfinder', 'nextStep.wayfinder'],
     ['needs-info', 'nextStep.needsInfo'],
-    ['factory-queued', 'nextStep.factoryQueued'],
     ['ready-for-agent', 'nextStep.readyForAgent'],
     ['bug', 'nextStep.readyForAgent'],
-    ['factory-claimed', 'nextStep.factoryRunning'],
   ])('maps reason %s to %s without progress', (reason, id) => {
     expect(step(withReason(reason))).toEqual({ id })
   })

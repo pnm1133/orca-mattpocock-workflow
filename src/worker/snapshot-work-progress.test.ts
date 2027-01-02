@@ -37,7 +37,7 @@ function ticket(number: number, overrides: Partial<Ticket> = {}): Ticket {
   }
 }
 
-/** Ticket 5: open draft. 4: ready. 3: merged. 2: claimed, no PR. 1: nothing. */
+/** Ticket 5: open draft. 4: ready. 3: merged. 2: factory-claimed only (no progress). 1: nothing. */
 const TICKETS = [
   ticket(5, { linkedPullRequests: [pr(15, 'open', true)] }),
   ticket(4, { linkedPullRequests: [pr(14, 'open', false)] }),
@@ -49,7 +49,6 @@ const EXPECTED: WorkProgressMap = {
   '#5': 'in-progress',
   '#4': 'ready-to-close',
   '#3': 'ready-to-close',
-  '#2': 'in-progress',
 }
 
 let root = ''
@@ -143,6 +142,7 @@ describe('work progress on snapshot results', () => {
 
     expect(result).toMatchObject({ workProgress: EXPECTED })
     expect(Object.keys('workProgress' in result ? (result.workProgress ?? {}) : {})).not.toContain('#1')
+    expect(Object.keys('workProgress' in result ? (result.workProgress ?? {}) : {})).not.toContain('#2')
   })
 
   it('is on the cached first screen after a restart', async () => {
@@ -311,7 +311,7 @@ describe('work progress from local worktrees', () => {
     expect(result).toMatchObject({ workProgress: EXPECTED })
   })
 
-  it('keeps pull request and label signals, without an error, when git fails', async () => {
+  it('keeps pull request signals, without an error, when git fails', async () => {
     const git = fakeGit()
     git.state.fail = true
     const running = service(TICKETS, { run: git.run })

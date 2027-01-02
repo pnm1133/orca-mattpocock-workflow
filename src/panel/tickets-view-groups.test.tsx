@@ -312,7 +312,7 @@ describe('compact row', () => {
   })
 
   it('never shows the reason badge in a compact row, even when the ticket offers no command', async () => {
-    const reasons = ['ready-for-human', 'factory-claimed', 'blocked', 'closed'] as const
+    const reasons = ['ready-for-human', 'wontfix', 'blocked', 'closed'] as const
     const none = reasons.map((reason, index) =>
       makeTicket({
         ref: `#${String(10 + index)}`,

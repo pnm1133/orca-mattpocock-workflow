@@ -22,15 +22,6 @@ export const TRACKER_LABELS = {
 } as const satisfies TrackerLabelNames
 
 /**
- * agent-harness Factory labels. The names are fixed by the harness, so they are not configurable
- * like the triage labels: `factory` is the Owner's opt-in, `factory-claimed` marks a taken ticket.
- */
-export const FACTORY_LABELS = {
-  optIn: 'factory',
-  claimed: 'factory-claimed',
-} as const
-
-/**
  * Every wayfinder ticket carries one label with this prefix (`wayfinder:map`, `wayfinder:grilling`, …)
  * and never a triage label. The names are fixed by the wayfinder skill, so they are not configurable.
  */
@@ -77,8 +68,6 @@ export const TICKET_ACTION_REASONS = [
   'blocked',
   'wontfix',
   'ready-for-human',
-  'factory-claimed',
-  'factory-queued',
   'needs-triage',
   'needs-info',
   'bug',

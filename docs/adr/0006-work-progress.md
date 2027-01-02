@@ -1,6 +1,6 @@
 # ADR 0006: work progress is a whole map the host sends with every refresh
 
-- Status: accepted for #42
+- Status: accepted for #42; updated for #78 (Factory signal removed per [ADR 0008](0008-own-skills-replace-agent-harness.md))
 
 ## Context
 
@@ -9,9 +9,10 @@ A ticket with work under way still reads "Ready". In this repository #29 and #41
 pull request #43 linked, and both rows said "Ready". The Owner could not tell which tickets are in
 progress and which are ready to close (#42).
 
-The signals live in two places. Linked pull requests and `factory-claimed` are backend data in the
-snapshot. Worktrees are local: `git worktree list --porcelain` sees them, and they can appear or go
-away while no ticket changes.
+The signals live in two places. Linked pull requests are backend data in the snapshot (the
+`factory-claimed` label signal originally included in #42 was removed in #78 per
+[ADR 0008](0008-own-skills-replace-agent-harness.md)). Worktrees are local:
+`git worktree list --porcelain` sees them, and they can appear or go away while no ticket changes.
 
 `snapshot.refresh` returns a full snapshot, a delta (only changed rows and removed refs; other rows
 stay as they are) or `not-modified` (no rows). The host keeps no record of what each panel last
@@ -28,8 +29,9 @@ received. So a value carried on each row cannot change when only a worktree was 
     model), or `<prefix>/issue-<number>` or `<prefix>/issue-<number>-<slug>` with any prefix (the
     shape of hand-made Orca worktrees; the Owner chose this at the #42 gate), or `ticket-<number>`
     or `ticket-<number>-<slug>`, with or without a prefix (the integration and worker branches of
-    the harness; the Owner added this in the review of PR #50), or the label `factory-claimed`. A
-    leftover matching worktree does not turn Ready to close back into In progress.
+    the harness; the Owner added this in the review of PR #50). The Factory signal
+    (`factory-claimed`) is gone (#78): work progress comes only from linked pull requests and
+    branch names. A leftover matching worktree does not turn Ready to close back into In progress.
   - Closed and blocked tickets have no work progress.
 - The GitHub query reads the draft flag of each linked pull request and stores it as raw backend
   data, an optional `draft` on `LinkedPullRequest`. A missing `draft` on an open pull request counts
@@ -43,8 +45,8 @@ received. So a value carried on each row cannot change when only a worktree was 
 - The host builds the map fresh each time from the core function and a fresh
   `git worktree list --porcelain` in the current workspace. It does not reuse the cached repository
   scope result. The map is never written to the local snapshot library.
-- When git fails, no ticket gets the worktree signal. The pull request and label signals still
-  apply, and no error banner appears.
+- When git fails, no ticket gets the worktree signal. The pull request signal still applies, and
+  no error banner appears.
 - The panel only renders the value. The row badge order is Closed > Blocked > Ready to close >
   In progress > the ticket status (Ready / Open). A ticket with no map entry shows its ticket
   status, as before. How the default list groups tickets is under **Action group** in
@@ -83,7 +85,7 @@ the panel with a map in its input.
   segment is added; the default list groups tickets by Action group (GLOSSARY).
 - Every refresh runs one extra local `git worktree list --porcelain` and sends one small map.
 - GitLab, Gitea and local Markdown have no linked pull requests: their tickets can be In progress
-  (worktree or `factory-claimed`) but never Ready to close.
+  (worktree only; the `factory-claimed` signal is gone) but never Ready to close.
 - A worktree is seen only on this machine. A worktree on a branch of another shape, such as
   `issue-29-loading-spinner` with no prefix, gives no signal; that ticket relies on its pull
   requests.

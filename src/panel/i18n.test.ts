@@ -26,6 +26,7 @@ import { formatRelativeTime } from './relative-time.ts'
 import { formatAge } from './snapshot-age.ts'
 import { worktreeAvailability } from './worktree-action.tsx'
 import { actionBadgeLabel, actionHint } from './skill-action-text.ts'
+import { ticketPrompt } from './prompts.ts'
 import { updateAgeBuckets } from './overview-chart-data.ts'
 
 const ZH = createTranslator('zh-CN')
@@ -303,6 +304,38 @@ describe('纯函数模块的双语输出', () => {
     expect(worktreeAvailability(ticket({ status: 'closed' }), 'github', '/repo', ZH).reason).toBe(
       '工单已关闭',
     )
+  })
+
+  it('drops Factory badges, hints and texts in both languages', () => {
+    for (const catalog of [MESSAGES['zh-CN'], MESSAGES.en]) {
+      for (const [key, value] of Object.entries(catalog)) {
+        expect(key.toLowerCase()).not.toContain('factory')
+        expect(value.toLowerCase()).not.toContain('factory')
+      }
+    }
+  })
+
+  it('gives a Factory-labeled ticket the same badge, hint and copied command as one without it', () => {
+    const baseLabels = ['ready-for-agent', 'enhancement']
+    const plain = ticket({
+      category: 'enhancement',
+      labels: baseLabels,
+      skillAction: 'implement',
+      skillActionReason: 'ready-for-agent',
+    })
+    for (const extra of [['factory'], ['factory-claimed'], ['factory', 'factory-claimed']]) {
+      const withFactory = ticket({
+        category: 'enhancement',
+        labels: [...baseLabels, ...extra],
+        skillAction: 'implement',
+        skillActionReason: 'ready-for-agent',
+      })
+      for (const translate of [ZH, EN]) {
+        expect(actionBadgeLabel(withFactory, translate)).toBe(actionBadgeLabel(plain, translate))
+        expect(actionHint(withFactory, translate)).toBe(actionHint(plain, translate))
+      }
+      expect(ticketPrompt(withFactory, 'claude')).toBe(ticketPrompt(plain, 'claude'))
+    }
   })
 })
 
