@@ -4273,22 +4273,6 @@ var TICKET_ACTIONS = {
   worktree: "worktree"
 };
 
-// src/protocol/skill-command.ts
-var SKILL_COMMAND_STYLES = ["claude", "omp", "codex"];
-var DEFAULT_SKILL_COMMAND_STYLE = "claude";
-var SKILL_COMMAND_SETTING_KEY = "skillCommand";
-var SKILL_COMMAND_SETTING_VALUES = ["auto", ...SKILL_COMMAND_STYLES];
-var HARNESS_PLUGIN = "agent-harness";
-var HARNESS_MARKER_FILE = "docs/agents/harness.toml";
-var HARNESS_MANIFEST_FILE = "docs/agents/harness-manifest.json";
-var HARNESS_SKILLS = {
-  intake: "supervise-intake",
-  interview: "supervise-interview",
-  feature: "supervise-feature",
-  bug: "supervise-bug"
-};
-var SKILL_COMMAND_METHOD = "skill.command";
-
 // src/protocol/tracker.ts
 var RPC_METHODS = {
   /** 读缓存；没有缓存时拉取一次。阻塞信息可能尚未定稿。 */
@@ -9119,6 +9103,13 @@ async function directoryExists(path) {
 // src/protocol/link-open.ts
 var LINK_OPEN_METHOD = "link.open";
 
+// src/protocol/skill-command.ts
+var SKILL_COMMAND_STYLES = ["claude", "omp", "codex"];
+var DEFAULT_SKILL_COMMAND_STYLE = "claude";
+var SKILL_COMMAND_SETTING_KEY = "skillCommand";
+var SKILL_COMMAND_SETTING_VALUES = ["auto", ...SKILL_COMMAND_STYLES];
+var SKILL_COMMAND_METHOD = "skill.command";
+
 // src/worker/rpc-params.ts
 function readWorkspaceRoot2(params) {
   if (typeof params !== "object" || params === null) return void 0;
@@ -9308,10 +9299,6 @@ async function resolveWorkspaceTarget(orca, deps, path) {
   return { id: resolution.candidate.id, path: resolution.root };
 }
 
-// src/worker/skill-command-service.ts
-import { access as access3, readFile as readFile5 } from "node:fs/promises";
-import { join as join7 } from "node:path";
-
 // src/core/skill-command.ts
 var AGENT_KIND_STYLE = {
   claude: "claude",
@@ -9348,30 +9335,6 @@ function toSkillCommandStyle(value) {
 
 // src/worker/skill-command-service.ts
 var SKILL_COMMAND_STORAGE_KEY = "skillCommand.style";
-async function hasHarnessMarker(workspaceRoot) {
-  try {
-    await access3(join7(workspaceRoot, HARNESS_MARKER_FILE));
-    return true;
-  } catch {
-    return false;
-  }
-}
-async function hasFeatureChain(workspaceRoot) {
-  try {
-    const manifest = JSON.parse(
-      await readFile5(join7(workspaceRoot, HARNESS_MANIFEST_FILE), "utf8")
-    );
-    const plugins = isRecord(manifest) ? manifest["plugins"] : void 0;
-    if (!isRecord(plugins)) return false;
-    return Object.entries(plugins).some(([id, plugin]) => {
-      if (!id.startsWith(`${HARNESS_PLUGIN}@`) || !isRecord(plugin)) return false;
-      const skills = plugin["skills"];
-      return Array.isArray(skills) && skills.includes(HARNESS_SKILLS.feature);
-    });
-  } catch {
-    return false;
-  }
-}
 function createSkillCommandService(host) {
   return {
     async resolve(workspaceRoot) {
@@ -9382,13 +9345,9 @@ function createSkillCommandService(host) {
       if (resolution.source === "detected") {
         await write(() => host.writeRemembered(resolution.style));
       }
-      const harness = workspaceRoot !== void 0 && await readOrNull(() => host.hasHarness(workspaceRoot)) === true;
-      const featureChain = harness && await readOrNull(() => host.hasFeatureChain(workspaceRoot)) === true;
       const plugins = resolution.style === "codex" ? await readOrNull(() => host.codexPlugins()) ?? [] : [];
       const base = {
         ...resolution,
-        ...harness ? { harness } : {},
-        ...featureChain ? { featureChain } : {},
         ...plugins.length > 0 ? { plugins } : {}
       };
       if (workspaceRoot === void 0) return base;
@@ -11665,13 +11624,10 @@ function activate(orca) {
     }
   });
   const skillCommand = createSkillCommandService({
-    hasHarness: hasHarnessMarker,
-    hasFeatureChain,
     hasSkill: async (workspaceRoot, name) => await skills.locate(workspaceRoot, name) !== void 0,
     codexPlugins: async () => {
-      const names = [MATT_PLUGIN, HARNESS_PLUGIN];
-      const found = await Promise.all(names.map((name) => agentPlugins.find("", name)));
-      return names.filter((_name, index) => found[index]?.some(({ agent }) => agent === "codex"));
+      const found = await agentPlugins.find("", MATT_PLUGIN);
+      return found.some(({ agent }) => agent === "codex") ? [MATT_PLUGIN] : [];
     },
     getSetting: async (key) => {
       const result = await orca.host.call("settings.get");
