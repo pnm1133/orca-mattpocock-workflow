@@ -8,12 +8,15 @@ import * as React from 'react'
 import type { BackendKind } from '../protocol/backend.ts'
 import { TRIAGE_LABELS } from '../protocol/labels.ts'
 import type {
+  AgentState,
+  AgentStateMap,
   ErrorCode,
   TicketAuthor,
   TicketSnapshot,
   WorkProgress,
   WorkProgressMap,
 } from '../protocol/tracker.ts'
+import { AgentStateBadge } from './agent-state-badge.tsx'
 import { authorName } from './author-text.ts'
 import type { HoverAnchor } from './hover-card-position.ts'
 import { useMessages } from './i18n.ts'
@@ -116,6 +119,8 @@ export interface TicketListProps {
   readonly onToggleCollapse: (ref: string) => void
   /** The host's work progress map; `undefined` when the result had none. */
   readonly workProgress?: WorkProgressMap | undefined
+  /** The host's agent state map; `undefined` when the result had none. */
+  readonly agentState?: AgentStateMap | undefined
   /** Called after a worktree was created from a row, so the panel can refresh once. */
   readonly onWorktreeCreated?: (() => void) | undefined
 }
@@ -301,18 +306,25 @@ export function TicketList(props: TicketListProps): React.ReactElement {
   }
 
   // Props both row kinds share: copy state, focus highlight, return refs and callbacks.
-  const rowProps = (ticket: TicketSnapshot) => ({
-    copied: ticket.ref === props.copied && ticket.skillAction !== 'none',
-    focused: ticket.ref === props.focused,
-    onOpenEnvCheck: props.onOpenEnvCheck,
-    onPick: pick,
-    titleRef: ticket.ref === saved?.ref && saved.focus !== 'relationships' ? returnRow : null,
-    relationshipsRef:
-      ticket.ref === saved?.ref && saved.focus === 'relationships' ? returnButton : null,
-    onRelationships: props.onRelationships ? openRelationships : undefined,
-    onSkillAction: props.onSkillAction,
-    progress: props.workProgress?.[ticket.ref],
-  })
+  const rowProps = (ticket: TicketSnapshot) => {
+    const progress = props.workProgress?.[ticket.ref]
+    return {
+      copied: ticket.ref === props.copied && ticket.skillAction !== 'none',
+      focused: ticket.ref === props.focused,
+      onOpenEnvCheck: props.onOpenEnvCheck,
+      onPick: pick,
+      titleRef: ticket.ref === saved?.ref && saved.focus !== 'relationships' ? returnRow : null,
+      relationshipsRef:
+        ticket.ref === saved?.ref && saved.focus === 'relationships' ? returnButton : null,
+      onRelationships: props.onRelationships ? openRelationships : undefined,
+      onSkillAction: props.onSkillAction,
+      progress,
+      agentState:
+        progress === 'in-progress' && ticket.status !== 'closed'
+          ? props.agentState?.[ticket.ref]
+          : undefined,
+    }
+  }
 
   // 只有列表里真有可折叠的父票时才考虑留折叠槽位；全是叶子就不留，
   // 否则父子模式下每张卡片左侧都会白空一块。
@@ -359,6 +371,7 @@ export function TicketList(props: TicketListProps): React.ReactElement {
                   <CompactRow
                     key={ticket.ref}
                     ticket={ticket}
+                    now={props.now}
                     {...rowProps(ticket)}
                     onHoverStart={openHover}
                     onHoverEnd={leaveHover}
@@ -409,6 +422,8 @@ const TicketRow = React.memo(function TicketRow(props: {
   readonly onToggleCollapse: (ref: string) => void
   /** This row's work progress only, so memo still skips rows whose verdict did not change. */
   readonly progress: WorkProgress | undefined
+  /** This row's agent state only, when the ticket is In progress. */
+  readonly agentState: AgentState | undefined
   readonly onWorktreeCreated: (() => void) | undefined
   readonly onHoverStart: (ref: string, anchor: HoverAnchor) => void
   readonly onHoverEnd: (ref: string) => void
@@ -462,6 +477,7 @@ const TicketRow = React.memo(function TicketRow(props: {
               row={props.row}
               hierarchy={hierarchy}
               progress={props.progress}
+              agentState={props.agentState}
               onHoverStart={props.onHoverStart}
               onHoverEnd={props.onHoverEnd}
               copy={link.copy}
@@ -482,6 +498,7 @@ const TicketRow = React.memo(function TicketRow(props: {
             row={props.row}
             hierarchy={hierarchy}
             progress={props.progress}
+            agentState={props.agentState}
             onHoverStart={props.onHoverStart}
             onHoverEnd={props.onHoverEnd}
             copy={link.copy}
@@ -546,6 +563,7 @@ function RowContent(props: {
   readonly row: TicketTreeRow
   readonly hierarchy: boolean
   readonly progress: WorkProgress | undefined
+  readonly agentState: AgentState | undefined
   readonly copy: CopyState
   readonly onCopy: () => void
   readonly onOpen: () => void
@@ -579,6 +597,7 @@ function RowContent(props: {
         row={props.row}
         hierarchy={props.hierarchy}
         progress={props.progress}
+        agentState={props.agentState}
       />
     </div>
   )
@@ -632,6 +651,7 @@ function MetaRow(props: {
   readonly row: TicketTreeRow
   readonly hierarchy: boolean
   readonly progress: WorkProgress | undefined
+  readonly agentState: AgentState | undefined
 }): React.ReactElement {
   const t = useMessages()
   const { ticket } = props
@@ -651,6 +671,10 @@ function MetaRow(props: {
         <span style={STATUS_DOT_STYLE} />
         {t(ROW_BADGE_LABEL_KEYS[badge])}
       </span>
+      <AgentStateBadge
+        agentState={badge === 'in-progress' ? props.agentState : undefined}
+        now={props.now}
+      />
       {ticket.category === null ? null : (
         <span style={CATEGORY_BADGES[ticket.category]}>{ticket.category}</span>
       )}

@@ -212,6 +212,99 @@ describe('work progress map', () => {
   })
 })
 
+describe('agent state map', () => {
+  const map = (
+    value: Record<
+      string,
+      { readonly state: 'working' | 'waiting' | 'stopped'; readonly lastActivityAt: number | null }
+    >,
+  ) => value
+
+  it('delta replaces the whole map and never merges it', () => {
+    const current = makeSnapshot({
+      agentState: map({
+        '#1': { state: 'working', lastActivityAt: 1_000 },
+        '#2': { state: 'waiting', lastActivityAt: 2_000 },
+      }),
+    })
+
+    const merged = applySnapshotDelta(
+      current,
+      delta({ agentState: map({ '#2': { state: 'stopped', lastActivityAt: null } }) }),
+    )
+
+    expect(merged.agentState).toEqual({ '#2': { state: 'stopped', lastActivityAt: null } })
+  })
+
+  it('delta without a map leaves the result without one', () => {
+    const current = makeSnapshot({
+      agentState: map({ '#1': { state: 'working', lastActivityAt: 1_000 } }),
+    })
+
+    const merged = applySnapshotDelta(current, delta())
+
+    expect('agentState' in merged).toBe(false)
+  })
+
+  it('not-modified replaces the map, or clears it when the result has none', () => {
+    const current = makeSnapshot({
+      agentState: map({ '#1': { state: 'working', lastActivityAt: 1_000 } }),
+    })
+    const base = { kind: 'not-modified', revision: 'r1', storeRevision: 2, fetchedAt: 2_000 } as const
+
+    const replaced = applyRefreshResult(current, {
+      ...base,
+      agentState: map({ '#1': { state: 'waiting', lastActivityAt: 3_000 } }),
+    })
+    const cleared = applyRefreshResult(current, base)
+
+    expect(replaced?.agentState).toEqual({ '#1': { state: 'waiting', lastActivityAt: 3_000 } })
+    expect(cleared !== null && 'agentState' in cleared).toBe(false)
+  })
+
+  it('a full snapshot replaces the map', () => {
+    const current = makeSnapshot({
+      agentState: map({ '#1': { state: 'working', lastActivityAt: 1_000 } }),
+    })
+    const next = makeSnapshot({
+      agentState: map({ '#3': { state: 'stopped', lastActivityAt: 4_000 } }),
+    })
+
+    expect(applyRefreshResult(current, full(next))?.agentState).toEqual({
+      '#3': { state: 'stopped', lastActivityAt: 4_000 },
+    })
+  })
+
+  it('a failed refresh keeps the last map and a workspace change clears it', async () => {
+    const withMap = makeSnapshot({
+      fetchedAt: 1_000,
+      revision: 'r1',
+      storeRevision: 1,
+      agentState: map({ '#1': { state: 'waiting', lastActivityAt: 1_000 } }),
+    })
+    const get = vi.fn<PanelClient['get']>(async () => ok(withMap))
+    const refresh = vi.fn<PanelClient['refresh']>(async () => ({
+      ok: false,
+      error: { code: 'fetch-failed', message: 'down' },
+    }))
+    const seen: SnapshotRequestState[] = []
+    const client = clientWith({ get, refresh })
+    await render(<Probe client={client} workspaceRoot="/a" onState={(next) => void seen.push(next)} />)
+    await settle()
+
+    expect(seen.at(-1)?.snapshot?.agentState).toEqual({
+      '#1': { state: 'waiting', lastActivityAt: 1_000 },
+    })
+
+    const pending = deferred<RpcResult<WorkspaceSnapshot>>()
+    get.mockImplementation(async () => pending.promise)
+    await render(<Probe client={client} workspaceRoot="/b" onState={(next) => void seen.push(next)} />)
+    await settle()
+
+    expect(seen.at(-1)?.snapshot).toBeNull()
+  })
+})
+
 describe('useSnapshotRequest', () => {
   it('首屏先显示缓存，后台增量刷新只合并变化行', async () => {
     const cached = makeSnapshot({

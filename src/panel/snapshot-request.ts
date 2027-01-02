@@ -133,6 +133,7 @@ export function applySnapshotDelta(
     revision: delta.revision,
     storeRevision: delta.storeRevision,
     ...(delta.workProgress === undefined ? {} : { workProgress: delta.workProgress }),
+    ...(delta.agentState === undefined ? {} : { agentState: delta.agentState }),
     tickets,
   }
 }
@@ -152,8 +153,8 @@ export function applyRefreshResult(
   if (result.kind === 'not-modified') {
     if (current === null) return null
     // 这次刷新成功核对了数据没变：清掉陈旧提示与本地缓存徽标，数据时间推进到核对时刻。
-    // The map is replaced, never kept: a result without one clears it.
-    const { workProgress: _previous, ...rest } = current
+    // The maps are replaced, never kept: a result without one clears it.
+    const { workProgress: _previousWorkProgress, agentState: _previousAgentState, ...rest } = current
     return {
       ...rest,
       source: 'live',
@@ -163,6 +164,7 @@ export function applyRefreshResult(
       revision: result.revision ?? current.revision,
       storeRevision: result.storeRevision,
       ...(result.workProgress === undefined ? {} : { workProgress: result.workProgress }),
+      ...(result.agentState === undefined ? {} : { agentState: result.agentState }),
     }
   }
   return current === null ? null : applySnapshotDelta(current, result)
