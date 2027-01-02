@@ -95,20 +95,18 @@ update just these two skills with:
 npx skills update -g matt-bug matt-feature
 ```
 
-If you already removed the plugin, delete the two skills by hand from each existing agent skill
-folder (`~/.claude/skills`, `~/.codex/skills`, `~/.agents/skills`):
-
-- `~/.claude/skills/matt-bug` and `~/.claude/skills/matt-feature`
-- `~/.codex/skills/matt-bug` and `~/.codex/skills/matt-feature`
-- `~/.agents/skills/matt-bug` and `~/.agents/skills/matt-feature`
-
-If you added your own files inside any of those folders, delete only `SKILL.md` and
-`agents/openai.yaml` (and remove empty `agents` and skill folders) so your files stay:
+If you already removed the plugin, delete only `SKILL.md` and `agents/openai.yaml` from each
+existing agent skill folder (`~/.claude/skills`, `~/.codex/skills`, `~/.agents/skills`) and remove
+empty `agents` and skill folders. Any other files you put in those folders stay, and missing
+folders are skipped:
 
 ```bash
-rm -rf ~/.claude/skills/matt-bug ~/.claude/skills/matt-feature \
-  ~/.codex/skills/matt-bug ~/.codex/skills/matt-feature \
-  ~/.agents/skills/matt-bug ~/.agents/skills/matt-feature
+for dir in ~/.claude/skills ~/.codex/skills ~/.agents/skills; do
+  for skill in matt-bug matt-feature; do
+    rm -f "$dir/$skill/SKILL.md" "$dir/$skill/agents/openai.yaml"
+    rmdir "$dir/$skill/agents" "$dir/$skill" 2>/dev/null || true
+  done
+done
 ```
 
 ## How the workspace is resolved

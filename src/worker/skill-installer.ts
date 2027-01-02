@@ -177,55 +177,29 @@ export async function updatePoolSkill(
       file: join(request.directory, request.skill, relFile),
       reason: { id: 'error.skillSourceMissing' },
     }))
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: 'failed',
-      failed,
-      states: [],
-    }
+    return skillActionResult(request, 'failed', [], failed)
   }
 
   const matchedDirectory = matchPoolTarget(request.skill, request.directory, targets)
   if (matchedDirectory === undefined) {
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: 'not-different',
-      failed: [],
-      states: await inspectEntries(source, targets, home),
-    }
+    return skillActionResult(request, 'not-different', () => inspectEntries(source, targets, home))
   }
 
   const snapshot = await inspectSkillSnapshot(source, request.skill, matchedDirectory, home)
   if (snapshot.state !== 'different') {
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: 'not-different',
-      failed: [],
-      states: await inspectEntries(source, targets, home),
-    }
+    return skillActionResult(request, 'not-different', () => inspectEntries(source, targets, home))
   }
   if (request.digest.length === 0 || snapshot.digest !== request.digest) {
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: 'changed',
-      failed: [],
-      states: await inspectEntries(source, targets, home),
-    }
+    return skillActionResult(request, 'changed', () => inspectEntries(source, targets, home))
   }
 
   const failed = await replaceSkillFiles(source, request.skill, matchedDirectory, home)
-  const states = await inspectEntries(source, targets, home)
-  return {
-    skill: request.skill,
-    directory: request.directory,
-    status: failed.length > 0 ? 'failed' : 'updated',
+  return skillActionResult(
+    request,
+    failed.length > 0 ? 'failed' : 'updated',
+    () => inspectEntries(source, targets, home),
     failed,
-    states,
-  }
+  )
 }
 
 /**
@@ -248,13 +222,7 @@ export async function removePoolSkill(
       file: join(request.directory, request.skill, relFile),
       reason: { id: 'error.skillSourceMissing' },
     }))
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: 'failed',
-      failed,
-      states: [],
-    }
+    return skillActionResult(request, 'failed', [], failed)
   }
 
   const matchedDirectory = matchPoolTarget(request.skill, request.directory, targets)
@@ -262,57 +230,49 @@ export async function removePoolSkill(
     matchedDirectory === undefined ||
     (request.state !== 'current' && request.state !== 'different')
   ) {
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: 'not-removable',
-      failed: [],
-      states: await inspectEntries(source, targets, home),
-    }
+    return skillActionResult(request, 'not-removable', () => inspectEntries(source, targets, home))
   }
 
   const snapshot = await inspectSkillSnapshot(source, request.skill, matchedDirectory, home)
-  if (snapshot.state === 'missing' || snapshot.state === 'managed') {
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: 'changed',
-      failed: [],
-      states: await inspectEntries(source, targets, home),
-    }
-  }
-  if (snapshot.state !== request.state) {
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: 'changed',
-      failed: [],
-      states: await inspectEntries(source, targets, home),
-    }
-  }
   if (
-    request.state === 'different' &&
-    (typeof request.digest !== 'string' ||
-      request.digest.length === 0 ||
-      snapshot.digest !== request.digest)
+    snapshot.state === 'missing' ||
+    snapshot.state === 'managed' ||
+    snapshot.state !== request.state ||
+    (request.state === 'different' &&
+      (typeof request.digest !== 'string' ||
+        request.digest.length === 0 ||
+        snapshot.digest !== request.digest))
   ) {
-    return {
-      skill: request.skill,
-      directory: request.directory,
-      status: 'changed',
-      failed: [],
-      states: await inspectEntries(source, targets, home),
-    }
+    return skillActionResult(request, 'changed', () => inspectEntries(source, targets, home))
   }
 
   const failed = await deleteSkillFiles(request.skill, matchedDirectory, home)
-  const states = await inspectEntries(source, targets, home)
+  return skillActionResult(
+    request,
+    failed.length > 0 ? 'failed' : 'removed',
+    () => inspectEntries(source, targets, home),
+    failed,
+  )
+}
+
+async function skillActionResult<TStatus extends string>(
+  request: SkillInstallTarget,
+  status: TStatus,
+  states: readonly InstalledSkillEntry[] | (() => Promise<readonly InstalledSkillEntry[]>),
+  failed: readonly SkillWriteFailure[] = [],
+): Promise<{
+  readonly skill: string
+  readonly directory: string
+  readonly status: TStatus
+  readonly failed: readonly SkillWriteFailure[]
+  readonly states: readonly InstalledSkillEntry[]
+}> {
   return {
     skill: request.skill,
     directory: request.directory,
-    status: failed.length > 0 ? 'failed' : 'removed',
+    status,
     failed,
-    states,
+    states: typeof states === 'function' ? await states() : states,
   }
 }
 
@@ -573,9 +533,24 @@ async function deleteSkillFiles(
       )
     }
   }
-  await removeEmptyDirectory(join(folder, 'agents'))
-  await removeEmptyDirectory(folder)
-  return []
+  const failures: SkillWriteFailure[] = []
+  const agentsFailure = await removeEmptyDirectory(
+    requestSkillFolderFailure(skill, targetDirectory, join(folder, 'agents')),
+  )
+  if (agentsFailure !== undefined) failures.push(agentsFailure)
+  const folderFailure = await removeEmptyDirectory(
+    requestSkillFolderFailure(skill, targetDirectory, folder),
+  )
+  if (folderFailure !== undefined) failures.push(folderFailure)
+  return failures
+}
+
+function requestSkillFolderFailure(
+  skill: string,
+  directory: string,
+  path: string,
+): { readonly skill: string; readonly directory: string; readonly path: string } {
+  return { skill, directory, path }
 }
 
 async function reportDeleteFailedAndSkipped(
@@ -608,16 +583,26 @@ async function reportDeleteFailedAndSkipped(
   return failures
 }
 
-/** 非递归移除空目录：不存在或非空时静默保留。 */
-async function removeEmptyDirectory(path: string): Promise<void> {
+/** 非递归移除空目录：不存在或非空时静默保留；其他失败返回待报告条目，不抛错。 */
+async function removeEmptyDirectory(target: {
+  readonly skill: string
+  readonly directory: string
+  readonly path: string
+}): Promise<SkillWriteFailure | undefined> {
   try {
-    await rmdir(path)
+    await rmdir(target.path)
+    return undefined
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code
     if (code === 'ENOENT' || code === 'ENOTDIR' || code === 'ENOTEMPTY' || code === 'EEXIST') {
-      return
+      return undefined
     }
-    throw error
+    return {
+      skill: target.skill,
+      directory: target.directory,
+      file: target.path,
+      reason: error instanceof Error ? error.message : String(error),
+    }
   }
 }
 

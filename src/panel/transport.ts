@@ -20,6 +20,7 @@ import {
   type SkillUpdateParams,
   type SkillUpdateStatus,
   type SkillsUpdateResult,
+  type SkillWriteFailure,
 } from '../protocol/env-check.ts'
 import {
   LINK_OPEN_METHOD,
@@ -877,7 +878,7 @@ function isSkillActionResultPayload<TStatus extends string>(
   readonly skill: string
   readonly directory: string
   readonly status: TStatus
-  readonly failed: readonly import('../protocol/env-check.ts').SkillWriteFailure[]
+  readonly failed: readonly SkillWriteFailure[]
   readonly states: readonly InstalledSkillEntry[]
 } {
   if (!isObject(value)) return false

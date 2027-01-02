@@ -4,7 +4,7 @@
  */
 import * as React from 'react'
 
-import type { EnvCheckItem, EnvCheckReport } from '../protocol/env-check.ts'
+import type { EnvCheckItem, EnvCheckReport, SkillWriteFailure } from '../protocol/env-check.ts'
 import type { RpcResult } from '../protocol/tracker.ts'
 import { copyText } from './clipboard.ts'
 import {
@@ -315,7 +315,7 @@ export function SkillRemoveNotice(props: {
 
 function SkillFolderActionNotice(props: {
   readonly summary: string
-  readonly failures: readonly import('../protocol/env-check.ts').SkillWriteFailure[]
+  readonly failures: readonly SkillWriteFailure[]
   readonly resultTestId: string
   readonly failuresTestId: string
   readonly failureTestId: string

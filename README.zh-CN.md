@@ -75,19 +75,17 @@ npx skills add pnm1133/orca-mattpocock-workflow -g --skill matt-bug matt-feature
 npx skills update -g matt-bug matt-feature
 ```
 
-如果你已经卸载了插件，可以按各 agent 技能目录里的确切路径手动删掉这两个技能：
-
-- `~/.claude/skills/matt-bug` 与 `~/.claude/skills/matt-feature`
-- `~/.codex/skills/matt-bug` 与 `~/.codex/skills/matt-feature`
-- `~/.agents/skills/matt-bug` 与 `~/.agents/skills/matt-feature`
-
-如果这些目录里只放了插件写入的文件，可以直接删除上述六个目录；如果里面还放了你自己的文件，
-请只删除 `SKILL.md` 和 `agents/openai.yaml`（再删掉变空的 `agents` 与技能目录）：
+如果你已经卸载了插件，可以从各已存在的 agent 技能目录（`~/.claude/skills`、`~/.codex/skills`、
+`~/.agents/skills`）里只删除 `SKILL.md` 和 `agents/openai.yaml`，并在目录为空时移除 `agents` 与技能目录。
+你放进去的其他文件会保留，不存在的目录会跳过：
 
 ```bash
-rm -rf ~/.claude/skills/matt-bug ~/.claude/skills/matt-feature \
-  ~/.codex/skills/matt-bug ~/.codex/skills/matt-feature \
-  ~/.agents/skills/matt-bug ~/.agents/skills/matt-feature
+for dir in ~/.claude/skills ~/.codex/skills ~/.agents/skills; do
+  for skill in matt-bug matt-feature; do
+    rm -f "$dir/$skill/SKILL.md" "$dir/$skill/agents/openai.yaml"
+    rmdir "$dir/$skill/agents" "$dir/$skill" 2>/dev/null || true
+  done
+done
 ```
 
 ## 工作区怎么认

@@ -1147,6 +1147,44 @@ describe('入池技能移除', () => {
       await chmod(agentsFolder, 0o755)
     }
   })
+
+  it('两个文件删除后若父级 CLI 技能目录只读导致 rmdir 失败，报告该目录原因并返回最新状态', async () => {
+    const cliDir = join(target, 'readonly-cli-skills')
+    await mkdir(cliDir, { recursive: true })
+    await installPoolSkills({ targets: [cliDir] })
+
+    await chmod(cliDir, 0o555)
+    try {
+      const result = await removePoolSkill(
+        { skill: 'matt-bug', directory: cliDir, state: 'current' },
+        { targets: [cliDir] },
+      )
+      expect(result.status).toBe('failed')
+      expect(result.failed).toHaveLength(1)
+      expect(result.failed[0]).toMatchObject({
+        skill: 'matt-bug',
+        directory: cliDir,
+        file: join(cliDir, 'matt-bug'),
+      })
+      expect(String(result.failed[0]?.reason)).toContain('EACCES')
+      expect(result.states).toEqual([
+        {
+          skill: 'matt-bug',
+          directory: cliDir,
+          folder: join(cliDir, 'matt-bug'),
+          state: 'missing',
+        },
+        {
+          skill: 'matt-feature',
+          directory: cliDir,
+          folder: join(cliDir, 'matt-feature'),
+          state: 'current',
+        },
+      ])
+    } finally {
+      await chmod(cliDir, 0o755)
+    }
+  })
 })
 
 async function unlinkFile(path: string): Promise<void> {

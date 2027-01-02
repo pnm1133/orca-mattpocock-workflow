@@ -498,7 +498,7 @@ const ZH_CN = {
   'env.skills.remove.confirm': '删除',
   'env.skills.remove.summary': '已从 {folder} 移除技能。',
   'env.skills.remove.changed': '{folder} 在检查后已发生变化，未删除文件。',
-  'env.skills.remove.failedSummary': '移除 {folder} 失败：{failed} 个文件无法删除。',
+  'env.skills.remove.failedSummary': '移除 {folder} 失败：{failed} 项无法删除。',
   'env.skills.remove.failed': '移除失败：{detail}',
 
   // ── 工单详情 ────────────────────────────────────────────────────────────
@@ -1391,7 +1391,7 @@ const EN = {
   'env.skills.remove.changed':
     'The skill in {folder} changed after it was checked, so no files were deleted.',
   'env.skills.remove.failedSummary':
-    'Could not remove {folder}: {failed} files could not be deleted.',
+    'Could not remove {folder}: {failed} items could not be removed.',
   'env.skills.remove.failed': 'Remove failed: {detail}',
   'detail.loading': 'Loading ticket details…',
   'relationships.title': 'Relationships',
