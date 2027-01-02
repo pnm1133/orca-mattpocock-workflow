@@ -335,6 +335,7 @@ const ZH_CN = {
   'env.detail.pluginVersions': '{installs}',
   'env.detail.pluginFromSkills': '未装插件；技能目录里已有全部必需技能',
   'env.detail.pluginNotEnabled': 'Claude Code 与 Codex 里都没有启用这个插件',
+  'env.detail.pluginSkillsMissing': '未装插件；技能目录里缺少技能：{skills}',
   'env.detail.pluginMissingSkills': '{installs} 的插件缺少技能：{skills}',
   'env.detail.pluginFailed': '插件探测失败',
   'env.detail.localFound': '找到 {n} 张本地工单：{files}',
@@ -1191,6 +1192,8 @@ const EN = {
   'env.detail.pluginFromSkills':
     'Plugin not installed; the skill directories already have every required skill',
   'env.detail.pluginNotEnabled': 'The plugin is not enabled in Claude Code or Codex',
+  'env.detail.pluginSkillsMissing':
+    'Plugin not installed; the skill directories are missing skills: {skills}',
   'env.detail.pluginMissingSkills': 'The plugin in {installs} is missing skills: {skills}',
   'env.detail.pluginFailed': 'Checking the plugin failed',
   'env.detail.localFound': 'Local ticket files found ({n}): {files}',
@@ -1861,6 +1864,7 @@ export interface MessageParams {
   'env.detail.fileExists': { readonly path: string }
   'env.detail.fileMissing': { readonly path: string }
   'env.detail.pluginVersions': { readonly installs: string }
+  'env.detail.pluginSkillsMissing': { readonly skills: string }
   'env.detail.pluginMissingSkills': { readonly installs: string; readonly skills: string }
   'env.detail.localFound': { readonly n: number; readonly files: string }
   'env.detail.localFoundMore': { readonly n: number; readonly files: string }

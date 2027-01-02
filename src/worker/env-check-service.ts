@@ -580,7 +580,9 @@ async function probePlugin(
       status: 'fail',
       detail:
         plugins.length === 0
-          ? { id: 'env.detail.pluginNotEnabled' }
+          ? missing.length === REQUIRED_SKILLS.length
+            ? { id: 'env.detail.pluginNotEnabled' }
+            : { id: 'env.detail.pluginSkillsMissing', params: { skills: missing } }
           : { id: 'env.detail.pluginMissingSkills', params: { installs, skills: missing } },
       reason: 'plugin-missing',
     }

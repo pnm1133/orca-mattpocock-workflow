@@ -284,6 +284,23 @@ describe('技能插件检查', () => {
     const { items, capability } = await check({ skillsOnDisk: false, plugins: [] })
     expect(items[0]).toMatchObject({
       status: 'fail',
+      detail: { id: 'env.detail.pluginNotEnabled' },
+      remedy: { code: 'install-plugin', subject: 'mattpocock-skills' },
+    })
+    expect(capability).toBe('missing')
+  })
+
+  it('没装插件但技能目录里只缺 implement-spec 时点名报告缺失', async () => {
+    const { items, capability } = await check({
+      skillsOnDisk: REQUIRED_SKILLS.filter((name) => name !== 'implement-spec'),
+      plugins: [],
+    })
+    expect(items[0]).toMatchObject({
+      status: 'fail',
+      detail: {
+        id: 'env.detail.pluginSkillsMissing',
+        params: { skills: ['implement-spec'] },
+      },
       remedy: { code: 'install-plugin', subject: 'mattpocock-skills' },
     })
     expect(capability).toBe('missing')
